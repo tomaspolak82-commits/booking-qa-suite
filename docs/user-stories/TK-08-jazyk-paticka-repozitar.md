@@ -23,7 +23,8 @@ US-01, US-05, US-08
 - Výtvarný vkus (vzhled bez typického AI stylu, N-3) nejde ověřit testem; ověřitelná je jen kontrola vlastního tématu (AK7).
 - Všechny texty v jednom souboru (zásada architektury): není požadavek z této skupiny.
 - Přístupnost, kontrast a responzivita: TK-07.
+- Nativní validační hlášky prohlížeče (bubliny u prázdných povinných polí): jazyk určuje prohlížeč; testy kontrolují jen texty aplikace.
 
 ## Otázky pro zadavatele
 
-- **Q1:** Formuláře správy mají pole s atributem `required` (např. `app_src/src/app/sprava/nastaveni/rules-form.tsx:36`), takže při prázdném poli ukáže prohlížeč vlastní bublinu v jazyce prohlížeče, ne v češtině z aplikace. Specifikace N-4 říká „Jen čeština“, o bublinách prohlížeče mlčí. Návrh: v testech ověřovat jen texty aplikace; bubliny prohlížeče nezahrnout (jazyk závisí na prohlížeči majitelky).
+Žádné.

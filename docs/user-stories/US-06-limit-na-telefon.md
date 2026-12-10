@@ -8,13 +8,14 @@ Aby jedna osoba (nebo robot) nezabrala všechny termíny, smí být na jeden tel
 
 ## Akceptační kritéria
 
-- **AK1:** Když je limit 2 a na stejný telefon už jsou dvě budoucí rezervace (čekající nebo potvrzené), pak třetí budoucí rezervace neprojde. *(zdroj: R-06, R-06/AK1)*
+- **AK1:** Když je limit 2 a na stejný telefon už jsou dvě budoucí rezervace (čekající nebo potvrzené), pak třetí budoucí rezervace na volný čas neprojde. *(zdroj: R-06, R-06/AK1)*
 - **AK2:** Když je jedna z dřívějších rezervací na stejný telefon zrušená, pak se do limitu nepočítá a další rezervace projde. *(zdroj: R-06/AK1)*
 - **AK3:** Když je dřívější rezervace minulá nebo právě probíhá (její začátek není později než okamžik odeslání), pak se do limitu nepočítá. *(zdroj: R-06/AK1)*
 - **AK4:** Když klient zadá telefon jako `+420 777 123 456` a existující rezervace je na `777123456`, pak se jedná o stejné číslo a počítají se společně. *(zdroj: R-06/AK2)*
 - **AK5:** Když dva klienti současně odešlou rezervaci na stejný telefon a zbývá místo jen na jednu, pak se uloží právě jedna. *(zdroj: R-06/AK3)*
 - **AK6:** Když jsou na telefon rezervace zapsané majitelkou, pak se do limitu nepočítají, ani když je majitelka později upraví. *(zdroj: R-06/AK5)*
 - **AK7:** Když klient narazí na limit, pak rezervace neprojde a hláška neprozradí jméno, čas ani službu jiných rezervací na toto číslo. *(zdroj: R-06/AK1)*
+- **AK8:** Když klient narazí na limit, pak hláška obsahuje kontaktní telefon majitelky. *(zdroj: R-06/AK1)* *(kód: app_src/src/app/booking-form.tsx:63)*
 
 ## Mimo rozsah
 
@@ -24,5 +25,4 @@ Aby jedna osoba (nebo robot) nezabrala všechny termíny, smí být na jeden tel
 
 ## Otázky pro zadavatele
 
-- **Q1:** Když klient narazí současně na obsazený čas i na limit, kód nejdřív ohlásí obsazený čas a limit zkontroluje až potom (`app_src/src/modules/bookings/api.ts:189-194`). Specifikace pořadí kontrol neurčuje. Návrh: ponechat; AK s limitem testovat na volném čase.
-- **Q2:** Specifikace neříká, co má hláška při překročení limitu obsahovat. Kód ukazuje větu, že na toto číslo už přes web další termín nejde, a kontaktní telefon majitelky (`app_src/src/texts/cs.ts`). Návrh: doplnit do R-06/AK1, že hláška obsahuje kontaktní telefon majitelky (klient může zavolat), a pak z toho udělat AK.
+Žádné.

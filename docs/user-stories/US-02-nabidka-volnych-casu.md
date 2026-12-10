@@ -22,6 +22,7 @@ Klient vybere službu, místo a den, který je od zítřka do nejzazšího term�
 - **AK12:** Když je začátek přesně v 9:00 (začátek pracovní doby), pak projde; čas před začátkem pracovní doby se nenabízí a odeslání na něj neprojde. *(zdroj: R-04/AK2)*
 - **AK13:** Když je den zavřený, pak se nenabídne žádný čas. *(zdroj: R-04/AK3)*
 - **AK14:** Když je služba delší než pracovní doba dne, nebo když má den celodenní blokaci, pak se nenabídne žádný čas. *(zdroj: R-04/AK4)*
+- **AK15:** Když klient vybere den, na který se rezervovat nedá (zavřený den, nebo zítřek po uzávěrce), pak se den dá zvolit a stránka ukáže jen větu „V tento den není volný termín“. *(zdroj: R-12/AK2)* *(kód: app_src/src/modules/bookings/domain/availability.ts:47-50, app_src/src/app/booking-form.tsx:53)*
 
 ## Mimo rozsah
 
@@ -33,4 +34,4 @@ Klient vybere službu, místo a den, který je od zítřka do nejzazšího term�
 
 ## Otázky pro zadavatele
 
-- **Q1:** Výběr dne je v kódu seznam všech dnů od zítřka do nejzazšího termínu, tedy i dnů, na které se rezervovat nedá: zavřených dnů a zítřka po uzávěrce (`app_src/src/modules/bookings/domain/availability.ts:47-56`, `app_src/src/app/booking-section.tsx:77`). Takový den ukáže jen větu „V tento den není volný termín“. Specifikace říká jen, že klient vybírá den od zítřka do nejzazšího termínu (F-3/AK1) a že rezervace po uzávěrce neprojde (R-05/AK2). Návrh: ponechat (klient nevidí, proč den není k dispozici, což odpovídá R-12) a v testech to brát jako správné.
+Žádné.

@@ -29,6 +29,7 @@ Kartotéka je seznam klientů, z něhož se otevírá karta jednoho klienta. Poz
 - **AK19:** Když při smazání klienta selže zápis auditu, pak karta i poznámky zůstanou. *(zdroj: M-6/AK8)*
 - **AK20:** Když majitelka otevře seznam klientů, pak jsou klienti bez rezervací označeni „bez rezervací“. *(zdroj: M-6/AK9)*
 - **AK21:** Když majitelka otevře výpis auditu, pak je u záznamů smazaného klienta napsáno „smazaný klient“. *(zdroj: M-6/AK9)*
+- **AK22:** Když majitelka na kartě zadá telefon v jiném zápisu (např. `+420777123456`), pak se uloží a na kartě se ukáže ve tvaru `777 123 456`. *(zdroj: M-6/AK4)* *(kód: app_src/src/modules/clients/api.ts:101)*
 
 ## Mimo rozsah
 
@@ -39,4 +40,4 @@ Kartotéka je seznam klientů, z něhož se otevírá karta jednoho klienta. Poz
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód při úpravě karty uloží telefon v jednotném tvaru `777 123 456`, ať ho majitelka zapsala jakkoli (`app_src/src/modules/clients/api.ts:101`, `normalizePhone`). Specifikace říká u karty jen „stejné kontroly jako v rezervaci“ (M-6/AK4); jednotný tvar uvádí pro rezervaci klienta (F-6/AK2, R-06/AK2). Návrh: potvrdit, že i telefon na kartě se ukládá v tvaru `777 123 456`, a doplnit to do M-6/AK4.
+Žádné.

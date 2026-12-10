@@ -22,6 +22,7 @@ Klient rezervaci odešle přes web a majitelka mu zavolá. Pokud se domluví, re
 - **AK12:** Když při smazání rezervace selže zápis auditu, pak rezervace zůstane a nesmaže se. *(zdroj: M-11/AK1)*
 - **AK13:** Když majitelka otevře výpis auditu po smazání rezervace, pak je u záznamů smazané rezervace místo jména napsáno „smazaná rezervace“. *(zdroj: M-11/AK1)*
 - **AK14:** Když se po smazání rezervace znovu odešle původní formulář klienta, pak se bere jako nové odeslání se všemi kontrolami včetně ALTCHA (nevrátí smazanou rezervaci). *(zdroj: M-11/AK3)*
+- **AK15:** Když majitelka zruší rezervaci, která už je zrušená, pak se druhé zrušení odmítne a nezapíše se další auditní záznam. *(zdroj: M-3/AK5)* *(kód: app_src/src/modules/bookings/api.ts:715)*
 
 ## Mimo rozsah
 
@@ -33,4 +34,4 @@ Klient rezervaci odešle přes web a majitelka mu zavolá. Pokud se domluví, re
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód při druhém zrušení už zrušené rezervace vrátí chybu s textem „Rezervace už je zrušená a nejde upravit.“ (`app_src/src/modules/bookings/api.ts:715`). Specifikace říká jen, že zrušenou rezervaci nejde potvrdit ani upravit (M-3/AK5), o dalším zrušení mlčí. Návrh: potvrdit, že druhé zrušení se odmítne a nezapíše další audit, a doplnit to do M-3/AK5.
+Žádné.

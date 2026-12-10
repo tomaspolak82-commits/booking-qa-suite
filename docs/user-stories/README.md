@@ -62,5 +62,5 @@ Kdo, kdy a proč to dělá; dvě až čtyři věty bez technických detailů.
 
 - Každé AK je jeden ověřitelný případ ve tvaru „Když …, pak …“ a má `(zdroj: …)` s aspoň jedním identifikátorem specifikace. Každý identifikátor přiřazený položce musí citovat aspoň jedno její AK.
 - TK má u každého AK `(vrstva: …)`: `E2E`, `API`, `databáze`, `kód` nebo `ruční` (víc hodnot oddělit čárkou).
-- Očekávaný výsledek musí mít oporu ve specifikaci. Chování, které je jen v kódu, patří do Otázek, ne do AK.
+- Očekávaný výsledek musí mít oporu ve specifikaci. Kde specifikace mlčí, rozhoduje kód (rozhodnutí Tomáše 2026-12-10, `docs/decisions.md`): takové AK cituje nejbližší související identifikátor a navíc má štítek `*(kód: app_src/src/…:řádek)*`. Když kód specifikaci odporuje, AK zůstává podle specifikace. Zjevná vada se jako AK nezapisuje, patří do `docs/decisions.md`, oddíl Nálezy z kódu.
 - Prázdný oddíl obsahuje `Žádné.`

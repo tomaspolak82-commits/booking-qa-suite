@@ -30,4 +30,4 @@ Služba má název, popis, délku, cenu (jen informace) a příznak, zda se nab�
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód smaže službu bez rezervací hned po kliknutí na „Smazat“, bez otázky (`app_src/src/app/sprava/sluzby/service-actions.tsx:27`). Mazání rezervace a klienta se před provedením ptá (M-11, M-6/AK8), u služby specifikace M-7 ani R-15 otázku nežádá. Návrh: potvrdit, že mazání služby bez rezervací se nemusí potvrzovat, protože se nic neztratí kromě textů služby; jinak doplnit otázku do M-7.
+Žádné.

@@ -28,6 +28,9 @@ Po výběru termínu klient vyplní formulář: jméno a telefon vždy, adresu j
 - **AK18:** Když klient po chybě nebo výpadku odešle týž formulář znovu a rezervace mezitím uložena byla, pak se druhá nevytvoří a vrátí se ta uložená, i když je jeho ALTCHA už spotřebovaná nebo prošlá. *(zdroj: R-11/AK2)*
 - **AK19:** Když klient udělá dvojklik na odeslání nebo odešle tentýž formulář opakovaně, pak se uloží jediná rezervace. *(zdroj: F-6/AK3)*
 - **AK20:** Když klient odešle tentýž formulář znovu poté, co majitelka mezitím službu vypnula nebo upravila, pak se vrátí původně uložená rezervace (s názvem služby z doby vzniku) a nevytvoří se nová. *(zdroj: R-15/AK3)*
+- **AK21:** Když klient zadá telefon s jiným rozestupem, například `777 123456`, nebo s mezerami před a za číslem (` 777123456 `), pak projde. *(zdroj: R-08/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:8)*
+- **AK22:** Když klient zadá jméno jen z mezer, pak odeslání neprojde; když nechá poznámku jen z mezer, pak se rezervace uloží bez poznámky. *(zdroj: R-09/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:19-22, app_src/src/modules/bookings/api.ts:266)*
+- **AK23:** Když probíhá ověření ALTCHA, pak je tlačítko Odeslat vypnuté a ukazuje se text začínající „Ověřujeme“. *(zdroj: F-5/AK1)* *(kód: app_src/src/app/booking-form.tsx:118, app_src/src/texts/cs.ts:37)*
 
 ## Mimo rozsah
 
@@ -40,7 +43,4 @@ Po výběru termínu klient vyplní formulář: jméno a telefon vždy, adresu j
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód přijme telefon i s dalšími rozestupy, než jaké specifikace jmenuje, např. `777 123456`, `+420777 123 456`, `+420 777123456` a před a za číslem ořízne mezery (`app_src/src/modules/bookings/contracts.ts:8`). Specifikace uvádí jen čtyři tvary jako platné (R-08/AK1). Návrh: ponechat (každé rozdělení po třech číslicích je pro seniora přirozené) a doplnit do R-08/AK1.
-- **Q2:** Jméno a poznámka se před kontrolou ořezávají o mezery na okrajích; jméno z jedněch mezer je tedy neplatné a poznámka z mezer je „bez poznámky“ (`app_src/src/modules/bookings/contracts.ts:19-22`). Specifikace říká „jméno 1–100 znaků“ a o mezerách mlčí. Návrh: ponechat a doplnit do R-09/AK1.
-- **Q3:** Při neplatném jménu nebo poznámce klient dostane hlášku „Zkontrolujte prosím vyplněná pole: jméno nejvýš 100 znaků, poznámka nejvýš 500 znaků.“ i tehdy, když je jméno prázdné nebo chyba jinde, např. chybné datum (`app_src/src/texts/cs.ts:430`). Specifikace žádné znění nedává (R-09). Návrh: u prázdného jména upravit hlášku na „vyplňte jméno“.
-- **Q4:** Během ověření ALTCHA je tlačítko Odeslat vypnuté a text zní „Ověřujeme, že formulář neposílá robot…“ (`app_src/src/app/booking-form.tsx:118`, `app_src/src/texts/cs.ts:37`); specifikace píše „Ověřujeme…“ a o vypnutém tlačítku mlčí (F-5). Návrh: vypnuté tlačítko ponechat a znění v AK brát jako „začíná Ověřujeme“.
+Žádné.

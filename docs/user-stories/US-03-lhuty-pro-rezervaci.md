@@ -26,4 +26,4 @@ Majitelka potřebuje čas na přípravu, proto se rezervuje nejpozději den pře
 
 ## Otázky pro zadavatele
 
-- **Q1:** Odeslání po uzávěrce nebo na nepovolený den vrací vlastní hlášky („Na tento den už rezervaci přijmout nemůžeme. Vyberte prosím pozdější den.“, „Tak daleko dopředu zatím rezervace nepřijímáme. Vyberte prosím dřívější den.“; `app_src/src/texts/cs.ts:441-442`). Specifikace texty neurčuje. Návrh: v AK nepsat přesné znění, jen „neprojde“; texty nechat jako provizorní.
+Žádné.

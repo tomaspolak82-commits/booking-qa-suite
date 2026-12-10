@@ -27,6 +27,7 @@ Majitelka zapisuje rezervace domluvené mimo web a opravuje existující. Smí p
 - **AK17:** Když majitelka uloží úpravu z formuláře otevřeného před tím, než se rezervace změnila, pak se nic nepřepíše a aplikace ukáže aktuální stav rezervace. *(zdroj: M-3/AK8)*
 - **AK18:** Když majitelka posune rezervaci 10:00–11:00 o 30 minut na 10:30, pak se uloží bez chyby překryvu, protože rezervace nekoliduje sama se sebou. *(zdroj: M-3/AK9)*
 - **AK19:** Když majitelka po vzniku rezervace upraví službu (název, délku nebo cenu), pak se existující rezervace v přehledu majitelky ani na potvrzení nezmění a drží původní název, délku a cenu. *(zdroj: R-13, R-13/AK1)*
+- **AK20:** Když majitelka zapíše rezervaci na termín v minulosti, pak ji aplikace upozorní a po jejím potvrzení se rezervace v minulosti uloží. *(zdroj: R-07/AK1)* *(kód: app_src/src/modules/bookings/domain/availability.ts:55)*
 
 ## Mimo rozsah
 
@@ -38,4 +39,4 @@ Majitelka zapisuje rezervace domluvené mimo web a opravuje existující. Smí p
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód nabízí jako porušení BOOKING_CLOSED i termín v minulosti („Termín je dnes, v minulosti nebo zítra po uzávěrce“, `app_src/src/texts/cs.ts:417`), takže i rezervaci do minulosti jde po potvrzení uložit. Specifikace R-07/AK1 jmenuje „dnešek nebo po uzávěrce“ a o minulosti mlčí. Návrh: potvrdit, že majitelka smí po upozornění zapsat i minulý termín (dodatečný zápis), a doplnit to do R-07/AK1.
+Žádné.

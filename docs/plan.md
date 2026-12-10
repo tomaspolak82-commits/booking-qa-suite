@@ -17,7 +17,7 @@ Podle čeho se pozná, že systém funguje:
 ## 2. Zásady
 
 - **Přesné user stories jsou základ.** Všechno ostatní (test casy, testy, pokrytí) z nich vychází. Story se píšou z pohledu klienta i majitelky a mají i technická kritéria (bezpečnost, ochrana dat, odolnost), ne jen to, co je vidět na obrazovce.
-- **Zdrojů je víc, orákulum jedno.** Nápady na testy a rizika se berou ze specifikace (`app_src/docs/spec.md`, identifikátory typu `F-3/AK1`), z kódu aplikace (validace, hraniční podmínky, chybové stavy, které v dokumentaci nejsou) a z dokumentace použitých knihoven přes Context7 (např. jak se chová validace nebo práce s časem). Očekávaný výsledek v testu ale musí mít oporu v user story nebo ve specifikaci. Když kód ukáže chování, které v nich chybí, analyst ho navrhne jako nové kritérium nebo otázku a Tomáš rozhodne, jestli je to záměr, nebo chyba. Bez toho se do testu nepřebírá, jinak by test potvrzoval i chyby aplikace.
+- **Zdrojů je víc, orákulum jedno.** Nápady na testy a rizika se berou ze specifikace (`app_src/docs/spec.md`, identifikátory typu `F-3/AK1`), z kódu aplikace (validace, hraniční podmínky, chybové stavy, které v dokumentaci nejsou) a z dokumentace použitých knihoven přes Context7 (např. jak se chová validace nebo práce s časem). Očekávaný výsledek v testu ale musí mít oporu v user story nebo ve specifikaci. Když kód ukáže chování, které ve specifikaci chybí, bere se jako záměr a zapíše se jako kritérium se štítkem `kód` (Tomáš 2026-12-10: podrobnosti si nepamatuje, rozhoduje kód). Když kód specifikaci odporuje, platí specifikace; zjevná vada se jako kritérium nezapíše, ale jako nález. Tím se omezuje riziko, že test potvrdí chybu aplikace.
 - **Hotovo určuje skript.** Každý pracovní postup končí skriptem, který vrátí ano/ne a seznam, co chybí.
 - **Co soudí, to agent nezmění.** Testy, skripty hotovo, hooky a nastavení jsou pro agenta, který zrovna pracuje, chráněné hookem a oprávněními.
 - **Kontrola v čistém kontextu.** Review dělá subagent, který nevidí, jak práce vznikala. Dostane zadání, výsledek a výstup běhu a hledá, co chybí.
@@ -149,7 +149,7 @@ User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0).
 
 | Riziko | Dopad | Opatření |
 |---|---|---|
-| Chování vyčtené z kódu se dostane do testu jako očekávané | test potvrdí, co aplikace dělá, ne co dělat má | nález z kódu jde nejdřív jako návrh kritéria k Tomášovi; reviewer kontroluje, že každé očekávání má oporu v story nebo spec |
+| Chování vyčtené z kódu se dostane do testu jako očekávané | test potvrdí, co aplikace dělá, ne co dělat má | kritérium z kódu jen tam, kde spec mlčí, se štítkem `kód`; při rozporu platí spec; zjevná vada jde jako nález; reviewer kontroluje, že každé očekávání má oporu v spec nebo ve štítku `kód` |
 | Aplikace už má vlastních 45 E2E testů a matici požadavků | nová sada by jen zdvojila práci | přínos se měří: mutanti ve fázi 7 se pustí i proti původním testům a výsledek se porovná |
 | Málo `data-testid` v aplikaci (21 výskytů ve 13 souborech) | lokátory podle role a popisku, ne podle test-id | strategie to přizná a zdůvodní; chybějící test-id jako nález |
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |

@@ -19,6 +19,7 @@ Majitelka blokuje dovolenou, lékaře nebo jiný čas mimo rozvrh. Blokovaný č
 - **AK9:** Když blokace začíná přesně v čase, kdy končí rezervace (rezervace 10:00–11:00, blokace od 11:00), pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
 - **AK10:** Když dotčená rezervace je zrušená, pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
 - **AK11:** Když blokace nezasahuje do žádné čekající ani potvrzené rezervace, pak se uloží bez upozornění. *(zdroj: R-14/AK1)*
+- **AK12:** Když majitelka zablokuje den nebo úsek v minulosti, pak se blokace uloží, ale v seznamu blokací se nezobrazí. *(zdroj: M-5/AK1)* *(kód: app_src/src/modules/bookings/api.ts:539)*
 
 ## Mimo rozsah
 
@@ -29,4 +30,4 @@ Majitelka blokuje dovolenou, lékaře nebo jiný čas mimo rozvrh. Blokovaný č
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód nekontroluje, zda je blokace v minulosti; blokaci dne v minulosti uloží stejně jako budoucí (`app_src/src/modules/bookings/domain/prague-time.ts:63`, `blockRange`), jen stránka Blokace ukazuje blokace, které ještě neskončily (`app_src/src/modules/bookings/api.ts:535`). Specifikace o minulých blokacích mlčí. Návrh: potvrdit, že se minulá blokace smí uložit (zpětný záznam) a v seznamu se nezobrazí; jinak ji odmítnout.
+Žádné.

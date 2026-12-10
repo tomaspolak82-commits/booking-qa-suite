@@ -19,6 +19,8 @@ Klient přijde na úvodní stránku bez přihlášení. Vidí nabízené služby
 - **AK9:** Když klient odešle rezervaci s místem „U vás doma“, pak uložená rezervace má místo „u klienta“. *(zdroj: F-2/AK2)*
 - **AK10:** Když klient odešle rezervaci s místem „U nás“, pak uložená rezervace má místo „u nás“. *(zdroj: F-2/AK2)*
 - **AK11:** Když je čas nabídnutý pro místo „U nás“ a klient ho odešle s místem „U vás doma“, kde pauza na přesun nestačí, pak odeslání neprojde. *(zdroj: F-2/AK2)*
+- **AK12:** Když je v adrese stránky služba, kterou nenabízíme, nebo není uvedena žádná, pak stránka ukáže první nabízenou službu; když je v adrese den, který se nenabízí, nebo žádný, pak stránka ukáže první nabízený den. *(zdroj: F-1, F-3/AK1)* *(kód: app_src/src/app/booking-section.tsx:24, app_src/src/modules/bookings/api.ts:144)*
+- **AK13:** Když není aktivní žádná služba, pak stránka klientovi oznámí, že momentálně žádnou službu nenabízíme, a neukáže výběr místa, dne ani času ani formulář. *(zdroj: F-1/AK1)* *(kód: app_src/src/app/booking-section.tsx:21)*
 
 ## Mimo rozsah
 
@@ -29,5 +31,4 @@ Klient přijde na úvodní stránku bez přihlášení. Vidí nabízené služby
 
 ## Otázky pro zadavatele
 
-- **Q1:** Když je v adrese stránky neznámá nebo chybná hodnota, kód ji tiše nahradí: službu první aktivní službou (`app_src/src/app/booking-section.tsx:24`), den prvním nabízeným dnem (`app_src/src/modules/bookings/api.ts:144`) a v přehledu majitelky pohled a datum týdnem a dneškem (`app_src/src/modules/bookings/api.ts:573`). Specifikace o tom mlčí. Návrh: je to v pořádku, do user stories nezapisovat.
-- **Q2:** Když není aktivní žádná služba, stránka ukáže „Momentálně nenabízíme žádnou službu.“ (`app_src/src/app/booking-section.tsx:21`, `app_src/src/texts/cs.ts:41`). Specifikace říká jen, že se neaktivní služba nenabízí. Návrh: ponechat a doplnit do specifikace jako samostatné kritérium F-1.
+Žádné.

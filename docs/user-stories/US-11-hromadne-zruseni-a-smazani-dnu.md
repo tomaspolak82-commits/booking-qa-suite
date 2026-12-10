@@ -24,6 +24,7 @@ Když majitelka onemocní, musí zrušit všechny rezervace ve více dnech a kli
 - **AK14:** Když se potvrzení vydané pro hromadné zrušení použije pro smazání, pak se nesmaže nic. *(zdroj: M-12/AK4)*
 - **AK15:** Když při hromadném smazání selže smazání nebo zápis auditu u jedné rezervace, pak se nesmaže žádná z nich. *(zdroj: M-12/AK4)*
 - **AK16:** Když se totéž potvrzení smazání odešle podruhé, pak se nesmaže nic dalšího a aplikace nespadne. *(zdroj: M-12/AK4)*
+- **AK17:** Když majitelka hromadně ruší vybrané dny a rezervace začíná večer před zvoleným rozmezím a končí v jeho prvním dni, pak je v seznamu ke zrušení a po potvrzení se zruší také. *(zdroj: M-12/AK1)* *(kód: app_src/src/modules/bookings/db/repository.ts:39)*
 
 ## Mimo rozsah
 
@@ -34,4 +35,4 @@ Když majitelka onemocní, musí zrušit všechny rezervace ve více dnech a kli
 
 ## Otázky pro zadavatele
 
-- **Q1:** Kód při hromadném zrušení vybere rezervace, které se s vybranými dny jen překrývají, tedy i takovou, která začíná v den před rozmezím a končí v jeho prvním dni (`app_src/src/modules/bookings/db/repository.ts:39`, `listCovered`). Hromadné smazání bere jen rezervace, které ve dnech začínají (spec M-12/AK3). Specifikace u zrušení říká jen „všechny rezervace v něm“. Návrh: u zrušení použít stejné pravidlo jako u smazání (rezervace, která v dni začíná), nebo výslovně napsat, že se bere i překryv.
+Žádné.
