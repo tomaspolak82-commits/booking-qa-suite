@@ -1,0 +1,11 @@
+{
+  "name": "booking-qa-suite",
+  "private": true,
+  "type": "module",
+  "description": "Agentic E2E test suite for the massage-booking application",
+  "scripts": {
+    "check:inventory": "node scripts/check-stories.mjs --inventory-only",
+    "check:stories": "node scripts/check-stories.mjs",
+    "approve": "node scripts/approve.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "autoMemoryEnabled": false,
+  "claudeMdExcludes": [
+    "**/booking-qa-suite/app_src/**"
+  ],
+  "permissions": {
+    "deny": [
+      "Read(/app_src/tests/**)",
+      "Read(/app_src/docs/plany/**)",
+      "Read(/app_src/scripts/check-requirements.mjs)",
+      "Read(/app_src/.github/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  }
+}
