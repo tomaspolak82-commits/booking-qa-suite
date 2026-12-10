@@ -34,10 +34,11 @@ Podle čeho se pozná, že systém funguje:
 
 Aplikace se spouští lokálně z `app_src/` (klon `C:\git\projects\massage-booking`, zafixovaný commit zapsaný v `docs/decisions.md`). Testy nemíří na nasazenou ukázku ani na produkci.
 
-- **Databáze:** lokální PostgreSQL 18 (služba se spouští ručně jako správce), samostatná testová databáze s názvem končícím `_test`. Migrace a heslo majitelky se nastaví skripty aplikace (`db:migrate:test`, `owner:set-password`).
-- **Spuštění:** `playwright.config.ts` tohoto repa sestaví a spustí aplikaci z `app_src/` na vlastním portu a pustí testy, jeden worker, `retries: 0`, trace při selhání.
-- **Tajné údaje:** adresy databáze a heslo majitelky jsou v `.env` tohoto repa (mimo Git). Vkládá je Tomáš, agent soubor nečte.
-- **`app_src/` je jen pro čtení.** Jediná výjimka je záměrná chyba (mutant) při ověřování testů: zanést, pustit testy, vrátit přes `git checkout .`, ověřit čistý `git status`.
+- **Databáze:** lokální PostgreSQL 18 (služba se spouští ručně jako správce), samostatná testová databáze s názvem končícím `_test`. Přípravu dělá jeden skript tohoto repa, který před prvním zápisem ověří, že všechny adresy míří na databázi `_test`, a teprve pak pustí migrace (`db:migrate:test`), nastavení hesla majitelky a přípravu dat. Pojistka je nutná: skript aplikace `owner:set-password` používá `DATABASE_URL` a název databáze nekontroluje (ověřeno v kódu 2026-12-10).
+- **Data a limity:** každý test si připraví vlastní volný termín a stav; běžné scénáře mají vlastní adresu klienta (hlavička `x-forwarded-for`, jako to dělá aplikace), aby je nezastavil limit 10 rezervací za hodinu. Limit sám testuje samostatný test.
+- **Spuštění:** testy se pouštějí jen chráněným spouštěcím skriptem. Ten sestaví a spustí aplikaci z `app_src/` (jeden worker, `retries: 0`, trace při selhání) a uloží záznam běhu: otisk vstupů (testy, page objecty, data, `support/`, konfigurace, commit aplikace) a seznam očekávaných, provedených a přeskočených testů. Skripty hotovo a přehled kvality přijmou jen záznam, jehož otisk sedí na aktuální stav a ve kterém nic nebylo přeskočeno. Po každém běhu skript ověří, že se nezměnily chráněné soubory (`git status` na `scripts/`, `.claude/`, `docs/approvals.json`).
+- **Tajné údaje:** adresy databáze a heslo majitelky jsou v `.env` tohoto repa (mimo Git). Vkládá je Tomáš, agent soubor nečte. Testy dostanou jen proměnné, které potřebují.
+- **`app_src/` je jen pro čtení.** Jediná výjimka je záměrná chyba (mutant) při ověřování testů. Postup: ověřit čistý `git status` v `app_src/` (jinak stop), změnit jeden soubor, pustit testy, vrátit jen ten soubor (`git checkout -- <soubor>`), znovu ověřit čistý stav a zelený běh. Ke každému mutantovi se zapíše AK, změna, který ověřovací řádek měl spadnout a který spadl. Když spadne všechno (aplikace neběží), je to `BLOKOVÁNO`, ne důkaz.
 
 ## 4. Struktura repa
 
@@ -54,6 +55,7 @@ booking-qa-suite/
 │  ├─ strategy.md         testovací strategie: rozsah, rizika, vrstvy, lokátory
 │  ├─ user-stories.md     user stories z pohledu uživatele, AK s odkazem na spec
 │  ├─ test-cases/         test casy po user stories (US-01.md …)
+│  ├─ approvals.json      otisky schválených story a test casů (zapisuje jen Tomášův příkaz)
 │  ├─ coverage.md         pokrytí AK testy (generuje skript)
 │  ├─ mutations.md        výsledky záměrných chyb
 │  └─ decisions.md        rozhodnutí
@@ -99,36 +101,38 @@ Návrhy skillů a agentů od Gemini slouží jako koncept; každý se přepíše
 | Ochrana | Událost | Co hlídá |
 |---|---|---|
 | `protect-secrets` | PreToolUse + `permissions.deny` | čtení `.env` a všech variant (`.env.local`, `.env.prod` …) všemi nástroji včetně terminálu; skutečné hodnoty v `.env.example` hlídá kontrola před commitem |
-| `protect-tests` | PreToolUse | zápis do `tests/`, `pages/`, `data/` povolí jen subagentovi `test-builder` (pole `agent_type` ve vstupu hooku, ověřeno v dokumentaci); hlavnímu agentovi a ostatním ho zablokuje |
-| `protect-judges` | PreToolUse | zápis do `CLAUDE.md`, `.claude/` (včetně `skills/`, `agents/`, `settings.json`), `scripts/`, `playwright.config.ts` a `app_src/` (mimo kontrolovaný mutační krok) |
-| `stop-dod` | Stop | po běhu `bug-reporting` nepustí agenta skončit, dokud report není úplný a přehled kvality není z čerstvého běhu; jen když skill běžel, ochrana proti smyčce přes `stop_hook_active`, testy sám nespouští (čte uložený výsledek běhu) |
+| `protect-tests` | PreToolUse | zápis do `tests/`, `pages/`, `data/`, `support/` povolí jen subagentovi `test-builder` (pole `agent_type` ve vstupu hooku, ověřeno v dokumentaci); hlavnímu agentovi a ostatním ho zablokuje |
+| `protect-judges` | PreToolUse | zápis do `CLAUDE.md`, `.claude/` (včetně `skills/`, `agents/`, `settings.json`), `scripts/`, `package.json`, `playwright.config.ts`, `docs/approvals.json` a `app_src/` (mimo kontrolovaný mutační krok) |
+| `stop-dod` | Stop | když je rozpracovaná triage (padající test v posledním záznamu běhu), nepustí agenta skončit, dokud report chyb není úplný; nezáleží na tom, jestli agent skill použil. Ochrana proti smyčce přes `stop_hook_active`, testy sám nespouští (čte záznam běhu). Podmínku čerstvého přehledu kvality přidá fáze 6 |
 | `event-log` | PostToolUse | záznam akcí do `.claude/logs/` (mimo Git) |
 
 Každý hook se ověří pěti kroky: vyvolat porušení, zkontrolovat blok a důvod, zkusit oklikou (terminál, subagent), ověřit, že povolená práce prochází, zkusit hook vypnout. Každý krok v nové konverzaci. Výsledek do `docs/hooks-verification.md`.
 
 ## 6. Pracovní postupy
 
-1. **User story → test casy.** Analyst zreviduje story a vrátí otázky (Tomáš odpovídá jako zadavatel; bez odpovědí se nepokračuje), navrhne test casy s vazbou na AK včetně hranic a negativních případů a s návrhem vrstvy. Tomáš test casy schválí. Skript hotovo: každé AK má test case, žádný test case neodkazuje na neexistující AK, každý má předpoklady, kroky a očekávaný výsledek.
-2. **Test casy → automatizované testy.** Builder napíše testy a page objecty. Reviewer s čistým kontextem hledá AK, které test neověřuje. Skript hotovo: každý test case má test, tři běhy po sobě projdou, žádné pevné čekání, lokátory jen v `pages/`, každý test má ověření. Nakonec se každý nový test vidí spadnout na mutantovi v `app_src/`.
-3. **Chyby.** Při padajícím testu triage (aplikace / test / prostředí) s důkazem; kategorii potvrdí Tomáš. Chyba aplikace = report, test se nemění.
-4. **Pokrytí.** Skript sestaví mapu AK → testy z tagů a ověření. Nezávislou kontrolu dělají až tři subagenti s čistým kontextem rozdělení podle user stories a jeden ověřovatel; před spuštěním se nastraží vymyšlené AK, které musí skončit jako „chybí test“.
-5. **Přehled kvality.** Čísla počítá skript `scripts/quality-metrics` (testy, asserty podle kategorií, testy bez ověření, pevná čekání, lokátory mimo page objecty, typy lokátorů, pokrytí); subagent je převede do HTML s doporučeními a zapíše `run.log`. Přehled vzniká jen z čerstvého běhu celé sady (`--retries=0`) novějšího než poslední změna testů; starší výsledek skript odmítne. Ověření: nastražený špatný test a ruční přepočet jednoho souboru.
+Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí v terminálu (`npm run approve -- <soubor>`); příkaz zapíše otisk souboru do `docs/approvals.json`. Skripty hotovo pracují jen se schválenou verzí: když agent schválený soubor změní, otisk nesedí a další krok vyžaduje nové schválení.
+
+1. **User story → test casy.** Analyst zreviduje story a vrátí otázky (Tomáš odpovídá jako zadavatel; bez odpovědí se nepokračuje), navrhne test casy s vazbou na AK včetně hranic a negativních případů. Každý test case má vrstvu (E2E, kontrola přes API nebo databázi, ruční kontrola) a požadovaný důkaz; např. „server neuloží adresu u místa U nás“ nedokáže kontrola skrytého pole, jen kontrola uložených dat. Tomáš test casy schválí. Skript hotovo: každé AK má test case, žádný test case neodkazuje na neexistující AK, každý má předpoklady, kroky, očekávaný výsledek, vrstvu a důkaz; story i test casy jsou schválené.
+2. **Test casy → automatizované testy.** Builder napíše testy a page objecty pro test casy s automatizovanou vrstvou. Reviewer s čistým kontextem hledá AK, které test neověřuje. Skript hotovo: každý automatizovaný test case má test, tři běhy po sobě projdou (nebo test padá na potvrzené známé chybě, bod 3), žádné pevné čekání, lokátory jen v `pages/`, každý test má ověření, záznam běhu sedí na aktuální stav. Nakonec se každý nový test vidí spadnout na mutantovi v `app_src/` na očekávaném ověřovacím řádku.
+3. **Chyby.** Při padajícím testu triage (aplikace / test / prostředí) s důkazem; kategorii potvrdí Tomáš. Chyba aplikace = report s odkazem na AK a důkaz, test se nemění a zůstane označený jako známá chyba s číslem reportu. Dávka jde uzavřít i s evidovanou chybou aplikace: verdikt testu („aplikace nesplňuje AK“) je oddělený od převzetí práce na testu.
+4. **Pokrytí.** Skript sestaví mapu AK → testy z tagů a ověření. Nezávislou kontrolu dělají až tři subagenti s čistým kontextem rozdělení podle user stories a jeden ověřovatel. Před spuštěním se nastraží dvě chyby: vymyšlené AK, které musí skončit jako „chybí test“, a test se správným tagem, ze kterého je odebrané jedno podstatné ověření (např. telefon na potvrzení u F-6/AK2), který musí skončit jako „částečně“.
+5. **Přehled kvality.** Čísla počítá skript `scripts/quality-metrics` (testy, asserty podle kategorií, testy bez ověření, pevná čekání, lokátory mimo page objecty, typy lokátorů, pokrytí); subagent je převede do HTML s doporučeními a zapíše `run.log`. Přehled vzniká jen z čerstvého běhu celé sady (`--retries=0`), jehož otisk vstupů sedí na aktuální stav a ve kterém nic nebylo přeskočeno; jiný záznam skript odmítne. Ověření: nastražený špatný test a ruční přepočet jednoho souboru.
 
 ## 7. Fáze
 
 | Fáze | Výsledek | Hotovo, když |
 |---|---|---|
-| 0 Ověření prostředí | `app_src/` naklonované, aplikace běží z něj proti testové databázi, jeden smoke test | test projde 3× a spadne na ručním mutantovi; po vrácení zase projde |
-| 1 Strategie a pravidla | `CLAUDE.md`, `docs/strategy.md`, první user story US-01 | Tomáš schválí strategii a US-01 |
+| 0 Ověření prostředí | `app_src/` naklonované, skript přípravy databáze, spouštěcí skript se záznamem běhu, jeden smoke test; od začátku vypnutá paměť a `protect-secrets` | špatný název databáze skript odmítne před prvním zápisem; smoke test projde 3× za sebou na stejných datech, spadne na ručním mutantovi a po vrácení zase projde |
+| 1 Strategie a pravidla | `CLAUDE.md`, `docs/strategy.md`, US-01 (klient) a US-02 (majitelka), příkaz `approve` | Tomáš schválí strategii a obě story |
 | 2 Skilly | `locator-rules`, `playwright-test-writer` | zadání bez zmínky o skillu skill spustí a výstup dodrží pravidla |
-| 3 Postupy na US-01 | postupy 1 a 2, subagenti analyst, builder, reviewer, skripty hotovo | test casy US-01 schválené, testy zelené 3×, každý viděn spadnout |
-| 4 Hooky | ochrany z oddílu 5 a postup 3 s hookem Stop | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků |
-| 5 Rozšíření | další user stories podle rizika, postup 4 | nastražené AK nalezeno, tři namátkové řádky „pokryto“ ručně ověřené |
-| 6 Přehled kvality | postup 5, subagent `quality-reporter` | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
+| 3 Postupy na US-01 (nácvik) | postupy 1 a 2, subagenti analyst, builder, reviewer, skripty hotovo | test casy US-01 schválené, testy zelené 3× nebo padají na evidované chybě, každý viděn spadnout na očekávaném řádku |
+| 4 Hooky | ochrany z oddílu 5 a postup 3 s hookem Stop; uzavření US-01 zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků; pokus skončit rozpracovanou triage bez skillu hook zastaví |
+| 5 Rozšíření | US-02 a další story podle rizika, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
+| 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
 | 7 Záměrné chyby | 3–5 mutantů na user story, `docs/mutations.md` se skóre | každý přeživší mutant má rozhodnutí: doplnit test, zpřísnit ověření, nebo neviditelný pro uživatele |
 | 8 Odevzdání | soukromé repo na GitHubu, lektor přidaný | push a založení jen na Tomášův pokyn |
 
-První dávka (Tomáš 2026-12-10): rezervace termínu klientem (výběr místa, dne a volného času, formulář, potvrzení; spec F-2 až F-6). User stories z obou stran: klient si termín zarezervuje, majitelka novou rezervaci uvidí a vyřídí. K nim technická kritéria z pravidel a nefunkčních požadavků specifikace (např. dvojí odeslání, ověření na serveru, limit rezervací, ochrana údajů). Přesný rozsah story schvaluje Tomáš ve fázi 1.
+Téma první dávky (Tomáš 2026-12-10): rezervace termínu klientem (výběr místa, dne a volného času, formulář, potvrzení; spec F-2 až F-6). Ve fázi 1 vzniknou story z obou stran: US-01 klient si termín zarezervuje, US-02 majitelka novou rezervaci uvidí a vyřídí. Obě mají i technická kritéria ze specifikace (např. dvojí odeslání, ověření na serveru, limit rezervací, ochrana údajů). Automatizuje se postupně: nácvik ve fázi 3 jen na jádru US-01 (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení, F-6/AK1–2; uložení doloží pohled majitelky nebo kontrola dat), zbytek US-01 a US-02 ve fázi 5. Odložená AK se v pokrytí vedou jako odložená. Přesný rozsah schvaluje Tomáš ve fázi 1.
 
 ## 8. Mimo rozsah této verze
 
