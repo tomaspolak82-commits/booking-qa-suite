@@ -18,10 +18,12 @@ Když majitelka onemocní, musí zrušit všechny rezervace ve více dnech a kli
 - **AK8:** Když majitelka otevře stránku zrušení dnů, pak je u tlačítka smazání viditelně napsáno, že z bezpečnostních důvodů jde smazat jen zrušené rezervace a že čekající nebo potvrzenou je nutné nejdřív zrušit (text na stránce, ne jen ikona s nápovědou). *(zdroj: M-12/AK3)*
 - **AK9:** Když majitelka smazání potvrdí, pak jsou všechny zrušené rezervace ze seznamu smazané natrvalo a každá má vlastní záznam `booking.deleted` bez osobních údajů. *(zdroj: M-12/AK3)*
 - **AK10:** Když začíná zrušená rezervace přesně o půlnoci dne následujícího po zvoleném rozmezí (00:00), pak se nesmaže; hranice dne se počítají v pražském čase od půlnoci do půlnoci i v den přechodu času. *(zdroj: M-12/AK3)*
-- **AK11:** Když ve vybraných dnech není žádná zrušená rezervace, pak se nic nesmaže a aplikace to řekne. *(zdroj: M-12/AK3)*
-- **AK12:** Když potvrzení smazání přijde k jinému rozmezí dní, než pro které se zobrazil seznam, nebo se seznam rezervací mezi zobrazením a potvrzením změnil, pak se nesmaže nic a aplikace ukáže nový seznam. *(zdroj: M-12/AK4)*
-- **AK13:** Když při hromadném smazání selže smazání nebo zápis auditu u jedné rezervace, pak se nesmaže žádná z nich. *(zdroj: M-12/AK4)*
-- **AK14:** Když se totéž potvrzení smazání odešle podruhé, pak se nesmaže nic dalšího a aplikace nespadne. *(zdroj: M-12/AK4)*
+- **AK11:** Když začíná zrušená rezervace pozdě poslední den zvoleného rozmezí (např. ve 23:30), pak se smaže. *(zdroj: M-12/AK3)*
+- **AK12:** Když ve vybraných dnech není žádná zrušená rezervace, pak se nic nesmaže a aplikace to řekne. *(zdroj: M-12/AK3)*
+- **AK13:** Když potvrzení smazání přijde k jinému rozmezí dní, než pro které se zobrazil seznam, nebo se seznam rezervací mezi zobrazením a potvrzením změnil, pak se nesmaže nic a aplikace ukáže nový seznam. *(zdroj: M-12/AK4)*
+- **AK14:** Když se potvrzení vydané pro hromadné zrušení použije pro smazání, pak se nesmaže nic. *(zdroj: M-12/AK4)*
+- **AK15:** Když při hromadném smazání selže smazání nebo zápis auditu u jedné rezervace, pak se nesmaže žádná z nich. *(zdroj: M-12/AK4)*
+- **AK16:** Když se totéž potvrzení smazání odešle podruhé, pak se nesmaže nic dalšího a aplikace nespadne. *(zdroj: M-12/AK4)*
 
 ## Mimo rozsah
 

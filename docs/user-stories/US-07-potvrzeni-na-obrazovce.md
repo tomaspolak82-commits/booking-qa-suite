@@ -13,7 +13,7 @@ Po úspěšném uložení klient vidí shrnutí objednávky a větu, že rezerva
 - **AK3:** Když se rezervace uloží, pak obrazovka ukáže větu „Rezervace čeká na potvrzení, ozveme se vám telefonicky“. *(zdroj: F-6, F-6/AK2)*
 - **AK4:** Když se rezervace uloží, pak obrazovka ukáže kontaktní telefon pro zrušení, tedy telefon z nastavení majitelky. *(zdroj: F-6, F-6/AK2)*
 - **AK5:** Když klient zadal telefon jakkoli (například `777123456` nebo `+420777123456`), pak ho obrazovka potvrzení ukáže v uloženém tvaru `777 123 456`. *(zdroj: F-6/AK2)*
-- **AK6:** Když klient hledá na stránce potvrzení nebo kdekoli v klientské části způsob, jak rezervaci zrušit nebo změnit, pak tam žádné takové ovládání není; je tam jen telefon, na který má zavolat. *(zdroj: R-10)*
+- **AK6:** Když klient hledá na úvodní stránce nebo na stránce potvrzení způsob, jak rezervaci zrušit nebo změnit, pak tam žádné takové ovládání není; na potvrzení je jen telefon, na který má zavolat. *(zdroj: R-10)*
 
 ## Mimo rozsah
 

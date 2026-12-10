@@ -41,7 +41,9 @@ if (normalized.some((file) => file.startsWith('docs/user-stories/'))) {
 const approvals = existsSync(APPROVALS) ? JSON.parse(readFileSync(APPROVALS, 'utf8')) : {};
 const approvedAt = new Date().toISOString();
 for (const file of normalized) {
-  const sha256 = createHash('sha256').update(readFileSync(file)).digest('hex');
+  // Line endings are normalised so that Git's LF/CRLF conversion does not invalidate an approval.
+  const content = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+  const sha256 = createHash('sha256').update(content).digest('hex');
   approvals[file] = { sha256, approvedAt };
   console.log(`approved ${file} ${sha256.slice(0, 12)}`);
 }

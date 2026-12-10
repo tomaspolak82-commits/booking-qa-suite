@@ -14,4 +14,10 @@
 
 - Formát popisuje `docs/user-stories/README.md`. Soupis `inventory.md` přiřazuje každý ze 195 identifikátorů specifikace právě jedné položce (US = story klienta nebo majitelky, TK = technické kritérium) nebo `MIMO` s důvodem.
 - Kontrolu dělá `npm run check:stories` (`scripts/check-stories.mjs`): úplnost přiřazení, povinné oddíly, tvar AK „Když …, pak …“, zdroj u každého AK, každý přiřazený identifikátor citovaný aspoň jedním AK, vrstva u TK. Úsudkové chyby (domyšlená pravidla, rozpory) hledá nezávislý kontrolor.
-- `npm run approve -- <soubor nebo složka>` zapíše otisk SHA-256 do `docs/approvals.json`; story schválí jen tehdy, když `check:stories` projde. Spouští ho jen Tomáš.
+- `npm run approve -- <soubor nebo složka>` zapíše otisk SHA-256 do `docs/approvals.json`; story schválí jen tehdy, když `check:stories` projde. Spouští ho jen Tomáš. Otisk se počítá z obsahu se sjednocenými konci řádků, aby schválení nezneplatnil převod LF/CRLF v Gitu.
+
+## 2026-12-10: Technické otázky ze story (rozhodla hlavní relace, Tomášovi se nekladou)
+
+- **Klíč ALTCHA:** bez platného klíče (aspoň 64 znaků) aplikace odmítá všechny rezervace. Příprava testového prostředí (fáze 1) klíč zajistí; když chybí, je výsledek `BLOKOVÁNO`, ne padající testy.
+- **Hlavička `x-forwarded-for`:** testy ji posílají vždy s konkrétní adresou (už v plánu, oddíl 3). Chování bez hlavičky (společná adresa „unknown“) sada netestuje.
+- **Pole technického logu:** TK-06 AK21 zůstává podle L-2/AK1 (jen kód události, operace, náhodné ID). Aplikace zapisuje navíc `level` a `dbCode`; test na tom nejspíš spadne a při triáži (postup 3) se to vede jako odchylka aplikace od spec k Tomášovu rozhodnutí. Očekávání se podle kódu neupravuje (plán, oddíl 2).

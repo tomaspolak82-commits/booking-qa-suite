@@ -16,13 +16,14 @@ Služba má název, popis, délku, cenu (jen informace) a příznak, zda se nab�
 - **AK6:** Když majitelka zadá popis o 500 znacích, pak se uloží; popis o 501 znacích, prázdný popis nebo popis jen z mezer se neuloží. *(zdroj: M-7/AK2)*
 - **AK7:** Když majitelka službu vypne, pak se klientům přestane nabízet, ale existující rezervace na ni zůstanou. *(zdroj: R-15)*
 - **AK8:** Když majitelka vypnutou službu znovu zapne, pak se klientům opět nabízí. *(zdroj: M-7/AK4)*
-- **AK9:** Když se majitelka pokusí smazat službu, která má jakoukoli rezervaci (i zrušenou), pak se služba nesmaže a aplikace jí řekne, že ji jde jen vypnout. *(zdroj: R-15, R-15/AK2)*
+- **AK9:** Když se majitelka pokusí smazat službu, která má jakoukoli rezervaci (i zrušenou), pak se služba nesmaže. *(zdroj: R-15, R-15/AK2)*
 - **AK10:** Když majitelka smaže službu, která nemá žádnou rezervaci, pak služba zmizí z číselníku. *(zdroj: R-15/AK2)*
 - **AK11:** Když se úprava nebo nová služba neuloží (např. délka 17 minut), pak formulář ukáže chybovou hlášku a hodnoty, které majitelka odeslala, ne původní hodnoty služby. *(zdroj: M-7/AK5)*
 
 ## Mimo rozsah
 
-- oprávnění (jen přihlášená majitelka, cizí Origin) a smazání služby s rezervací přímo v databázi: TK-02
+- oprávnění (jen přihlášená majitelka, cizí Origin): TK-02
+- smazání služby s rezervací přímo v databázi: TK-04
 - zápis změn služby do auditního logu: TK-06
 - výběr služby klientem na webu a odeslání na deaktivovanou službu ze staré stránky: US-01
 - snímek služby v existující rezervaci: US-12

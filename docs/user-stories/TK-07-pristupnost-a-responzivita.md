@@ -13,20 +13,22 @@ US-01, US-05, US-07, US-09, US-15, US-18
 - **AK1:** Když se otevře kterákoli stránka klienta nebo správy na šířce 360 px, pak stránka nemá vodorovný posuvník; široký obsah (výpis auditu) se posouvá jen uvnitř vlastního rámečku. *(zdroj: N-1, N-1/AK1)* *(vrstva: E2E)*
 - **AK2:** Když se na šířce 360 px změří ovládací prvky stránek, pak každý má cíl dotyku aspoň 24 × 24 px a tlačítka a volby klienta jsou vysoká aspoň 44 px. *(zdroj: N-1/AK1)* *(vrstva: E2E)*
 - **AK3:** Když klient projde celou rezervaci (výběr služby, místa, dne a času, vyplnění formuláře, odeslání) na šířce 360 px a potom na šířce 1280 px, pak se rezervace na obou šířkách dokončí a ukáže se potvrzení. *(zdroj: N-1/AK2)* *(vrstva: E2E)*
-- **AK4:** Když majitelka na šířce 360 px a na šířce 1280 px použije lištu čekajících, detail rezervace, ruční zápis a kartu klienta, pak jsou všechny ovládací prvky dosažitelné a použitelné. *(zdroj: N-1/AK2)* *(vrstva: E2E)*
-- **AK5:** Když se spustí automatická kontrola axe-core (pravidla WCAG 2.0, 2.1 a 2.2, úroveň A a AA) na každé stránce klienta i správy, pak nenajde žádné porušení. *(zdroj: N-2, N-2/AK1)* *(vrstva: E2E)*
-- **AK6:** Když se stejná kontrola spustí na stránce klienta i správy ve stavu s chybovou hláškou (např. odeslání s prázdným jménem), pak také nenajde žádné porušení. *(zdroj: N-2/AK1)* *(vrstva: E2E)*
-- **AK7:** Když se z hodnot vzhledu spočítá kontrast, pak běžný text má proti svému pozadí aspoň 4,5 : 1, velký text a hranice polí aspoň 3 : 1 a barva fokusu aspoň 3 : 1 proti pozadí. *(zdroj: N-2/AK2)* *(vrstva: kód)*
-- **AK8:** Když klient použije jen klávesnici (Tab, Shift+Tab, Enter, mezerník, šipky), pak dokončí celou rezervaci a každý ovládací prvek má při fokusu viditelný obrys. *(zdroj: N-2/AK3)* *(vrstva: E2E)*
-- **AK9:** Když se změří základní písmo, pak je aspoň 18 px a stránka nepoužívá stahované písmo (jen písmo zařízení). *(zdroj: N-2/AK4)* *(vrstva: E2E, kód)*
-- **AK10:** Když se text na stránce zvětší na 200 %, pak se žádný text neztratí a nic se nepřekryje, na stránkách klienta i správy. *(zdroj: N-2/AK4)* *(vrstva: E2E, ruční)*
-- **AK11:** Když se projdou stavy rezervace, chybové hlášky a vybrané volby (místo, čas), pak se každý z nich pozná i bez barvy (vždy je i text nebo tvar, např. slovo „čeká na potvrzení“). *(zdroj: N-2/AK5)* *(vrstva: E2E, ruční)*
-- **AK12:** Když se projdou všechna pole formulářů klienta a správy, pak má každé pole viditelný popisek spojený s polem a chybové hlášky říkají česky, co opravit. *(zdroj: N-2)* *(vrstva: E2E)*
-- **AK13:** Když se spočítá kontrast nadpisu a podtitulu v pásu úvodní stránky (bílý text na tmavém ztmavení fotky) nad nejsvětlejším bodem fotky, pak je aspoň 4,5 : 1. *(zdroj: N-5/AK1)* *(vrstva: kód)*
-- **AK14:** Když se zkontrolují fotky na úvodní stránce, pak fotka pásu má prázdný `alt` (ozdoba) a fotka služby má neprázdný popis. *(zdroj: N-5/AK1)* *(vrstva: E2E)*
-- **AK15:** Když se na šířce 1280 px otevře úvodní stránka, pak je nahoře pás s fotkou, nadpisem a podtitulem, služba vlevo a formulář vpravo; na šířce 360 px jsou pod sebou; sekce „Proč si vybrat právě nás“ na stránce není. *(zdroj: N-5)* *(vrstva: E2E)*
-- **AK16:** Když se zaznamenají síťové požadavky při načtení úvodní stránky, pak se všechny fotky načtou z adresy aplikace, žádná z cizího serveru. *(zdroj: N-5/AK2)* *(vrstva: E2E)*
-- **AK17:** Když se zkontroluje dokument s rozhodnutími projektu (`decisions.md`), pak u každé fotky použité v aplikaci obsahuje zdroj a licenci. *(zdroj: N-5/AK2)* *(vrstva: ruční)*
+- **AK4:** Když majitelka na šířce 360 px a potom na šířce 1280 px potvrdí čekající rezervaci tlačítkem v liště čekajících, pak rezervace z lišty zmizí a v přehledu je potvrzená. *(zdroj: N-1/AK2)* *(vrstva: E2E)*
+- **AK5:** Když majitelka na šířce 360 px a potom na šířce 1280 px vyplní a uloží ruční zápis rezervace, pak se rezervace objeví v přehledu jako potvrzená. *(zdroj: N-1/AK2)* *(vrstva: E2E)*
+- **AK6:** Když majitelka na šířce 360 px a potom na šířce 1280 px upraví na kartě klienta jeho údaj (např. telefon) a uloží, pak karta ukazuje novou hodnotu. *(zdroj: N-1/AK2)* *(vrstva: E2E)*
+- **AK7:** Když se spustí automatická kontrola axe-core (pravidla WCAG 2.0, 2.1 a 2.2, úroveň A a AA) na každé stránce klienta i správy, pak nenajde žádné porušení. *(zdroj: N-2, N-2/AK1)* *(vrstva: E2E)*
+- **AK8:** Když se stejná kontrola spustí na stránce klienta i správy ve stavu s chybovou hláškou (např. odeslání s prázdným jménem), pak také nenajde žádné porušení. *(zdroj: N-2/AK1)* *(vrstva: E2E)*
+- **AK9:** Když se z hodnot vzhledu spočítá kontrast, pak běžný text má proti svému pozadí aspoň 4,5 : 1, velký text a hranice polí aspoň 3 : 1 a barva fokusu aspoň 3 : 1 proti pozadí. *(zdroj: N-2/AK2)* *(vrstva: kód)*
+- **AK10:** Když klient použije jen klávesnici (Tab, Shift+Tab, Enter, mezerník, šipky), pak dokončí celou rezervaci a každý ovládací prvek má při fokusu viditelný obrys. *(zdroj: N-2/AK3)* *(vrstva: E2E)*
+- **AK11:** Když se změří základní písmo, pak je aspoň 18 px a stránka nepoužívá stahované písmo (jen písmo zařízení). *(zdroj: N-2/AK4)* *(vrstva: E2E, kód)*
+- **AK12:** Když se text na stránce zvětší na 200 %, pak se žádný text neztratí a nic se nepřekryje, na stránkách klienta i správy. *(zdroj: N-2/AK4)* *(vrstva: E2E, ruční)*
+- **AK13:** Když se projdou stavy rezervace, chybové hlášky a vybrané volby (místo, čas), pak se každý z nich pozná i bez barvy (vždy je i text nebo tvar, např. slovo „čeká na potvrzení“). *(zdroj: N-2/AK5)* *(vrstva: E2E, ruční)*
+- **AK14:** Když se projdou všechna pole formulářů klienta a správy, pak má každé pole viditelný popisek spojený s polem a chybové hlášky říkají česky, co opravit. *(zdroj: N-2)* *(vrstva: E2E, ruční)*
+- **AK15:** Když se spočítá kontrast nadpisu a podtitulu v pásu úvodní stránky (bílý text na tmavém ztmavení fotky) nad nejsvětlejším bodem fotky, pak je aspoň 4,5 : 1. *(zdroj: N-5/AK1)* *(vrstva: kód)*
+- **AK16:** Když se zkontrolují fotky na úvodní stránce, pak fotka pásu má prázdný `alt` (ozdoba) a fotka služby má neprázdný popis. *(zdroj: N-5/AK1)* *(vrstva: E2E)*
+- **AK17:** Když se na šířce 1280 px otevře úvodní stránka, pak je nahoře pás s fotkou, nadpisem a podtitulem, služba vlevo a formulář vpravo; na šířce 360 px jsou pod sebou; sekce „Proč si vybrat právě nás“ na stránce není. *(zdroj: N-5)* *(vrstva: E2E)*
+- **AK18:** Když se zaznamenají síťové požadavky při načtení úvodní stránky, pak se všechny fotky načtou z adresy aplikace, žádná z cizího serveru. *(zdroj: N-5/AK2)* *(vrstva: E2E)*
+- **AK19:** Když se zkontroluje dokument s rozhodnutími projektu (`decisions.md`), pak u každé fotky použité v aplikaci obsahuje zdroj a licenci. *(zdroj: N-5/AK2)* *(vrstva: ruční)*
 
 ## Mimo rozsah
 

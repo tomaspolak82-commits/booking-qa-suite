@@ -19,7 +19,7 @@ US-02, US-05, US-09, US-12
 - **AK5:** Když se rezervace vytvoří v zimě (např. v únoru) na letní termín (např. 15. června v 10:00), pak se zobrazí v původně zvoleném pražském čase 10:00, ne posunutá o hodinu. *(zdroj: R-16/AK3)* *(vrstva: databáze, E2E)*
 - **AK6:** Když se rezervace vytvoří v létě (např. v září) na zimní termín (např. 15. prosince v 10:00), pak se zobrazí v původně zvoleném pražském čase 10:00, ne posunutá o hodinu. *(zdroj: R-16/AK3)* *(vrstva: databáze, E2E)*
 - **AK7:** Když přejde čas z letního na zimní nebo naopak a rezervace byla vytvořena před přechodem, pak je její uložený okamžik v UTC beze změny a její pražský čas po přechodu zůstává ten, který klient zvolil. *(zdroj: R-16)* *(vrstva: databáze, API)*
-- **AK8:** Když prohlížeč nebo server běží v jiném časovém pásmu (např. UTC nebo America/New_York), pak se čas rezervace na potvrzení, v přehledu majitelky a v auditním logu přesto zobrazí v pražském čase. *(zdroj: R-16)* *(vrstva: E2E)*
+- **AK8:** Když se aplikace spustí s časovým pásmem serveru jiným než Europe/Prague (proměnná prostředí `TZ=America/New_York`, samostatná instance serveru jen pro tento případ) a prohlížeč se otevře s jiným časovým pásmem (např. `timezoneId: 'America/New_York'` v nastavení kontextu prohlížeče), pak se čas rezervace na potvrzení, v přehledu majitelky a v auditním logu přesto zobrazí v pražském čase. *(zdroj: R-16)* *(vrstva: E2E, ruční)*
 
 ## Mimo rozsah
 

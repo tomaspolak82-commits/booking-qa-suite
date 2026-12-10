@@ -10,8 +10,8 @@ US-01, US-05, US-08
 
 ## Akceptační kritéria
 
-- **AK1:** Když se otevře stránka klienta (úvodní stránka, potvrzení po odeslání, chybová stránka „Stránka nenalezena“), pak je v patičce věta „Ukázkový projekt – rezervace nejsou skutečné.“. *(zdroj: R-19)* *(vrstva: E2E)*
-- **AK2:** Když se otevře přihlašovací stránka správy a kterákoli stránka správy po přihlášení, pak je v patičce věta „Ukázkový projekt – rezervace nejsou skutečné.“ právě jednou. *(zdroj: R-19)* *(vrstva: E2E)*
+- **AK1:** Když se otevře stránka klienta (úvodní stránka, potvrzení po odeslání, chybová stránka), pak je v patičce věta „Ukázkový projekt – rezervace nejsou skutečné.“ *(zdroj: R-19)* *(vrstva: E2E)*
+- **AK2:** Když se otevře přihlašovací stránka správy a kterákoli stránka správy po přihlášení, pak je v patičce věta „Ukázkový projekt – rezervace nejsou skutečné.“ *(zdroj: R-19)* *(vrstva: E2E)*
 - **AK3:** Když se otevře kterákoli stránka, pak má dokument jazyk `cs` a prohlížeč s anglickým nastavením jazyka (Accept-Language en-US) ukáže stejné české texty. *(zdroj: N-4)* *(vrstva: E2E)*
 - **AK4:** Když se projdou stránky klienta i správy, pak v nich není viditelný anglický text (nadpisy, popisky, tlačítka, hlášky). *(zdroj: N-4)* *(vrstva: E2E, ruční)*
 - **AK5:** Když se v repozitáři spustí skenování hesel a klíčů (gitleaks v pevně zvolené verzi) lokálně i v automatickém ověření při nahrání, pak nenajde žádné heslo, klíč ani token. *(zdroj: Z-4)* *(vrstva: kód)*

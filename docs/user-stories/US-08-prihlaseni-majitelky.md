@@ -4,15 +4,15 @@ Jako majitelka chci se přihlásit svým heslem a po práci se odhlásit, abych 
 
 ## Kontext
 
-Majitelka je jediný uživatel, který se přihlašuje; heslo jí nastaví správce příkazem na serveru, klienti účet nemají. Přihlašuje se na začátku práce se správou rezervací. Po přihlášení vidí správu, po odhlášení nebo po uplynutí doby přihlášení ji vidět nesmí.
+Majitelka je jediný uživatel, který se přihlašuje; heslo jí nastaví správce aplikace, klienti účet nemají. Přihlašuje se na začátku práce se správou rezervací. Po přihlášení vidí správu, po odhlášení nebo po uplynutí doby přihlášení ji vidět nesmí.
 
 ## Akceptační kritéria
 
 - **AK1:** Když majitelka zadá na přihlašovací stránce správné heslo, pak je přihlášená a vidí správu rezervací. *(zdroj: Z-1)*
-- **AK2:** Když majitelka zadá špatné heslo, pak se nepřihlásí, zůstane na přihlašovací stránce a uvidí hlášku „Nesprávné heslo.“. *(zdroj: Z-1/AK2)*
+- **AK2:** Když majitelka zadá špatné heslo, pak se nepřihlásí. *(zdroj: Z-1/AK2)*
 - **AK3:** Když od přihlášení uplyne méně než 12 hodin (např. 11 hodin 59 minut), pak je majitelka stále přihlášená, i když celou dobu pracovala. *(zdroj: Z-1/AK5)*
-- **AK4:** Když od přihlášení uplyne 12 hodin, pak přihlášení vyprší, i kdyby majitelka mezitím stále pracovala (doba se neprodlužuje), a další akce ve správě ji vyzve k novému přihlášení. *(zdroj: Z-1/AK5)*
-- **AK5:** Když se majitelka odhlásí, pak přihlášení přestane platit okamžitě: návrat na stránku správy ji pošle zpět na přihlášení a staré přihlášení nejde znovu použít. *(zdroj: Z-1/AK5)*
+- **AK4:** Když od přihlášení uplyne 12 hodin, pak přihlášení vyprší, i kdyby majitelka mezitím stále pracovala (doba se neprodlužuje). *(zdroj: Z-1/AK5)*
+- **AK5:** Když se majitelka odhlásí, pak přihlášení přestane platit okamžitě. *(zdroj: Z-1/AK5)*
 - **AK6:** Když správce změní majitelce heslo, pak přestanou platit všechna její dosavadní přihlášení (např. i ve druhém prohlížeči) a musí se přihlásit novým heslem. *(zdroj: Z-1/AK6)*
 
 ## Mimo rozsah

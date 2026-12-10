@@ -19,20 +19,27 @@ US-18, US-05, US-10, US-14, US-15
 - **AK7:** Když při změně služby, rozvrhu, pravidel nebo kontaktu selže zápis auditního záznamu (simulovaná chyba), pak se změna neuloží a hodnota v databázi zůstane původní. *(zdroj: L-1/AK4)* *(vrstva: databáze, kód)*
 - **AK8:** Když klient vytvoří rezervaci „U klienta“, pak auditní záznam o vytvoření obsahuje i místo. *(zdroj: L-1/AK5)* *(vrstva: databáze)*
 - **AK9:** Když majitelka změní limit rezervací na telefon z 2 na 3, pak vznikne záznam o změně pravidel jen s hodnotou limitu před a po. *(zdroj: L-1/AK5)* *(vrstva: databáze)*
-- **AK10:** Když se provedou všechny akce s rezervacemi (vytvoření, potvrzení, úprava jména, telefonu, adresy a poznámky, zrušení, smazání), pak žádný auditní záznam `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
-- **AK11:** Když majitelka změní jméno, telefon, adresu nebo poznámku v rezervaci, pak se do auditu zapíše jen informace, že se pole změnilo, bez hodnot před a po. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
-- **AK12:** Když se pod účtem aplikace pokusí o `UPDATE` nebo `DELETE` záznam auditního logu, pak databáze operaci odmítne chybou a záznam zůstane. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
-- **AK13:** Když se spustí migrace nad databází, která obsahuje starý auditní záznam rezervace se jménem klienta, pak po migraci záznam jméno ani jiný osobní údaj neobsahuje. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
-- **AK14:** Když server zapíše chybu, do jejíž zprávy je nastražené jméno, telefon, heslo, token a adresa databáze, pak výstup technického logu obsahuje jen povolená pole (kód události, operaci, náhodné ID) a žádná z nastražených hodnot v něm není. *(zdroj: L-2/AK1, L-2)* *(vrstva: kód)*
-- **AK15:** Když operace skončí neočekávanou chybou serveru, pak v technickém logu vznikne záznam (kód události, operace, náhodné ID) a klient v odpovědi nedostane text chyby ani technické údaje. *(zdroj: L-2)* *(vrstva: API, kód)*
+- **AK10:** Když se provedou akce s rezervací (vytvoření, potvrzení, úprava jména, telefonu, adresy a poznámky, zrušení a smazání), pak žádný auditní záznam `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK11:** Když majitelka zapíše rezervaci ručně, pak auditní záznam o ní neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK12:** Když majitelka přiřadí rezervaci ke klientovi (i při potvrzení, i změnou klienta v detailu), pak žádný auditní záznam `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK13:** Když majitelka hromadně zruší rezervace několika dnů, pak žádný z vytvořených auditních záznamů `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK14:** Když majitelka hromadně smaže zrušené rezervace, pak žádný z vytvořených auditních záznamů `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK15:** Když majitelka změní jméno, telefon, adresu nebo poznámku v rezervaci, pak se do auditu zapíše jen informace, že se pole změnilo, bez hodnot před a po. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK16:** Když se pod účtem aplikace pokusí o `UPDATE` nebo `DELETE` záznam auditního logu, pak databáze operaci odmítne chybou a záznam zůstane. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK17:** Když se spustí migrace nad databází, která obsahuje starý auditní záznam rezervace se jménem klienta, pak po migraci záznam jméno ani jiný osobní údaj neobsahuje. *(zdroj: M-11/AK2)* *(vrstva: databáze)*
+- **AK18:** Když se v katalogu databáze zkontrolují indexy tabulky auditního logu, pak existuje index podle data záznamu. *(zdroj: L-3/AK1)* *(vrstva: databáze)*
+- **AK19:** Když se v katalogu databáze zkontrolují indexy tabulky auditního logu, pak existuje index podle typu záznamu. *(zdroj: L-3/AK1)* *(vrstva: databáze)*
+- **AK20:** Když auditní log obsahuje 200 záznamů a načte se první stránka výpisu, pak dotaz do databáze vrátí nejvýš 51 řádků (50 zobrazených a jeden navíc, který jen zjistí, že existuje další stránka). *(zdroj: L-3/AK1)* *(vrstva: databáze, kód)*
+- **AK21:** Když server zapíše chybu, do jejíž zprávy je nastražené jméno, telefon, heslo, token a adresa databáze, pak výstup technického logu obsahuje jen povolená pole (kód události, operaci, náhodné ID) a žádná z nastražených hodnot v něm není. *(zdroj: L-2/AK1, L-2)* *(vrstva: kód)*
+- **AK22:** Když operace skončí neočekávanou chybou serveru, pak v technickém logu vznikne záznam jen s povolenými poli (kód události, operace, náhodné ID). *(zdroj: L-2)* *(vrstva: API, kód)*
 
 ## Mimo rozsah
 
 - Čitelný český výpis auditu, stránkování, filtry a rozbor „před → po“ pro majitelku: US-18.
 - Smazání rezervace a zápis `booking.deleted`, text „smazaná rezervace“ ve výpisu: US-10 a US-18.
 - Audit klientů a poznámek bez osobních údajů a textu poznámek (M-6/AK5): US-17.
-- Index tabulky auditu v databázi (L-3/AK1) a uložení technického logu u hostingu: US-18 a provoz.
+- Viditelná hranice 50 a 51 záznamů na stránce výpisu (L-3/AK1): US-18. Uložení technického logu u hostingu: provoz, mimo sadu testů.
 
 ## Otázky pro zadavatele
 
-- **Q1:** Technický log kromě povolených polí uvedených ve specifikaci (kód události, operace, náhodné ID) vypisuje i `level` a `dbCode` (pětimístný kód chyby databáze, např. 23505), viz `app_src/src/shared/log.ts:14-28`. Specifikace L-2/AK1 tato dvě pole nezmiňuje. Návrh: doplnit do specifikace jako povolená pole (neobsahují osobní údaje) a test AK14 nechat akceptovat přesně pole `level`, `event`, `operation`, `dbCode` a `id`.
+Žádné.
