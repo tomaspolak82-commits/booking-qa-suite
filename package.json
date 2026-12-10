@@ -7,6 +7,7 @@
     "check:inventory": "node scripts/check-stories.mjs --inventory-only",
     "check:stories": "node scripts/check-stories.mjs",
     "approve": "node scripts/approve.mjs",
+    "db:install": "node scripts/setup/pg-install.mjs",
     "db:setup": "node scripts/db-setup.mjs",
     "test": "node scripts/run-tests.mjs",
     "mutate": "node scripts/mutate.mjs",
