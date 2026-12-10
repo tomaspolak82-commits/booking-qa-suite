@@ -3,7 +3,8 @@
 // Usage:
 //   node scripts/check-stories.mjs                 inventory + all story files
 //   node scripts/check-stories.mjs --inventory-only
-//   options: --spec <path> (default app_src/docs/spec.md), --dir <path> (default docs/user-stories)
+//   options: --spec <path> (default app_src/docs/spec.md), --dir <path> (default docs/user-stories),
+//            --group <A|B|C> (story files of one inventory group only; never use it for the final check)
 //
 // Prints one line per problem and exits with 1 when anything is missing or wrong.
 // Formats are described in docs/user-stories/README.md.
@@ -19,6 +20,7 @@ const option = (name, fallback) => {
 const specPath = option('--spec', 'app_src/docs/spec.md');
 const dir = option('--dir', 'docs/user-stories');
 const inventoryOnly = args.includes('--inventory-only');
+const onlyGroup = option('--group', null); // check story files of one inventory group only
 
 const problems = [];
 const fail = (message) => problems.push(message);
@@ -62,14 +64,15 @@ if (!assignmentRows) fail('inventory: missing section "## Přiřazení"');
 if (!itemRows || !assignmentRows) finish();
 
 const items = new Map(); // id -> { kind, type, title }
-for (const [id, type, title] of itemRows) {
+for (const [id, type, title, group] of itemRows) {
   if (!ITEM_ID.test(id ?? '')) { fail(`inventory: item "${id}" does not match US-nn or TK-nn`); continue; }
   if (items.has(id)) fail(`inventory: item ${id} is listed twice`);
   const kind = id.slice(0, 2);
   if (!ITEM_TYPES[kind].includes(type)) fail(`inventory: item ${id} has type "${type}", expected ${ITEM_TYPES[kind].join(' or ')}`);
   if (!title) fail(`inventory: item ${id} has no title`);
-  items.set(id, { kind, type, title });
+  items.set(id, { kind, type, title, group });
 }
+if (onlyGroup && ![...items.values()].some((item) => item.group === onlyGroup)) fail(`--group ${onlyGroup}: no item in this group`);
 
 const assignedTo = new Map(); // spec id -> item id or MIMO
 const idsByItem = new Map([...items.keys()].map((id) => [id, new Set()]));
@@ -127,6 +130,7 @@ function sectionBody(lines, heading) {
 let acceptanceCriteria = 0;
 let questions = 0;
 for (const [itemId, item] of items) {
+  if (onlyGroup && item.group !== onlyGroup) continue;
   const name = filesByItem.get(itemId);
   if (!name) { fail(`${itemId}: missing file ${dir}/${itemId}-<name>.md`); continue; }
   const lines = readFileSync(join(dir, name), 'utf8').split(/\r?\n/);
