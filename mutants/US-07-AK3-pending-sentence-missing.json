@@ -8,6 +8,6 @@
   "replace": "font-semibold\">{t.cancelContact}</p>",
   "expectFail": {
     "file": "us-07/confirmation.spec.ts",
-    "line": 45
+    "line": 46
   }
 }

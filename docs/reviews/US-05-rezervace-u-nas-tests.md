@@ -1,0 +1,22 @@
+# Review testů: US-05 rezervace U nás (jádro)
+
+Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-10 nad testy z commitu a4c02bf. Nálezy 1 a 2 ověřila hlavní relace v kódu (migrace 0010, soubory mutantů).
+
+Opravy nálezů 1, 2, 3, 5 a 10 udělal `test-builder`. Hlavní relace je zkontrolovala čtením rozdílu v testech a v souborech mutantů: každý nový mutant nechává databázi platnou a `expectFail` míří na ověření AK. Reviewer opravenou podobu znovu nekontroloval. Tři běhy a 14 mutantů na opravené podobě ověřil `npm run check:done`.
+
+Otisk vstupů: f693aa58904fd8ad6a770dc43dd4b37fd86ceb92d68de4c6b72d40e3b4b82f82
+
+## Nálezy a jak se s nimi naložilo
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | Mutanti AK5 (`phone-not-normalized`, `phone-spaces-kept`) shazují test na nadpisu potvrzení, ne na ověření telefonu: databázová kontrola `bookings_phone_format` neupravený telefon odmítne. `expectFail` u `phone-spaces-kept` byl po verdiktu „killed elsewhere“ přepsán na pomocný řádek. | střední | opraveno: nový mutant mění jen telefon ve shrnutí potvrzení, databáze zůstává platná |
+| 2 | Mutant pro AK2 „neuloží“ je stejná změna jako mutant AK11 a padá na nadpisu (kontrola `bookings_address_by_location`); ověření, že adresa v uloženém řádku není, nikdy nespadlo. | střední | opraveno: mutant ukládá adresu do poznámky |
+| 3 | TC-05-01 až 06 mají podle test casu jedinečný telefon, testy používají pevný `777 123 456` (limit 2 rezervace na telefon). | střední | opraveno: generátor jedinečného telefonu; TC-05-07 až 09 drží telefon předepsaný test casem |
+| 4 | TC-05-03/04: chybějící pole adresy v požadavku vede k pádu testu, ne k `BLOKOVÁNO`. | nízká | vědomě neřešeno: falešnou zelenou to nezpůsobí, pád se při triáži pozná podle řádku |
+| 5 | TC-05-06: kontaktní odkaz se hledá jen podle role, `href` se neověřuje (odkaz by mohl vést na jiné číslo). | nízká | opraveno: lokátor svázaný s textem o zrušení, ověření `href` |
+| 6 | TC-05-02: chybějící pole adresy se ověřuje podle přesného popisku. | nízká | vědomě neřešeno: odpovídá test casu; přehodnotit ve fázi 5 |
+| 7 | AK11 „prázdná adresa“: žádný test nepošle u „U nás“ prázdné pole `address`. | nízká | mezera v test casu, doplnit ve fázi 5 |
+| 8 | Úklid maže jen `bookings`, v `audit_log` a `booking_submissions` záznamy zůstávají. | nízká | vědomě neřešeno pro tuto dávku; řešit před testy auditního logu (US-18) |
+| 9 | Volný den se odvozuje z výchozího rozvrhu, ne z databáze. | nízká | vědomě neřešeno: změna rozvrhu vede k viditelnému pádu, ne k falešné zelené |
+| 10 | AK15 nemá vlastního mutanta. | nízká | opraveno: mutant měnící hlášku o přijetí |

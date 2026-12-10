@@ -4,6 +4,7 @@ import { SHORT_ADDRESS, TEST_SERVICE, VALID_ADDRESS } from '../../data/booking-d
 import { BookingPage } from '../../pages/booking-page';
 import { expect, test } from '../../support/fixtures';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 
 // TC-05-01
@@ -17,6 +18,7 @@ test(
     // Arrange: own service, own client, first open day from the day after tomorrow
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');
+    const phone = uniquePhone();
     testBookings.track(clientName);
     const day = firstOpenDayFromDayAfterTomorrow();
 
@@ -26,7 +28,7 @@ test(
     await booking.chooseOffer('U nás', service.name, day.iso);
     await expect(booking.confirmation).toBeHidden();
     const time = await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '777 123 456');
+    await booking.fillClient(clientName, phone);
     await booking.submit();
 
     // Assert: the confirmation, then exactly one pending booking at the studio without address and note
@@ -78,6 +80,7 @@ test(
   async ({ page, testServices, testBookings }) => {
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');
+    const phone = uniquePhone();
     testBookings.track(clientName);
     const day = firstOpenDayFromDayAfterTomorrow();
 
@@ -86,7 +89,7 @@ test(
     await booking.chooseOffer('U nás', service.name, day.iso);
     await booking.addHiddenAddress(VALID_ADDRESS);
     await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '777 123 456');
+    await booking.fillClient(clientName, phone);
     const sent = await booking.submit();
 
     // Proof the address really travelled: the submitted request contains the field and its value.
@@ -109,6 +112,7 @@ test(
   async ({ page, testServices, testBookings }) => {
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');
+    const phone = uniquePhone();
     testBookings.track(clientName);
     const day = firstOpenDayFromDayAfterTomorrow();
 
@@ -117,13 +121,13 @@ test(
     await booking.chooseOffer('U nás', service.name, day.iso);
     await booking.addHiddenAddress(SHORT_ADDRESS);
     await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '777 123 456');
+    await booking.fillClient(clientName, phone);
     const sent = await booking.submit();
 
     expect(sent.fieldValue('address')).toBe(SHORT_ADDRESS);
     await expect(booking.confirmationHeading).toBeVisible();
     const stored = await testBookings.findByCustomerName(clientName);
     expect(stored).toHaveLength(1);
-    expect(stored[0]).toMatchObject({ status: 'pending', customerAddress: null });
+    expect(stored[0]).toMatchObject({ status: 'pending', customerAddress: null, note: null });
   },
 );

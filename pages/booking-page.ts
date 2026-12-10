@@ -120,8 +120,11 @@ export class BookingPage {
     return this.confirmation.locator(`dt:text-is("${term}") + dd`);
   }
 
-  // The phone link for cancelling or changing the term.
+  // The phone link in the sentence about cancelling or changing the term: the link of the paragraph with that text.
   get cancelContactLink(): Locator {
-    return this.confirmation.getByRole('link');
+    return this.confirmation
+      .getByRole('paragraph')
+      .filter({ hasText: 'Zrušení nebo změna termínu na telefonu' })
+      .getByRole('link');
   }
 }

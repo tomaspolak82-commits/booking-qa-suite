@@ -8,6 +8,6 @@
   "replace": "status: \"confirmed\", source: \"web\"",
   "expectFail": {
     "file": "us-05/booking-at-studio.spec.ts",
-    "line": 36
+    "line": 38
   }
 }

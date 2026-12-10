@@ -5,13 +5,13 @@ import {
   CLIENT_PHONE_SHOWN,
   CLIENT_PHONE_WITH_PREFIX,
   CLIENT_PHONE_WITH_PREFIX_AND_SPACES,
-  MIGRATION_CONTACT_PHONE,
   OWNER_CONTACT_PHONE,
   TEST_SERVICE,
 } from '../../data/booking-data';
 import { BookingPage } from '../../pages/booking-page';
 import { czechDatePattern, firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
 import { expect, test } from '../../support/fixtures';
+import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 
 // TC-05-05
@@ -24,6 +24,7 @@ test(
     // Arrange
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');
+    const phone = uniquePhone();
     testBookings.track(clientName);
     const day = firstOpenDayFromDayAfterTomorrow();
 
@@ -32,7 +33,7 @@ test(
     await booking.open();
     await booking.chooseOffer('U nás', service.name, day.iso);
     const time = await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '777 123 456');
+    await booking.fillClient(clientName, phone);
     await booking.submit();
 
     // Assert: summary pairs, the sentence, and the same day and time in the database
@@ -41,7 +42,7 @@ test(
     await expect(booking.confirmationValue('Termín')).toContainText(czechDatePattern(day));
     await expect(booking.confirmationValue('Termín')).toContainText(time);
     await expect(booking.confirmationValue('Jméno')).toHaveText(clientName);
-    await expect(booking.confirmationValue('Telefon')).toHaveText('777 123 456');
+    await expect(booking.confirmationValue('Telefon')).toHaveText(phone);
     await expect(booking.pendingSentence).toBeVisible();
 
     const stored = await testBookings.findByCustomerName(clientName);
@@ -59,6 +60,7 @@ test(
     // Arrange: the owner's phone is a value of our own (the fixture puts the original back afterwards)
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');
+    const phone = uniquePhone();
     testBookings.track(clientName);
     const day = firstOpenDayFromDayAfterTomorrow();
     await testContact.set(OWNER_CONTACT_PHONE);
@@ -68,14 +70,13 @@ test(
     await booking.open();
     await booking.chooseOffer('U nás', service.name, day.iso);
     await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '777 123 456');
+    await booking.fillClient(clientName, phone);
     await booking.submit();
 
-    // Assert: the link shows the stored value, not the default from the migration
+    // Assert: the link in the sentence about cancelling shows the owner's phone and dials it
     await expect(booking.confirmationHeading).toBeVisible();
-    expect(await testContact.current()).toBe(OWNER_CONTACT_PHONE);
     await expect(booking.cancelContactLink).toHaveText(OWNER_CONTACT_PHONE);
-    await expect(booking.cancelContactLink).not.toHaveText(MIGRATION_CONTACT_PHONE);
+    await expect(booking.cancelContactLink).toHaveAttribute('href', `tel:${OWNER_CONTACT_PHONE.replaceAll(' ', '')}`);
   },
 );
 
@@ -110,10 +111,10 @@ for (const { testCase, typed, title } of phoneSpellings) {
 
       // Assert: the confirmation and the database show the stored form
       await expect(booking.confirmationHeading).toBeVisible();
-      await expect(booking.confirmationValue('Telefon')).toHaveText('777 123 456');
+      await expect(booking.confirmationValue('Telefon')).toHaveText(CLIENT_PHONE_SHOWN);
       const stored = await testBookings.findByCustomerName(clientName);
       expect(stored).toHaveLength(1);
-      expect(stored[0].customerPhone).toBe('777 123 456');
+      expect(stored[0].customerPhone).toBe(CLIENT_PHONE_SHOWN);
     },
   );
 }

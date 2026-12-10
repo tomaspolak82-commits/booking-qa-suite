@@ -8,6 +8,6 @@
   "replace": "false && (",
   "expectFail": {
     "file": "us-05/booking-at-studio.spec.ts",
-    "line": 68
+    "line": 70
   }
 }

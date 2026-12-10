@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK2-address-stored-in-note-valid",
+  "ak": "US-05/AK2",
+  "tag": "@US-05/AK2",
+  "description": "An address sent at the studio is saved in the note, where the database allows it (F-4/AK1).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "note: note ? note : null } as Omit",
+  "replace": "note: note ? note : typeof address === \"string\" && address ? address : null } as Omit",
+  "expectFail": {
+    "file": "us-05/booking-at-studio.spec.ts",
+    "line": 102
+  }
+}

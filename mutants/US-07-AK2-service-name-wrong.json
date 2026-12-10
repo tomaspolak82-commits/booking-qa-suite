@@ -8,6 +8,6 @@
   "replace": "<dd>{summary.name}</dd>",
   "expectFail": {
     "file": "us-07/confirmation.spec.ts",
-    "line": 40
+    "line": 41
   }
 }

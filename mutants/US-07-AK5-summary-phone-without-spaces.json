@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK5-summary-phone-without-spaces",
+  "ak": "US-07/AK5",
+  "tag": "@US-07/AK5",
+  "description": "The confirmation shows the saved phone without spaces; the database stays valid (F-6/AK2).",
+  "file": "src/app/actions.ts",
+  "find": "name: customerName, phone: customerPhone } }",
+  "replace": "name: customerName, phone: customerPhone.replaceAll(\" \", \"\") } }",
+  "expectFail": {
+    "file": "us-07/confirmation.spec.ts",
+    "line": 114
+  }
+}

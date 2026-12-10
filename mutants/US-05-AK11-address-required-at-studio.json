@@ -8,6 +8,6 @@
   "replace": "if (rest.location === \"client_home\" || rest.location === \"studio\") {",
   "expectFail": {
     "file": "us-05/booking-at-studio.spec.ts",
-    "line": 33
+    "line": 35
   }
 }
