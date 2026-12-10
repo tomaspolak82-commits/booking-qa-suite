@@ -53,7 +53,7 @@ booking-qa-suite/
 ├─ docs/
 │  ├─ plan.md             tento plán
 │  ├─ strategy.md         testovací strategie: rozsah, rizika, vrstvy, lokátory
-│  ├─ user-stories.md     user stories z pohledu uživatele, AK s odkazem na spec
+│  ├─ user-stories/       jedna story na soubor (klient, majitelka) + technická kritéria, AK s odkazem na spec
 │  ├─ test-cases/         test casy po user stories (US-01.md …)
 │  ├─ approvals.json      otisky schválených story a test casů (zapisuje jen Tomášův příkaz)
 │  ├─ coverage.md         pokrytí AK testy (generuje skript)
@@ -112,6 +112,11 @@ Každý hook se ověří pěti kroky: vyvolat porušení, zkontrolovat blok a d�
 
 Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí v terminálu (`npm run approve -- <soubor>`); příkaz zapíše otisk souboru do `docs/approvals.json`. Skripty hotovo pracují jen se schválenou verzí: když agent schválený soubor změní, otisk nesedí a další krok vyžaduje nové schválení.
 
+0. **Tvorba user stories (celá aplikace, dělají agenti).** Cíl: úplná sada user stories, která pokrývá všechny základní činnosti klienta i majitelky, s technickými kritérii zvlášť. Tomáš story nepíše; dostane hotovou sadu ke schválení a jen otázky, které umí rozhodnout jen zadavatel (rozpor kódu a specifikace, chybějící pravidlo). Postup:
+   1. *Soupis činností.* Subagent přiřadí každý identifikátor specifikace (195 položek: klient F, správa M, pravidla R, nefunkční N, bezpečnost Z, logy L) právě jedné činnosti uživatele nebo do technických kritérií, nebo ho označí „mimo rozsah testů“ s důvodem. Skript ověří, že žádný identifikátor nechybí a žádný není přiřazený dvakrát.
+   2. *Psaní story.* Až tři subagenti souběžně, rozdělení podle skupin činností. Každý píše z pohledu uživatele (Jako … chci … abych …, kontext, AK ve tvaru „Když … pak …“, mimo rozsah, zdroj = identifikátory specifikace). Technická kritéria (bezpečnost, ochrana dat, odolnost, logy) jdou do samostatných položek navázaných na story, s navrženou vrstvou ověření. Každý čte i svou část kódu aplikace a chování, které ve specifikaci není, zapíše jako otázku, ne jako AK.
+   3. *Kontrola.* Skript ověří pokrytí identifikátorů a povinná pole. Pak nezávislý kontrolor s čistým kontextem (silnější model) hledá: AK, které nejde ověřit, domyšlená pravidla bez opory, rozpory se specifikací, chybějící negativní a hraniční případy, technické detaily v uživatelském textu. Předem se do kopie specifikace nastraží jedno vymyšlené pravidlo, které kontrola musí najít jako nepokryté.
+   4. *Schválení.* Tomáš dostane krátký souhrn (seznam story, počty, otázky k rozhodnutí) a sadu schválí.
 1. **User story → test casy.** Analyst zreviduje story a vrátí otázky (Tomáš odpovídá jako zadavatel; bez odpovědí se nepokračuje), navrhne test casy s vazbou na AK včetně hranic a negativních případů. Každý test case má vrstvu (E2E, kontrola přes API nebo databázi, ruční kontrola) a požadovaný důkaz; např. „server neuloží adresu u místa U nás“ nedokáže kontrola skrytého pole, jen kontrola uložených dat. Tomáš test casy schválí. Skript hotovo: každé AK má test case, žádný test case neodkazuje na neexistující AK, každý má předpoklady, kroky, očekávaný výsledek, vrstvu a důkaz; story i test casy jsou schválené.
 2. **Test casy → automatizované testy.** Builder napíše testy a page objecty pro test casy s automatizovanou vrstvou. Reviewer s čistým kontextem hledá AK, které test neověřuje. Skript hotovo: každý automatizovaný test case má test, tři běhy po sobě projdou (nebo test padá na potvrzené známé chybě, bod 3), žádné pevné čekání, lokátory jen v `pages/`, každý test má ověření, záznam běhu sedí na aktuální stav. Nakonec se každý nový test vidí spadnout na mutantovi v `app_src/` na očekávaném ověřovacím řádku.
 3. **Chyby.** Při padajícím testu triage (aplikace / test / prostředí) s důkazem; kategorii potvrdí Tomáš. Chyba aplikace = report s odkazem na AK a důkaz, test se nemění a zůstane označený jako známá chyba s číslem reportu. Dávka jde uzavřít i s evidovanou chybou aplikace: verdikt testu („aplikace nesplňuje AK“) je oddělený od převzetí práce na testu.
@@ -122,17 +127,17 @@ Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí
 
 | Fáze | Výsledek | Hotovo, když |
 |---|---|---|
-| 0 Ověření prostředí | `app_src/` naklonované, skript přípravy databáze, spouštěcí skript se záznamem běhu, jeden smoke test; od začátku vypnutá paměť a `protect-secrets` | špatný název databáze skript odmítne před prvním zápisem; smoke test projde 3× za sebou na stejných datech, spadne na ručním mutantovi a po vrácení zase projde |
-| 1 Strategie a pravidla | `CLAUDE.md`, `docs/strategy.md`, US-01 (klient) a US-02 (majitelka), příkaz `approve` | Tomáš schválí strategii a obě story |
-| 2 Skilly | `locator-rules`, `playwright-test-writer` | zadání bez zmínky o skillu skill spustí a výstup dodrží pravidla |
-| 3 Postupy na US-01 (nácvik) | postupy 1 a 2, subagenti analyst, builder, reviewer, skripty hotovo | test casy US-01 schválené, testy zelené 3× nebo padají na evidované chybě, každý viděn spadnout na očekávaném řádku |
-| 4 Hooky | ochrany z oddílu 5 a postup 3 s hookem Stop; uzavření US-01 zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků; pokus skončit rozpracovanou triage bez skillu hook zastaví |
-| 5 Rozšíření | US-02 a další story podle rizika, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
+| 0 User stories | `app_src/` naklonované, vypnutá paměť, postup 0, sada v `docs/user-stories/`, příkaz `approve` | skript: každý identifikátor specifikace přiřazený; nastražené pravidlo nalezeno; Tomáš sadu schválí. Dokud není schválená, dál se nejde (Tomáš 2026-12-10) |
+| 1 Prostředí | skript přípravy databáze, spouštěcí skript se záznamem běhu, jeden smoke test, `protect-secrets` | špatný název databáze skript odmítne před prvním zápisem; smoke test projde 3× za sebou na stejných datech, spadne na ručním mutantovi a po vrácení zase projde |
+| 2 Strategie a pravidla, skilly | `CLAUDE.md`, `docs/strategy.md`, `locator-rules`, `playwright-test-writer` | Tomáš schválí strategii; zadání bez zmínky o skillu skill spustí a výstup dodrží pravidla |
+| 3 Postupy na první story (nácvik) | postupy 1 a 2, subagenti analyst, builder, reviewer, skripty hotovo | test casy schválené, testy zelené 3× nebo padají na evidované chybě, každý viděn spadnout na očekávaném řádku |
+| 4 Hooky | ochrany z oddílu 5 a postup 3 s hookem Stop; uzavření první story zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků; pokus skončit rozpracovanou triage bez skillu hook zastaví |
+| 5 Rozšíření | další story podle rizika, jedna dávka po druhé, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
 | 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
 | 7 Záměrné chyby | 3–5 mutantů na user story, `docs/mutations.md` se skóre | každý přeživší mutant má rozhodnutí: doplnit test, zpřísnit ověření, nebo neviditelný pro uživatele |
 | 8 Odevzdání | soukromé repo na GitHubu, lektor přidaný | push a založení jen na Tomášův pokyn |
 
-Téma první dávky (Tomáš 2026-12-10): rezervace termínu klientem (výběr místa, dne a volného času, formulář, potvrzení; spec F-2 až F-6). Ve fázi 1 vzniknou story z obou stran: US-01 klient si termín zarezervuje, US-02 majitelka novou rezervaci uvidí a vyřídí. Obě mají i technická kritéria ze specifikace (např. dvojí odeslání, ověření na serveru, limit rezervací, ochrana údajů). Automatizuje se postupně: nácvik ve fázi 3 jen na jádru US-01 (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení, F-6/AK1–2; uložení doloží pohled majitelky nebo kontrola dat), zbytek US-01 a US-02 ve fázi 5. Odložená AK se v pokrytí vedou jako odložená. Přesný rozsah schvaluje Tomáš ve fázi 1.
+User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0). Automatizuje se pak po jedné story. První automatizovaná story (Tomáš 2026-12-10) je rezervace termínu klientem; nácvik ve fázi 3 jen na jejím jádru (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení; uložení doloží pohled majitelky nebo kontrola dat), zbytek ve fázi 5. Neautomatizovaná AK se v pokrytí vedou jako odložená.
 
 ## 8. Mimo rozsah této verze
 
@@ -147,6 +152,7 @@ Téma první dávky (Tomáš 2026-12-10): rezervace termínu klientem (výběr m
 | Chování vyčtené z kódu se dostane do testu jako očekávané | test potvrdí, co aplikace dělá, ne co dělat má | nález z kódu jde nejdřív jako návrh kritéria k Tomášovi; reviewer kontroluje, že každé očekávání má oporu v story nebo spec |
 | Aplikace už má vlastních 45 E2E testů a matici požadavků | nová sada by jen zdvojila práci | přínos se měří: mutanti ve fázi 7 se pustí i proti původním testům a výsledek se porovná |
 | Málo `data-testid` v aplikaci (21 výskytů ve 13 souborech) | lokátory podle role a popisku, ne podle test-id | strategie to přizná a zdůvodní; chybějící test-id jako nález |
-| Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 0 jako první; při výpadku BLOKOVÁNO |
+| Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |
+| User stories od agentů domyslí pravidla nebo něco vynechají | chybný základ pro všechny testy | skript na pokrytí identifikátorů specifikace, nezávislý kontrolor, nastražené pravidlo, Tomášovo schválení |
 | Výkon PC | build + testy zatíží počítač | jeden náročný běh najednou, nejvýš 3 souběžní subagenti |
 | Zadání závěrečného úkolu kurzu není známé | plán může minout hodnocení | fáze sledují pořadí a domácí úkoly kurzu; po upřesnění zadání plán upravit |
