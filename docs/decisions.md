@@ -56,7 +56,8 @@
 - **Spouštění:** jediná cesta je `npm test [-- --tag @US-01]` (`scripts/run-tests.mjs`). Pokaždé nový build aplikace (trvá asi 9 s, starý nebo podstrčený `.next` se tak nikdy netestuje), Playwright s pevným nastavením (1 worker, `retries: 0`, `forbidOnly`), záznam běhu v `reports/runs/<id>/record.json` s otiskem vstupů a seznamem očekávaných, provedených a přeskočených testů. Přímé `npx playwright test` konfigurace odmítne.
 - **Brána a schvalování:** `npm run gate` (Tomáš) má čtyři části z plánu. Manifest soudců (`docs/judges-manifest.json`) zapisuje jen `npm run approve -- --judges` v interaktivním terminálu s opsaným slovem „schvaluji“; bez terminálu příkaz odmítne. Při schválení souborů `approve` sám aktualizuje otisk `docs/approvals.json` v manifestu (je to jeho jediný řádný zapisovatel).
 - **Mutanti:** definice v `mutants/<id>.json` (soubor, text k nahrazení, který test a řádek má spadnout). `npm run mutate -- mutants/<id>.json` aplikuje změnu, pustí testy kritéria, soubor vrátí i při chybě nebo Ctrl+C a znovu pustí čistou aplikaci. Výsledek v `reports/mutations/`.
-- **PostgreSQL chybí:** 2026-12-10 na počítači není nainstalovaný (žádná služba ani program). Vše, co potřebuje databázi (příprava, smoke test, mutant, část 4 brány), je `BLOKOVÁNO`, dokud ho Tomáš nenainstaluje.
+- **PostgreSQL:** 2026-12-10 večer nainstaloval Tomáš přes `npm run db:install`; ověřeno, že `npm run db:setup` projde a role `postgres`, `massage_app`, `massage_runtime` nemají heslo.
+- **Smoke test bez test casů:** `tests/smoke/` je součást prostředí fáze 1 (plán, oddíl 7), ne test story; test casy a schválení podle postupu 1 platí od fáze 3.
 
 ## 2026-12-10: Databáze bez uložených hesel (Tomáš)
 
