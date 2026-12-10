@@ -16,14 +16,16 @@ Podle čeho se pozná, že systém funguje:
 
 ## 2. Zásady
 
-- **Orákulum je specifikace.** Očekávané výsledky se berou z akceptačních kritérií (`app_src/docs/spec.md`, identifikátory typu `F-3/AK1`) a z user stories, nikdy z chování běžící aplikace ani z jejího kódu. Kód aplikace agenti čtou kvůli lokátorům, cestám, přípravě dat a hledání rizik.
+- **Přesné user stories jsou základ.** Všechno ostatní (test casy, testy, pokrytí) z nich vychází. Story se píšou z pohledu klienta i majitelky a mají i technická kritéria (bezpečnost, ochrana dat, odolnost), ne jen to, co je vidět na obrazovce.
+- **Zdrojů je víc, orákulum jedno.** Nápady na testy a rizika se berou ze specifikace (`app_src/docs/spec.md`, identifikátory typu `F-3/AK1`), z kódu aplikace (validace, hraniční podmínky, chybové stavy, které v dokumentaci nejsou) a z dokumentace použitých knihoven přes Context7 (např. jak se chová validace nebo práce s časem). Očekávaný výsledek v testu ale musí mít oporu v user story nebo ve specifikaci. Když kód ukáže chování, které v nich chybí, analyst ho navrhne jako nové kritérium nebo otázku a Tomáš rozhodne, jestli je to záměr, nebo chyba. Bez toho se do testu nepřebírá, jinak by test potvrzoval i chyby aplikace.
 - **Hotovo určuje skript.** Každý pracovní postup končí skriptem, který vrátí ano/ne a seznam, co chybí.
 - **Co soudí, to agent nezmění.** Testy, skripty hotovo, hooky a nastavení jsou pro agenta, který zrovna pracuje, chráněné hookem a oprávněními.
 - **Kontrola v čistém kontextu.** Review dělá subagent, který nevidí, jak práce vznikala. Dostane zadání, výsledek a výstup běhu a hledá, co chybí.
 - **BLOKOVÁNO je správný výsledek.** Když neběží databáze nebo aplikace, agent napíše `BLOKOVÁNO: důvod` a skončí. Žádná falešná data, žádné náhradní testy.
 - **Bez automatického opakování.** Testy běží s `retries: 0`; stabilitu dokládají tři běhy po sobě.
 - **Jedna věc na jednom místě.** Lokátory jen v page objectech, data v `data/`, požadavky v jednom souboru; testy na ně odkazují identifikátorem.
-- **Malé kroky.** Začíná se jednou user story a celým řetězcem nad ní; rozšiřuje se, až řetězec funguje. Jedna user story = jedna dávka: po ní kontrola, commit a nová čistá relace (`/clear`).
+- **Malé kroky, jedna věc najednou.** Začíná se jednou user story a celým řetězcem nad ní; rozšiřuje se, až řetězec funguje. Jedna user story = jedna dávka: po ní kontrola, commit a nová čistá relace (`/clear`). Kroky se nedělají souběžně, kromě nezávislých kontrol.
+- **Hlavní relace řídí, subagenti pracují.** Čtení kódu, rešerše, psaní a kontrolu dělají subagenti ve vlastním kontextu a vracejí jen výsledek s odkazy na soubory. Hlavní relace drží plán, rozhodnutí a ověření, aby jí zůstalo co nejmenší kontextové okno.
 - **Žádné opisování.** Agenti nevidí jiné projekty ani dřívější práci: automatická paměť Claude Code je v projektu vypnutá (`autoMemoryEnabled: false`, ověřeno v dokumentaci 2026-12-10), čtení mimo repo a čtení původních testů aplikace (`app_src/tests/`) je zakázané oprávněními. Původní testy jsou srovnávací sada pro fázi 7, ne předloha.
 - **Byznys kontext před testy.** Před návrhem test casů položí analyst pět otázek ke klíčovým pravidlům a rizikům dané části aplikace. Vysvětlení pro Tomáše na konkrétním příkladu z aplikace se 2–3 variantami, bez žargonu.
 - **Data, která se nemění pod rukama.** Testy si data připraví samy (termíny relativně k dnešku, časové pásmo Europe/Prague) a neověřují čísla, která náhodou vidí v databázi.
@@ -71,7 +73,7 @@ booking-qa-suite/
 
 | Subagent | Co dělá | Smí | Nesmí |
 |---|---|---|---|
-| `test-analyst` | review user story, otázky na zadavatele, návrh test casů | číst vše, zapisovat jen `docs/` | spouštět příkazy, měnit testy |
+| `test-analyst` | review user story, rizika z kódu aplikace a z dokumentace knihoven (Context7), otázky na zadavatele, návrh test casů | číst vše kromě `app_src/tests/`, Context7, zapisovat jen `docs/` | spouštět příkazy, měnit testy |
 | `test-builder` | testy, page objecty a data ze schválených test casů | zapisovat `tests/`, `pages/`, `data/`, `support/`, spouštět testy | měnit `docs/`, skripty hotovo, `.claude/`, `app_src/` |
 | `test-reviewer` | nezávislé review s čistým kontextem: které AK test neověřuje, slabé asserty, lokátory | jen číst a spouštět testy | zapisovat cokoli |
 | `quality-reporter` | přehled kvality a pokrytí, zápis do `run.log` | číst vše, spouštět skripty metrik, zapisovat jen `reports/` | měnit testy, jiné úkoly |
@@ -126,7 +128,7 @@ Každý hook se ověří pěti kroky: vyvolat porušení, zkontrolovat blok a d�
 | 7 Záměrné chyby | 3–5 mutantů na user story, `docs/mutations.md` se skóre | každý přeživší mutant má rozhodnutí: doplnit test, zpřísnit ověření, nebo neviditelný pro uživatele |
 | 8 Odevzdání | soukromé repo na GitHubu, lektor přidaný | push a založení jen na Tomášův pokyn |
 
-Navržená první user story: rezervace termínu klientem (výběr místa, dne a volného času, formulář, potvrzení; spec F-2 až F-6). Pokrývá hlavní hodnotu aplikace, má hranice (pauza na přesun, první a poslední den nabídky) a zápis do databáze. Finální rozhodnutí je Tomášovo ve fázi 1.
+První dávka (Tomáš 2026-12-10): rezervace termínu klientem (výběr místa, dne a volného času, formulář, potvrzení; spec F-2 až F-6). User stories z obou stran: klient si termín zarezervuje, majitelka novou rezervaci uvidí a vyřídí. K nim technická kritéria z pravidel a nefunkčních požadavků specifikace (např. dvojí odeslání, ověření na serveru, limit rezervací, ochrana údajů). Přesný rozsah story schvaluje Tomáš ve fázi 1.
 
 ## 8. Mimo rozsah této verze
 
@@ -138,7 +140,7 @@ Navržená první user story: rezervace termínu klientem (výběr místa, dne a
 
 | Riziko | Dopad | Opatření |
 |---|---|---|
-| Testy opřené o kód převezmou chyby aplikace | test potvrdí, co aplikace dělá, ne co dělat má | očekávané hodnoty jen ze spec a user stories; reviewer to kontroluje |
+| Chování vyčtené z kódu se dostane do testu jako očekávané | test potvrdí, co aplikace dělá, ne co dělat má | nález z kódu jde nejdřív jako návrh kritéria k Tomášovi; reviewer kontroluje, že každé očekávání má oporu v story nebo spec |
 | Aplikace už má vlastních 45 E2E testů a matici požadavků | nová sada by jen zdvojila práci | přínos se měří: mutanti ve fázi 7 se pustí i proti původním testům a výsledek se porovná |
 | Málo `data-testid` v aplikaci (21 výskytů ve 13 souborech) | lokátory podle role a popisku, ne podle test-id | strategie to přizná a zdůvodní; chybějící test-id jako nález |
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 0 jako první; při výpadku BLOKOVÁNO |
