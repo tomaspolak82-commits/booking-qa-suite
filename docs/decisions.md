@@ -37,6 +37,12 @@
 - **Souběh:** testy souběhu musí mít jedinou příčinu odmítnutí a skutečně překryté požadavky; u M-3/AK7 („platí právě jedno pořadí“) se výsledek porovnává s přípustnými pořadími, ne s jedním.
 - **Pravidla sady z MIMO položek:** R-20 (nezapisovat do nasazené ukázky) a N-6/AK1 (čekání na výsledek s naměřeným limitem, záznam při pádu, 3 běhy) patří do `CLAUDE.md` a `docs/strategy.md` ve fázi 2.
 
+## 2026-12-10: Schválení fáze 0 a brána (Tomáš)
+
+- Tomáš schválil sadu user stories a `docs/plan.md` (chat 2026-12-10). Otisky zapisuje jeho příkaz `npm run approve -- docs/user-stories`.
+- Do plánu doplněna brána `npm run gate` jako tvrdá hranice a body 1, 3, 4, 5 z rozboru Fable. Bod 2 (managed settings, platí pro celé PC) čeká na Tomášův souhlas před fází 4.
+- Přehodnotit, kdyby Claude Code na Windows získal sandbox: pak by část kontrol brány mohla přejít do sandboxu.
+
 ## 2026-12-10: Technické otázky ze story (rozhodla hlavní relace, Tomášovi se nekladou)
 
 - **Klíč ALTCHA:** bez platného klíče (aspoň 64 znaků) aplikace odmítá všechny rezervace. Příprava testového prostředí (fáze 1) klíč zajistí; když chybí, je výsledek `BLOKOVÁNO`, ne padající testy.

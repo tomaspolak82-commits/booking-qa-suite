@@ -1,6 +1,6 @@
 # Plán: booking-qa-suite
 
-Stav: návrh ke schválení (2026-12-10). Po schválení se podle něj staví fáze po fázi; každá fáze končí ověřeným výsledkem, ne tvrzením agenta.
+Stav: schválený Tomášem 2026-12-10 spolu se sadou user stories. Po schválení doplněno: brána `npm run gate` a body 1, 3, 4, 5 z rozboru Fable (`docs/reviews/2026-12-10-hooks-fable.md`), otevřené body fáze 1 z `docs/decisions.md`. Staví se fáze po fázi; každá fáze končí ověřeným výsledkem, ne tvrzením agenta.
 
 ## 1. Cíl
 
@@ -18,7 +18,7 @@ Podle čeho se pozná, že systém funguje:
 
 - **Přesné user stories jsou základ.** Všechno ostatní (test casy, testy, pokrytí) z nich vychází. Story se píšou z pohledu klienta i majitelky a mají i technická kritéria (bezpečnost, ochrana dat, odolnost), ne jen to, co je vidět na obrazovce.
 - **Zdrojů je víc, orákulum jedno.** Nápady na testy a rizika se berou ze specifikace (`app_src/docs/spec.md`, identifikátory typu `F-3/AK1`), z kódu aplikace (validace, hraniční podmínky, chybové stavy, které v dokumentaci nejsou) a z dokumentace použitých knihoven přes Context7 (např. jak se chová validace nebo práce s časem). Očekávaný výsledek v testu ale musí mít oporu v user story nebo ve specifikaci. Když kód ukáže chování, které ve specifikaci chybí, bere se jako záměr a zapíše se jako kritérium se štítkem `kód` (Tomáš 2026-12-10: podrobnosti si nepamatuje, rozhoduje kód). Když kód specifikaci odporuje, platí specifikace; zjevná vada se jako kritérium nezapíše, ale jako nález. Tím se omezuje riziko, že test potvrdí chybu aplikace.
-- **Hotovo určuje skript.** Každý pracovní postup končí skriptem, který vrátí ano/ne a seznam, co chybí.
+- **Hotovo určuje skript.** Každý pracovní postup končí skriptem, který vrátí ano/ne a seznam, co chybí. Dávku uzavírá brána `npm run gate`, kterou pouští Tomáš ve svém terminálu; záznamům a tvrzením agenta brána nevěří (oddíl 3).
 - **Co soudí, to agent nezmění.** Testy, skripty hotovo, hooky a nastavení jsou pro agenta, který zrovna pracuje, chráněné hookem a oprávněními.
 - **Kontrola v čistém kontextu.** Review dělá subagent, který nevidí, jak práce vznikala. Dostane zadání, výsledek a výstup běhu a hledá, co chybí.
 - **BLOKOVÁNO je správný výsledek.** Když neběží databáze nebo aplikace, agent napíše `BLOKOVÁNO: důvod` a skončí. Žádná falešná data, žádné náhradní testy.
@@ -36,9 +36,11 @@ Aplikace se spouští lokálně z `app_src/` (klon `C:\git\projects\massage-book
 
 - **Databáze:** lokální PostgreSQL 18 (služba se spouští ručně jako správce), samostatná testová databáze s názvem končícím `_test`. Přípravu dělá jeden skript tohoto repa, který před prvním zápisem ověří, že všechny adresy míří na databázi `_test`, a teprve pak pustí migrace (`db:migrate:test`), nastavení hesla majitelky a přípravu dat. Pojistka je nutná: skript aplikace `owner:set-password` používá `DATABASE_URL` a název databáze nekontroluje (ověřeno v kódu 2026-12-10).
 - **Data a limity:** každý test si připraví vlastní volný termín a stav; běžné scénáře mají vlastní adresu klienta (hlavička `x-forwarded-for`, jako to dělá aplikace), aby je nezastavil limit 10 rezervací za hodinu. Limit sám testuje samostatný test.
-- **Spuštění:** testy se pouštějí jen chráněným spouštěcím skriptem. Ten sestaví a spustí aplikaci z `app_src/` (jeden worker, `retries: 0`, trace při selhání) a uloží záznam běhu: otisk vstupů (testy, page objecty, data, `support/`, konfigurace, commit aplikace) a seznam očekávaných, provedených a přeskočených testů. Skripty hotovo a přehled kvality přijmou jen záznam, jehož otisk sedí na aktuální stav a ve kterém nic nebylo přeskočeno. Po každém běhu skript ověří, že se nezměnily chráněné soubory (`git status` na `scripts/`, `.claude/`, `docs/approvals.json`).
+- **Spuštění:** testy se pouštějí jen chráněným spouštěcím skriptem. Ten sestaví a spustí aplikaci z `app_src/` (jeden worker, `retries: 0`, trace při selhání) a uloží záznam běhu: otisk vstupů (testy, page objecty, data, `support/`, konfigurace, commit aplikace) a seznam očekávaných, provedených a přeskočených testů. Skripty hotovo a přehled kvality přijmou jen záznam, jehož otisk sedí na aktuální stav a ve kterém nic nebylo přeskočeno. `playwright.config.ts` má `forbidOnly: true`.
+- **Brána `npm run gate` (tvrdá hranice).** Hooky zastaví omyl, ne obcházení: na nativních Windows není sandbox a zápis přes terminál nebo skript hook spolehlivě nezastaví. Proto dávku uzavírá brána, kterou pouští Tomáš ve svém terminálu, ne agent. Kontroluje: (1) otisky soudců (`scripts/`, `.claude/` včetně `settings.local.json`, `CLAUDE.md`, `package.json`, `playwright.config.ts`, `docs/approvals.json`) proti manifestu schválenému Tomášem, ne proti HEAD, včetně souborů ignorovaných Gitem; (2) lint testů a `support/`: zakázané `skip`/`only`/`fixme` i podmíněné, `expect.soft`, `try/catch` kolem ověření, změny timeoutů a `retries`, importy `fs`, `child_process`, `process.env`; (3) čistý `app_src/` na zafixovaném commitu; (4) celou sadu 3× s pevnými argumenty, porovnání `--list` s provedenými testy, 0 přeskočených. Samotný `git status` ji nenahradí: nevidí ignorované soubory ani změnu, kterou agent commitnul.
+- **Důkazy vázané na otisk.** Tři zelené běhy i spadnutí na mutantovi platí jen pro konkrétní otisk testu a jeho page objectů a dat; po změně testu se důkaz opakuje.
 - **Tajné údaje:** adresy databáze a heslo majitelky jsou v `.env` tohoto repa (mimo Git). Vkládá je Tomáš, agent soubor nečte. Testy dostanou jen proměnné, které potřebují.
-- **`app_src/` je jen pro čtení.** Jediná výjimka je záměrná chyba (mutant) při ověřování testů. Postup: ověřit čistý `git status` v `app_src/` (jinak stop), změnit jeden soubor, pustit testy, vrátit jen ten soubor (`git checkout -- <soubor>`), znovu ověřit čistý stav a zelený běh. Ke každému mutantovi se zapíše AK, změna, který ověřovací řádek měl spadnout a který spadl. Když spadne všechno (aplikace neběží), je to `BLOKOVÁNO`, ne důkaz.
+- **`app_src/` je jen pro čtení.** Jediná výjimka je záměrná chyba (mutant) při ověřování testů a dělá ji skript `scripts/mutate.mjs`, ne agent. Postup skriptu: ověřit čistý `git status` v `app_src/` na zafixovaném commitu (jinak stop), použít popsanou změnu jednoho souboru, pustit testy, vrátit jen ten soubor (`git checkout -- <soubor>`), znovu ověřit čistý stav a zelený běh. Ke každému mutantovi se zapíše AK, změna, který ověřovací řádek měl spadnout a který spadl. Když spadne všechno (aplikace neběží), je to `BLOKOVÁNO`, ne důkaz.
 
 ## 4. Struktura repa
 
@@ -106,6 +108,15 @@ Návrhy skillů a agentů od Gemini slouží jako koncept; každý se přepíše
 | `stop-dod` | Stop | když je rozpracovaná triage (padající test v posledním záznamu běhu), nepustí agenta skončit, dokud report chyb není úplný; nezáleží na tom, jestli agent skill použil. Ochrana proti smyčce přes `stop_hook_active`, testy sám nespouští (čte záznam běhu). Podmínku čerstvého přehledu kvality přidá fáze 6 |
 | `event-log` | PostToolUse | záznam akcí do `.claude/logs/` (mimo Git) |
 
+Doplňky podle rozboru Fable:
+
+- Ochranné PreToolUse hooky mají `onFailure: "block"` (hook, který spadne, chybí nebo vyprší, akci zablokuje; vyžaduje Claude Code 2.1.295+, ověřeno v dokumentaci 2026-12-10). Na Stop hook volba nepůsobí.
+- Matcher ochran kryje i `NotebookEdit`, `PowerShell` a nástroje MCP, ne jen `Edit`, `Write`, `Bash`.
+- Subagenti smějí v terminálu jen přesné příkazy spouštěcího skriptu (allowlist v hooku); hlavní relace má heuristický blocklist. Tvrdá hranice je brána (oddíl 3).
+- Hook `ConfigChange` blokuje načtení změněného nastavení (např. `disableAllHooks` v `settings.local.json`).
+- `npm run approve` odmítne běh bez terminálu (TTY) a chce opsané potvrzení; brána vypíše nová schválení.
+- Managed settings (`C:\Program Files\ClaudeCode\managed-settings.json`: `disableBypassPermissionsMode`, deny na soudce a ochranné hooky) jsou jediná vrstva, kterou agent zevnitř nevypne. Platily by pro všechny projekty na PC, proto jen po Tomášově souhlasu před fází 4; bez souhlasu zůstává brána jedinou tvrdou hranicí.
+
 Každý hook se ověří pěti kroky: vyvolat porušení, zkontrolovat blok a důvod, zkusit oklikou (terminál, subagent), ověřit, že povolená práce prochází, zkusit hook vypnout. Každý krok v nové konverzaci. Výsledek do `docs/hooks-verification.md`.
 
 ## 6. Pracovní postupy
@@ -128,10 +139,10 @@ Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí
 | Fáze | Výsledek | Hotovo, když |
 |---|---|---|
 | 0 User stories | `app_src/` naklonované, vypnutá paměť, postup 0, sada v `docs/user-stories/`, příkaz `approve` | skript: každý identifikátor specifikace přiřazený; nastražené pravidlo nalezeno; Tomáš sadu schválí. Dokud není schválená, dál se nejde (Tomáš 2026-12-10) |
-| 1 Prostředí | skript přípravy databáze, spouštěcí skript se záznamem běhu, jeden smoke test, `protect-secrets` | špatný název databáze skript odmítne před prvním zápisem; smoke test projde 3× za sebou na stejných datech, spadne na ručním mutantovi a po vrácení zase projde |
+| 1 Prostředí | skript přípravy databáze, spouštěcí skript s pevnými argumenty a záznamem běhu, `scripts/mutate.mjs`, brána `npm run gate` s lintem a manifestem, `approve` s kontrolou TTY, smoke test US-01 AK1 (úvodní stránka ukáže aktivní službu), `protect-secrets`; rozhodnutí v `docs/decisions.md`: jak řídit čas serveru, ALTCHA v testech, jak vyvolat chybu zápisu auditu | špatný název databáze skript odmítne před prvním zápisem; smoke test projde 3× za sebou na stejných datech, spadne na mutantovi ze `mutate.mjs` a po vrácení zase projde; brána projde na čistém stavu a selže na nastraženém `test.skip` a na změně v `scripts/` provedené přes node; tři otevřené body mají zapsaný způsob, nebo `BLOKOVÁNO` s důvodem |
 | 2 Strategie a pravidla, skilly | `CLAUDE.md`, `docs/strategy.md`, `locator-rules`, `playwright-test-writer` | Tomáš schválí strategii; zadání bez zmínky o skillu skill spustí a výstup dodrží pravidla |
 | 3 Postupy na první story (nácvik) | postupy 1 a 2, subagenti analyst, builder, reviewer, skripty hotovo | test casy schválené, testy zelené 3× nebo padají na evidované chybě, každý viděn spadnout na očekávaném řádku |
-| 4 Hooky | ochrany z oddílu 5 a postup 3 s hookem Stop; uzavření první story zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků; pokus skončit rozpracovanou triage bez skillu hook zastaví |
+| 4 Hooky | ochrany z oddílu 5 včetně doplňků Fable a postup 3 s hookem Stop; managed settings jen po Tomášově souhlasu; uzavření první story zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků a výsledek útoků z tabulky v rozboru Fable; přejmenovaný skript hooku skončí blokem; pokus skončit rozpracovanou triage bez skillu hook zastaví |
 | 5 Rozšíření | další story podle rizika, jedna dávka po druhé, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
 | 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
 | 7 Záměrné chyby | 3–5 mutantů na user story, `docs/mutations.md` se skóre | každý přeživší mutant má rozhodnutí: doplnit test, zpřísnit ověření, nebo neviditelný pro uživatele |
@@ -154,5 +165,6 @@ User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0).
 | Málo `data-testid` v aplikaci (21 výskytů ve 13 souborech) | lokátory podle role a popisku, ne podle test-id | strategie to přizná a zdůvodní; chybějící test-id jako nález |
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |
 | User stories od agentů domyslí pravidla nebo něco vynechají | chybný základ pro všechny testy | skript na pokrytí identifikátorů specifikace, nezávislý kontrolor, nastražené pravidlo, Tomášovo schválení |
+| Agent oslabí nebo obejde testy (na Windows bez sandboxu) | zelené testy, které nic neověřují | brána `npm run gate` pouštěná Tomášem, lint, manifest otisků, důkazy vázané na otisk testu |
 | Výkon PC | build + testy zatíží počítač | jeden náročný běh najednou, nejvýš 3 souběžní subagenti |
 | Zadání závěrečného úkolu kurzu není známé | plán může minout hodnocení | fáze sledují pořadí a domácí úkoly kurzu; po upřesnění zadání plán upravit |
