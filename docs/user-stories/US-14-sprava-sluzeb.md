@@ -14,11 +14,13 @@ Služba má název, popis, délku, cenu (jen informace) a příznak, zda se nab�
 - **AK4:** Když majitelka zadá cenu 0 nebo 20 000 Kč, pak se uloží; cena −1 nebo 20 001 se neuloží. *(zdroj: M-7/AK2)*
 - **AK5:** Když majitelka zadá název o 80 znacích, pak se uloží; název o 81 znacích, prázdný název nebo název jen z mezer se neuloží. *(zdroj: M-7/AK2)*
 - **AK6:** Když majitelka zadá popis o 500 znacích, pak se uloží; popis o 501 znacích, prázdný popis nebo popis jen z mezer se neuloží. *(zdroj: M-7/AK2)*
-- **AK7:** Když majitelka službu vypne, pak se klientům přestane nabízet, ale existující rezervace na ni zůstanou. *(zdroj: R-15)*
-- **AK8:** Když majitelka vypnutou službu znovu zapne, pak se klientům opět nabízí. *(zdroj: M-7/AK4)*
-- **AK9:** Když se majitelka pokusí smazat službu, která má jakoukoli rezervaci (i zrušenou), pak se služba nesmaže. *(zdroj: R-15, R-15/AK2)*
-- **AK10:** Když majitelka smaže službu, která nemá žádnou rezervaci, pak služba zmizí z číselníku. *(zdroj: R-15/AK2)*
-- **AK11:** Když se úprava nebo nová služba neuloží (např. délka 17 minut), pak formulář ukáže chybovou hlášku a hodnoty, které majitelka odeslala, ne původní hodnoty služby. *(zdroj: M-7/AK5)*
+- **AK7:** Když majitelka zadá název o 1 znaku, pak se uloží. *(zdroj: M-7/AK2)*
+- **AK8:** Když majitelka zadá popis o 1 znaku, pak se uloží. *(zdroj: M-7/AK2)*
+- **AK9:** Když majitelka službu vypne, pak se klientům přestane nabízet, ale existující rezervace na ni zůstanou. *(zdroj: R-15)*
+- **AK10:** Když majitelka vypnutou službu znovu zapne, pak se klientům opět nabízí. *(zdroj: M-7/AK4)*
+- **AK11:** Když se majitelka pokusí smazat službu, která má jakoukoli rezervaci (i zrušenou), pak se služba nesmaže. *(zdroj: R-15, R-15/AK2)*
+- **AK12:** Když majitelka smaže službu, která nemá žádnou rezervaci, pak služba zmizí z číselníku. *(zdroj: R-15/AK2)*
+- **AK13:** Když se úprava nebo nová služba neuloží (např. délka 17 minut), pak formulář ukáže chybovou hlášku a hodnoty, které majitelka odeslala, ne původní hodnoty služby. *(zdroj: M-7/AK5)*
 
 ## Mimo rozsah
 

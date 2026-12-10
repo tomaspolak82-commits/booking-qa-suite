@@ -19,6 +19,7 @@ US-02, US-04, US-05, US-13, US-14
 - **AK7:** Když se při pauze u nás 0 minut odešle současně rezervace u nás 9:00–10:00 a rezervace u nás 10:00–11:00, pak se uloží obě (kontrolní případ: mezera 0 je dovolená, souběh ji nezakáže). *(zdroj: R-01/AK8)* *(vrstva: API, databáze)*
 - **AK8:** Když se pod účtem aplikace přímo v databázi pokusí smazat služba, která má aspoň jednu rezervaci (i jen zrušenou), pak databáze smazání odmítne chybou a služba i rezervace zůstanou. *(zdroj: R-15/AK2)* *(vrstva: databáze)*
 - **AK9:** Když se přímo v databázi zapíše blokace s koncem před začátkem nebo se stejným koncem jako začátkem, pak databáze zápis odmítne chybou a blokace v tabulce nevznikne. *(zdroj: M-5/AK2)* *(vrstva: databáze)*
+- **AK10:** Když je rezervace uložena (transakce potvrzena), pak akce odeslání rezervace už nic dalšího z databáze nečte, takže uloženou rezervaci neohlásí klientovi jako chybu kvůli pozdějšímu čtení. *(zdroj: R-11/AK1)* *(vrstva: kód)*
 
 ## Mimo rozsah
 

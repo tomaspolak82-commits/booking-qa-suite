@@ -20,9 +20,10 @@ Klient rezervaci odešle přes web a majitelka mu zavolá. Pokud se domluví, re
 - **AK10:** Když přijdou současně potvrzení, zrušení, úprava a smazání téže rezervace, pak platí právě jedno pořadí a výsledek i auditní záznamy odpovídají tomuto pořadí; nikdy nevznikne potvrzená zrušená rezervace. *(zdroj: M-3/AK7)*
 - **AK11:** Když majitelka u rezervace zvolí smazání a potvrdí otázku, pak rezervace zmizí natrvalo, její čas se znovu nabízí a zapíše se auditní záznam `booking.deleted` s datem a časem bez osobních údajů (např. „Smazána rezervace 12. 11. 10:00“). *(zdroj: M-11, M-11/AK1)*
 - **AK12:** Když při smazání rezervace selže zápis auditu, pak rezervace zůstane a nesmaže se. *(zdroj: M-11/AK1)*
-- **AK13:** Když majitelka otevře výpis auditu po smazání rezervace, pak je u záznamů smazané rezervace místo jména napsáno „smazaná rezervace“. *(zdroj: M-11/AK1)*
-- **AK14:** Když se po smazání rezervace znovu odešle původní formulář klienta, pak se bere jako nové odeslání se všemi kontrolami včetně ALTCHA (nevrátí smazanou rezervaci). *(zdroj: M-11/AK3)*
-- **AK15:** Když majitelka zruší rezervaci, která už je zrušená, pak se druhé zrušení odmítne a nezapíše se další auditní záznam. *(zdroj: M-3/AK5)* *(kód: app_src/src/modules/bookings/api.ts:715)*
+- **AK13:** Když se rezervace mezi otázkou na smazání a potvrzením změní (např. majitelka ji ve druhé záložce upraví), pak zastaralé potvrzení rezervaci nesmaže bez nové kontroly. *(zdroj: M-11, M-11/AK1)*
+- **AK14:** Když majitelka otevře výpis auditu po smazání rezervace, pak je u záznamů smazané rezervace místo jména napsáno „smazaná rezervace“. *(zdroj: M-11/AK1)*
+- **AK15:** Když se po smazání rezervace znovu odešle původní formulář klienta, pak se bere jako nové odeslání se všemi kontrolami včetně ALTCHA (nevrátí smazanou rezervaci). *(zdroj: M-11/AK3)*
+- **AK16:** Když majitelka zruší rezervaci, která už je zrušená, pak se druhé zrušení odmítne a nezapíše se další auditní záznam. *(zdroj: M-3/AK5)* *(kód: app_src/src/modules/bookings/api.ts:715)*
 
 ## Mimo rozsah
 

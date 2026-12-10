@@ -12,14 +12,16 @@ Majitelka blokuje dovolenou, lékaře nebo jiný čas mimo rozvrh. Blokovaný č
 - **AK2:** Když majitelka zablokuje úsek dne s časem, který není na 5minutovém kroku (např. 13:03–15:00), pak se blokace neuloží. *(zdroj: M-5/AK1)*
 - **AK3:** Když majitelka zablokuje celý den, pak se klientům v tomto dni nenabídne žádný čas; i v den přechodu času (23 nebo 25 hodin) pokryje blokace celý pražský den. *(zdroj: M-5/AK1)*
 - **AK4:** Když majitelka blokaci odstraní, pak se čas znovu nabízí klientům. *(zdroj: M-5/AK1)*
-- **AK5:** Když majitelka blokaci vytvoří nebo odstraní, pak se každá z těchto akcí zapíše do auditního logu. *(zdroj: M-5/AK1)*
-- **AK6:** Když majitelka zadá blokaci s koncem dřív než začátek (15:00–13:00) nebo se stejným koncem jako začátek (13:00–13:00), pak se blokace neuloží. *(zdroj: M-5/AK2)*
-- **AK7:** Když majitelka zadá blokaci, která se překrývá s jinou blokací, pak se uloží. *(zdroj: M-5/AK2)*
-- **AK8:** Když blokace zasahuje do čekající nebo potvrzené rezervace, pak aplikace před uložením upozorní a vypíše dotčené rezervace (jméno, čas, telefon); po potvrzení se blokace uloží a rezervace zůstanou beze změny. *(zdroj: R-14, R-14/AK1)*
-- **AK9:** Když blokace začíná přesně v čase, kdy končí rezervace (rezervace 10:00–11:00, blokace od 11:00), pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
-- **AK10:** Když dotčená rezervace je zrušená, pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
-- **AK11:** Když blokace nezasahuje do žádné čekající ani potvrzené rezervace, pak se uloží bez upozornění. *(zdroj: R-14/AK1)*
-- **AK12:** Když majitelka zablokuje den nebo úsek v minulosti, pak se blokace uloží, ale v seznamu blokací se nezobrazí. *(zdroj: M-5/AK1)* *(kód: app_src/src/modules/bookings/api.ts:539)*
+- **AK5:** Když se blokace překrývají (např. 13:00–15:00 a 14:00–16:00) a majitelka odstraní jen jednu, pak zůstane čas, který kryje druhá blokace, klientům nenabízený; po odstranění obou se čas znovu nabízí. *(zdroj: M-5/AK1, M-5/AK2)*
+- **AK6:** Když majitelka blokaci vytvoří nebo odstraní, pak se každá z těchto akcí zapíše do auditního logu. *(zdroj: M-5/AK1)*
+- **AK7:** Když majitelka zadá blokaci s koncem dřív než začátek (15:00–13:00) nebo se stejným koncem jako začátek (13:00–13:00), pak se blokace neuloží. *(zdroj: M-5/AK2)*
+- **AK8:** Když majitelka zadá blokaci, která se překrývá s jinou blokací, pak se uloží. *(zdroj: M-5/AK2)*
+- **AK9:** Když blokace zasahuje do čekající nebo potvrzené rezervace, pak aplikace před uložením upozorní a vypíše dotčené rezervace (jméno, čas, telefon); po potvrzení se blokace uloží a rezervace zůstanou beze změny. *(zdroj: R-14, R-14/AK1)*
+- **AK10:** Když mezi zobrazením upozornění na dotčené rezervace a potvrzením blokace v jejím rozsahu přibude další čekající nebo potvrzená rezervace, pak potvrzení blokaci potichu neuloží a majitelka dostane nový seznam dotčených rezervací. *(zdroj: R-14/AK1)*
+- **AK11:** Když blokace začíná přesně v čase, kdy končí rezervace (rezervace 10:00–11:00, blokace od 11:00), pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
+- **AK12:** Když dotčená rezervace je zrušená, pak ji aplikace do seznamu dotčených rezervací nezařadí. *(zdroj: R-14/AK1)*
+- **AK13:** Když blokace nezasahuje do žádné čekající ani potvrzené rezervace, pak se uloží bez upozornění. *(zdroj: R-14/AK1)*
+- **AK14:** Když majitelka zablokuje den nebo úsek v minulosti, pak se blokace uloží. *(zdroj: M-5/AK1)* *(kód: app_src/src/modules/bookings/api.ts:539)*
 
 ## Mimo rozsah
 

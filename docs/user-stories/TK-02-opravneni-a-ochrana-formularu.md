@@ -22,7 +22,7 @@ US-08, US-10, US-11, US-12, US-13, US-14, US-15, US-17, US-18
 - **AK10:** Když se operace z AK6 pošle s hlavičkou Origin cizího webu, pak server vrátí chybu a nic se nezmění, i když je cookie platná. *(zdroj: M-7/AK3, Z-3/AK1)* *(vrstva: API, databáze)*
 - **AK11:** Když se bez přihlášení zavolá výpis klientů, karta klienta, úprava karty, přidání, úprava nebo smazání poznámky nebo smazání klienta, pak server nevrátí žádná data a nic nezmění. *(zdroj: M-6/AK7)* *(vrstva: API, databáze)*
 - **AK12:** Když se operace kartotéky pošle s cizím Origin, pak server nic nevrátí a nic nezmění, i když je cookie platná. *(zdroj: M-6/AK7, Z-3/AK1)* *(vrstva: API, databáze)*
-- **AK13:** Když klient otevře stránku s nabídkou nebo odešle rezervaci, pak v HTML ani v odpovědi není žádný údaj z karty klienta ani žádná poznámka. *(zdroj: M-6/AK7)* *(vrstva: API)*
+- **AK13:** Když klient otevře stránku s nabídkou nebo odešle rezervaci, pak v HTML ani v odpovědi není žádný údaj z karty jiného klienta (v testu rozlišitelné hodnoty jména, telefonu a adresy) ani žádná soukromá poznámka (rozlišitelný text); údaje, které klient sám právě odeslal (jeho jméno a telefon v potvrzení), se zobrazit smějí. *(zdroj: M-6/AK7)* *(vrstva: API)*
 - **AK14:** Když se odešle rezervace s hlavičkou Origin cizího webu (např. `https://evil.example`), pak server odešle odmítnutí a rezervace se neuloží. *(zdroj: Z-3, Z-3/AK1)* *(vrstva: API, databáze)*
 - **AK15:** Když se přihlášení pošle s hlavičkou Origin cizího webu, pak se odmítne a nevznikne session. *(zdroj: Z-3/AK1)* *(vrstva: API, databáze)*
 - **AK16:** Když se odhlášení pošle s hlavičkou Origin cizího webu, pak se odmítne a stávající session zůstane platná. *(zdroj: Z-3/AK1)* *(vrstva: API, databáze)*

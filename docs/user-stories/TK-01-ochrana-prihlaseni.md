@@ -4,6 +4,8 @@
 
 Přihlášení majitelky je jediná brána do správy rezervací a osobních údajů klientů. Kritérium ověřuje, že se heslo nikde neukládá v čitelné podobě, že nejde hádat heslo neomezeně mnoho pokusů a že cookie s přihlášením má bezpečné příznaky a v databázi je jen její otisk. Samotné přihlášení, vypršení po 12 hodinách a odhlášení jsou ve story US-08.
 
+Předpoklad testu: test řídí aktuální čas aplikace (ne jen prohlížeče); způsob určí příprava prostředí.
+
 ## Navázáno na
 
 US-08
@@ -20,9 +22,10 @@ US-08
 - **AK8:** Když od neúspěšných pokusů z jedné IP adresy uplynulo víc než 15 minut, pak se tyto pokusy do limitu nepočítají a přihlášení se správným heslem projde. *(zdroj: Z-1/AK3)* *(vrstva: API, databáze)*
 - **AK9:** Když na účet za posledních 15 minut připadá 20 neúspěšných pokusů z různých IP adres (z každé nejvýš 5) a z nové IP adresy přijde pokus se správným heslem, pak se odmítne. *(zdroj: Z-1/AK3)* *(vrstva: API)*
 - **AK10:** Když na účet za posledních 15 minut připadá 19 neúspěšných pokusů z různých IP adres a z nové IP adresy přijde pokus se správným heslem, pak se přihlášení povede. *(zdroj: Z-1/AK3)* *(vrstva: API)*
-- **AK11:** Když z jedné IP adresy přijde současně 10 pokusů se špatným heslem, pak se jako neúspěšné pokusy zpracuje nejvýš 5 z nich, ostatní se odmítnou, a následný pokus se správným heslem se odmítne (souběžné pokusy limit nepřekročí). *(zdroj: Z-1/AK3)* *(vrstva: API)*
-- **AK12:** Když se majitelka úspěšně přihlásí, pak odpověď nastaví cookie `__Host-session` s příznaky HttpOnly, Secure a SameSite=Lax (a bez atributu Domain, s Path=/). *(zdroj: Z-1/AK4)* *(vrstva: API)*
-- **AK13:** Když se majitelka úspěšně přihlásí, pak tabulka session obsahuje jen otisk obsahu cookie a samotná hodnota cookie se v databázi nenajde. *(zdroj: Z-1/AK4)* *(vrstva: databáze)*
+- **AK11:** Když z jedné IP adresy proběhly 4 neúspěšné pokusy během 15 minut a pak přijde současně 10 pokusů se špatným heslem, pak se heslo zkontroluje nejvýš u jednoho z nich (ostatní se odmítnou bez kontroly), v záznamu pokusů je z této adresy celkem 14 neúspěšných a následný pokus se správným heslem se odmítne. *(zdroj: Z-1/AK3)* *(vrstva: API, databáze)*
+- **AK12:** Když na účet připadá za posledních 15 minut 18 neúspěšných pokusů z různých IP adres (z každé nejvýš 5) a z několika dalších, dosud čistých adres přijde současně 10 pokusů, pak se heslo zkontroluje nejvýš u dvou z nich (limit účtu 20 se nepřekročí) a každý další pokus s tímto účtem se odmítne i se správným heslem. *(zdroj: Z-1/AK3)* *(vrstva: API, databáze)*
+- **AK13:** Když se majitelka úspěšně přihlásí, pak odpověď nastaví cookie `__Host-session` s příznaky HttpOnly, Secure a SameSite=Lax (a bez atributu Domain, s Path=/). *(zdroj: Z-1/AK4)* *(vrstva: API)*
+- **AK14:** Když se majitelka úspěšně přihlásí, pak tabulka session obsahuje jen otisk obsahu cookie a samotná hodnota cookie se v databázi nenajde. *(zdroj: Z-1/AK4)* *(vrstva: databáze)*
 
 ## Mimo rozsah
 

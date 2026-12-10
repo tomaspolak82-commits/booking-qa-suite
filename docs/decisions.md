@@ -26,6 +26,17 @@
 
 - **Hláška u prázdného jména (nízká):** při prázdném jméně nebo jiné chybě formuláře klient dostane „Zkontrolujte prosím vyplněná pole: jméno nejvýš 100 znaků, poznámka nejvýš 500 znaků.“ (`app_src/src/texts/cs.ts:430`), která neříká, co je špatně. AK ověřuje jen, že rezervace neprojde; znění hlášky test nevyžaduje.
 
+- **Blokace v minulosti (nízká, domněnka):** aplikace blokaci minulého dne uloží, ale seznam blokací ukazuje jen ty, které ještě neskončily (`app_src/src/modules/bookings/api.ts:539`), takže ji majitelka nenajde ani neodstraní (M-5/AK1: „Blokaci jde odstranit“). US-13 ověřuje jen uložení; zmizení ze seznamu se jako požadované chování nezapisuje. Upozornili Codex i Gemini.
+
+## 2026-12-10: Otevřené body pro fázi 1 (z druhého názoru Codex a Gemini)
+
+- **Řízení času aplikace:** desítky AK závisí na aktuálním čase (uzávěrka 17:59/18:00, přechody času, 15 min, 1 h, 12 h). `page.clock` v Playwrightu mění jen čas prohlížeče. Fáze 1 musí najít způsob, jak řídit čas serveru (nebo připravit časové údaje přímo v datech); bez něj jsou tyto testy `BLOKOVÁNO`, ne náhradní.
+- **ALTCHA v testech:** souběžné AK (15–20 odeslání) potřebují tolik řešení ALTCHA; ověřit dobu řešení a jestli testové prostředí smí mít nižší obtížnost, aniž by se tím změnilo chování pod testem.
+- **Vyvolání chyby zápisu auditu:** sedm AK chce selhání auditu uprostřed uložení; aplikační účet databáze to sám neumí. Fáze 1 určí způsob (např. testový účet s právem na dočasnou změnu tabulky) a zapíše ho sem.
+- **Migrace nad starými daty:** AK v TK-06 potřebuje izolovanou databázi ve stavu před migrací.
+- **Souběh:** testy souběhu musí mít jedinou příčinu odmítnutí a skutečně překryté požadavky; u M-3/AK7 („platí právě jedno pořadí“) se výsledek porovnává s přípustnými pořadími, ne s jedním.
+- **Pravidla sady z MIMO položek:** R-20 (nezapisovat do nasazené ukázky) a N-6/AK1 (čekání na výsledek s naměřeným limitem, záznam při pádu, 3 běhy) patří do `CLAUDE.md` a `docs/strategy.md` ve fázi 2.
+
 ## 2026-12-10: Technické otázky ze story (rozhodla hlavní relace, Tomášovi se nekladou)
 
 - **Klíč ALTCHA:** bez platného klíče (aspoň 64 znaků) aplikace odmítá všechny rezervace. Příprava testového prostředí (fáze 1) klíč zajistí; když chybí, je výsledek `BLOKOVÁNO`, ne padající testy.

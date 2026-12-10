@@ -4,7 +4,7 @@ Jako majitelka chci se přihlásit svým heslem a po práci se odhlásit, abych 
 
 ## Kontext
 
-Majitelka je jediný uživatel, který se přihlašuje; heslo jí nastaví správce aplikace, klienti účet nemají. Přihlašuje se na začátku práce se správou rezervací. Po přihlášení vidí správu, po odhlášení nebo po uplynutí doby přihlášení ji vidět nesmí.
+Majitelka je jediný uživatel, který se přihlašuje; heslo jí nastaví správce aplikace, klienti účet nemají. Přihlašuje se na začátku práce se správou rezervací. Po přihlášení vidí správu, po odhlášení nebo po uplynutí doby přihlášení ji vidět nesmí. Předpoklad testu: test řídí aktuální čas aplikace (ne jen prohlížeče); způsob určí příprava prostředí.
 
 ## Akceptační kritéria
 

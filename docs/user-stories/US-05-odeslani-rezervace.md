@@ -24,13 +24,13 @@ Po výběru termínu klient vyplní formulář: jméno a telefon vždy, adresu j
 - **AK14:** Když se údaje s délkou mimo povolený rozsah pokusí zapsat mimo aplikaci přímo do úložiště rezervací, pak je odmítne i samo úložiště. *(zdroj: R-09/AK1)*
 - **AK15:** Když klient odešle formulář a uložení se potvrdí, pak se klientovi ukáže hláška o přijetí rezervace. *(zdroj: R-11, R-11/AK1)*
 - **AK16:** Když se uložení vrátí zpět (výpadek před potvrzením uložení nebo selhání zápisu do auditního záznamu), pak klient uvidí srozumitelnou hlášku s kontaktním telefonem a rezervace není uložena. *(zdroj: R-11/AK1)*
-- **AK17:** Když se rezervace úspěšně uloží, pak ji klient nikdy nedostane ohlášenou jako chybu. *(zdroj: R-11/AK1)*
-- **AK18:** Když klient po chybě nebo výpadku odešle týž formulář znovu a rezervace mezitím uložena byla, pak se druhá nevytvoří a vrátí se ta uložená, i když je jeho ALTCHA už spotřebovaná nebo prošlá. *(zdroj: R-11/AK2)*
-- **AK19:** Když klient udělá dvojklik na odeslání nebo odešle tentýž formulář opakovaně, pak se uloží jediná rezervace. *(zdroj: F-6/AK3)*
-- **AK20:** Když klient odešle tentýž formulář znovu poté, co majitelka mezitím službu vypnula nebo upravila, pak se vrátí původně uložená rezervace (s názvem služby z doby vzniku) a nevytvoří se nová. *(zdroj: R-15/AK3)*
-- **AK21:** Když klient zadá telefon s jiným rozestupem, například `777 123456`, nebo s mezerami před a za číslem (` 777123456 `), pak projde. *(zdroj: R-08/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:8)*
-- **AK22:** Když klient zadá jméno jen z mezer, pak odeslání neprojde; když nechá poznámku jen z mezer, pak se rezervace uloží bez poznámky. *(zdroj: R-09/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:19-22, app_src/src/modules/bookings/api.ts:266)*
-- **AK23:** Když probíhá ověření ALTCHA, pak je tlačítko Odeslat vypnuté a ukazuje se text začínající „Ověřujeme“. *(zdroj: F-5/AK1)* *(kód: app_src/src/app/booking-form.tsx:118, app_src/src/texts/cs.ts:37)*
+- **AK17:** Když klient po chybě nebo výpadku odešle týž formulář znovu a rezervace mezitím uložena byla, pak se druhá nevytvoří a vrátí se ta uložená, i když je jeho ALTCHA už spotřebovaná nebo prošlá. *(zdroj: R-11/AK2)*
+- **AK18:** Když klient udělá dvojklik na odeslání nebo odešle tentýž formulář opakovaně, pak se uloží jediná rezervace. *(zdroj: F-6/AK3)*
+- **AK19:** Když klient odešle tentýž formulář znovu poté, co majitelka mezitím službu vypnula nebo upravila, pak se vrátí původně uložená rezervace (s názvem služby z doby vzniku) a nevytvoří se nová. *(zdroj: R-15/AK3)*
+- **AK20:** Když klient zadá telefon s jiným rozestupem, například `777 123456`, nebo s mezerami před a za číslem (` 777123456 `), pak projde. *(zdroj: R-08/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:8)*
+- **AK21:** Když klient zadá jméno jen z mezer, pak odeslání neprojde; když nechá poznámku jen z mezer, pak se rezervace uloží bez poznámky. *(zdroj: R-09/AK1)* *(kód: app_src/src/modules/bookings/contracts.ts:19-22, app_src/src/modules/bookings/api.ts:266)*
+- **AK22:** Když probíhá ověření ALTCHA, pak je tlačítko Odeslat vypnuté a ukazuje se text začínající „Ověřujeme“. *(zdroj: F-5/AK1)* *(kód: app_src/src/app/booking-form.tsx:118, app_src/src/texts/cs.ts:37)*
+- **AK23:** Když klient otevře stránku bez JavaScriptu, pak rezervaci přes web nelze dokončit a stránka ukáže kontaktní telefon majitelky. *(zdroj: F-5)*
 
 ## Mimo rozsah
 

@@ -21,10 +21,11 @@ Když majitelka onemocní, musí zrušit všechny rezervace ve více dnech a kli
 - **AK11:** Když začíná zrušená rezervace pozdě poslední den zvoleného rozmezí (např. ve 23:30), pak se smaže. *(zdroj: M-12/AK3)*
 - **AK12:** Když ve vybraných dnech není žádná zrušená rezervace, pak se nic nesmaže a aplikace to řekne. *(zdroj: M-12/AK3)*
 - **AK13:** Když potvrzení smazání přijde k jinému rozmezí dní, než pro které se zobrazil seznam, nebo se seznam rezervací mezi zobrazením a potvrzením změnil, pak se nesmaže nic a aplikace ukáže nový seznam. *(zdroj: M-12/AK4)*
-- **AK14:** Když se potvrzení vydané pro hromadné zrušení použije pro smazání, pak se nesmaže nic. *(zdroj: M-12/AK4)*
-- **AK15:** Když při hromadném smazání selže smazání nebo zápis auditu u jedné rezervace, pak se nesmaže žádná z nich. *(zdroj: M-12/AK4)*
-- **AK16:** Když se totéž potvrzení smazání odešle podruhé, pak se nesmaže nic dalšího a aplikace nespadne. *(zdroj: M-12/AK4)*
-- **AK17:** Když majitelka hromadně ruší vybrané dny a rezervace začíná večer před zvoleným rozmezím a končí v jeho prvním dni, pak je v seznamu ke zrušení a po potvrzení se zruší také. *(zdroj: M-12/AK1)* *(kód: app_src/src/modules/bookings/db/repository.ts:39)*
+- **AK14:** Když potvrzení smazání přijde ke stejnému rozmezí a stejným rezervacím (stejná čísla), ale jedna z nich se mezi zobrazením a potvrzením změnila (např. byla upravena), pak se nesmaže nic a aplikace ukáže nový seznam. *(zdroj: M-12/AK4)*
+- **AK15:** Když se potvrzení vydané pro hromadné zrušení použije pro smazání, pak se nesmaže nic. *(zdroj: M-12/AK4)*
+- **AK16:** Když při hromadném smazání selže smazání nebo zápis auditu u jedné rezervace, pak se nesmaže žádná z nich. *(zdroj: M-12/AK4)*
+- **AK17:** Když se totéž potvrzení smazání odešle podruhé, pak se nesmaže nic dalšího a aplikace nespadne. *(zdroj: M-12/AK4)*
+- **AK18:** Když majitelka hromadně ruší vybrané dny a rezervace začíná večer před zvoleným rozmezím a končí v jeho prvním dni, pak je v seznamu ke zrušení a po potvrzení se zruší také. *(zdroj: M-12/AK1)* *(kód: app_src/src/modules/bookings/db/repository.ts:39)*
 
 ## Mimo rozsah
 
