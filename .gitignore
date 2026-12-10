@@ -1,0 +1,14 @@
+# source of the application under test (read-only clone)
+/app_src/
+
+# dependencies and test output
+node_modules/
+/test-results/
+/playwright-report/
+
+# secrets
+.env*
+!.env.example
+
+# agent logs
+/.claude/logs/
