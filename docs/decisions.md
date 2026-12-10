@@ -89,4 +89,10 @@
 
 - **Zjištění (ověřeno v kódu):** audit se zapisuje ve stejné transakci jako změna (`app_src/src/modules/audit/api.ts:9-14`, např. `modules/bookings/api.ts:165-203`). Chyba se nespolkne, vrátí se až do akce, která ji zaloguje a klientovi vrátí chybu (`app/actions.ts:63-65`). Týká se devíti AK (TK-06 AK4, AK7; US-05 AK16; US-10 AK7, AK12; US-11 AK4, AK16; US-16 AK4; US-17 AK25).
 - **Rozhodnutí:** `npm run db:setup` nainstaluje do `_test` databáze trigger `qa_fail_audit` (před vložením do `audit_log`) a tabulku `qa.audit_fail_rules`. Trigger nic nedělá, dokud test nevloží pravidlo; pravidlo musí mít akci a buď ID záznamu, nebo začátek jména klienta (kontrola v tabulce zakazuje pravidlo bez omezení, aby nezasáhlo jiné testy). Test pravidlo po sobě smaže, `db:setup` při každém spuštění všechna pravidla vymaže. Funkce běží s právy vlastníka, aplikační role `massage_runtime` k schématu `qa` přístup nepotřebuje.
-- **Neověřeno:** trigger nad skutečnou databází (PostgreSQL chybí). Ověří se testem TK-06 AK4.
+- **Neověřeno:** instalace triggeru projde (každý `npm run db:setup` a běh testů od 2026-12-10 večer), ale samotné vyvolané selhání auditu zatím nikdo nezkusil. Ověří se testem TK-06 AK4.
+
+## 2026-12-10: Výjimka v kontrole tajných údajů (Tomáš)
+
+- **Zjištění:** kontrola gitleaks před commitem hlásí v `docs/judges-manifest.json` tři otisky SHA-256 jako `generic-api-key` (soubory mají v názvu `secrets` nebo `auth`). Falešný poplach, otisky nejsou tajné.
+- **Rozhodnutí:** `.gitleaksignore` v kořeni repa vyjímá přesně ty tři nálezy (soubor, pravidlo, řádek); ostatní kontrola platí dál. Tomáš schválil v chatu 2026-12-10.
+- **Přehodnotit:** po každém `npm run approve -- --judges`, které posune řádky manifestu: kontrola se pak ozve znovu a výjimku je nutné obnovit podle nového hlášení (ne rozšiřovat na celý soubor).
