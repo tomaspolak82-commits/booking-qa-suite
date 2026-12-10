@@ -21,9 +21,16 @@ Databáze poslouchá jen na tomto počítači a obsahuje jen vymyšlená testova
 - **`winget install failed`:** nic dalšího se nezměnilo. Zkus krok 1 znovu; když selže podruhé, pošli Claudovi výpis.
 - **`cannot sign in as postgres` nebo `service … is not running`:** PostgreSQL je nainstalovaný, ale databáze se nezaložila. Postup v oddílu Znovu od začátku.
 
+## Co v databázi je a jak ji opravit
+
+Databáze `booking_qa_test` obsahuje jen testovací data aplikace (služby, rezervace, nastavení), která si testy při každém běhu připraví a po sobě uklidí. Výsledky testů v ní nejsou, jsou v souborech ve složce `reports/`.
+
+- **Rozbitá data nebo tabulky:** znovu `npm run db:setup`. Když to nestačí, Claude databázi smaže a založí znovu rolí `massage_app`, která ji vlastní a smí zakládat databáze. Heslo superuživatele k tomu není potřeba.
+- **Smazaný `.env`, rozbité role nebo nastavení serveru:** tady by byl potřeba superuživatel, jehož heslo záměrně nikde není. Platí oddíl Znovu od začátku (asi 3 minuty).
+
 ## Znovu od začátku
 
-Superuživatel nemá uložené heslo, takže se databáze nedá opravit zevnitř. Je to záměr: všechno se smaže a vytvoří znovu.
+Smaže PostgreSQL i testovou databázi a vytvoří všechno znovu s novými hesly.
 
 1. V PowerShellu spuštěném jako správce: `winget uninstall --id PostgreSQL.PostgreSQL.18 --exact`. Povedlo se, když `Get-Service postgresql-x64-18` hlásí, že službu nenajde.
 2. Smaž složku `C:\Program Files\PostgreSQL\18` (odinstalace v ní nechává data i staré heslo). Povedlo se, když `Test-Path "C:\Program Files\PostgreSQL\18"` vrátí `False`.
