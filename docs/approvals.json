@@ -118,5 +118,9 @@
   "docs/strategy.md": {
     "sha256": "45e7e36964e89a3389c51b92419bb1dbf9f5f120e325b8c35170ca7886149b16",
     "approvedAt": "2026-12-10T20:01:10.685Z"
+  },
+  "docs/test-cases/US-05-rezervace-u-nas.md": {
+    "sha256": "28c2b62f6ac75fff19ff0495fd180495d8db0cbca1721a7411d65a1c41a92e8e",
+    "approvedAt": "2026-12-10T20:38:43.387Z"
   }
 }
