@@ -1,7 +1,10 @@
 // Shared fixtures of the suite: database access for preparing data and the server's test clock.
 // Tests import `test` and `expect` from here, never from @playwright/test directly.
 import { test as base, expect } from '@playwright/test';
+import { randomInt } from 'node:crypto';
 import pg from 'pg';
+import { TestBookings } from './bookings';
+import { TestContact } from './contact';
 import { TestServices } from './services';
 
 export type SuiteOptions = {
@@ -18,6 +21,8 @@ type WorkerFixtures = {
 type TestFixtures = {
   serverClock: ServerClock;
   testServices: TestServices;
+  testBookings: TestBookings;
+  testContact: TestContact;
 };
 
 // Moves the app server's clock (scripts/app-clock/preload.mjs). Time keeps running from the moment set.
@@ -65,6 +70,28 @@ export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
     const services = new TestServices(db);
     await use(services);
     await services.removeCreated();
+  },
+
+  // Depends on testServices, so it is torn down first: bookings go before the services they belong to.
+  testBookings: async ({ db, testServices }, use) => {
+    void testServices;
+    const bookings = new TestBookings(db);
+    await use(bookings);
+    await bookings.removeTracked();
+  },
+
+  // Sets the owner's contact phone for the test; the original value is put back afterwards, also when the test fails.
+  testContact: async ({ db }, use) => {
+    const contact = new TestContact(db);
+    await use(contact);
+    await contact.restore();
+  },
+
+  // Every test is a client with an address of its own, so the limit of 10 bookings per hour and address does not
+  // stop it (docs/strategy.md, section 7). The app reads the first address of x-forwarded-for.
+  extraHTTPHeaders: async ({}, use) => {
+    const address = `10.${randomInt(0, 256)}.${randomInt(0, 256)}.${randomInt(1, 255)}`;
+    await use({ 'x-forwarded-for': address });
   },
 });
 

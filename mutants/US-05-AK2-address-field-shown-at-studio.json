@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK2-address-field-shown-at-studio",
+  "ak": "US-05/AK2",
+  "tag": "@US-05/AK2",
+  "description": "The form shows the address field at the studio too (F-4/AK1).",
+  "file": "src/app/booking-form.tsx",
+  "find": "place === \"client_home\" && (",
+  "replace": "(place === \"client_home\" || place === \"studio\") && (",
+  "expectFail": {
+    "file": "us-05/booking-at-studio.spec.ts",
+    "line": 65
+  }
+}

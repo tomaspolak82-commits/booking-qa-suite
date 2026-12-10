@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK5-phone-spaces-kept",
+  "ak": "US-07/AK5",
+  "tag": "@US-07/AK5",
+  "description": "The normalization keeps spaces of the typed phone, so a phone typed with spaces is not brought to the stored form (F-6/AK2).",
+  "file": "src/modules/bookings/domain/phone.ts",
+  "find": ".replace(/\\D/g, \"\")",
+  "replace": ".replace(/[^\\d ]/g, \"\")",
+  "expectFail": {
+    "file": "us-07/confirmation.spec.ts",
+    "line": 112
+  }
+}

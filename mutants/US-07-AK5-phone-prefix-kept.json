@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK5-phone-prefix-kept",
+  "ak": "US-07/AK5",
+  "tag": "@US-07/AK5",
+  "description": "The phone takes the first nine digits, so the +420 prefix stays in the number (F-6/AK2).",
+  "file": "src/modules/bookings/domain/phone.ts",
+  "find": ".slice(-9)",
+  "replace": ".slice(0, 9)",
+  "expectFail": {
+    "file": "us-07/confirmation.spec.ts",
+    "line": 113
+  }
+}

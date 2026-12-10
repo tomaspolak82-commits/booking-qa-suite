@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK5-phone-not-normalized",
+  "ak": "US-07/AK5",
+  "tag": "@US-07/AK5",
+  "description": "The phone is stored as typed, without the one stored form (F-6/AK2).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "phone: normalizePhone(phone), address: customerAddress",
+  "replace": "phone, address: customerAddress",
+  "expectFail": {
+    "file": "us-07/confirmation.spec.ts",
+    "line": 112
+  }
+}
