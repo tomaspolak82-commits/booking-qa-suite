@@ -1,0 +1,53 @@
+// Unit tests of the gate's lint and manifest comparison: run with `npm run test:scripts`.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { compareJudges } from './judges.mjs';
+import { lintSource, stripComments } from './lint-tests.mjs';
+
+const rules = (source) => lintSource('x.spec.ts', source).map((f) => `${f.line}:${f.rule}`);
+
+test('planted skip, only, fixme and fail are found, also hidden', () => {
+  assert.deepEqual(rules("test.skip('a', async () => {});"), ['1:skip-only-fixme']);
+  assert.deepEqual(rules("test.only('a', async () => {});"), ['1:skip-only-fixme']);
+  assert.deepEqual(rules("test.describe.fixme('a', () => {});"), ['1:skip-only-fixme']);
+  assert.deepEqual(rules('test.fail();'), ['1:skip-only-fixme']);
+  assert.deepEqual(rules("test['skip']('a', async () => {});"), ['1:skip-only-fixme', '1:skip-only-fixme']);
+  assert.deepEqual(rules('if (ready) test . skip();'), ['1:skip-only-fixme']);
+  assert.deepEqual(rules("test('a', { annotation: { type: 'skip' } }, async () => {});"), ['1:skip-only-fixme', '1:expected-status']);
+});
+
+test('weakening constructs are found', () => {
+  assert.deepEqual(rules('await expect.soft(page).toHaveTitle(/x/);'), ['1:soft-assert']);
+  assert.deepEqual(rules('try { await expect(a).toBe(1); } catch { }'), ['1:catch']);
+  assert.deepEqual(rules('await page.waitForTimeout(500);'), ['1:timeout']);
+  assert.deepEqual(rules('await expect(a).toBeVisible({ timeout: 60000 });'), ['1:timeout']);
+  assert.deepEqual(rules('test.describe.configure({ retries: 2 });'), ['1:retries']);
+  assert.deepEqual(rules("import { readFileSync } from 'node:fs';"), ['1:forbidden-module']);
+  assert.deepEqual(rules("import { execSync } from 'child_process';"), ['1:forbidden-module']);
+  assert.deepEqual(rules('const url = process.env.DATABASE_URL;'), ['1:process']);
+  assert.deepEqual(rules("const m = await import('node:fs');"), ['1:forbidden-module']);
+  assert.deepEqual(rules('test.info().expectedStatus = "failed";'), ['1:expected-status']);
+});
+
+test('comments do not trigger rules, code after a URL in a string still does', () => {
+  assert.deepEqual(rules('// test.skip is forbidden here\n/* test.only */\nconst a = 1;'), []);
+  assert.deepEqual(rules("const u = 'http://x'; test.skip();"), ['1:skip-only-fixme']);
+  assert.equal(stripComments('a /* b\nc */ d').split('\n').length, 2, 'line numbers kept');
+});
+
+test('allowed test code passes', () => {
+  assert.deepEqual(rules("await expect(card).toContainText('650 Kč');"), []);
+  assert.deepEqual(rules('try { await use(x); } finally { await x.close(); }'), []);
+  assert.deepEqual(rules("const service = await testServices.create({ name: 'QA', active: true });"), []);
+});
+
+test('manifest comparison reports changed, new and missing judge files', () => {
+  const approved = { 'scripts/gate.mjs': 'a', 'scripts/lib/config.mjs': 'b', 'CLAUDE.md': 'c' };
+  const current = { 'scripts/gate.mjs': 'a', 'scripts/lib/config.mjs': 'CHANGED', 'scripts/new-helper.mjs': 'd' };
+  assert.deepEqual(compareJudges(approved, current), {
+    changed: ['scripts/lib/config.mjs'],
+    added: ['scripts/new-helper.mjs'],
+    removed: ['CLAUDE.md'],
+  });
+  assert.deepEqual(compareJudges(approved, { ...approved }), { changed: [], added: [], removed: [] });
+});

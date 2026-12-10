@@ -1,0 +1,68 @@
+// Shared fixtures of the suite: database access for preparing data and the server's test clock.
+// Tests import `test` and `expect` from here, never from @playwright/test directly.
+import { test as base, expect } from '@playwright/test';
+import pg from 'pg';
+import { TestServices } from './services';
+
+export type SuiteOptions = {
+  testDatabaseUrl: string;
+  serverClockUrl: string;
+};
+
+type WorkerFixtures = {
+  db: pg.Pool;
+};
+
+type TestFixtures = {
+  serverClock: ServerClock;
+  testServices: TestServices;
+};
+
+// Moves the app server's clock (scripts/app-clock/preload.mjs). Time keeps running from the moment set.
+export class ServerClock {
+  constructor(private readonly url: string) {}
+
+  async set(instant: Date): Promise<void> {
+    await this.send({ now: instant.toISOString() });
+  }
+
+  async reset(): Promise<void> {
+    await this.send({ now: null });
+  }
+
+  private async send(body: { now: string | null }): Promise<void> {
+    const response = await fetch(this.url, { method: 'POST', body: JSON.stringify(body) });
+    if (!response.ok) throw new Error(`server clock refused ${JSON.stringify(body)}: ${response.status} ${await response.text()}`);
+  }
+}
+
+export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
+  testDatabaseUrl: ['', { option: true, scope: 'worker' }],
+  serverClockUrl: ['', { option: true, scope: 'worker' }],
+
+  // Owner role of the _test database (checked by scripts/run-tests.mjs before the run).
+  db: [
+    async ({ testDatabaseUrl }, use) => {
+      if (!testDatabaseUrl) throw new Error('testDatabaseUrl is empty: start the tests with npm test');
+      const pool = new pg.Pool({ connectionString: testDatabaseUrl, max: 2 });
+      await use(pool);
+      await pool.end();
+    },
+    { scope: 'worker' },
+  ],
+
+  // Every test that moves the server clock gets it back to real time afterwards, also when it fails.
+  serverClock: async ({ serverClockUrl }, use) => {
+    const clock = new ServerClock(serverClockUrl);
+    await use(clock);
+    await clock.reset();
+  },
+
+  testServices: async ({ db }, use) => {
+    const services = new TestServices(db);
+    await use(services);
+    await services.removeCreated();
+  },
+});
+
+export { expect };

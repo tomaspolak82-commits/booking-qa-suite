@@ -6,6 +6,17 @@
   "scripts": {
     "check:inventory": "node scripts/check-stories.mjs --inventory-only",
     "check:stories": "node scripts/check-stories.mjs",
-    "approve": "node scripts/approve.mjs"
+    "approve": "node scripts/approve.mjs",
+    "db:setup": "node scripts/db-setup.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "mutate": "node scripts/mutate.mjs",
+    "gate": "node scripts/gate.mjs",
+    "test:scripts": "node --test \"scripts/lib/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
   }
 }
