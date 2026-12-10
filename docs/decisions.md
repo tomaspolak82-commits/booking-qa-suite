@@ -96,3 +96,10 @@
 - **Zjištění:** kontrola gitleaks před commitem hlásí v `docs/judges-manifest.json` tři otisky SHA-256 jako `generic-api-key` (soubory mají v názvu `secrets` nebo `auth`). Falešný poplach, otisky nejsou tajné.
 - **Rozhodnutí:** `.gitleaksignore` v kořeni repa vyjímá přesně ty tři nálezy (soubor, pravidlo, řádek); ostatní kontrola platí dál. Tomáš schválil v chatu 2026-12-10.
 - **Přehodnotit:** po každém `npm run approve -- --judges`, které posune řádky manifestu: kontrola se pak ozve znovu a výjimku je nutné obnovit podle nového hlášení (ne rozšiřovat na celý soubor).
+
+## 2026-12-10: Fáze 2, strategie, CLAUDE.md a skilly
+
+- **Pořadí lokátorů:** výchozí pořadí z kurzu (test-id, role a název, stabilní id, text, CSS podle atributu, zúžení přes rodiče), bez XPath. Aplikace má `data-testid` jen na výpisech, proto je v praxi vzor „kontejner podle test-id, prvek uvnitř podle role“ (`docs/strategy.md`, oddíl 6). Text jako lokátor je přípustný, aplikace je jen česky. Přehodnotit, kdyby aplikace dostala další jazyk nebo test-id na tlačítka.
+- **Porovnání snímků obrazovky:** do této verze ne (měnící se data a časy). Ve strategii jako mimo rozsah s přehodnocením ve fázi 5; potvrdí Tomáš schválením strategie.
+- **Skilly bez pole `paths`:** s `paths` se `locator-rules` v nové relaci vůbec neobjevil v seznamu skillů a agent ho nepoužil ani po přečtení souboru v `pages/` (ověřeno `claude -p`, 2026-12-10). Bez `paths` se spustil sám.
+- **Ověření, že se skill spustí sám:** `claude -p` v kořeni repa (model Sonnet, bez nástrojů pro zápis a terminál), zadání skill nejmenuje; v záznamu `stream-json` se hledá volání nástroje `Skill`. Výsledek 2026-12-10: dotaz na lokátor tlačítka Potvrdit spustil `locator-rules` (kontejner `booking-row` a role s názvem, bez pozice); padající test s jinou cenou spustil `playwright-test-writer` až po úpravě popisu (případ „test padá“ na začátek, pole `when_to_use` s Tomášovými frázemi) a odpověď test ani očekávání neměnila. Pozor: globální hook SessionStart na tomto PC vkládá do každé relace stav projektu, ve kterém jsou názvy skillů; zadání je tedy nejmenuje, kontext ano.
