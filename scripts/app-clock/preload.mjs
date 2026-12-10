@@ -25,6 +25,14 @@ class ShiftedDate extends RealDate {
     return realNow() + offsetMs;
   }
 }
+// Next.js wraps the global Date by copying only its *own* properties (Object.getOwnPropertyDescriptors in
+// next/dist/server/node-environment-extensions/date.js). Inherited statics (UTC, parse) would be lost there, so
+// they are copied onto ShiftedDate as own properties.
+for (const key of Reflect.ownKeys(RealDate)) {
+  if (!Object.prototype.hasOwnProperty.call(ShiftedDate, key)) {
+    Object.defineProperty(ShiftedDate, key, Object.getOwnPropertyDescriptor(RealDate, key));
+  }
+}
 // Called without `new`, Date() returns a string of the current time.
 const DateProxy = new Proxy(ShiftedDate, {
   apply: () => new ShiftedDate().toString(),
