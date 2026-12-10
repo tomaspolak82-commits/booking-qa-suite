@@ -95,7 +95,7 @@
 
 - **Zjištění:** kontrola gitleaks před commitem hlásí v `docs/judges-manifest.json` tři otisky SHA-256 jako `generic-api-key` (soubory mají v názvu `secrets` nebo `auth`). Falešný poplach, otisky nejsou tajné.
 - **Rozhodnutí:** `.gitleaksignore` v kořeni repa vyjímá přesně ty tři nálezy (soubor, pravidlo, řádek); ostatní kontrola platí dál. Tomáš schválil v chatu 2026-12-10.
-- **Přehodnotit:** po každém `npm run approve -- --judges`, které posune řádky manifestu: kontrola se pak ozve znovu a výjimku je nutné obnovit podle nového hlášení (ne rozšiřovat na celý soubor).
+- **Přehodnotit:** kontrola před commitem čte jen přidané a změněné řádky (ověřeno 2026-12-10: manifest s posunutými řádky prošel bez hlášení). Ozve se tedy, až se změní otisk některého z těchto tří souborů; pak výjimku obnovit podle nového hlášení (ne rozšiřovat na celý soubor). Čísla řádků v `.gitleaksignore` se po každém schválení soudců srovnají s manifestem, aby platila i pro úplnou kontrolu repa.
 
 ## 2026-12-10: Fáze 2, strategie, CLAUDE.md a skilly
 
