@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, normalize, relative } from 'node:path';
 import { APP_DIR, ROOT } from './lib/config.mjs';
-import { loadSuiteEnv } from './lib/env.mjs';
+import { adminProblem } from './lib/test-db.mjs';
 import { appState, EXIT, runSuite, TAG_PATTERN } from './lib/run-suite.mjs';
 
 const RESULTS_DIR = join(ROOT, 'reports', 'mutations');
@@ -35,9 +35,9 @@ if (isAbsolute(target) || target.startsWith('..') || /^(tests|\.github|node_modu
 const targetPath = join(APP_DIR, target);
 
 // A missing environment is reported before app_src is touched.
-const { blocked, problems } = loadSuiteEnv();
-if (blocked) {
-  console.error(`BLOKOVÁNO: ${problems.join('; ')}`);
+const problem = adminProblem();
+if (problem) {
+  console.error(`BLOKOVÁNO: ${problem}`);
   process.exit(EXIT.BLOCKED);
 }
 

@@ -4,10 +4,9 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import pg from 'pg';
 import { APP_COMMIT, APP_DIR, LAST_RUN, ROOT, RUN_INPUTS, RUNS_DIR } from './config.mjs';
-import { databaseName, loadSuiteEnv } from './env.mjs';
 import { combinedHash, hashFiles, sha256 } from './fingerprint.mjs';
+import { adminProblem, withTestDatabase } from './test-db.mjs';
 
 export const EXIT = { PASSED: 0, FAILED: 1, REFUSED: 2, BLOCKED: 3 };
 const PLAYWRIGHT_CLI = join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
@@ -26,17 +25,6 @@ export function appState() {
 export function inputsFingerprint(app) {
   const files = hashFiles(RUN_INPUTS);
   return { files, hash: combinedHash({ ...files, '<app commit>': app.commit, '<app diff>': app.diffHash }) };
-}
-
-async function reachable(url) {
-  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5_000 });
-  try {
-    await client.connect();
-    await client.end();
-    return undefined;
-  } catch (error) {
-    return error.code ?? error.message;
-  }
 }
 
 // Flattens Playwright's JSON report into one entry per test.
@@ -69,18 +57,12 @@ export function testsFromReport(report) {
 export async function runSuite({ tag, allowDirtyApp = false, label = 'run' } = {}) {
   if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @smoke)` };
 
-  const { env, blocked, problems } = loadSuiteEnv();
-  if (blocked) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${problems.join('; ')}` };
-  if (problems.length > 0) return { exit: EXIT.REFUSED, message: `refused before connecting: ${problems.join('; ')}` };
-
   const app = appState();
   if (!app.pinned) return { exit: EXIT.REFUSED, message: `app_src is at ${app.commit}, expected ${APP_COMMIT}` };
   if (app.dirty && !allowDirtyApp) return { exit: EXIT.REFUSED, message: `app_src has changes, the run needs the clean pinned app:\n${app.status}` };
 
-  for (const name of ['TEST_DATABASE_URL', 'APP_DATABASE_URL']) {
-    const problem = await reachable(env[name]);
-    if (problem) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: database ${databaseName(env[name])} not reachable via ${name} (${problem})` };
-  }
+  const problem = adminProblem();
+  if (problem) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${problem}` };
 
   const runId = `${new Date().toISOString().replace(/[:.]/g, '-')}-${label}`;
   const runDir = join(RUNS_DIR, runId);
@@ -94,9 +76,25 @@ export async function runSuite({ tag, allowDirtyApp = false, label = 'run' } = {
   writeFileSync(join(runDir, 'build.log'), `${build.stdout}\n${build.stderr}`);
   if (build.status !== 0) return { exit: EXIT.FAILED, message: `app build failed, see ${relative(ROOT, join(runDir, 'build.log'))}` };
 
+  const prepared = await withTestDatabase(({ urls, secrets }) => runPlaywright({ tag, app, runId, runDir, urls, secrets }));
+  if (prepared.blocked) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${prepared.blocked}` };
+  return prepared.value;
+}
+
+// Lists and runs the tests with this run's database addresses and values, writes the run record.
+function runPlaywright({ tag, app, runId, runDir, urls, secrets }) {
   const inputs = inputsFingerprint(app);
   const resultsFile = join(runDir, 'results.json');
-  const pwEnv = { ...process.env, ...env, QA_RUN_ID: runId, QA_RESULTS_FILE: resultsFile };
+  // This run's values go only to Playwright (and from its config to the app server); they end with the run.
+  const pwEnv = {
+    ...process.env,
+    QA_RUN_ID: runId,
+    QA_RESULTS_FILE: resultsFile,
+    QA_TEST_DATABASE_URL: urls.test,
+    QA_APP_DATABASE_URL: urls.app,
+    QA_OWNER_PASSWORD: secrets.ownerPassword,
+    QA_ALTCHA_HMAC_KEY: secrets.altchaKey,
+  };
   delete pwEnv.NODE_OPTIONS;
   // The tag must end there: @US-01/AK1 must not also select @US-01/AK10.
   const grep = tag ? ['--grep', `${tag}(?=\\s|$)`] : [];

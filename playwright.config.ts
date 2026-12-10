@@ -1,6 +1,7 @@
 // Playwright settings of the suite. A judge file: agents must not change it (plan, section 5).
-// Started only by scripts/run-tests.mjs, which builds the app, loads .env, checks the database addresses and sets
-// QA_RUN_ID and QA_RESULTS_FILE. Running `npx playwright test` directly is refused below.
+// Started only by scripts/run-tests.mjs, which builds the app, prepares the test database with new random values for
+// this run (scripts/lib/test-db.mjs) and passes them as QA_* variables. Running `npx playwright test` directly is
+// refused below.
 import { defineConfig, devices } from '@playwright/test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { SuiteOptions } from './support/fixtures';
@@ -14,7 +15,8 @@ const CLOCK_PORT = 3101;
 const baseURL = `http://127.0.0.1:${APP_PORT}`;
 const clockPreload = pathToFileURL(fileURLToPath(new URL('./scripts/app-clock/preload.mjs', import.meta.url))).href;
 
-export default defineConfig<SuiteOptions>({
+// The suite's options are worker-scoped (support/fixtures.ts), hence the second type parameter.
+export default defineConfig<object, SuiteOptions>({
   testDir: 'tests',
   forbidOnly: true,
   retries: 0,
@@ -30,7 +32,8 @@ export default defineConfig<SuiteOptions>({
     timezoneId: 'Europe/Prague',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    testDatabaseUrl: process.env.TEST_DATABASE_URL ?? '',
+    testDatabaseUrl: process.env.QA_TEST_DATABASE_URL ?? '',
+    ownerPassword: process.env.QA_OWNER_PASSWORD ?? '',
     serverClockUrl: `http://127.0.0.1:${CLOCK_PORT}/clock`,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
@@ -44,8 +47,8 @@ export default defineConfig<SuiteOptions>({
     stdout: 'ignore',
     stderr: 'pipe',
     env: {
-      DATABASE_URL: process.env.APP_DATABASE_URL ?? '',
-      ALTCHA_HMAC_KEY: process.env.ALTCHA_HMAC_KEY ?? '',
+      DATABASE_URL: process.env.QA_APP_DATABASE_URL ?? '',
+      ALTCHA_HMAC_KEY: process.env.QA_ALTCHA_HMAC_KEY ?? '',
       // Test clock of the server (docs/decisions.md: Řízení času aplikace); only in `next start`, never in the build.
       NODE_OPTIONS: `--import ${clockPreload}`,
       QA_CLOCK_PORT: String(CLOCK_PORT),

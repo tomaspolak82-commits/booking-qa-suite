@@ -7,6 +7,8 @@ import { TestServices } from './services';
 export type SuiteOptions = {
   testDatabaseUrl: string;
   serverClockUrl: string;
+  // Owner's password for this run only (new random value every run, set by scripts/lib/test-db.mjs).
+  ownerPassword: string;
 };
 
 type WorkerFixtures = {
@@ -39,6 +41,7 @@ export class ServerClock {
 export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
   testDatabaseUrl: ['', { option: true, scope: 'worker' }],
   serverClockUrl: ['', { option: true, scope: 'worker' }],
+  ownerPassword: ['', { option: true, scope: 'worker' }],
 
   // Owner role of the _test database (checked by scripts/run-tests.mjs before the run).
   db: [

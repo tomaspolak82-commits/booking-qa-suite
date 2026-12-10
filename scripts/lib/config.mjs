@@ -9,6 +9,20 @@ export const APP_COMMIT = '2566264c22dd7e7ec74fc0ed8bc2db9358b3572d';
 export const APP_PORT = 3100;
 export const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
 
+// Local PostgreSQL 18 (docs/setup-postgres.md). No password is stored anywhere (Tomáš 2026-12-10):
+// the administrator signs in with Tomáš's Windows account (SSPI, only through psql), the two test roles get new
+// random passwords at the start of every run and lose them at the end (scripts/lib/test-db.mjs).
+export const PG = {
+  service: 'postgresql-x64-18',
+  host: 'localhost',
+  port: 5432,
+  database: 'booking_qa_test',
+  ownerRole: 'massage_app', // owns the test database: migrations, data preparation in tests
+  runtimeRole: 'massage_runtime', // restricted role the app server runs with, as in production
+  psql: 'C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe',
+  adminMap: 'qa_admin', // pg_ident.conf map: Windows account -> postgres
+};
+
 export const RUNS_DIR = join(ROOT, 'reports', 'runs');
 export const LAST_RUN = join(ROOT, 'reports', 'last-run.json');
 
@@ -22,11 +36,3 @@ export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'packa
 // Never part of the manifest: written while working (logs) or the manifest itself.
 export const JUDGES_EXCLUDED = ['.claude/logs', 'docs/judges-manifest.json'];
 export const JUDGES_MANIFEST = 'docs/judges-manifest.json';
-
-// Environment of the suite (.env of this repo, filled by Tomáš). Names only; values are never printed.
-export const ENV_REQUIRED = [
-  'TEST_DATABASE_URL', // owner role of the _test database: migrations, data preparation in tests
-  'APP_DATABASE_URL', // restricted runtime role the app server runs with (massage_runtime)
-  'OWNER_PASSWORD', // owner's password in the _test database only
-  'ALTCHA_HMAC_KEY', // at least 64 characters, used only by the local app under test
-];
