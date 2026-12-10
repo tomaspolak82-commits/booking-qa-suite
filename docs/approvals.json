@@ -114,5 +114,9 @@
   "docs/user-stories/review-2026-12-10.md": {
     "sha256": "143e15fc01422bec2576daef9cadefc92c8449e11be611a3824ff6c846c929d1",
     "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/strategy.md": {
+    "sha256": "45e7e36964e89a3389c51b92419bb1dbf9f5f120e325b8c35170ca7886149b16",
+    "approvedAt": "2026-12-10T20:01:10.685Z"
   }
 }

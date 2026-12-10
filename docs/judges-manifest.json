@@ -3,7 +3,7 @@
   "files": {
     ".claude/hooks/protect-secrets.mjs": "40aae31d415c067158582a159635ec564ab7c3d8166531b6f096572cd2a100d5",
     ".claude/settings.json": "7f77292abd954f974e8dd403ca888ea94ce92d173cfb543d8bb5809fd33716eb",
-    "docs/approvals.json": "6f089ccfacaa08a37a883cc038d7caad22d2192cf4b6f7460f4d357f80e40251",
+    "docs/approvals.json": "801a2143ae598e624d10f79cef946ce7efc808f94a4e3168ba3c524e5f3f0379",
     "package-lock.json": "4716d0d69f435abf47323e4d734dfd2031ebf5e4dc2c730fc2307fc885f4cbd9",
     "package.json": "e665ff50f916812d7a4d2adacad06a51e555b706661b03707a4e7c2913f807be",
     "playwright.config.ts": "9f4037ab0c0f344cb7ded19eae6a157db8e94b6cdbbd7332b7db53bf54494b7a",
