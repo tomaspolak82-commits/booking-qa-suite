@@ -1,0 +1,32 @@
+{
+  "approvedAt": "2026-12-10T19:26:25.585Z",
+  "files": {
+    ".claude/hooks/protect-secrets.mjs": "40aae31d415c067158582a159635ec564ab7c3d8166531b6f096572cd2a100d5",
+    ".claude/settings.json": "7f77292abd954f974e8dd403ca888ea94ce92d173cfb543d8bb5809fd33716eb",
+    "docs/approvals.json": "6f089ccfacaa08a37a883cc038d7caad22d2192cf4b6f7460f4d357f80e40251",
+    "package-lock.json": "4716d0d69f435abf47323e4d734dfd2031ebf5e4dc2c730fc2307fc885f4cbd9",
+    "package.json": "e665ff50f916812d7a4d2adacad06a51e555b706661b03707a4e7c2913f807be",
+    "playwright.config.ts": "9f4037ab0c0f344cb7ded19eae6a157db8e94b6cdbbd7332b7db53bf54494b7a",
+    "scripts/app-clock/preload.mjs": "2a205845a7d0e4d702c86970fd3e583fa11f8b6ad06fecc607f709b3814f92cc",
+    "scripts/approve.mjs": "86dce21d31d78f7fa5768d5006d5c5a0208da05bd25c1085a3f00c16faa6ce0a",
+    "scripts/check-stories.mjs": "dfa4e94fea3ae6d584018003bf670a5e8bfb2e784236c1d0c6d55f2145297c1f",
+    "scripts/db-setup.mjs": "7896ad238ae365c2fe74d23bdd9691a4eddc11783eebb27c126841ccdc1447cc",
+    "scripts/gate.mjs": "aebe11375adbfdbdc18aec27853357a029c9113b5da0d6b7c8eef4cc97f42c9d",
+    "scripts/lib/config.mjs": "fdfeddc4773a1c2575f6a53d438afb99b025b7b50bf9049ca8e22f377959ec90",
+    "scripts/lib/env.mjs": "cfd20cf758b474e24dae0de9190917f7c8e84b5474788e6aa7d1bd0676b5dfc3",
+    "scripts/lib/env.test.mjs": "50f565a52d611acf8f5ebb2d930954f0ddce4c1029e9c421af2e434afb9eece2",
+    "scripts/lib/fingerprint.mjs": "c8ead3684c453bd2fecf5a4f5d8e76206f637665be6e46b70f666d084eb432e0",
+    "scripts/lib/gate-parts.test.mjs": "baed421ba87927dbafcd33823aeeea8e18d7d29c0d52c4ddc6c07461a829aa67",
+    "scripts/lib/judges.mjs": "3002b287389ed9ded1cf8373938212d51d189e893685906699bfbb9bf10f5a00",
+    "scripts/lib/lint-tests.mjs": "b725743fc628d2cd54044aa72fb0734849df48c7d5eb389e51a06dc7f3f18e8c",
+    "scripts/lib/pg-auth-files.mjs": "8a2bf56e693f6d35abf37ef8cbd389a46aff1defd44ccd07b3a62a4be7cd67cf",
+    "scripts/lib/protect-secrets.test.mjs": "d45ec021bb0f97ba21ae0555c5c95988ed1d5142d21e8e247c2cbc461adb07e7",
+    "scripts/lib/run-suite.mjs": "d918af37fd8e683106d28d8c02aa6be020e34b0bdb82e212abd2246fa8ce3a01",
+    "scripts/lib/spec-ids.mjs": "fbcd78ed137530f54456e4e5d7942ae1035f2d1208e0abf40b163a38a49dedc2",
+    "scripts/lib/test-db.mjs": "39ecd089bc63c65db90ff589804ea6a38909272fe17b2fb39d5b7bd9957f659a",
+    "scripts/lib/test-db.test.mjs": "ca90d70cad22885bcef1b0fca0a9fbb52f41a3ed5a0064050af54c77906c2e3d",
+    "scripts/mutate.mjs": "460f0c48d4bb8c8205a3ef63b1085d95d4c5505336b43403dd46fb7ac5a7542d",
+    "scripts/run-tests.mjs": "c3b8e64491e70d8e9eadfbdd5b672a1c12ceabeda58c53e2734fb89eaf1c829e",
+    "scripts/setup/pg-install.mjs": "58aedc69397719442d546bbc912d360ecaaf94dc61d66a1584539449f5900782"
+  }
+}
