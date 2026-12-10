@@ -1,0 +1,118 @@
+{
+  "docs/user-stories/README.md": {
+    "sha256": "9707f9f2a2a559c8bd40a1b91703254e09ff7dadc0705a466e71f8da93deaabd",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-01-ochrana-prihlaseni.md": {
+    "sha256": "19e1345c3674ae2729b18ceaf0a7f86d90193007e280112145921a76e15c7cfd",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-02-opravneni-a-ochrana-formularu.md": {
+    "sha256": "ebcf6aeb6627242570f7c9b2ebeca8f0b0e5cde09b4d886b671327d0cc4fbd93",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-03-ochrana-proti-robotum.md": {
+    "sha256": "b83de9933c90fc3f5340d0ef99bd12ebd4a483f4e5379d51cab65d061f1d7038",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-04-integrita-dat-a-soubezna-odeslani.md": {
+    "sha256": "dae6d9a434245af1baa703829cc77021a747a56ee93253f72a166f9c97629afc",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-05-ukladani-a-zobrazeni-casu.md": {
+    "sha256": "f09c7e8de69e1542f1e4929ff8aa6585591e924d4e16a0b125e2021c361a7782",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-06-auditni-a-technicky-log.md": {
+    "sha256": "22b8114f6108e25035a7f14004290f2e7325a53931d44e8de8068868d8f1e8ab",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-07-pristupnost-a-responzivita.md": {
+    "sha256": "f8516c40420deaa0401a46d0bd73fa69fdf495c56fb681b2519a9aab0ae1009c",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/TK-08-jazyk-paticka-repozitar.md": {
+    "sha256": "75b3fbbb4ca5202782e9f12f873a57c9e8c414a94586fea1df497f8d2cb550d9",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-01-vyber-sluzby.md": {
+    "sha256": "4a5e03f389b7dbf5d2af30ade1f8f1d3520fee76a2e83f4d40819ae6118bbce4",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-02-nabidka-volnych-casu.md": {
+    "sha256": "96c3362982a4b89a2c0d590b30c10e4c5747cb84ebeddd48ead31f5b58a4917e",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-03-lhuty-pro-rezervaci.md": {
+    "sha256": "0129a39fbd92106b4e764448d1ae1dcd466b2974070fe3e1e92c36cba8edafd4",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-04-zacatky-a-mezery.md": {
+    "sha256": "f4a6f7df6bdc1d4696410c581ba8d299dfdbc1851eca83352ed9086b1f05d7d8",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-05-odeslani-rezervace.md": {
+    "sha256": "010751b94929115891a97bd525b2d9b6031b5b3ea1b7add7b33922aecb998406",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-06-limit-na-telefon.md": {
+    "sha256": "f55741005f1bf5d66644f8dfd6c77fc5f24ff248e01f1f7dd45173cdf663687f",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-07-potvrzeni-na-obrazovce.md": {
+    "sha256": "a4ea46307a3055ce71f71fc630e957575d70381e6dd1164269fcfc6a66c9ace3",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-08-prihlaseni-majitelky.md": {
+    "sha256": "5666133b4436842a2e9fcc89a6c64518bf06ebf70d3c29bc1b6427b3af73936f",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-09-prehled-rezervaci.md": {
+    "sha256": "4d1faee1cb78d055e05f4cd4ab8e31de983602a361d14c77807121f6c0ed9f22",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-10-potvrzeni-zruseni-smazani.md": {
+    "sha256": "ebb52ecad7f057dc08e7cd3538241598157670fcb3815e735e51d6533547f222",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-11-hromadne-zruseni-a-smazani-dnu.md": {
+    "sha256": "26023aa2a5853c12e317506b021f9b1d1a4cca24b85e3936e00fb7d7707101f5",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-12-rucni-zapis-a-uprava.md": {
+    "sha256": "079233197a046a591103dd9997f8e43684155dd719e19b99bd28889713985f63",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-13-blokovani-hodin-a-dnu.md": {
+    "sha256": "cd4d521820b84672772d8ecb2c92fc296958b19f018f3953c23e5a9e6b4cde37",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-14-sprava-sluzeb.md": {
+    "sha256": "1876abf22509d68b9e1184b52b2c9a843a04d1261ed25a7d4aa9a86d93886ced",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-15-rozvrh-a-nastaveni.md": {
+    "sha256": "0c50aab86137d76c1c1d5e42b77e233c682b9bbeafb9194cdebcc8de8106c777",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-16-prirazeni-rezervace-ke-klientovi.md": {
+    "sha256": "4a3f0356e7dce7e471d651bb2965e84a2b0c5c0f78dc5a41efd767d8c635062a",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-17-karta-klienta-a-poznamky.md": {
+    "sha256": "1064c10f84e4df2258dc0dc83b42187a3829b015f5a571c003604a9691109fc8",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/US-18-prohlizeni-auditniho-logu.md": {
+    "sha256": "b0a4b8c649fddefa79780938dbed3c8d3e0070d31daf2bb75eafc84a42be675e",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/inventory.md": {
+    "sha256": "313e5052173ad5119bbad67b5f6216b00cc227f94b6e32fa549cb183fc937106",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  },
+  "docs/user-stories/review-2026-12-10.md": {
+    "sha256": "143e15fc01422bec2576daef9cadefc92c8449e11be611a3824ff6c846c929d1",
+    "approvedAt": "2026-12-10T16:33:01.748Z"
+  }
+}
