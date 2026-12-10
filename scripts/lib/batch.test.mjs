@@ -1,0 +1,92 @@
+// Unit tests of the batch done-check (procedure 2): run with `npm run test:scripts`.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { bugTests, codeMask, lintSpec, mutationProof, stability, tcTags, testBlocks } from './batch.mjs';
+
+const rules = (source) => lintSpec('tests/x.spec.ts', source).map((f) => `${f.line}:${f.rule}`);
+
+test('code mask keeps length and lines, blanks comments and strings', () => {
+  const source = "const a = 'x(y'; // test(\n/* expect( */ b();";
+  const masked = codeMask(source);
+  assert.equal(masked.length, source.length);
+  assert.equal(masked.split('\n').length, 2);
+  assert.ok(!masked.includes('x(y') && !masked.includes('test(') && !masked.includes('expect('));
+});
+
+test('test blocks: titles, lines and bodies, nested parentheses and strings', () => {
+  const source = [
+    "import { test } from '../../support/fixtures';",
+    "test('first (with brackets)', { tag: ['@TC-05-01'] }, async ({ page }) => {",
+    "  await home.open(')');",
+    '  await expect(home.title).toHaveText(`a`);',
+    '});',
+    'test("second", async () => {',
+    '  await home.open();',
+    '});',
+    "test.describe('group', () => {});",
+  ].join('\n');
+  const blocks = testBlocks(source);
+  assert.deepEqual(blocks.map((b) => [b.title, b.line]), [['first (with brackets)', 2], ['second', 6]]);
+  assert.match(blocks[0].body, /expect\(/);
+});
+
+test('planted test without assertion and locator in a test are found', () => {
+  const source = [
+    "test('no check', async ({ page }) => {",
+    "  await page.getByRole('button', { name: 'Odeslat' }).click();",
+    "  await page.locator('#x').fill('a');",
+    '});',
+  ].join('\n');
+  assert.deepEqual(rules(source), ['2:locator-in-test', '3:locator-in-test', '1:no-assertion']);
+});
+
+test('test through page objects with an assertion passes; text in strings and comments is ignored', () => {
+  const source = [
+    "// page.getByRole('x') would be wrong here",
+    "test('ok', async ({ page }) => {",
+    "  await booking.submit('page.locator(x)');",
+    '  await expect(booking.confirmation).toContainText(service.name);',
+    '  await expect.poll(async () => rows()).toBe(1);',
+    '});',
+  ].join('\n');
+  assert.deepEqual(rules(source), []);
+});
+
+test('test case tags are read with or without @', () => {
+  assert.deepEqual(tcTags(['US-05', '@TC-05-01', 'TC-05-02', 'TC-5-1']), ['TC-05-01', 'TC-05-02']);
+});
+
+const record = (runId, status, key = { file: 'us-05/a.spec.ts', title: 't' }) => ({ runId, tests: [{ ...key, status }] });
+
+test('stability: three passed, three failed, unstable, too few, skipped runs ignored', () => {
+  const key = 'us-05/a.spec.ts › t';
+  assert.equal(stability(key, [record('1', 'failed'), record('2', 'passed'), record('3', 'passed'), record('4', 'passed')]).status, 'passed');
+  assert.equal(stability(key, [record('1', 'failed'), record('2', 'failed'), record('3', 'timedOut')]).status, 'failing');
+  assert.equal(stability(key, [record('1', 'passed'), record('2', 'failed'), record('3', 'passed')]).status, 'unstable');
+  assert.equal(stability(key, [record('1', 'passed'), record('2', 'skipped'), record('3', 'passed')]).status, 'too-few');
+  assert.equal(stability(key, [record('1', 'passed'), { runId: '2', tests: [] }, record('3', 'passed')]).status, 'too-few');
+});
+
+test('mutation proof: only a kill by this test at the expected line on the current inputs counts', () => {
+  const t = { file: 'us-05/a.spec.ts', title: 't' };
+  const inputs = { 'tests/a': '1' };
+  const result = (overrides = {}) => ({
+    verdict: 'killed at the expected line',
+    cleanPassed: true,
+    mutant: { id: 'm', expectFail: { file: 'us-05/a.spec.ts', line: 10 } },
+    failures: [{ test: 't', file: 'us-05/a.spec.ts', line: 10 }],
+    ...overrides,
+  });
+  const entry = (r, mutantInputs = inputs, cleanInputs = inputs) => ({ result: r, mutantInputs, cleanInputs });
+  assert.deepEqual(mutationProof(t, [entry(result())], inputs), { ok: true, mutant: 'm' });
+  assert.equal(mutationProof(t, [entry(result(), { 'tests/a': 'old' })], inputs).ok, false, 'test changed since');
+  assert.equal(mutationProof(t, [entry(result({ cleanPassed: false }))], inputs).ok, false, 'clean run failed');
+  assert.equal(mutationProof(t, [entry(result({ failures: [{ test: 'other', file: 'us-05/a.spec.ts', line: 10 }] }))], inputs).ok, false, 'another test');
+  assert.equal(mutationProof(t, [entry(result({ verdict: 'killed elsewhere' }))], inputs).ok, false);
+  assert.equal(mutationProof(t, [entry(result(), null)], inputs).ok, false, 'mutant run record missing');
+});
+
+test('bug report test lines', () => {
+  const text = '# BUG-001: x\n\n- **AK:** US-05/AK2\n- **Test:** us-05/a.spec.ts › address is not stored\n- **Test:** us-05/b.spec.ts›other\n';
+  assert.deepEqual(bugTests(text), ['us-05/a.spec.ts › address is not stored', 'us-05/b.spec.ts › other']);
+});
