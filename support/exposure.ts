@@ -87,6 +87,33 @@ export function requireNoOfferedTime(offered: string[], instantsMs: number[]): v
   if (clashes.length > 0) throw new Error(`BLOKOVÁNO: the time(s) ${[...new Set(clashes)].join(', ')} of the foreign data are also offered, the search cannot tell them apart`);
 }
 
+const toMinutes = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+const toClock = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+// Every start of the grid of a day: from the opening time in steps of `stepMinutes` up to the last start before the closing
+// time (9:00-17:00 in steps of 30 minutes: 09:00 to 16:30).
+export function gridStarts(opensAt: string, closesAt: string, stepMinutes: number): string[] {
+  const starts: string[] = [];
+  for (let minutes = toMinutes(opensAt); minutes < toMinutes(closesAt); minutes += stepMinutes) starts.push(toClock(minutes));
+  return starts;
+}
+
+// The times of the grid of a day that the page does not offer (batch US-02-pracovni-doba-a-soukromi, "Nenabízené časy mřížky").
+export function unofferedGridStarts(opensAt: string, closesAt: string, stepMinutes: number, offered: string[]): string[] {
+  return gridStarts(opensAt, closesAt, stepMinutes).filter((time) => !offered.includes(time));
+}
+
+// A time of the grid written the three ways it could appear in what the browser got: as the value of a radio, as a string of
+// the data of components and as the same string escaped inside the script of the HTML. The quotes make a time inside other
+// text (a line number of the Next.js data) not count.
+export function gridTimeNeedles(times: string[]): Needle[] {
+  return times.flatMap((time) => [
+    textNeedle(`time ${time} as value="${time}"`, `value="${time}"`),
+    textNeedle(`time ${time} as "${time}"`, `"${time}"`),
+    textNeedle(`time ${time} as \\"${time}\\"`, `\\"${time}\\"`),
+  ]);
+}
+
 // One line per place where a needle was found in a content: what was found, where and the text around it.
 export function scan(contents: Content[], needles: Needle[]): string[] {
   const found: string[] = [];
@@ -103,4 +130,16 @@ export function scan(contents: Content[], needles: Needle[]): string[] {
 // proves nothing, so a test treats a non-empty result as BLOKOVÁNO).
 export function contentsWithout(contents: Content[], value: string): string[] {
   return contents.filter((content) => !content.text.includes(value)).map((content) => content.name);
+}
+
+// Control branch for a search with several ways of writing one value: the names of the contents where none of the needles
+// finds anything (each content is written in its own way, so one way is enough for each).
+export function contentsWithoutAny(contents: Content[], needles: Needle[]): string[] {
+  return contents.filter((content) => needles.every((needle) => needle.find(content.text) < 0)).map((content) => content.name);
+}
+
+// Control branch, the other direction: the needles that find nothing in any content, i.e. a way of writing that the search
+// could not have found anywhere (a test treats a non-empty result as BLOKOVÁNO).
+export function needlesFoundNowhere(contents: Content[], needles: Needle[]): string[] {
+  return needles.filter((needle) => contents.every((content) => needle.find(content.text) < 0)).map((needle) => needle.what);
 }

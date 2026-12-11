@@ -96,6 +96,34 @@ export class BookingOffer {
     });
   }
 
+  // --- no reason for a day without a free time (AK10: "bez důvodu") ---
+
+  // The whole booking section: the heading "Objednat masáž" and everything under it (section with aria-labelledby = role region).
+  bookingSection(headingText: string): Locator {
+    return this.page.getByRole('region', { name: headingText, exact: true });
+  }
+
+  // The words of `words` (any letter case) that the text of the whole booking section, or the label of one of the days of the
+  // select "Den", contains: one readable line per place. An empty list means no reason is given anywhere in the section.
+  // A section without its heading or a select without days is BLOKOVÁNO: a search there would prove nothing.
+  async reasonWordsInSection(headingText: string, words: readonly string[]): Promise<string[]> {
+    const section = this.bookingSection(headingText);
+    await section.waitFor();
+    const sectionText = (await section.textContent()) ?? '';
+    if (!sectionText.includes(headingText)) throw new Error(`BLOKOVÁNO: the text of the booking section lacks its heading "${headingText}", a search there proves nothing`);
+    await this.daySelect.waitFor();
+    const dayLabels = await this.daySelect.getByRole('option').evaluateAll((options) => options.map((option) => (option.textContent ?? '').trim()));
+    if (dayLabels.length === 0) throw new Error('BLOKOVÁNO: the select "Den" has no days, a search in the labels proves nothing');
+    const found: string[] = [];
+    for (const word of words) {
+      const lower = word.toLowerCase();
+      const at = sectionText.toLowerCase().indexOf(lower);
+      if (at >= 0) found.push(`booking section: "${word}" at ${at}: …${JSON.stringify(sectionText.slice(Math.max(0, at - 40), at + 60))}…`);
+      for (const label of dayLabels) if (label.toLowerCase().includes(lower)) found.push(`label of a day: "${word}" in ${JSON.stringify(label)}`);
+    }
+    return found;
+  }
+
   // --- the offered times (the group "Čas" of the booking form, a radio with the time as its name) ---
 
   get timeGroup(): Locator {

@@ -76,6 +76,19 @@ export const ERROR_CONTACT_TEXT = 'Pokud si nevíte rady, zavolejte nám';
 export const NO_SCRIPT_TEXT = 'Rezervace přes web potřebuje zapnutý JavaScript. Termín si můžete domluvit i po telefonu';
 export const NO_FREE_TIME_TEXT = 'V tento den není volný termín.';
 
+// The heading of the booking section (texts.booking.heading, cs.ts:17). Label: kód.
+export const BOOKING_HEADING_TEXT = 'Objednat masáž';
+
+// Words that would give a reason for a day without a free time (AK10, R-12/AK2: "bez důvodu"), searched in any letter case
+// as the beginning of a word. Given by the task of the review of 2026-12-11.
+export const REASON_WORDS = ['obsazen', 'zavřen', 'blokov', 'plno', 'nedostup'] as const;
+
+// The text of the alert after a refused send: the text of the error, the sentence that asks for a call and the owner's phone
+// (texts.errors[code] + texts.booking.errorContact + ": " + phone, booking-form.tsx:62-64). The whole text, not a part of it.
+export function errorAlertText(code: keyof typeof ERROR_TEXT, ownerPhone: string): string {
+  return `${ERROR_TEXT[code]} ${ERROR_CONTACT_TEXT}: ${ownerPhone}`;
+}
+
 // What the page shows instead of the form while no place is chosen (texts.booking.choosePlace, cs.ts:28). Label: kód.
 export const CHOOSE_PLACE_TEXT = 'Vyberte prosím, kde masáž proběhne, a klikněte na Zobrazit volné časy.';
 

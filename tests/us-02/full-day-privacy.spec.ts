@@ -1,17 +1,23 @@
 // US-02 AK10: a day without a free time shows only the sentence "V tento den není volný termín.", with no reason and no data.
 // Test cases: docs/test-cases/US-02-pracovni-doba-a-soukromi.md (TC-02-44, TC-02-45).
-import { NO_FREE_TIME_TEXT, TEST_SERVICE } from '../../data/booking-data';
+import { BOOKING_HEADING_TEXT, NO_FREE_TIME_TEXT, REASON_WORDS, TEST_SERVICE } from '../../data/booking-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { PageContents } from '../../pages/page-contents';
 import { dayAfterTomorrow } from '../../support/dates';
 import { requireEmptyDays } from '../../support/empty-days';
-import { contentsWithout, scan, type Needle } from '../../support/exposure';
+import { contentsWithout, gridTimeNeedles, scan, unofferedGridStarts, type Needle } from '../../support/exposure';
 import { expect, test } from '../../support/fixtures';
 import { blockNeedlesOf, dataNeedles, timeNeedlesOf, writeForeignBooking, type ForeignBooking } from '../../support/foreign';
 import { uniqueName } from '../../support/services';
+import { DEFAULT_RULES } from '../../support/settings';
 
 const pad = (hour: number): string => String(hour).padStart(2, '0');
+const OPENS_AT = '09:00';
+const CLOSES_AT = '17:00';
+
+// Every start of the grid of the day, 09:00 to 16:30 (the page offers none of them)
+const GRID_OF_THE_DAY = unofferedGridStarts(OPENS_AT, CLOSES_AT, DEFAULT_RULES.slotIntervalMinutes, []);
 
 // TC-02-44
 // US-02/AK10: Když ve zvoleném dni není žádný volný čas, pak stránka ukáže jen větu „V tento den není volný termín“ bez důvodu a
@@ -55,6 +61,8 @@ test(
     await offer.showOffer('U nás', service.name, day.iso);
     await expect(offer.noFreeTimeSentence(NO_FREE_TIME_TEXT)).toHaveCount(1);
     expect(await offer.partAfterTheChoice()).toEqual([{ tag: 'p', text: NO_FREE_TIME_TEXT }]);
+    // No other text of the section (the heading and all under it) and no label of a day names a reason
+    expect(await offer.reasonWordsInSection(BOOKING_HEADING_TEXT, REASON_WORDS)).toEqual([]);
     await expect(offer.timeGroup).toHaveCount(0);
     await expect(booking.nameField).toHaveCount(0);
     await expect(booking.submitButton).toHaveCount(0);
@@ -65,6 +73,10 @@ test(
 
     // Assert: no data of any of the eight bookings anywhere
     expect(scan(all, foreignBookings.flatMap((foreign) => dataNeedles(foreign.data)))).toEqual([]);
+
+    // Step 6: no time of the grid of the day, 09:00 to 16:30, in the four mandatory contents (the page offers none)
+    expect(GRID_OF_THE_DAY).toHaveLength(16);
+    expect(scan(mandatory, gridTimeNeedles(GRID_OF_THE_DAY))).toEqual([]);
   },
 );
 
@@ -109,6 +121,8 @@ test(
     await offer.showOffer('U nás', service.name, day.iso);
     await expect(offer.noFreeTimeSentence(NO_FREE_TIME_TEXT)).toHaveCount(1);
     expect(await offer.partAfterTheChoice()).toEqual([{ tag: 'p', text: NO_FREE_TIME_TEXT }]);
+    // No other text of the section (the heading and all under it) and no label of a day names a reason
+    expect(await offer.reasonWordsInSection(BOOKING_HEADING_TEXT, REASON_WORDS)).toEqual([]);
     await expect(offer.timeGroup).toHaveCount(0);
     await expect(booking.submitButton).toHaveCount(0);
 
@@ -118,5 +132,9 @@ test(
 
     // Assert: no data and no time of the block and the bookings anywhere
     expect(scan(all, needles)).toEqual([]);
+
+    // Step 6: no time of the grid of the day, 09:00 to 16:30, in the four mandatory contents (the page offers none)
+    expect(GRID_OF_THE_DAY).toHaveLength(16);
+    expect(scan(mandatory, gridTimeNeedles(GRID_OF_THE_DAY))).toEqual([]);
   },
 );

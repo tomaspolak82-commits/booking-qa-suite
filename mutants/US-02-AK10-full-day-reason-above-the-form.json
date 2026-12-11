@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK10-full-day-reason-above-the-form",
+  "ak": "US-02/AK10",
+  "tag": "@US-02/AK10",
+  "description": "On a day without a free time the booking section gets a paragraph with a reason (\"Obsazeno.\") right under the heading, above the form of choosing the place, service and day. The sentence stays exactly once and is still the only element after the form, so the check of the part of the page after the choice passes. TC-02-44 must fail at the new check that neither the text of the whole booking section nor the labels of the days name a reason (line 65). Proves that a reason put above the form is found, which the check of the part after the form cannot see.",
+  "file": "src/app/booking-section.tsx",
+  "find": "<h2 id=\"booking-heading\">{t.heading}</h2>",
+  "replace": "<h2 id=\"booking-heading\">{t.heading}</h2>{place && times.length === 0 ? <p>Obsazeno.</p> : null}",
+  "expectFail": {
+    "file": "us-02/full-day-privacy.spec.ts",
+    "line": 65
+  }
+}

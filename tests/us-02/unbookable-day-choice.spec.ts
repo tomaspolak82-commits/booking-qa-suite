@@ -1,7 +1,7 @@
 // US-02 AK16: a day that cannot be booked (a closed day, tomorrow after the cutoff hour) can still be chosen, and the page shows only
 // the sentence "V tento den není volný termín.".
 // Test cases: docs/test-cases/US-02-pracovni-doba-a-soukromi.md (TC-02-58, TC-02-59).
-import { NO_FREE_TIME_TEXT, TEST_SERVICE } from '../../data/booking-data';
+import { BOOKING_HEADING_TEXT, NO_FREE_TIME_TEXT, REASON_WORDS, TEST_SERVICE } from '../../data/booking-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { dayAfterTomorrow, dayFromToday, pragueInstant } from '../../support/dates';
@@ -36,6 +36,8 @@ test(
     // Step 4: the day is the chosen one and the part after the choice is the sentence, no form
     expect(await offer.selectedDay()).toBe(day.iso);
     expect(await offer.partAfterTheChoice()).toEqual([{ tag: 'p', text: NO_FREE_TIME_TEXT }]);
+    // "Bez důvodu": no other text of the section (the heading and all under it) and no label of a day names a reason
+    expect(await offer.reasonWordsInSection(BOOKING_HEADING_TEXT, REASON_WORDS)).toEqual([]);
     await expect(offer.timeGroup).toHaveCount(0);
     await expect(booking.nameField).toHaveCount(0);
     await expect(booking.submitButton).toHaveCount(0);

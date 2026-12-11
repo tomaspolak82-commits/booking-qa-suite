@@ -9,13 +9,25 @@ import { PageContents } from '../../pages/page-contents';
 import { newClient } from '../../support/clients';
 import { dayAfterTomorrow } from '../../support/dates';
 import { requireEmptyDays } from '../../support/empty-days';
-import { contentsWithout, requireNoOfferedTime, scan, textNeedle, type Content } from '../../support/exposure';
+import {
+  contentsWithout,
+  contentsWithoutAny,
+  gridTimeNeedles,
+  needlesFoundNowhere,
+  requireNoOfferedTime,
+  scan,
+  unofferedGridStarts,
+  type Content,
+} from '../../support/exposure';
 import { expect, test } from '../../support/fixtures';
 import { writeForeignDay } from '../../support/foreign';
 import { answerTextOf, refusedMarkers } from '../../support/replay';
 import { uniqueName } from '../../support/services';
+import { DEFAULT_RULES } from '../../support/settings';
 
 const FREE_TIMES = ['09:00', '09:30', '16:00'];
+const OPENS_AT = '09:00';
+const CLOSES_AT = '17:00';
 
 // TC-02-41
 // US-02/AK9: Když si klient prohlíží nabídku nebo odešle rezervaci, pak stránka (včetně skrytých dat v ní) ani odpověď aplikace na
@@ -29,7 +41,7 @@ test(
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
     await testSettings.useRules();
-    await testSettings.setWeekday(day.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
+    await testSettings.setWeekday(day.iso, { closed: false, opensAt: OPENS_AT, closesAt: CLOSES_AT });
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     const foreign = await writeForeignDay({ testServices, testBookings, testBlocks }, day.iso);
 
@@ -51,9 +63,17 @@ test(
     const { mandatory, all } = await contents.contents();
     expect(contentsWithout(mandatory, FREE_TIMES[1]), 'BLOKOVÁNO: an offered time is missing in a content, a search there proves nothing').toEqual([]);
     expect(contentsWithout(mandatory, service.name), 'BLOKOVÁNO: the own service is missing in a content, a search there proves nothing').toEqual([]);
+    // Control for step 6: an offered time is found in every content, written the way the searched times are (value="..", "..", \"..\")
+    expect(contentsWithoutAny(mandatory, gridTimeNeedles([FREE_TIMES[1]])), 'BLOKOVÁNO: an offered time is not found in a content in any written form, a search there proves nothing').toEqual([]);
+    expect(needlesFoundNowhere(mandatory, gridTimeNeedles([FREE_TIMES[1]])), 'BLOKOVÁNO: an offered time is written in a form that is nowhere, a search for it proves nothing').toEqual([]);
 
     // Assert: no data and no time of the foreign bookings and the block anywhere
     expect(scan(all, foreign.needles)).toEqual([]);
+
+    // Step 6: no time of the grid that the page does not offer is in the four mandatory contents (the occupied ones are not hidden there)
+    const unoffered = unofferedGridStarts(OPENS_AT, CLOSES_AT, DEFAULT_RULES.slotIntervalMinutes, times);
+    expect(unoffered).toEqual(['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:30']);
+    expect(scan(mandatory, gridTimeNeedles(unoffered))).toEqual([]);
   },
 );
 
@@ -69,18 +89,14 @@ test(
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
     await testSettings.useRules();
-    await testSettings.setWeekday(day.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
+    await testSettings.setWeekday(day.iso, { closed: false, opensAt: OPENS_AT, closesAt: CLOSES_AT });
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     const foreign = await writeForeignDay({ testServices, testBookings, testBlocks }, day.iso);
     requireNoOfferedTime(FREE_TIMES, foreign.instantsMs);
 
     // The times a place would bring, written the three ways they could appear: as the value of a radio, as a string of the data
     // of components and as the same string escaped inside the script of the HTML.
-    const offeredAfterChoosingPlace = FREE_TIMES.flatMap((time) => [
-      textNeedle(`value="${time}"`, `value="${time}"`),
-      textNeedle(`"${time}"`, `"${time}"`),
-      textNeedle(`\\"${time}\\"`, `\\"${time}\\"`),
-    ]);
+    const offeredAfterChoosingPlace = gridTimeNeedles(FREE_TIMES);
 
     // Steps 1 and 2: the page opened by a link with the service and the day and without a place
     const contents = new PageContents(page, request, baseURL);

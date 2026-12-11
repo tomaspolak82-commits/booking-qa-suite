@@ -2,12 +2,12 @@
   "id": "US-02-AK9-page-without-place-carries-times",
   "ak": "US-02/AK9",
   "tag": "@US-02/AK9",
-  "description": "Without a chosen place the page keeps the sentence that asks for the place and, next to it, a hidden paragraph with the free times the server computed for the studio (JSON of `times`). The sentence and the missing form stay as they were, so TC-02-42 must fail only at the search of all received contents for the free times of the day (line 103). Proves that the free times computed for an unchosen place are found in the page when they leak; foreign data is not involved.",
+  "description": "Without a chosen place the page keeps the sentence that asks for the place and, next to it, a hidden paragraph with the free times the server computed for the studio (JSON of `times`). The sentence and the missing form stay as they were, so TC-02-42 must fail only at the search of all received contents for the free times of the day (line 119). Proves that the free times computed for an unchosen place are found in the page when they leak; foreign data is not involved.",
   "file": "src/app/booking-section.tsx",
   "find": "<p>{t.choosePlace}</p>",
   "replace": "<><p>{t.choosePlace}</p><p hidden>{JSON.stringify(times)}</p></>",
   "expectFail": {
     "file": "us-02/foreign-data-privacy.spec.ts",
-    "line": 103
+    "line": 119
   }
 }

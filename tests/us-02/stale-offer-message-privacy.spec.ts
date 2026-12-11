@@ -2,7 +2,7 @@
 // no data of the foreign booking or block.
 // Test cases: docs/test-cases/US-02-pracovni-doba-a-soukromi.md (TC-02-46 to TC-02-48).
 import type { Page } from '@playwright/test';
-import { ERROR_CONTACT_TEXT, ERROR_TEXT, TEST_SERVICE } from '../../data/booking-data';
+import { ERROR_CONTACT_TEXT, errorAlertText, OWNER_CONTACT_PHONE, TEST_SERVICE } from '../../data/booking-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { newClient } from '../../support/clients';
@@ -30,13 +30,17 @@ async function afterRefusal(page: Page, booking: BookingPage, answer: string): P
 test(
   'a time taken by a pending booking meanwhile is refused with a message that holds no data of that booking',
   { tag: ['@US-02', '@US-02/AK11', '@R-12/AK2', '@TC-02-46'] },
-  async ({ page, db, testServices, testBookings, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
     await testSettings.useRules();
     await testSettings.setWeekday(day.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     const client = newClient(testBookings);
+    // The phone the message ends with is the owner's, a value of the test (the fixture puts the original back)
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
 
     // Step 1: the client shows the form and chooses 09:00
     const booking = new BookingPage(page);
@@ -66,8 +70,8 @@ test(
     expect(contentsWithout(received.slice(1), client.name), 'BLOKOVÁNO: the client name is missing, a search there proves nothing').toEqual([]);
     expect(scan(received, needles)).toEqual([]);
 
-    // The message and the answer are the refusal of a taken time
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    // The message and the answer are the refusal of a taken time: the whole text of the alert (the text of SLOT_TAKEN, the call for a phone call and the owner's phone)
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     for (const marker of refusedMarkers('SLOT_TAKEN')) expect(answer).toContain(marker);
 
     // Step 5: nothing of the client is stored, the foreign booking is
@@ -84,13 +88,17 @@ test(
 test(
   'a time blocked meanwhile is refused with a message that holds no data of the block, and without the block the same booking is saved',
   { tag: ['@US-02', '@US-02/AK11', '@R-12/AK2', '@TC-02-47'] },
-  async ({ page, db, testServices, testBookings, testBlocks, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testBlocks, testSettings, testContact }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
     await testSettings.useRules();
     await testSettings.setWeekday(day.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     const client = newClient(testBookings);
+    // The phone the message ends with is the owner's, a value of the test (the fixture puts the original back)
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
 
     // Step 1: the client shows the form and chooses 09:00
     const booking = new BookingPage(page);
@@ -118,8 +126,8 @@ test(
     expect(contentsWithout(received.slice(1), client.name), 'BLOKOVÁNO: the client name is missing, a search there proves nothing').toEqual([]);
     expect(scan(received, block.needles)).toEqual([]);
 
-    // The message and the answer are the refusal of a taken time
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    // The message and the answer are the refusal of a taken time: the whole text of the alert (the text of SLOT_TAKEN, the call for a phone call and the owner's phone)
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     for (const marker of refusedMarkers('SLOT_TAKEN')) expect(answer).toContain(marker);
 
     // Step 5: nothing of the client is stored
@@ -151,12 +159,16 @@ test(
 test(
   'a day closed meanwhile is refused with a message that holds no data of the booking of that day',
   { tag: ['@US-02', '@US-02/AK11', '@R-12/AK2', '@TC-02-48'] },
-  async ({ page, db, testServices, testBookings, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
     await testSettings.useRules();
     await testSettings.setWeekday(day.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
+    // The phone the message ends with is the owner's, a value of the test (the fixture puts the original back)
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
     const foreign = await writeForeignBooking({ testServices, testBookings }, { isoDay: day.iso, from: '11:10', to: '12:20', durationMinutes: 70, status: 'pending', place: 'client_home' });
     const foreignTimes = await timeNeedlesOf(testBookings, foreign);
     const needles = [...dataNeedles(foreign.data), ...foreignTimes.needles];
@@ -186,8 +198,8 @@ test(
     expect(contentsWithout(received.slice(1), client.name), 'BLOKOVÁNO: the client name is missing, a search there proves nothing').toEqual([]);
     expect(scan(received, needles)).toEqual([]);
 
-    // The message and the answer are the refusal of a closed day
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.DAY_CLOSED);
+    // The message and the answer are the refusal of a closed day: the whole text of the alert (the text of DAY_CLOSED, the call for a phone call and the owner's phone)
+    await expect(booking.errorAlert).toHaveText(errorAlertText('DAY_CLOSED', ownerPhone));
     for (const marker of refusedMarkers('DAY_CLOSED')) expect(answer).toContain(marker);
 
     // Step 5: nothing of the client is stored

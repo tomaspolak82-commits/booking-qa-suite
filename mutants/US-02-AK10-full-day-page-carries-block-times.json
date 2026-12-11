@@ -2,12 +2,12 @@
   "id": "US-02-AK10-full-day-page-carries-block-times",
   "ak": "US-02/AK10",
   "tag": "@US-02/AK10",
-  "description": "The offer puts the start of every block of the day into the chosen day it hands to the page (appended as milliseconds to the value of `date`), so block instants reach the HTML and the data of components even on a day that shows only the sentence. TC-02-45 must fail at the search of all received contents for the times of the block and the bookings (line 120). Proves only that block instants hidden in the page are found; the visible sentence is unchanged.",
+  "description": "The offer puts the start of every block of the day into the chosen day it hands to the page (appended as milliseconds to the value of `date`), so block instants reach the HTML and the data of components even on a day that shows only the sentence. TC-02-45 must fail at the search of all received contents for the times of the block and the bookings (line 134). Proves only that block instants hidden in the page are found; the visible sentence is unchanged.",
   "file": "src/modules/bookings/api.ts",
   "find": "return ok({ days, date, times });",
   "replace": "return ok({ days, date: date + \" \" + (await dayInput(tx, settings.data, date, service.data.durationMinutes, place.data, now)).blocks.map((block) => block.startsAt.getTime()).join(\",\"), times });",
   "expectFail": {
     "file": "us-02/full-day-privacy.spec.ts",
-    "line": 120
+    "line": 134
   }
 }

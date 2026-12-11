@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK10-full-day-page-carries-occupancy-grid",
+  "ak": "US-02/AK10",
+  "tag": "@US-02/AK10",
+  "description": "The page hands the form a whole grid of the day (09:00 to 16:30 in steps of 30 minutes, each time with a flag `free`, here all false) in a property the form never renders, so on a day without a free time the occupied times of the grid travel in the data of the page while the page still shows only the sentence. TC-02-44 must fail only at step 6, the search of the four mandatory contents for the 16 times of the grid (line 79), and TC-02-45 at the same step (line 138); the sentence, the missing form and the search for the foreign data pass. Proves that the occupied times of a full day hidden in the data of the page as a whole grid, and not rendered, are found; the grid is written for a day of 9:00 to 17:00.",
+  "file": "src/app/booking-section.tsx",
+  "find": "times={times}",
+  "replace": "times={times} {...{ grid: Array.from({ length: 16 }, (_, i) => { const minutes = 540 + i * 30; const time = String(Math.floor(minutes / 60)).padStart(2, \"0\") + \":\" + String(minutes % 60).padStart(2, \"0\"); return { time, free: times.includes(time) }; }) }}",
+  "expectFail": {
+    "file": "us-02/full-day-privacy.spec.ts",
+    "line": 79
+  }
+}
