@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK19-repeat-refused-when-service-off",
+  "ak": "US-05/AK19",
+  "tag": "@US-05/AK19",
+  "description": "The same form sent again checks that the service is still active before it returns the saved booking, so after the owner switches the service off the client gets SERVICE_NOT_FOUND instead of the saved booking (R-15/AK3).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "if (earlier) return summary(earlier);",
+  "replace": "if (earlier) { const current = await getActiveService(tx, serviceId); if (!current.ok) return fail(current.error); return summary(earlier); }",
+  "expectFail": {
+    "file": "us-05/booking-repeated-submission.spec.ts",
+    "line": 284
+  }
+}

@@ -156,6 +156,14 @@ export class TestBookings {
     }));
   }
 
+  // The snapshot of the service that the booking keeps (name, length, price at the time it was made).
+  async serviceSnapshotOf(bookingId: string): Promise<{ name: string; durationMinutes: number; priceCzk: number }> {
+    const result = await this.db.query('select service_name, service_duration_minutes, service_price_czk from bookings where id = $1', [bookingId]);
+    if (result.rows.length !== 1) throw new Error(`booking ${bookingId} not found`);
+    const row = result.rows[0];
+    return { name: row.service_name, durationMinutes: row.service_duration_minutes, priceCzk: row.service_price_czk };
+  }
+
   // Which of these client names have a row in the table now.
   async namesStored(customerNames: string[]): Promise<string[]> {
     const result = await this.db.query('select customer_name from bookings where customer_name = any($1::text[])', [customerNames]);

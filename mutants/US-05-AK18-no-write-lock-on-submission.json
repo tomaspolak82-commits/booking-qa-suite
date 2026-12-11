@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK18-no-write-lock-on-submission",
+  "ak": "US-05/AK18",
+  "tag": "@US-05/AK18",
+  "description": "A submission no longer takes the write lock (the call is replaced by a function that does nothing), so two sends of the same form at the same time both pass the check for the form token and the second one fails on saving (F-6/AK3). The kill depends on the two requests overlapping on the server, so it is repeated three times.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "// Submissions run one after another from here on (R-01/AK7, R-01/AK8).",
+  "replace": "const lockBookingWrites = async (_unused: unknown): Promise<void> => undefined;",
+  "expectFail": {
+    "file": "us-05/booking-repeated-submission.spec.ts",
+    "line": 178
+  }
+}

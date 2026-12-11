@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK17-repeat-checks-spent-altcha-solution",
+  "ak": "US-05/AK17",
+  "tag": "@US-05/AK17",
+  "description": "The same form sent again (same form token) is no longer answered with the saved booking before the ALTCHA check: the solution is spent again first, so a repeat with an already spent solution gets BOT_CHECK_USED instead of the saved booking (R-11/AK2, F-6/AK3).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "if (earlier) return summary(earlier);",
+  "replace": "if (earlier) { if (solution.ok) { const readmitted = await admitSubmission(tx, solution.data, guard.clientKey, clock()); if (!readmitted.ok) return fail(readmitted.error); } return summary(earlier); }",
+  "expectFail": {
+    "file": "us-05/booking-repeated-submission.spec.ts",
+    "line": 60
+  }
+}

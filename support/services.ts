@@ -30,6 +30,24 @@ export class TestServices {
     return { id, ...input };
   }
 
+  // The owner's edit of a service (name, length, price), written straight into the table: a precondition of the test, not the
+  // behaviour under test. Values must meet the table's checks (see the top of this file).
+  async edit(id: string, change: { name: string; durationMinutes: number; priceCzk: number }): Promise<void> {
+    const result = await this.db.query('update services set name = $2, duration_minutes = $3, price_czk = $4 where id = $1', [
+      id,
+      change.name,
+      change.durationMinutes,
+      change.priceCzk,
+    ]);
+    if (result.rowCount !== 1) throw new Error(`service ${id} not found, nothing was edited`);
+  }
+
+  // The owner switches a service off (active = false), written straight into the table as a precondition.
+  async deactivate(id: string): Promise<void> {
+    const result = await this.db.query('update services set active = false where id = $1', [id]);
+    if (result.rowCount !== 1) throw new Error(`service ${id} not found, nothing was switched off`);
+  }
+
   async removeCreated(): Promise<void> {
     if (this.created.length === 0) return;
     await this.db.query('delete from services where id = any($1::uuid[])', [this.created]);

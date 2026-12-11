@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK17-repeat-refused-when-altcha-expired",
+  "ak": "US-05/AK17",
+  "tag": "@US-05/AK17",
+  "description": "The same form sent again (same form token) is refused with the error of the ALTCHA check when its solution has expired, instead of being answered with the saved booking (R-11/AK2).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "if (earlier) return summary(earlier);",
+  "replace": "if (earlier) { if (!solution.ok) return fail(solution.error); return summary(earlier); }",
+  "expectFail": {
+    "file": "us-05/booking-repeated-submission.spec.ts",
+    "line": 116
+  }
+}

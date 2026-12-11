@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK19-repeat-returns-current-service-name",
+  "ak": "US-05/AK19",
+  "tag": "@US-05/AK19",
+  "description": "The same form sent again returns the saved booking with the name the service has now, not the name from the time the booking was made (R-15/AK3).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "if (earlier) return summary(earlier);",
+  "replace": "if (earlier) { const current = await getActiveService(tx, serviceId); return summary(current.ok ? { ...earlier, serviceName: current.data.name } : earlier); }",
+  "expectFail": {
+    "file": "us-05/booking-repeated-submission.spec.ts",
+    "line": 234
+  }
+}

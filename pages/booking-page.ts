@@ -1,6 +1,7 @@
 // Client's booking section on the home page ("/"): choosing place, service and day, the booking form and the confirmation.
 // The only place with locators for these parts (plan, section 2). Texts are from app_src/src/texts/cs.ts.
 import type { Locator, Page, Request } from '@playwright/test';
+import type { SavedSummary } from '../support/replay';
 
 export type PlaceLabel = 'U nás' | 'U vás doma (přijedeme za vámi)';
 
@@ -237,6 +238,42 @@ export class BookingPage {
     await this.submitButton.click();
     const request = await sent;
     return new SubmittedForm(request.postData() ?? '');
+  }
+
+  // Clicks "Odeslat rezervaci" and returns the request of the submission itself (not only its body), so a test can read its
+  // answer and send a copy of it (support/replay.ts). The request is awaited before the click, so it cannot be missed.
+  async submitCapturingRequest(): Promise<Request> {
+    const sent = this.page.waitForRequest(isSubmission);
+    await this.submitButton.click();
+    return sent;
+  }
+
+  // Cancels every submission of the form before it reaches the server and hands over the request of the first one. The
+  // widget's solution in it stays unspent and nothing is saved. Other requests of the page go on unchanged.
+  async abortSubmissions(): Promise<{ request: Promise<Request> }> {
+    let seen: (request: Request) => void = () => undefined;
+    const request = new Promise<Request>((resolve) => {
+      seen = resolve;
+    });
+    await this.page.route('**/*', async (route) => {
+      if (!isSubmission(route.request())) {
+        await route.fallback();
+        return;
+      }
+      seen(route.request());
+      await route.abort();
+    });
+    return { request };
+  }
+
+  // The four values the confirmation shows, as text (what the answer of the server must carry too).
+  async confirmationSummary(): Promise<SavedSummary> {
+    const read = async (term: 'Služba' | 'Termín' | 'Jméno' | 'Telefon'): Promise<string> => {
+      const text = await this.confirmationValue(term).textContent();
+      if (text === null) throw new Error(`the confirmation has no value for "${term}"`);
+      return text;
+    };
+    return { service: await read('Služba'), when: await read('Termín'), name: await read('Jméno'), phone: await read('Telefon') };
   }
 
   // Clicks "Odeslat rezervaci", waits for the server's answer to this submission and for the page to show it: either the
