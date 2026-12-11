@@ -159,6 +159,55 @@ export class BookingPage {
     };
   }
 
+  // --- the check against robots (ALTCHA, invisible widget) ---
+
+  // A checkbox or any other thing the client could tick: the widget is invisible (display="invisible"), so none is visible.
+  get visibleCheckboxes(): Locator {
+    return this.bookingForm.getByRole('checkbox');
+  }
+
+  // The status line of the form while the check runs (texts.booking.verifying: "Ověřujeme, že formulář neposílá robot…").
+  // Free text in a paragraph without role or test id, so it is found by the beginning of its text (row 4).
+  verifyingText(start: string): Locator {
+    return this.bookingForm.getByText(new RegExp(`^${start}`));
+  }
+
+  // Holds the answer to the widget's request for a challenge (GET /api/altcha) until the returned function is called, so
+  // the check stays "verifying" as long as the test needs (the widget enters that state before it asks for the challenge).
+  // After the release (and for every later request) the request goes to the server unchanged.
+  async holdAltchaChallenge(): Promise<() => void> {
+    let release: () => void = () => undefined;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await this.page.route(/\/api\/altcha(\?|$)/, async (route) => {
+      await released;
+      await route.continue();
+    });
+    return release;
+  }
+
+  // Two clicks in a row on "Odeslat rezervaci" (a double click).
+  async doubleClickSubmit(): Promise<void> {
+    await this.submitButton.dblclick();
+  }
+
+  // Counts the requests of the server action and how many of them have no answer yet. Both are read at the moment of
+  // the call, so a test reads them after the page has shown the result.
+  watchSubmissionAnswers(): { sent: () => number; unanswered: () => number } {
+    let sent = 0;
+    let answered = 0;
+    this.page.on('request', (request: Request) => {
+      if (isSubmission(request)) sent += 1;
+    });
+    const answer = (request: Request): void => {
+      if (isSubmission(request)) answered += 1;
+    };
+    this.page.on('requestfinished', answer);
+    this.page.on('requestfailed', answer);
+    return { sent: () => sent, unanswered: () => sent - answered };
+  }
+
   // Only clicks "Odeslat rezervaci": for a form the browser is expected to stop, so no request is awaited.
   async clickSubmit(): Promise<void> {
     await this.submitButton.click();

@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK4-verifying-text-missing",
+  "ak": "US-05/AK4",
+  "tag": "@US-05/AK4",
+  "description": "The form does not show the text \"Ověřujeme…\" while the ALTCHA check runs (F-5/AK1).",
+  "file": "src/app/booking-form.tsx",
+  "find": "{verifying && t.verifying}",
+  "replace": "{false && t.verifying}",
+  "expectFail": {
+    "file": "us-05/booking-submission-resilience.spec.ts",
+    "line": 106
+  }
+}

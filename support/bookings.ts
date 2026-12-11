@@ -5,6 +5,7 @@ import type pg from 'pg';
 import type { PreparedService } from './services';
 
 export type StoredBooking = {
+  id: string;
   status: string;
   location: string;
   serviceName: string;
@@ -30,13 +31,14 @@ export class TestBookings {
 
   async findByCustomerName(customerName: string): Promise<StoredBooking[]> {
     const result = await this.db.query(
-      `select status, location, service_name, customer_name, customer_phone, customer_address, note,
+      `select id, status, location, service_name, customer_name, customer_phone, customer_address, note,
               to_char(starts_at at time zone 'Europe/Prague', 'YYYY-MM-DD') as starts_on_day,
               to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time
          from bookings where customer_name = $1`,
       [customerName],
     );
     return result.rows.map((row) => ({
+      id: row.id,
       status: row.status,
       location: row.location,
       serviceName: row.service_name,
@@ -109,13 +111,14 @@ export class TestBookings {
 
   async findByPhone(customerPhone: string): Promise<StoredBooking[]> {
     const result = await this.db.query(
-      `select status, location, service_name, customer_name, customer_phone, customer_address, note,
+      `select id, status, location, service_name, customer_name, customer_phone, customer_address, note,
               to_char(starts_at at time zone 'Europe/Prague', 'YYYY-MM-DD') as starts_on_day,
               to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time
          from bookings where customer_phone = $1`,
       [customerPhone],
     );
     return result.rows.map((row) => ({
+      id: row.id,
       status: row.status,
       location: row.location,
       serviceName: row.service_name,

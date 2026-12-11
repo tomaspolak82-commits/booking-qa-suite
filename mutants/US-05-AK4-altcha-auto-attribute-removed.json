@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK4-altcha-auto-attribute-removed",
+  "ak": "US-05/AK4",
+  "tag": "@US-05/AK4",
+  "description": "The widget has no automatic start, so the form is sent with an empty ALTCHA field instead of the solution the widget computes by itself (F-5/AK1).",
+  "file": "src/app/altcha-widget.tsx",
+  "find": "auto=\"onsubmit\" display",
+  "replace": "display",
+  "expectFail": {
+    "file": "us-05/booking-submission-resilience.spec.ts",
+    "line": 68
+  }
+}

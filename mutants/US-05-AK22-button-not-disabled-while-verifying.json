@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK22-button-not-disabled-while-verifying",
+  "ak": "US-05/AK22",
+  "tag": "@US-05/AK22",
+  "description": "The submit button stays enabled while the ALTCHA check runs (it is disabled only while sending).",
+  "file": "src/app/booking-form.tsx",
+  "find": "disabled={pending || verifying}",
+  "replace": "disabled={pending}",
+  "expectFail": {
+    "file": "us-05/booking-submission-resilience.spec.ts",
+    "line": 105
+  }
+}

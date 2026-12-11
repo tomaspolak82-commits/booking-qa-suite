@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK22-button-stays-disabled-after-verifying",
+  "ak": "US-05/AK22",
+  "tag": "@US-05/AK22",
+  "description": "The form never leaves the state \"verifying\" once the ALTCHA check has started, so the submit button stays disabled after the check has ended (the form cannot be corrected after a refusal).",
+  "file": "src/app/booking-form.tsx",
+  "find": "<AltchaWidget onStateChange={setAltcha} />",
+  "replace": "<AltchaWidget onStateChange={(next) => setAltcha((previous) => (previous === \"verifying\" ? previous : next))} />",
+  "expectFail": {
+    "file": "us-05/booking-submission-resilience.spec.ts",
+    "line": 146
+  }
+}

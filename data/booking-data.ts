@@ -63,6 +63,10 @@ export const ERROR_TEXT = {
   SLOT_TAKEN: 'Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.',
 } as const;
 
+// The status text of the form while the check against robots runs starts with this (texts.booking.verifying: "Ověřujeme,
+// že formulář neposílá robot…", AK22). Only the beginning, as the test cases say.
+export const VERIFYING_TEXT_START = 'Ověřujeme';
+
 export const TEST_SERVICE = {
   description: 'Zkušební masáž pro automatický test.',
   durationMinutes: 60,

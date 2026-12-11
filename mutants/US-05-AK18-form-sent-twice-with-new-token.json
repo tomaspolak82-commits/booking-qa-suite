@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK18-form-sent-twice-with-new-token",
+  "ak": "US-05/AK18",
+  "tag": "@US-05/AK18",
+  "description": "Every send of the form runs the server action twice, the second time with a new random form token, so the server does not recognise it as the same form (F-6/AK3). The client then ends on the error of the second run instead of the confirmation.",
+  "file": "src/app/booking-form.tsx",
+  "find": "useActionState(createBookingAction, initial)",
+  "replace": "useActionState(async (previous: BookingState, form: FormData) => { await createBookingAction(previous, form); form.set(\"formToken\", crypto.randomUUID()); return createBookingAction(previous, form); }, initial)",
+  "expectFail": {
+    "file": "us-05/booking-submission-resilience.spec.ts",
+    "line": 184
+  }
+}

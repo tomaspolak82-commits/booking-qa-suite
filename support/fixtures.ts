@@ -3,6 +3,7 @@
 import { test as base, expect } from '@playwright/test';
 import { randomInt } from 'node:crypto';
 import pg from 'pg';
+import { TestAudit } from './audit';
 import { TestBookings } from './bookings';
 import { TestContact } from './contact';
 import { TestServices } from './services';
@@ -23,6 +24,7 @@ type TestFixtures = {
   testServices: TestServices;
   testBookings: TestBookings;
   testContact: TestContact;
+  testAudit: TestAudit;
 };
 
 // Moves the app server's clock (scripts/app-clock/preload.mjs). Time keeps running from the moment set.
@@ -85,6 +87,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
     const contact = new TestContact(db);
     await use(contact);
     await contact.restore();
+  },
+
+  // Reads audit_log and booking_submissions; nothing to clean up.
+  testAudit: async ({ db }, use) => {
+    await use(new TestAudit(db));
   },
 
   // Every test is a client with an address of its own, so the limit of 10 bookings per hour and address does not
