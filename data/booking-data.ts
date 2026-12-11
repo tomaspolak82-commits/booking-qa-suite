@@ -52,6 +52,16 @@ export const ADDRESS_3 = 'abc';
 export const NAME_5_SPACES = ' '.repeat(5);
 export const NOTE_5_SPACES = ' '.repeat(5);
 
+// Texts of the errors the client form shows (app_src/src/texts/cs.ts, `errors`, key = the code). The alert is "<text> Pokud
+// si nevíte rady, zavolejte nám: <telefon>", so a test checks that it contains the text. The text tells who refused: the application's own check
+// (INVALID_ADDRESS, INVALID_INPUT, SLOT_TAKEN) or, when the application let a value through and the database refused it,
+// the general UNEXPECTED (R-09/AK1: lengths are guarded by the application and the database).
+export const ERROR_TEXT = {
+  INVALID_ADDRESS: 'Napište prosím adresu, kam za vámi máme přijet (ulice, číslo domu, obec).',
+  INVALID_INPUT: 'Zkontrolujte prosím vyplněná pole: jméno nejvýš 100 znaků, poznámka nejvýš 500 znaků.',
+  SLOT_TAKEN: 'Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.',
+} as const;
+
 export const TEST_SERVICE = {
   description: 'Zkušební masáž pro automatický test.',
   durationMinutes: 60,

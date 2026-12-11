@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK9-address-minimum-four",
+  "ak": "US-05/AK9",
+  "tag": "@US-05/AK9",
+  "description": "The application accepts an address of 4 characters (minimum 4 instead of 5); only the database refuses it, so the client sees the general error, not the request for an address (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "z.string().trim().min(5).max(200)",
+  "replace": "z.string().trim().min(4).max(200)",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 96
+  }
+}

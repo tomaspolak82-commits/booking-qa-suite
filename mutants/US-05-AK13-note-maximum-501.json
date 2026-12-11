@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK13-note-maximum-501",
+  "ak": "US-05/AK13",
+  "tag": "@US-05/AK13",
+  "description": "The application accepts a note of 501 characters (maximum 501 instead of 500); only the database refuses it, so the client sees the general error, not the request to check the fields (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "note: z.string().trim().max(500).nullish()",
+  "replace": "note: z.string().trim().max(501).nullish()",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 335
+  }
+}

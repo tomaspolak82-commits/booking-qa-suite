@@ -8,6 +8,6 @@
   "replace": "/^(\\+4(20|21) ?)?[1-9][0-9]{2} ?[0-9]{3} ?[0-9]{3}$/",
   "expectFail": {
     "file": "us-05/booking-form-checks.spec.ts",
-    "line": 203
+    "line": 206
   }
 }

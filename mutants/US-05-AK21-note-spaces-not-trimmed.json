@@ -8,6 +8,6 @@
   "replace": "note: z.string().max(500).nullish()",
   "expectFail": {
     "file": "us-05/booking-form-limits.spec.ts",
-    "line": 408
+    "line": 430
   }
 }

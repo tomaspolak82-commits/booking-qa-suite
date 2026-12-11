@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK10-address-maximum-201",
+  "ak": "US-05/AK10",
+  "tag": "@US-05/AK10",
+  "description": "The application accepts an address of 201 characters (maximum 201 instead of 200); only the database refuses it, so the client sees the general error, not the request for an address (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "z.string().trim().min(5).max(200)",
+  "replace": "z.string().trim().min(5).max(201)",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 133
+  }
+}

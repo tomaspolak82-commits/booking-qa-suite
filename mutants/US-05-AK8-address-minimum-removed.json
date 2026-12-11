@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK8-address-minimum-removed",
+  "ak": "US-05/AK8",
+  "tag": "@US-05/AK8",
+  "description": "The application no longer requires any minimum length of the address, so an empty address and one of 3 characters pass its check and only the database refuses them (the client sees the general error, not the request for an address) (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "z.string().trim().min(5).max(200)",
+  "replace": "z.string().trim().min(0).max(200)",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 59
+  }
+}

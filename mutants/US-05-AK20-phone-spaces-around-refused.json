@@ -8,6 +8,6 @@
   "replace": "const CzechPhone = z.string().regex(",
   "expectFail": {
     "file": "us-05/booking-form-limits.spec.ts",
-    "line": 343
+    "line": 364
   }
 }

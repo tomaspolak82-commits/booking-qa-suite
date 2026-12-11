@@ -12,6 +12,7 @@ import {
   CLIENT_HOME_PLACE,
   CLIENT_NOTE,
   EMPTY_TEXT,
+  ERROR_TEXT,
   NAME_5_SPACES,
   NAME_LENGTH_MAX,
   NOTE_500,
@@ -54,6 +55,8 @@ test(
       const sent = await booking.submitAndWaitForReply();
       expect(sent.fieldValue('address')).toBe(refused);
       await expect(booking.errorAlert).toBeVisible();
+      // Refused by the application's own check of the address, not only by the database behind it.
+      await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_ADDRESS);
       await expect(booking.confirmation).toBeHidden();
       expect(await booking.browserChecksAreOff()).toBe(true);
     }
@@ -90,6 +93,7 @@ test(
 
     expect(sent.fieldValue('address')).toHaveLength(4);
     await expect(booking.errorAlert).toBeVisible();
+    await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_ADDRESS);
     await expect(booking.confirmation).toBeHidden();
     expect(await booking.browserChecksAreOff()).toBe(true);
 
@@ -126,6 +130,7 @@ test(
 
     expect(sent.fieldValue('address')).toHaveLength(201);
     await expect(booking.errorAlert).toBeVisible();
+    await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_ADDRESS);
     await expect(booking.confirmation).toBeHidden();
     expect(await booking.browserChecksAreOff()).toBe(true);
 
@@ -178,6 +183,15 @@ test(
     await expect(booking.confirmation).toBeHidden();
 
     expect(await testBookings.findByCustomerName(clientName)).toHaveLength(0);
+
+    // Check of the counters: the same form, fully filled, does go to the server and is counted, so the zeros above are not
+    // a broken counter.
+    await booking.fillAddress(VALID_ADDRESS);
+    await booking.submitAndWaitForReply();
+    await expect(booking.confirmationHeading).toBeVisible();
+    expect(watch.requests()).toBe(1);
+    expect(await watch.submitEvents()).toBe(1);
+    expect(await testBookings.findByCustomerName(clientName)).toHaveLength(1);
   },
 );
 
@@ -191,8 +205,11 @@ test(
     const start = uniqueName('QA Klient');
     const name100 = textOfLength(NAME_LENGTH_MAX, start);
     const name101 = textOfLength(NAME_LENGTH_MAX + 1, start);
+    const phone = uniquePhone();
     testBookings.track(name100);
     testBookings.track(name101);
+    // An empty name is not unique, so a row of this run is found (and removed) by the unique phone.
+    testBookings.trackPhone(phone);
     const day = firstOpenDayFromDayAfterTomorrow();
 
     const booking = new BookingPage(page);
@@ -200,7 +217,7 @@ test(
     await booking.chooseOffer(CLIENT_HOME_PLACE, service.name, day.iso);
     await booking.switchOffBrowserChecks();
     await booking.chooseFirstTime();
-    await booking.fillPhone(uniquePhone());
+    await booking.fillPhone(phone);
     await booking.fillAddress(VALID_ADDRESS);
     await booking.fillNote(CLIENT_NOTE);
 
@@ -209,17 +226,20 @@ test(
       const sent = await booking.submitAndWaitForReply();
       expect(sent.fieldValue('name')).toBe(refused);
       await expect(booking.errorAlert).toBeVisible();
+      await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_INPUT);
       await expect(booking.confirmation).toBeHidden();
       expect(await booking.browserChecksAreOff()).toBe(true);
+      // Nothing of this run is stored, whatever the name (an empty name would not be found by the name).
+      expect(await testBookings.findByPhone(phone)).toHaveLength(0);
     }
 
     await booking.nameField.fill(name100);
     await booking.submit();
     await expect(booking.confirmationHeading).toBeVisible();
-    const saved = await testBookings.findByCustomerName(name100);
+    const saved = await testBookings.findByPhone(phone);
     expect(saved).toHaveLength(1);
+    expect(saved[0].customerName).toBe(name100);
     expect(saved[0].customerName).toHaveLength(NAME_LENGTH_MAX);
-    expect(await testBookings.findByCustomerName(name101)).toHaveLength(0);
   },
 );
 
@@ -312,6 +332,7 @@ test(
 
     expect(sent.fieldValue('note')).toHaveLength(501);
     await expect(booking.errorAlert).toBeVisible();
+    await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_INPUT);
     await expect(booking.confirmation).toBeHidden();
     expect(await booking.browserChecksAreOff()).toBe(true);
     expect(await testBookings.findByCustomerName(clientName)).toHaveLength(0);
@@ -374,6 +395,7 @@ test(
 
     expect(sent.fieldValue('name')).toBe(NAME_5_SPACES);
     await expect(booking.errorAlert).toBeVisible();
+    await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_INPUT);
     await expect(booking.confirmation).toBeHidden();
 
     await booking.nameField.fill(clientName);

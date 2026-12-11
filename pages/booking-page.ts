@@ -18,7 +18,11 @@ export class SubmittedForm {
   }
 }
 
-const isSubmission = (request: Request): boolean => request.method() === 'POST' && 'next-action' in request.headers();
+// Texts of the submit button (texts.booking.submit and .sending in app_src/src/texts/cs.ts).
+const SUBMIT_LABEL = 'Odeslat rezervaci';
+const SENDING_LABEL = 'Odesílám…';
+
+const isSubmission =(request: Request): boolean => request.method() === 'POST' && 'next-action' in request.headers();
 
 export type SubmissionWatch = { requests: () => number; submitEvents: () => Promise<number> };
 
@@ -140,16 +144,18 @@ export class BookingPage {
     this.page.on('request', (request: Request) => {
       if (isSubmission(request)) requests += 1;
     });
-    await this.bookingForm.evaluate((element) => {
-      const form = element as HTMLFormElement;
-      form.dataset.qaSubmitEvents = '0';
-      form.addEventListener('submit', () => {
-        form.dataset.qaSubmitEvents = String(Number(form.dataset.qaSubmitEvents) + 1);
+    // The listener sits on the document (a submit event bubbles up to it), not on the form: a saved booking replaces the
+    // form with the confirmation, and the count must still be readable then.
+    await this.page.evaluate(() => {
+      const root = document.documentElement;
+      root.dataset.qaSubmitEvents = '0';
+      document.addEventListener('submit', () => {
+        root.dataset.qaSubmitEvents = String(Number(root.dataset.qaSubmitEvents) + 1);
       });
     });
     return {
       requests: () => requests,
-      submitEvents: () => this.bookingForm.evaluate((element) => Number((element as HTMLFormElement).dataset.qaSubmitEvents)),
+      submitEvents: () => this.page.evaluate(() => Number(document.documentElement.dataset.qaSubmitEvents)),
     };
   }
 
@@ -179,16 +185,43 @@ export class BookingPage {
     return new SubmittedForm(request.postData() ?? '');
   }
 
-  // Clicks "Odeslat rezervaci", waits for the server's answer to the submission and for the page to show it: either the
+  // Clicks "Odeslat rezervaci", waits for the server's answer to this submission and for the page to show it: either the
   // form is ready again (an error shown, form refilled) or the confirmation took its place. It asserts nothing, so the
   // test's own checks after it decide; this is for submissions that are expected to be refused or to be repeated on
-  // the same page, where an error from the previous try may still be on the screen.
+  // the same page, where the error of the previous try is still on the screen until the new answer replaces it.
+  // The answer is tied to this submission by the button: it shows "Odesílám…" while the submission runs and "Odeslat
+  // rezervaci" again only when the answer is on the page (booking-form.tsx: `pending ? sending : submit`). The page watches
+  // for that change from before the click (it cannot be missed however fast the answer is), and the form is marked once
+  // the button has been through the sending state and back. The old error is therefore never read as the new one.
   async submitAndWaitForReply(): Promise<SubmittedForm> {
+    await this.watchSendingAndBack();
     const answered = this.page.waitForResponse((response) => isSubmission(response.request()));
     const sent = await this.submit();
     await answered;
-    await this.submitButton.or(this.confirmation).waitFor();
+    await this.confirmation.or(this.bookingForm.and(this.page.locator('[data-qa-reply="answered"]'))).waitFor();
     return sent;
+  }
+
+  // Marks the form data-qa-reply="waiting" and, from now on, "answered" once its submit button has shown the sending text
+  // and then the normal text again. A page marker is the only way to see a state that may last a few milliseconds.
+  private async watchSendingAndBack(): Promise<void> {
+    await this.bookingForm.evaluate(
+      (element, labels) => {
+        const form = element as HTMLFormElement;
+        form.dataset.qaReply = 'waiting';
+        let sawSending = false;
+        const observer = new MutationObserver(() => {
+          const label = form.querySelector('button[type="submit"]')?.textContent?.trim();
+          if (label === labels.sending) sawSending = true;
+          else if (label === labels.submit && sawSending) {
+            form.dataset.qaReply = 'answered';
+            observer.disconnect();
+          }
+        });
+        observer.observe(form, { childList: true, characterData: true, subtree: true });
+      },
+      { sending: SENDING_LABEL, submit: SUBMIT_LABEL },
+    );
   }
 
   // The error of a refused submission: the only element with the role alert inside the form (the form is replaced by

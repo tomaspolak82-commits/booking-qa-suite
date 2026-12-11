@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK5-nine-digits-without-spaces-refused",
+  "ak": "US-05/AK5",
+  "tag": "@US-05/AK5",
+  "description": "A space is required after the first three digits of the phone, so a phone written as nine digits without spaces is refused (R-08/AK1 accepts it).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "/^(\\+420 ?)?[1-9][0-9]{2} ?[0-9]{3} ?[0-9]{3}$/",
+  "replace": "/^(\\+420 ?)?[1-9][0-9]{2} [0-9]{3} ?[0-9]{3}$/",
+  "expectFail": {
+    "file": "us-05/booking-form-checks.spec.ts",
+    "line": 172
+  }
+}

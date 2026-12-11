@@ -8,6 +8,6 @@
   "replace": "if (!result.ok) return { status: \"error\", code: result.error, values: result.error === \"SLOT_TAKEN\" ? { time: \"\", name: \"\", phone: \"\", address: \"\", note: \"\" } : values };",
   "expectFail": {
     "file": "us-05/booking-form-checks.spec.ts",
-    "line": 137
+    "line": 140
   }
 }

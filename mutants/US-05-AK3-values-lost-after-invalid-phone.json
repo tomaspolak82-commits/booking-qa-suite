@@ -8,6 +8,6 @@
   "replace": "if (!result.ok) return { status: \"error\", code: result.error, values: result.error === \"INVALID_PHONE\" ? { time: \"\", name: \"\", phone: \"\", address: \"\", note: \"\" } : values };",
   "expectFail": {
     "file": "us-05/booking-form-checks.spec.ts",
-    "line": 91
+    "line": 92
   }
 }

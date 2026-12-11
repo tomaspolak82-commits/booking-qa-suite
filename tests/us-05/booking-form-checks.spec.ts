@@ -3,6 +3,7 @@
 import {
   CLIENT_HOME_PLACE,
   CLIENT_NOTE,
+  ERROR_TEXT,
   MIGRATION_CONTACT_PHONE,
   OWNER_CONTACT_PHONE,
   PHONE_10_DIGITS,
@@ -133,6 +134,8 @@ test(
 
     expect(sent.fieldValue('phone')).toBe(phone);
     await expect(booking.errorAlert).toBeVisible();
+    // The message of the time rule (the time is taken), not of the checks of the data and not the general error.
+    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
     await expect(booking.confirmation).toBeHidden();
     await expect(booking.nameField).toHaveValue(clientName);
     await expect(booking.phoneField).toHaveValue(phone);

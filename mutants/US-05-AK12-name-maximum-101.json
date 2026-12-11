@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK12-name-maximum-101",
+  "ak": "US-05/AK12",
+  "tag": "@US-05/AK12",
+  "description": "The application accepts a name of 101 characters (maximum 101 instead of 100); only the database refuses it, so the client sees the general error, not the request to check the fields (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "name: z.string().trim().min(1).max(100),",
+  "replace": "name: z.string().trim().min(1).max(101),",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 229
+  }
+}

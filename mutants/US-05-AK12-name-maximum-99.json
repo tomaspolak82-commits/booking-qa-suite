@@ -8,6 +8,6 @@
   "replace": "name: z.string().trim().min(1).max(99),",
   "expectFail": {
     "file": "us-05/booking-form-limits.spec.ts",
-    "line": 218
+    "line": 238
   }
 }

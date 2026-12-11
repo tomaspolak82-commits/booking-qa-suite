@@ -8,6 +8,6 @@
   "replace": "{texts.errors[state.code]} {t.errorContact}: <a href=\"tel:+420123456789\">+420 123 456 789</a>",
   "expectFail": {
     "file": "us-05/booking-form-checks.spec.ts",
-    "line": 282
+    "line": 285
   }
 }
