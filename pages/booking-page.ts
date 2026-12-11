@@ -79,6 +79,36 @@ export class BookingPage {
     await this.phoneField.fill(phone);
   }
 
+  async fillPhone(phone: string): Promise<void> {
+    await this.phoneField.fill(phone);
+  }
+
+  async fillAddress(address: string): Promise<void> {
+    await this.addressField.fill(address);
+  }
+
+  async fillNote(note: string): Promise<void> {
+    await this.noteField.fill(note);
+  }
+
+  // The time option that is checked now (after an error the form shows the time the client had sent, F-4/AK2).
+  get selectedTimeOption(): Locator {
+    return this.bookingForm.getByRole('group', { name: 'Čas' }).getByRole('radio', { checked: true });
+  }
+
+  // The browser's own checks of the form (required, minlength, maxlength) would stop a refused value before it reaches
+  // the server, so a test that sends such a value switches them off in this page only (batch US-05-formular-a-kontroly,
+  // "Zásah do formuláře"). The app is not changed. Used by the test cases of the length and emptiness checks.
+  async switchOffBrowserChecks(): Promise<void> {
+    await this.bookingForm.evaluate((form) => {
+      form.noValidate = true;
+      for (const field of form.querySelectorAll('[minlength], [maxlength]')) {
+        field.removeAttribute('minlength');
+        field.removeAttribute('maxlength');
+      }
+    });
+  }
+
   // Adds the field "address" that the form itself does not have at "U nás", so it travels with the other fields
   // (test cases TC-05-03, TC-05-04). It is a hidden input inside the form, like the form's own hidden fields.
   async addHiddenAddress(value: string): Promise<void> {
@@ -98,6 +128,30 @@ export class BookingPage {
     await this.submitButton.click();
     const request = await sent;
     return new SubmittedForm(request.postData() ?? '');
+  }
+
+  // Clicks "Odeslat rezervaci", waits for the server's answer to the submission and for the page to show it: either the
+  // form is ready again (an error shown, form refilled) or the confirmation took its place. It asserts nothing, so the
+  // test's own checks after it decide; this is for submissions that are expected to be refused or to be repeated on
+  // the same page, where an error from the previous try may still be on the screen.
+  async submitAndWaitForReply(): Promise<SubmittedForm> {
+    const isSubmission = (request: Request) => request.method() === 'POST' && 'next-action' in request.headers();
+    const answered = this.page.waitForResponse((response) => isSubmission(response.request()));
+    const sent = await this.submit();
+    await answered;
+    await this.submitButton.or(this.confirmation).waitFor();
+    return sent;
+  }
+
+  // The error of a refused submission: the only element with the role alert inside the form (the form is replaced by
+  // the confirmation when the booking is saved). Scoped to the form because Next.js has its own route announcer.
+  get errorAlert(): Locator {
+    return this.bookingForm.getByRole('alert');
+  }
+
+  // The owner's phone in the error: a link inside the alert (the error ends with "… zavolejte nám: <telefon>").
+  get errorContactLink(): Locator {
+    return this.errorAlert.getByRole('link');
   }
 
   // --- the confirmation after sending (data-testid="confirmation") ---

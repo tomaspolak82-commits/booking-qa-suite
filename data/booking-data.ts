@@ -16,6 +16,35 @@ export const CLIENT_PHONE_WITH_PREFIX_AND_SPACES = '+420 777 123 456';
 export const OWNER_CONTACT_PHONE = '+420 602 111 222';
 export const MIGRATION_CONTACT_PHONE = '+420 123 456 789';
 
+// Place of the batch US-05-formular-a-kontroly (label of the radio).
+export const CLIENT_HOME_PLACE = 'U vás doma (přijedeme za vámi)' as const;
+
+export const CLIENT_NOTE = 'Budou dvě osoby';
+
+// Phones the form must refuse (US-05/AK6, R-08/AK1): the prefix 00420, the prefix +421, a leading 0, letters,
+// 8 digits and 10 digits.
+export const PHONE_WITH_LETTERS = '777abc456';
+export const REFUSED_PHONES = ['00420777123456', '+421777123456', '077123456', PHONE_WITH_LETTERS] as const;
+export const PHONE_8_DIGITS = '77712345';
+export const PHONE_10_DIGITS = '7771234567';
+
+// Text of an exact length: `start` (e.g. a unique name) completed with one repeated character, never with a space
+// at the edge. Throws when `start` is longer than `length`, so a wrong value is never silently shortened.
+export function textOfLength(length: number, start = '', fill = 'x'): string {
+  if (start.length > length) throw new Error(`start "${start}" is longer than ${length} characters`);
+  return start + fill.repeat(length - start.length);
+}
+
+// Lengths on the edges of the checks (US-05/AK8 to AK13): address 5 to 200, name 1 to 100, note up to 500.
+export const ADDRESS_4 = 'Dub1';
+export const ADDRESS_5 = 'Dub 1';
+export const ADDRESS_200 = textOfLength(200);
+export const ADDRESS_201 = textOfLength(201);
+export const NOTE_500 = textOfLength(500);
+export const NOTE_501 = textOfLength(501);
+export const ONE_CHARACTER_NAME = 'Ž';
+export const NAME_LENGTH_MAX = 100;
+
 export const TEST_SERVICE = {
   description: 'Zkušební masáž pro automatický test.',
   durationMinutes: 60,

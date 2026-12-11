@@ -1,6 +1,8 @@
 // Bookings the tests created through the form, found and removed by the unique client name the test chose.
 // A service with a booking cannot be deleted, so these are removed before the services (see fixtures.ts).
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import type { PreparedService } from './services';
 
 export type StoredBooking = {
   status: string;
@@ -44,6 +46,39 @@ export class TestBookings {
       startsOnDay: row.starts_on_day,
       startsAtTime: row.starts_at_time,
     }));
+  }
+
+  // A booking of somebody else, written straight into the table as a precondition (not the behaviour under test): the
+  // same service, day and time as the client's, so the client's own booking is then refused as taken. The name is
+  // registered for cleanup first. `time` is Prague "HH:MM"; the end is the service's length later.
+  async insertForeign(input: {
+    service: PreparedService;
+    isoDay: string;
+    time: string;
+    customerName: string;
+    customerPhone: string;
+    address: string;
+  }): Promise<void> {
+    this.track(input.customerName);
+    await this.db.query(
+      `insert into bookings (service_id, starts_at, ends_at, customer_name, customer_phone, customer_address, status, form_token, location,
+                             service_name, service_duration_minutes, service_price_czk)
+       values ($1, ($2::date + $3::time) at time zone 'Europe/Prague',
+               ($2::date + $3::time) at time zone 'Europe/Prague' + make_interval(mins => $4::int),
+               $5, $6, $7, 'pending', $8, 'client_home', $9, $4::int, $10::int)`,
+      [
+        input.service.id,
+        input.isoDay,
+        input.time,
+        input.service.durationMinutes,
+        input.customerName,
+        input.customerPhone,
+        input.address,
+        randomUUID(),
+        input.service.name,
+        input.service.priceCzk,
+      ],
+    );
   }
 
   async removeByCustomerName(customerName: string): Promise<void> {

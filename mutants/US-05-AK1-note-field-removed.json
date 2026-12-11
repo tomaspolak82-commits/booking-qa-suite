@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK1-note-field-removed",
+  "ak": "US-05/AK1",
+  "tag": "@US-05/AK1",
+  "description": "The booking form at the client home has no note field (F-4/AK1: name, phone, address and note).",
+  "file": "src/app/booking-form.tsx",
+  "find": "<textarea id=\"note\" name=\"note\" maxLength={500} rows={3} defaultValue={sent?.note} />",
+  "replace": "<span />",
+  "expectFail": {
+    "file": "us-05/booking-form-checks.spec.ts",
+    "line": 43
+  }
+}
