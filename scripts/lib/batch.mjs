@@ -110,6 +110,29 @@ export function mutationProof(test, results, currentInputs) {
   return { ok: false };
 }
 
+// Mutation results whose target followed the outcome instead of the acceptance criterion: an earlier attempt of the same
+// mutation (same id, or same file + find + replace) did not kill at its expected line, and a later result has expectFail
+// moved onto a line where that attempt failed (review of US-05, finding 1). Such a result is no seen-to-fail proof.
+// results: mutation result files. Returns [{ result, earlier }], one per retargeted later result.
+export function retargetedResults(results) {
+  const sameMutation = (a, b) => a.id === b.id || (a.file === b.file && a.find === b.find && a.replace === b.replace);
+  const at = (place) => `${place.file}:${place.line}`;
+  const found = [];
+  for (const later of results) {
+    const target = at(later.mutant.expectFail);
+    const earlier = results.find(
+      (e) =>
+        e.recordedAt < later.recordedAt &&
+        e.verdict !== 'killed at the expected line' &&
+        sameMutation(e.mutant, later.mutant) &&
+        at(e.mutant.expectFail) !== target &&
+        e.failures.some((f) => at(f) === target),
+    );
+    if (earlier) found.push({ result: later, earlier });
+  }
+  return found;
+}
+
 // Known application bugs: approved reports in docs/bugs/ with lines "- **Test:** <file> › <title>".
 export function bugTests(text) {
   return text

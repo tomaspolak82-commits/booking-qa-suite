@@ -1,7 +1,7 @@
 // Unit tests of the batch done-check (procedure 2): run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bugTests, codeMask, lintSpec, mutationProof, stability, tcTags, testBlocks } from './batch.mjs';
+import { bugTests, codeMask, lintSpec, mutationProof, retargetedResults, stability, tcTags, testBlocks } from './batch.mjs';
 
 const rules = (source) => lintSpec('tests/x.spec.ts', source).map((f) => `${f.line}:${f.rule}`);
 
@@ -84,6 +84,23 @@ test('mutation proof: only a kill by this test at the expected line on the curre
   assert.equal(mutationProof(t, [entry(result({ failures: [{ test: 'other', file: 'us-05/a.spec.ts', line: 10 }] }))], inputs).ok, false, 'another test');
   assert.equal(mutationProof(t, [entry(result({ verdict: 'killed elsewhere' }))], inputs).ok, false);
   assert.equal(mutationProof(t, [entry(result(), null)], inputs).ok, false, 'mutant run record missing');
+});
+
+test('retargeted mutant: expectFail moved onto the line where an earlier attempt failed', () => {
+  const mutant = (line, overrides = {}) => ({ id: 'm', file: 'src/a.ts', find: 'x', replace: 'y', expectFail: { file: 'us-07/c.spec.ts', line }, ...overrides });
+  const result = (recordedAt, verdict, m, lines) => ({ recordedAt, verdict, mutant: m, failures: lines.map((line) => ({ file: 'us-07/c.spec.ts', line })) });
+  const attempt = result('2026-12-10T20:55:49Z', 'killed elsewhere', mutant(113), [112]);
+  const moved = result('2026-12-10T20:56:26Z', 'killed at the expected line', mutant(112), [112]);
+  assert.deepEqual(retargetedResults([moved, attempt]), [{ result: moved, earlier: attempt }], 'the US-05 review case');
+  const renamed = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'other' }), [112]);
+  assert.equal(retargetedResults([attempt, renamed]).length, 1, 'same change under a new id');
+  assert.deepEqual(retargetedResults([attempt, result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(113), [113])]), [], 'target kept');
+  const elsewhere = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(120), [120]);
+  assert.deepEqual(retargetedResults([attempt, elsewhere]), [], 'moved to a line the attempt did not fail at');
+  const otherChange = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'n', replace: 'z' }), [112]);
+  assert.deepEqual(retargetedResults([attempt, otherChange]), [], 'a different mutation');
+  const before = result('2026-12-10T20:50:00Z', 'killed at the expected line', mutant(112), [112]);
+  assert.deepEqual(retargetedResults([attempt, before]), [], 'older than the failed attempt');
 });
 
 test('bug report test lines', () => {
