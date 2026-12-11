@@ -1,0 +1,288 @@
+# Test casy: Blokování hodin a dnů, zápis a účinek blokace
+
+Story: US-13
+
+## Rozsah
+
+- US-13/AK1
+- US-13/AK2
+- US-13/AK3
+- US-13/AK4
+- US-13/AK5
+- US-13/AK6
+- US-13/AK7
+- US-13/AK8
+- US-13/AK14
+
+## Odloženo
+
+- US-13/AK9: dávka `docs/test-cases/US-13-upozorneni-na-dotcene-rezervace.md` (TC-13-21 a TC-13-22; story má 14 AK a jedna dávka by měla přes 20 test casů, proto jsou dvě podle tématu)
+- US-13/AK10: dávka `docs/test-cases/US-13-upozorneni-na-dotcene-rezervace.md` (TC-13-23 a TC-13-24)
+- US-13/AK11: dávka `docs/test-cases/US-13-upozorneni-na-dotcene-rezervace.md` (TC-13-25)
+- US-13/AK12: dávka `docs/test-cases/US-13-upozorneni-na-dotcene-rezervace.md` (TC-13-26)
+- US-13/AK13: dávka `docs/test-cases/US-13-upozorneni-na-dotcene-rezervace.md` (TC-13-27)
+
+## Otázky pro zadavatele
+
+Žádné.
+
+## Společné zásady dávky
+
+Platí pro všechny test casy níže, aby se neopakovaly v každém z nich. Dávka navazuje na `docs/test-cases/US-08-prihlaseni-majitelky.md` (jak se pozná viditelná správa a přihlašovací formulář), `docs/test-cases/TK-02-opravneni-spravy.md` (vlastní session majitelky, kopie požadavků správy) a `docs/test-cases/US-02-nabidka-a-obsazenost.md` (jak se čte nabídka klienta a co dokazuje odmítnutí odeslání). Tady se ověřuje, co dělá majitelka: zápis a odstranění blokace, rozsah, audit. Že blokace obsazuje čas při tvorbě rezervace, ověřuje US-02 (blokace zapsaná přímo do databáze); tady je blokace zapsaná majitelkou a klientova strana se čte jen proto, aby bylo vidět účinek zápisu.
+
+- **Majitelka.** Přihlášení ověřuje US-08. Tady si test vyrobí vlastní platnou session (řádek v `sessions`, cookie vložená do kontextu prohlížeče přes `context.addCookies`) podle oddílu „Session a cookie“ v TK-02, takže nezávisí na heslu ani na tom, zda Chromium uloží cookie `Secure` z `http://127.0.0.1`. Když se správa po vložení cookie ukáže jako přihlašovací formulář, je výsledek `BLOKOVÁNO`, ne pád. Klient je druhý kontext prohlížeče bez cookie, s vlastní adresou v `x-forwarded-for`.
+- **Hodiny serveru.** Každý test nastaví fixturou `serverClock` hodiny na dnešek 12:00 pražského času (dnešek = pražský den v okamžiku začátku testu), aby výsledek nezávisel na půlnoci; výjimky jsou v TC-13-07 a TC-13-08. Hodiny se nastaví před otevřením stránky klienta i majitelky (obě čtou `new Date()` serveru) a po testu se vrátí.
+- **Den D a nastavení.** Den D je první den od pozítří (z dne hodin serveru), který je podle výchozího rozvrhu otevřený 9:00–17:00 (pondělí až pátek, `app_src/migrations/0004_settings.sql`, štítek `kód`); D2 je další otevřený den po D. Test rozvrh dne ověří (`testSettings.requireOpeningHours`), při rozdílu je výsledek `BLOKOVÁNO`. Pravidla zapíše `testSettings.useRules` s výchozími hodnotami (interval 30 minut, pauza na přesun 30, pauza u nás 0, uzávěrka 18, nejzazší termín 90 dní). Služba A je aktivní, jedinečně pojmenovaná, 60 minut; klient vybírá místo „U nás“. Nabídka dne D bez blokace má proto právě 15 časů: 09:00, 09:30, … , 16:00 (mřížka po 30 minutách od otevření, služba musí skončit do 17:00).
+- **Výchozí stav a úklid.** Před testem nesmí v tabulce `blocks` žádný řádek zasahovat do dnů testu (D, D2 a případně D3 = další otevřený den po D2), jinak je výsledek `BLOKOVÁNO` (test cizí řádky nemaže). Blokace, které vzniknou přes formulář majitelky, test pozná jako řádky v `blocks`, které v těchto dnech oproti výchozímu stavu přibyly (běží jediný worker), a po testu je smaže, i když test spadl. Rezervace klienta se uklízejí podle jedinečného jména jako v US-02.
+- **Formulář blokace.** Stránka `/sprava/blokace` má pole „Den“, zaškrtávátko „Celý den“, pole „Od (po 5 minutách)“ a „Do (po 5 minutách)“ (`type="time"`, `step=300`, `app_src/src/app/sprava/blokace/blocks-forms.tsx:36,40`), tlačítko „Zablokovat“ a seznam „Naplánované blokace“, v něm řádek `data-testid="block-row"` s tlačítkem „Odstranit“ (přístupný název „Odstranit: <popisek blokace>“, `blocks-forms.tsx:62`). Po uložení stojí ve formuláři prvek s rolí `status` s textem „Uloženo.“ (`app_src/src/texts/cs.ts:245`, štítek `kód`: spec znění nepředepisuje).
+- **Každé odeslání dokládá vlastní odpověď serveru.** Test před kliknutím začne čekat na odpověď serverové akce právě tohoto odeslání (POST na `/sprava/blokace` s hlavičkou `next-action`), ověří HTTP 200 a podle těla stav: uloženo `"status":"saved"`, odmítnuto `"status":"error"` s kódem `"code":"…"`, dotaz `"status":"confirm"` (`refusedMarkers` a obdoba v `support/replay.ts`; tvar těla se ověří na prvním odeslání a když ho test nepozná, je výsledek `BLOKOVÁNO`). Odpověď, která není HTTP 200, je pád testu, ne `BLOKOVÁNO`. Hledané značky jsou jen z ASCII (tělo čtené z prohlížeče má zkomolenou diakritiku, `docs/decisions.md`, „Odpověď serverové akce čtená z prohlížeče“). Hláška z předchozího odeslání další odeslání nedokládá: před dalším odesláním test ověří, že prvek `status` nebo `alert` zmizel, nebo čeká na novou odpověď.
+- **Co dokazuje uložení nebo neuložení blokace.** Řádek v tabulce `blocks` (`starts_at`, `ends_at`), čtený jako pražský čas (`TestBlocks.onDay`), a řádek v seznamu majitelky. Hláška „Uloženo.“ sama nestačí. Očekávané okamžiky pro kontrolu délky si test nechá spočítat PostgreSQL (`… at time zone 'Europe/Prague'`), ne aplikací.
+- **Co dokazuje, že se čas klientům nenabídne.** Klient otevře úvodní stránku, zvolí „U nás“, službu A a den a klikne na „Zobrazit volné časy“; test porovná celý seznam voleb ve skupině „Čas“ s očekávaným seznamem, který píše test z pravidel (mřížka, služba do 17:00, překryv po konec blokace bez pauzy, `app_src/src/modules/bookings/domain/availability.ts:69-70,113`), ne z aplikace. Kontrolní nabídka před zápisem blokace dokazuje, že chybějící časy zmizely kvůli blokaci.
+- **Co dokazuje odmítnutí odeslání klientem.** Jako v US-02: prvek s rolí `alert` s celým textem hlášky `SLOT_TAKEN` (`errorAlertText` z `data/`, `app_src/src/texts/cs.ts:440`, štítek `kód`: spec znění nepředepisuje; věcná nepřesnost hlášky u blokace je v `docs/decisions.md`, „Nálezy z kódu“), žádné potvrzení a v `bookings` žádný řádek s jedinečným jménem odeslání. Server spotřebuje řešení ALTCHA už při odmítnutí, proto si klient po každém odmítnutí načte nabídku znovu („Zobrazit volné časy“). Každé odmítnutí má protějšek, který projde.
+- **Audit.** Tabulka `audit_log` se po testech neuklízí, proto se čte podle `entity_id` blokace (ID řádku v `blocks`, jedinečné) a globální počty akcí `block.created` a `block.removed` se porovnávají jako rozdíl před a po (běží jediný worker).
+- **Co sada zatím nemá (jen pojmenování pro buildera).** Fixtura `testOwner` (session podle TK-02); page object blokací (formulář, seznam, tlačítko „Odstranit“ podle popisku, `status` a `alert`); v `TestBlocks` nalezení a úklid řádků, které přibyly ve dnech testu, a kontrola „žádná blokace ve dnech testu“; v `TestAudit` čtení řádků podle `entity_id` a počtu akcí `block.created` a `block.removed`; čtení odpovědi serverové akce odeslání formuláře majitelky a zachycení tohoto požadavku pro kopie (`CapturedSubmission` už umí vyměnit pole `date`, `from`, `to`); výpočet nejbližší budoucí poslední neděle v březnu a v říjnu (`support/dates.ts`, plánovaný pro US-03 a US-04, nesmí vzniknout dvakrát); druhý kontext prohlížeče pro klienta a druhá stránka majitelky v téže session.
+
+## TC-13-01: Blokace 13:00–15:00 se uloží a klientům se čas v ní nenabídne
+
+- **AK:** US-13/AK1
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** den D, služba A, v den D žádná blokace ani rezervace; majitelka má vlastní session.
+- **Kroky:**
+  1. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů (kontrolní nabídka).
+  2. Majitelka otevře `/sprava/blokace`, zadá den D, od 13:00, do 15:00, nezaškrtne „Celý den“ a klikne na „Zablokovat“; test vyhodnotí odpověď serveru.
+  3. Test přečte řádky `blocks` ve dni D a seznam blokací majitelky.
+  4. Klient klikne na „Zobrazit volné časy“ znovu a test přečte seznam časů.
+- **Očekávaný výsledek:** Kontrolní nabídka má všech 15 časů. Odpověď má stav `saved`, ve formuláři je „Uloženo.“ a v seznamu je jeden řádek blokace dne D s časem 13:00–15:00. Nová nabídka má právě 09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 15:00, 15:30, 16:00; časy 12:30, 13:00, 13:30, 14:00 a 14:30 chybí, protože by masáž zasáhla do blokace (AK1). Čas 12:00 (končí přesně v 13:00) a 15:00 (začíná přesně v 15:00) se nabízejí, pauza kolem blokace se nevyžaduje (R-02/AK7).
+- **Důkaz:** odpověď akce (200, `saved`); `blocks`: jediný nový řádek, začátek 13:00 a konec 15:00 pražského času dne D; seznam voleb ve skupině „Čas“ se přesně rovná očekávanému seznamu
+
+## TC-13-02: Odeslání rezervace na zablokovaný čas neprojde, rezervace těsně před a za blokací ano
+
+- **AK:** US-13/AK1
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01; jedinečné jméno a telefon klienta pro každé odeslání. Klient má nabídku dne D otevřenou už před zápisem blokace.
+- **Kroky:**
+  1. Klient (druhý kontext) otevře nabídku dne D pro službu A (U nás) a vybere čas 13:30 (v nabídce je a je volný).
+  2. Majitelka zablokuje den D od 13:00 do 15:00 a test vyhodnotí odpověď serveru (`saved`).
+  3. Klient vyplní jméno a telefon a klikne na „Odeslat rezervaci“; test počká na výsledek tohoto odeslání.
+  4. Klient klikne na „Zobrazit volné časy“, test ověří, že čas 14:00 v nabídce není, doplní do skupiny „Čas“ přepínač s hodnotou 14:00 (jako v US-02), vybere ho, vyplní jméno a telefon a odešle formulář.
+  5. Klient klikne na „Zobrazit volné časy“, vybere 12:00 (končí přesně v 13:00), vyplní jméno a telefon a odešle formulář.
+  6. Klient klikne na „Zobrazit volné časy“, vybere 15:00 (začíná přesně v 15:00), vyplní jméno a telefon a odešle formulář.
+  7. Test po každém odeslání načte z `bookings` rezervace podle jména klienta toho odeslání.
+- **Očekávaný výsledek:** Odeslání v krocích 3 a 4 neprojde: formulář ukáže hlášku obsazeného času a nic se neuloží (AK1: odeslání na zablokovaný čas neprojde, ani s nabídkou otevřenou před blokací, ani s podvrženým časem). Odeslání v krocích 5 a 6 projde a rezervace se uloží ve stavu `pending` na 12:00 a na 15:00.
+- **Důkaz:** po krocích 3 a 4 prvek s rolí `alert` s textem `SLOT_TAKEN`, žádné potvrzení, žádný řádek s jménem toho odeslání v `bookings`; po krocích 5 a 6 řádky s `status = 'pending'` a začátkem 12:00 a 15:00 pražského času; v `blocks` pořád jediná blokace 13:00–15:00
+
+## TC-13-03: Blokace s minutami mimo celé a půl hodiny se uloží přesně a vyřadí jen časy, do kterých zasahuje
+
+- **AK:** US-13/AK1
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01. Úsek 12:55–13:05 přechází přes hranici mřížky 13:00 a jeho minuty 55 a 05 leží na 5minutovém kroku z AK1, ale mimo celé a půl hodiny; blokace zaokrouhlená na půlhodinu by dala jiný seznam časů.
+- **Kroky:**
+  1. Majitelka zablokuje den D od 12:55 do 13:05; test vyhodnotí odpověď serveru.
+  2. Test přečte řádky `blocks` ve dni D.
+  3. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů.
+- **Očekávaný výsledek:** Blokace se uloží (`saved`) přesně s časy 12:55 a 13:05, bez zaokrouhlení na půlhodinu. Nabídka má právě 09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00; časy 12:00, 12:30 a 13:00 chybí, protože masáž by zasáhla do blokace (12:00 končí v 13:00, tedy po začátku blokace 12:55). Čas 13:30 a 11:30 se nabízejí.
+- **Důkaz:** `blocks`: začátek 12:55 a konec 13:05 pražského času (ne 12:30, 13:00 ani 13:30); seznam voleb ve skupině „Čas“ se přesně rovná očekávanému seznamu
+
+## TC-13-04: Čas mimo 5minutový krok se z formuláře neuloží (server ho odmítne i při vypnuté kontrole prohlížeče)
+
+- **AK:** US-13/AK2
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** den D; v den D žádná blokace; počet řádků `audit_log` s akcí `block.created` před testem.
+- **Kroky:**
+  1. Majitelka otevře `/sprava/blokace`, zadá den D, od 13:03, do 15:00 a test přečte stav pole „Od“ v prohlížeči (`validity.stepMismatch`, platnost formuláře).
+  2. Test vypne kontrolu formuláře prohlížečem (`form.noValidate = true`, mění se jen stránka v prohlížeči testu, ne aplikace), majitelka klikne na „Zablokovat“; test vyhodnotí odpověď serveru a počká na hlášku s rolí `alert`.
+  3. Test přečte řádky `blocks` ve dni D a počet řádků `audit_log` s akcí `block.created`.
+  4. Majitelka opraví „Od“ na 13:05, odešle znovu a test vyhodnotí odpověď serveru (kontrolní větev).
+- **Očekávaný výsledek:** V kroku 1 je pole „Od“ podle prohlížeče neplatné (krok 5 minut) a formulář neplatný. V kroku 2 server blokaci odmítne: odpověď má stav `error` s kódem `INVALID_INPUT`, `alert` má celý text „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ (`app_src/src/texts/cs.ts:378`, štítek `kód`) a blokace se neuloží (AK2). V kroku 4 se tatáž blokace s časem 13:05 uloží, takže příčinou odmítnutí byl jen čas 13:03.
+- **Důkaz:** odpověď akce (200, `error`, `INVALID_INPUT`), text `alert`; `blocks` po kroku 2 bez řádku, počet `block.created` beze změny; po kroku 4 jeden řádek 13:05–15:00 a počet `block.created` o jedna vyšší
+
+## TC-13-05: Server odmítne každý čas mimo 5minutový krok a prázdný čas, a nic nezapíše
+
+- **AK:** US-13/AK2
+- **Typ:** negativní
+- **Vrstva:** API, databáze
+- **Předpoklady:** den D a D2, v obou žádná blokace. Kód: server kontroluje čas regulárním výrazem na minuty `00` až `55` po pěti (`app_src/src/modules/bookings/contracts.ts:96-100`) a odmítne ho kódem `INVALID_INPUT` (`api.ts:497-498`). Zadání je z výpisu z kódu, spec jen říká, že blokace se neuloží.
+- **Kroky:**
+  1. Majitelka v prohlížeči zablokuje den D2 od 13:05 do 15:00; test zachytí požadavek tohoto odeslání (adresa, `next-action`, `content-type`, `origin`, `cookie`, tělo) a smaže vzniklou blokaci dne D2 po zachycení.
+  2. Test pošle kopie požadavku mimo prohlížeč s týmiž hlavičkami a adresou, vždy se dnem D a těmito hodnotami „od“ a „do“: (a) 13:03 a 15:00; (b) 13:00 a 15:03; (c) 13:07 a 15:00; (d) prázdné „od“ a 15:00; (e) 13:00 a prázdné „do“. Test u každé zkontroluje odpověď.
+  3. Test přečte řádky `blocks` ve dni D a počet řádků `audit_log` s akcí `block.created`.
+  4. Kontrolní větev: test pošle kopii se dnem D, od 13:05, do 15:00 a zkontroluje odpověď a `blocks`.
+- **Očekávaný výsledek:** Všechny kopie (a) až (e) skončí HTTP 200 se stavem `error` a kódem `INVALID_INPUT`; blokace se neuloží (AK2: čas, který není na 5minutovém kroku, a prázdný čas se neuloží). Kontrolní kopie projde (`saved`) a uloží blokaci 13:05–15:00, takže odmítnutí mělo jen příčinu v čase.
+- **Důkaz:** těla odpovědí (200, `"status":"error"`, `"code":"INVALID_INPUT"` u kopií (a) až (e), `"status":"saved"` u kontrolní); `blocks` ve dni D po kroku 2 bez řádku, po kroku 4 jeden řádek 13:05–15:00; počet `block.created` po kroku 2 beze změny
+
+## TC-13-06: Blokace celého dne zruší nabídku celého dne a nepřeteče do jiných dnů
+
+- **AK:** US-13/AK3
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** dny D a D2, služba A; v obou dnech žádná blokace ani rezervace.
+- **Kroky:**
+  1. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů (kontrolní nabídka).
+  2. Majitelka otevře `/sprava/blokace`, zadá den D, zaškrtne „Celý den“ (časy nevyplňuje) a klikne na „Zablokovat“; test vyhodnotí odpověď serveru.
+  3. Test přečte řádky `blocks` a seznam blokací majitelky.
+  4. Klient klikne na „Zobrazit volné časy“ pro den D a test přečte stránku; pak totéž pro den D2.
+- **Očekávaný výsledek:** Kontrolní nabídka dne D má všech 15 časů. Odpověď má stav `saved`; v seznamu je řádek blokace dne D s textem „celý den“ (ne „00:00–00:00“). Po blokaci stránka dne D nenabízí žádný čas a ukáže větu „V tento den není volný termín.“ (spec R-12/AK2; `app_src/src/texts/cs.ts:25`). Den D2 dál nabízí všech 15 časů (blokace nepřeteče do dalšího dne).
+- **Důkaz:** odpověď akce (200, `saved`); `blocks`: jediný nový řádek, `starts_at` a `ends_at` rovné půlnocím dne D a D+1 v pražském čase podle výpočtu PostgreSQL (rozdíl 24 hodin); seznam voleb dne D prázdný a věta o volném termínu; seznam voleb dne D2 se rovná 15 očekávaným časům
+
+## TC-13-07: Blokace celého dne v den jarní změny času (23 hodin) pokryje celý den a nepřeteče do dalšího
+
+- **AK:** US-13/AK3
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** Y je nejbližší budoucí poslední neděle v březnu (u nás se na jaře přeskakuje ze 2:00 na 3:00); test den vypočte a ověří jako v `docs/test-cases/US-04-mrizka-zacatku.md` („Den přechodu a kontrolní den“): Y je neděle a pražský posun od UTC v sobotu před ním (12:00) se liší o hodinu od posunu v pondělí po něm (12:00); jinak `BLOKOVÁNO`, ne chyba aplikace. Hodiny serveru jsou na Y minus 10 dní 12:00 pražského času (`pragueInstant`), takže Y i Y+1 (pondělí) jsou v nabídce dnů. Test zapíše neděli Y a pondělí Y+1 jako otevřené od 00:00 do 24:00 (`testSettings.setWeekday`, po testu se vrátí); v obou dnech žádná blokace ani rezervace. Úplné datum se nikde nepíše natvrdo.
+- **Kroky:**
+  1. Klient otevře nabídku dne Y pro službu A (U nás) a test přečte seznam časů (kontrolní nabídka).
+  2. Majitelka zablokuje celý den Y („Celý den“) a test vyhodnotí odpověď serveru.
+  3. Test přečte řádek v `blocks` a seznam blokací majitelky.
+  4. Klient klikne na „Zobrazit volné časy“ pro den Y a test přečte stránku; pak totéž pro den Y+1.
+- **Očekávaný výsledek:** Kontrolní nabídka dne Y obsahuje 00:00 i 23:00. Blokace se uloží (`saved`) a v seznamu je „celý den“. Po blokaci den Y nenabízí žádný čas (AK3: pokryje celý pražský den, i když má 23 hodin) a ukáže větu „V tento den není volný termín.“. Den Y+1 nabízí od 00:00 (v nabídce je 00:00 i 00:30): blokace nezasáhla do pondělí.
+- **Důkaz:** `blocks`: jediný nový řádek, `ends_at - starts_at` je přesně 23 hodin a `ends_at` je pražská půlnoc začátku dne Y+1 podle výpočtu PostgreSQL; kontrolní nabídka (00:00 i 23:00), prázdný den Y s větou o volném termínu, nabídka dne Y+1 s 00:00 a 00:30
+
+## TC-13-08: Blokace celého dne v den podzimní změny času (25 hodin) pokryje i poslední hodinu dne
+
+- **AK:** US-13/AK3
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** Y je nejbližší budoucí poslední neděle v říjnu (na podzim se ze 3:00 vrací na 2:00, den má 25 hodin); ověření dne, hodiny serveru (Y minus 10 dní 12:00) i otevření neděle Y od 00:00 do 24:00 jako v TC-13-07. V den Y žádná blokace ani rezervace.
+- **Kroky:**
+  1. Klient otevře nabídku dne Y pro službu A (U nás) a test přečte seznam časů (kontrolní nabídka).
+  2. Majitelka zablokuje celý den Y a test vyhodnotí odpověď serveru.
+  3. Test přečte řádek v `blocks` a seznam blokací majitelky.
+  4. Klient klikne na „Zobrazit volné časy“ pro den Y a test přečte stránku.
+- **Očekávaný výsledek:** Kontrolní nabídka obsahuje 00:00 i 23:00. Blokace se uloží a v seznamu je „celý den“. Po blokaci den Y nenabízí žádný čas, zejména ne 22:30 a 23:00, tedy ani poslední hodinu dne (AK3: pokryje celý pražský den, i když má 25 hodin); stránka ukáže větu „V tento den není volný termín.“.
+- **Důkaz:** `blocks`: jediný nový řádek, `ends_at - starts_at` je přesně 25 hodin a `ends_at` je pražská půlnoc začátku dne po Y podle výpočtu PostgreSQL; kontrolní nabídka (00:00 i 23:00), prázdný den Y s větou o volném termínu
+
+## TC-13-09: Po odstranění blokace se čas znovu nabízí a projde odeslání
+
+- **AK:** US-13/AK4
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01; jedinečné jméno a telefon klienta.
+- **Kroky:**
+  1. Majitelka zablokuje den D od 13:00 do 15:00 a test vyhodnotí odpověď serveru.
+  2. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů (kontrola, že blokace platí).
+  3. Majitelka v seznamu blokací klikne u řádku blokace na „Odstranit“ (název „Odstranit: <popisek>“); test vyhodnotí odpověď serveru.
+  4. Test přečte řádky `blocks` ve dni D a seznam blokací majitelky.
+  5. Klient klikne na „Zobrazit volné časy“, test přečte seznam časů, klient vybere 13:00, vyplní jméno a telefon a odešle formulář.
+  6. Test počká na výsledek odeslání a načte z `bookings` rezervace podle jména klienta.
+- **Očekávaný výsledek:** V kroku 2 chybí časy 12:30 až 14:30. Odstranění vrátí `saved`, řádek z seznamu zmizí. Nová nabídka má všech 15 časů (AK4: čas se znovu nabízí). Odeslání na 13:00 projde a rezervace se uloží ve stavu `pending` na 13:00.
+- **Důkaz:** odpověď akce odstranění (200, `saved`); `blocks` ve dni D bez řádku; seznam voleb se po kroku 5 rovná 15 očekávaným časům; řádek v `bookings` s `status = 'pending'` a začátkem 13:00 pražského času
+
+## TC-13-10: Opakované odstranění téže blokace skončí chybou, nic dalšího se neodstraní a audit se nezdvojí
+
+- **AK:** US-13/AK4
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01. Kód: odstranění neexistující blokace vrací `BLOCK_NOT_FOUND` a nezapíše audit (`app_src/src/modules/settings/api.ts:79-81`), text hlášky `app_src/src/texts/cs.ts:406` (štítek `kód`; spec o tomto případu mlčí). Test zapíše přes formulář dvě blokace dne D: X od 13:00 do 15:00 a Y od 09:00 do 10:00.
+- **Kroky:**
+  1. Majitelka otevře `/sprava/blokace` ve dvou stránkách téže session (A a B); v obou je vidět blokace X i Y.
+  2. Na stránce A majitelka klikne u blokace X na „Odstranit“; test vyhodnotí odpověď serveru.
+  3. Na stránce B (zastaralý seznam, blokace X je v něm pořád) majitelka klikne u blokace X na „Odstranit“; test vyhodnotí odpověď serveru a počká na hlášku s rolí `alert`.
+  4. Test přečte řádky `blocks` ve dni D a řádky `audit_log` obou blokací podle `entity_id`.
+- **Očekávaný výsledek:** Krok 2 vrátí `saved`. Krok 3 vrátí stav `error` s kódem `BLOCK_NOT_FOUND` a `alert` „Blokace už neexistuje.“. V `blocks` zůstane jen blokace Y (09:00–10:00); chybné odstranění nezasáhlo cizí blokaci.
+- **Důkaz:** odpovědi akcí (200; `saved`, potom `error` s `BLOCK_NOT_FOUND`); `blocks`: jediný řádek Y; `audit_log`: pro X právě jeden řádek `block.created` a právě jeden `block.removed` (druhé odstranění nezapsalo nic), pro Y jeden `block.created` a žádný `block.removed`
+
+## TC-13-11: Překrývající se blokace: po odstranění první zůstane čas druhé blokován, po odstranění obou ne
+
+- **AK:** US-13/AK5
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01. Blokace B1 je 13:00–15:00 a B2 14:00–16:00 (obě dne D, uložené majitelkou přes formulář; že se překrývající blokace uloží, ověřuje TC-13-15).
+- **Kroky:**
+  1. Majitelka zapíše B1 a pak B2; test u obou vyhodnotí odpověď serveru.
+  2. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů.
+  3. Majitelka odstraní B1 (tlačítko „Odstranit: …13:00–15:00“); test vyhodnotí odpověď serveru a přečte řádky `blocks`.
+  4. Klient klikne na „Zobrazit volné časy“ a test přečte seznam časů.
+  5. Majitelka odstraní B2; test vyhodnotí odpověď serveru a přečte řádky `blocks`.
+  6. Klient klikne na „Zobrazit volné časy“ a test přečte seznam časů.
+- **Očekávaný výsledek:** Po kroku 1 nabídka (krok 2) má právě 09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 16:00 (12:30 až 15:30 se překrývají s B1 nebo B2). Po odstranění B1 zůstane jen B2 14:00–16:00: nabídka má právě 09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 12:30, 13:00, 16:00; časy 13:30 až 15:30 chybí, i když dřív je kryla B1 i B2 (AK5: čas druhé blokace zůstane nenabízený). Po odstranění obou má nabídka všech 15 časů.
+- **Důkaz:** `blocks` po kroku 3: jediný řádek 14:00–16:00; po kroku 5 žádný; seznamy voleb po krocích 2, 4 a 6 se přesně rovnají očekávaným seznamům
+
+## TC-13-12: Překrývající se blokace: po odstranění druhé zůstane čas první blokován
+
+- **AK:** US-13/AK5
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-11 (B1 13:00–15:00, B2 14:00–16:00), jen se odstraňují v opačném pořadí; jiné pořadí by odhalilo, že aplikace při odstranění „uvolní“ čas podle začátku nebo konce místo podle toho, co kryje druhá blokace.
+- **Kroky:**
+  1. Majitelka zapíše B1 a pak B2; test u obou vyhodnotí odpověď serveru.
+  2. Majitelka odstraní B2 (tlačítko „Odstranit: …14:00–16:00“); test vyhodnotí odpověď serveru a přečte řádky `blocks`.
+  3. Klient otevře nabídku dne D pro službu A (U nás) a test přečte seznam časů.
+  4. Majitelka odstraní B1; test vyhodnotí odpověď serveru a přečte řádky `blocks`.
+  5. Klient klikne na „Zobrazit volné časy“ a test přečte seznam časů.
+- **Očekávaný výsledek:** Po odstranění B2 zůstane B1 13:00–15:00 a nabídka má právě 09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 15:00, 15:30, 16:00 (časy 12:30 až 14:30 chybí; časy 15:00 a 15:30, které dřív kryla B2, se nabízejí). Po odstranění obou má nabídka všech 15 časů.
+- **Důkaz:** `blocks` po kroku 2: jediný řádek 13:00–15:00; po kroku 4 žádný; seznamy voleb po krocích 3 a 5 se přesně rovnají očekávaným seznamům
+
+## TC-13-13: Vytvoření i odstranění blokace se zapíše do auditního logu
+
+- **AK:** US-13/AK6
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01; počty řádků `audit_log` s akcemi `block.created` a `block.removed` před testem. Kód: audit se zapisuje se změnou a obsahuje začátek a konec jako ISO čas (`app_src/src/modules/settings/api.ts:68-74,82-88`), text akcí „Blokace přidána“ a „Blokace odstraněna“ je v `app_src/src/texts/cs.ts:318-319`.
+- **Kroky:**
+  1. Majitelka zablokuje den D od 13:00 do 15:00; test vyhodnotí odpověď serveru, přečte ID řádku v `blocks` a řádky `audit_log` podle tohoto ID.
+  2. Majitelka otevře stránku auditu (`/sprava/audit`), v poli „Typ záznamu“ zvolí „Blokace přidána“, klikne na „Zobrazit“ a test přečte první řádek výpisu (`data-testid="audit-row"`, nejnovější nahoře).
+  3. Majitelka odstraní blokaci; test vyhodnotí odpověď serveru a přečte řádky `audit_log` podle téhož ID.
+  4. Majitelka zvolí v auditu typ „Blokace odstraněna“, klikne na „Zobrazit“ a test přečte první řádek výpisu.
+- **Očekávaný výsledek:** Po kroku 1 je v `audit_log` právě jeden řádek `block.created` této blokace, `actor = 'owner'`, bez hodnoty „před“, s hodnotou „po“ obsahující začátek a konec rovné 13:00 a 15:00 dne D v pražském čase; `block.removed` zatím není. První řádek výpisu v kroku 2 je „Blokace přidána“, kdo „majitelka“, ve změně začátek s dnem D a 13:00 a konec s 15:00. Po kroku 3 přibude právě jeden řádek `block.removed` téhož ID, `actor = 'owner'`, s hodnotou „před“ shodnou s původním rozsahem a bez hodnoty „po“. První řádek výpisu v kroku 4 je „Blokace odstraněna“, majitelka, se stejným začátkem a koncem (AK6: obě akce se zapíšou).
+- **Důkaz:** `audit_log`: řádky podle `entity_id` (akce, `actor`, `before`, `after` porovnané s časy spočítanými PostgreSQL), počty `block.created` a `block.removed` se každý zvýšily přesně o jedna; první řádky výpisu auditu na stránce majitelky
+
+## TC-13-14: Blokace s koncem před začátkem nebo se stejným koncem se neuloží, o 5 minut delší ano
+
+- **AK:** US-13/AK7
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** den D, v den D žádná blokace; počet řádků `audit_log` s akcí `block.created` před testem. Kód: kód chyby `BLOCK_ENDS_BEFORE_START` (`app_src/src/modules/bookings/domain/prague-time.ts:70`), hláška „Blokace musí končit později, než začíná.“ (`app_src/src/texts/cs.ts:405`, štítek `kód`: spec znění nepředepisuje). Oba časy jsou platné na 5minutovém kroku, takže prohlížeč formulář pustí.
+- **Kroky:**
+  1. Majitelka zadá den D, od 15:00, do 13:00 a klikne na „Zablokovat“; test vyhodnotí odpověď serveru a počká na hlášku s rolí `alert`.
+  2. Test přečte řádky `blocks` ve dni D.
+  3. Majitelka změní „Od“ na 13:00 a „Do“ na 13:00 a odešle znovu; test vyhodnotí odpověď serveru a počká na novou hlášku (starý `alert` odeslání nedokládá).
+  4. Test přečte řádky `blocks` ve dni D a počet `block.created`.
+  5. Kontrolní větev: majitelka změní „Do“ na 13:05 a odešle znovu; test vyhodnotí odpověď serveru a přečte `blocks`.
+- **Očekávaný výsledek:** Kroky 1 a 3 skončí stavem `error` s kódem `BLOCK_ENDS_BEFORE_START` a hláškou „Blokace musí končit později, než začíná.“; nic se neuloží (AK7). Krok 5 blokaci 13:00–13:05 uloží (konec o 5 minut později, nejmenší krok), takže příčinou odmítnutí byl jen konec.
+- **Důkaz:** odpovědi akcí (200, `error`, `BLOCK_ENDS_BEFORE_START`; potom `saved`); `blocks` po krocích 2 a 4 bez řádku, po kroku 5 jeden řádek 13:00–13:05; počet `block.created` po kroku 4 beze změny, po kroku 5 vyšší o jedna
+
+## TC-13-15: Blokace, která se překrývá s jinou blokací, se uloží
+
+- **AK:** US-13/AK8
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01. Spec M-5/AK2: blokace se smějí překrývat navzájem.
+- **Kroky:**
+  1. Majitelka zablokuje den D od 13:00 do 15:00; test vyhodnotí odpověď serveru.
+  2. Majitelka zablokuje den D od 14:00 do 16:00 (překryv 14:00–15:00); test vyhodnotí odpověď serveru a ověří, že se neukázalo žádné upozornění ani chyba.
+  3. Test přečte řádky `blocks` ve dni D a seznam blokací majitelky.
+- **Očekávaný výsledek:** Obě odeslání vrátí stav `saved`, ve formuláři je „Uloženo.“, žádný `alert`. V `blocks` jsou dvě blokace, 13:00–15:00 a 14:00–16:00, a v seznamu dva řádky (AK8: blokace se uloží).
+- **Důkaz:** odpovědi akcí (200, `saved` obě); `blocks` ve dni D: právě dva nové řádky s uvedenými časy
+
+## TC-13-16: Shodná, vnořená a navazující blokace se uloží také
+
+- **AK:** US-13/AK8
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** jako TC-13-01. Kód: tabulka ani aplikace nehlídají překryv blokací, jen konec po začátku (`app_src/migrations/0004_settings.sql:5`, `app_src/src/modules/settings/api.ts:65`), takže ani úplné překrytí nesmí vadit.
+- **Kroky:**
+  1. Majitelka zablokuje den D od 13:00 do 15:00; test vyhodnotí odpověď serveru.
+  2. Majitelka zablokuje den D od 13:00 do 15:00 podruhé (shodný rozsah); test vyhodnotí odpověď serveru.
+  3. Majitelka zablokuje den D od 13:30 do 14:30 (celá uvnitř první); test vyhodnotí odpověď serveru.
+  4. Majitelka zablokuje den D od 15:00 do 16:00 (začíná přesně tam, kde první končí); test vyhodnotí odpověď serveru.
+  5. Test přečte řádky `blocks` ve dni D.
+- **Očekávaný výsledek:** Všechna čtyři odeslání vrátí `saved`. V `blocks` jsou čtyři řádky: dvakrát 13:00–15:00, 13:30–14:30 a 15:00–16:00 (AK8).
+- **Důkaz:** odpovědi akcí (200, `saved` všechny); `blocks` ve dni D: čtyři nové řádky s uvedenými časy
+
+## TC-13-17: Blokace dne a úseku v minulosti se uloží
+
+- **AK:** US-13/AK14
+- **Typ:** pozitivní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** hodiny serveru dnešek 12:00; ve včerejším dnu a ve dnešních hodinách 10:00–11:00 žádná blokace (jinak `BLOKOVÁNO`). Kód: aplikace datum blokace nekontroluje (`app_src/src/modules/bookings/api.ts:497-518`) a seznam majitelky ukazuje jen blokace, které ještě neskončily (`api.ts:539`), takže uloženou minulou blokaci majitelka v seznamu nenajde (nález v `docs/decisions.md`, „Nálezy z kódu“); test to jako požadované chování nezapisuje a řádky nacházejí a mažou se v databázi.
+- **Kroky:**
+  1. Majitelka zablokuje celý včerejší den (den −1 od dneška v pražském čase); test vyhodnotí odpověď serveru.
+  2. Majitelka zablokuje dnešní den od 10:00 do 11:00 (před hodinami serveru 12:00); test vyhodnotí odpověď serveru.
+  3. Test přečte řádky `blocks` včerejšího a dnešního dne a řádky `audit_log` podle ID těchto blokací.
+- **Očekávaný výsledek:** Obě odeslání vrátí stav `saved` a ve formuláři je „Uloženo.“ (AK14: blokace dne i úseku v minulosti se uloží). V `blocks` je včerejší blokace od půlnoci do půlnoci a dnešní 10:00–11:00.
+- **Důkaz:** odpovědi akcí (200, `saved` obě); `blocks`: dva nové řádky s uvedenými časy (půlnoc až půlnoc pražského času spočítaná PostgreSQL u včerejška); u každého jeden řádek `block.created` v `audit_log`
