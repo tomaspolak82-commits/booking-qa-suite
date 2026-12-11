@@ -6,17 +6,19 @@
 //   (1) procedure 1 is done: check-test-cases passes including Tomáš's approvals
 //   (2) every automated test case has a test tagged with its id; no test points to an unknown test case
 //   (3) lint: no forbidden construct in test code (the gate's lint), no locator in tests/, every test has expect(...)
-//   (4) every test passed its last three runs on the current test inputs and the clean app,
-//       or failed all three and is listed in an approved bug report in docs/bugs/
+//   (4) every test passed its last three runs on the current test inputs and the clean app (runs with problems outside
+//       the tests, as the gate sees them, do not count), or ended "failed" in all three at the line an approved bug
+//       report in docs/bugs/ gives for it
 //   (5) every test was seen failing on a mutant at the expected line, with the current test inputs; a mutant whose
-//       expectFail was moved onto the line where an earlier attempt failed does not count
+//       expectFail was moved onto the line where an earlier attempt failed does not count. Not asked of a test that
+//       part 4 excused by a known bug: once the app is fixed it passes, the excuse goes and the mutant is asked for.
 //   (6) the independent review docs/reviews/<batch>-tests.md names the current inputs fingerprint
 // Exit codes: 0 done, 1 not done, 2 wrong usage.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { APP_COMMIT, ROOT, RUN_INPUTS, RUNS_DIR } from './lib/config.mjs';
-import { honestProof, lintSpec, readKnownBugs, retargetedResults, runVerdicts, tcTags, testKey } from './lib/batch.mjs';
+import { honestProof, lintSpec, readKnownBugs, retargetedResults, runProblems, runVerdicts, tcTags, testKey } from './lib/batch.mjs';
 import { combinedHash, hashFiles } from './lib/fingerprint.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { isAutomated, parseBatch } from './lib/test-cases.mjs';
@@ -45,7 +47,8 @@ const batch = parseBatch(readFileSync(join(ROOT, batchPath), 'utf8'));
 const automated = batch.testCases.filter(isAutomated);
 const batchIds = new Set(batch.testCases.map((t) => t.id));
 
-// Valid run records: current test inputs, clean app at the pinned commit. Oldest first.
+// Valid run records: current test inputs, clean app at the pinned commit, no problem outside the tests (skipped,
+// not executed, test.fail, errors outside tests: lib/batch.mjs runProblems, as the gate judges a run). Oldest first.
 const currentInputs = hashFiles(RUN_INPUTS);
 const inputsHash = combinedHash(currentInputs);
 const sameInputs = (inputs) => JSON.stringify(inputs) === JSON.stringify(currentInputs);
@@ -53,10 +56,12 @@ const runRecord = (runId) => {
   const path = join(RUNS_DIR, runId ?? '', 'record.json');
   return runId && existsSync(path) ? readJson(path) : null;
 };
-const records = (existsSync(RUNS_DIR) ? readdirSync(RUNS_DIR) : [])
+const currentRecords = (existsSync(RUNS_DIR) ? readdirSync(RUNS_DIR) : [])
   .map(runRecord)
   .filter((r) => r && !r.app.dirty && r.app.commit === APP_COMMIT && sameInputs(r.inputs))
   .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+const problemRuns = currentRecords.filter((r) => runProblems(r).length > 0);
+const records = currentRecords.filter((r) => runProblems(r).length === 0);
 
 section('(2) Tests of the automated test cases');
 const batchTests = new Map(); // key -> test (from the newest valid record that ran it)
@@ -89,13 +94,16 @@ if (problems.length === lintProblems) console.log(`  ✔ gate lint clean, ${spec
 
 section('(4) Three runs on the current inputs');
 // Same judgement as the gate (lib/batch.mjs: knownBugs, runVerdicts).
+for (const r of problemRuns) console.log(`  ! run ${r.runId} not counted: ${runProblems(r).join('; ')}`);
 const bugs = readKnownBugs();
-for (const { file, key } of bugs.unapproved) {
-  if (batchTests.has(key)) console.log(`  ! ${file} lists ${key} but is not approved in this version`);
+for (const { file, key, why } of bugs.unapproved) {
+  if (batchTests.has(key)) console.log(`  ! ${file} lists ${key} but ${why}`);
 }
+const knownBugTests = new Map(); // key -> report file, for tests part 4 excused by a known bug
 for (const verdict of runVerdicts([...batchTests.keys()], records, bugs.known)) {
   if (verdict.ok) console.log(`  ✔ ${verdict.text}`);
   else fail(verdict.text);
+  if (verdict.ok && verdict.knownBug) knownBugTests.set(verdict.key, verdict.knownBug);
 }
 
 section('(5) Seen failing on a mutant');
@@ -118,7 +126,9 @@ for (const { result, earlier } of retargeted) {
 for (const [key, test] of batchTests) {
   const proof = honestProof(test, mutationResults, currentInputs);
   if (proof.ok) console.log(`  ✔ ${key} (mutant ${proof.mutant})`);
-  else if (proof.retargetedOnly) {
+  else if (knownBugTests.has(key)) {
+    console.log(`  - ${key}: no mutant asked while it fails on the known bug ${knownBugTests.get(key)}; after the app fix it must pass and get one`);
+  } else if (proof.retargetedOnly) {
     fail(`${key}: killed only by a mutant whose expectFail was moved onto the line of an earlier failed attempt; write a mutant that fails at the AK check`);
   } else fail(`${key}: no mutant killed it at the expected line on the current inputs (npm run mutate -- mutants/<id>.json)`);
 }

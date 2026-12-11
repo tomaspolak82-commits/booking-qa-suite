@@ -103,6 +103,6 @@ Rozhoduje příčina, ne snaha o zelenou:
 
 - **Prostředí** (`BLOKOVÁNO` ze spouštěcího skriptu, stránka hlásí chybu serveru a výstup `[WebServer]` ukazuje příčinu mimo aplikaci): nic neopravovat v testu, napsat `BLOKOVÁNO: důvod`.
 - **Test** (lokátor nesedí, test ověřuje dřív, než aplikace dokončí akci): opravit page object nebo čekání na stav, pak znovu 3 běhy.
-- **Aplikace** (chová se jinak, než říká kritérium): test se nemění. Chyba se popíše s důkazem (krok, očekávání podle AK, skutečnost, trace) a kategorii potvrdí Tomáš. Test se známou chybou smí v `check:done` i v bráně padat, jen když spadl ve všech třech bězích a uvádí ho report v `docs/bugs/`, který Tomáš schválil přesně v této podobě; obojí posuzuje stejná funkce (`runVerdicts` v `scripts/lib/batch.mjs`). Nestabilní test známá chyba neomlouvá.
+- **Aplikace** (chová se jinak, než říká kritérium): test se nemění. Chyba se popíše s důkazem (krok, očekávání podle AK, skutečnost, trace) a kategorii potvrdí Tomáš. Test se známou chybou smí v `check:done` i v bráně padat, jen když ve všech třech bězích skončil stavem `failed` na řádku, který u něj uvádí report v `docs/bugs/` (pole `Pád:`), a Tomáš report schválil přesně v této podobě a pro tuto verzi souboru testu; `check:done` u takového testu nežádá mutanta, dokud chyba trvá; obojí posuzuje stejná funkce (`runVerdicts` v `scripts/lib/batch.mjs`). Nestabilní test známá chyba neomlouvá.
 
 Rozhodovací postup krok za krokem: skill `playwright-test-writer`.

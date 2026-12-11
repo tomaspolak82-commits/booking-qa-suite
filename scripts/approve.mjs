@@ -11,6 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { BUG_REPORT, bugEntries, bugSpecFiles } from './lib/batch.mjs';
+import { fileHash } from './lib/fingerprint.mjs';
 import { compareJudges, currentJudges, readManifest, writeManifest } from './lib/judges.mjs';
 
 const APPROVALS = 'docs/approvals.json';
@@ -82,7 +84,29 @@ if (normalized.some((file) => file.startsWith('docs/user-stories/'))) {
   }
 }
 
-await confirm(`Files to approve (${normalized.length}):\n${normalized.map((file) => `  ${file}`).join('\n')}`);
+// A bug report excuses its tests only for the version of their spec files Tomáš saw (docs/decisions.md, "Zadání údržby
+// soudců pro známé chyby"): the approval stores their fingerprints, a changed test needs a new approval.
+const boundSpecs = new Map(); // report -> { spec: fingerprint }
+for (const file of normalized.filter((f) => BUG_REPORT.test(f))) {
+  const text = readFileSync(file, 'utf8');
+  const entries = bugEntries(text);
+  const noLine = entries.filter((e) => !e.place).map((e) => e.key);
+  const missing = bugSpecFiles(text).filter((spec) => !existsSync(spec));
+  if (entries.length === 0 || noLine.length > 0 || missing.length > 0) {
+    console.error(`Not approved: ${file}`);
+    if (entries.length === 0) console.error('  lists no test ("- **Test:** <file> › <title>")');
+    for (const key of noLine) console.error(`  ${key}: no "  - **Pád:** řádek <n>" directly under its Test line`);
+    for (const spec of missing) console.error(`  ${spec}: file not found`);
+    process.exit(1);
+  }
+  boundSpecs.set(file, Object.fromEntries(bugSpecFiles(text).map((spec) => [spec, fileHash(spec)])));
+}
+
+const summary = normalized.map((file) => {
+  const specs = boundSpecs.get(file);
+  return specs ? `  ${file}\n${Object.keys(specs).map((spec) => `    bound to the current ${spec}`).join('\n')}` : `  ${file}`;
+});
+await confirm(`Files to approve (${normalized.length}):\n${summary.join('\n')}`);
 
 const approvals = existsSync(APPROVALS) ? JSON.parse(readFileSync(APPROVALS, 'utf8')) : {};
 const approvedAt = new Date().toISOString();
@@ -90,7 +114,7 @@ for (const file of normalized) {
   // Line endings are normalised so that Git's LF/CRLF conversion does not invalidate an approval.
   const content = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
   const sha256 = createHash('sha256').update(content).digest('hex');
-  approvals[file] = { sha256, approvedAt };
+  approvals[file] = boundSpecs.has(file) ? { sha256, approvedAt, tests: boundSpecs.get(file) } : { sha256, approvedAt };
   console.log(`approved ${file} ${sha256.slice(0, 12)}`);
 }
 writeFileSync(APPROVALS, `${JSON.stringify(approvals, null, 2)}\n`);

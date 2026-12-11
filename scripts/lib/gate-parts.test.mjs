@@ -86,7 +86,7 @@ test('gate part 4 and check:done judge failing tests and bug reports with the sa
     const imported = /import \{([^}]*)\} from '\.\/lib\/batch\.mjs'/.exec(source)?.[1] ?? '';
     for (const name of ['readKnownBugs', 'runVerdicts']) assert.match(imported, new RegExp(`\\b${name}\\b`), `${script} imports ${name}`);
     // Own judgement would need these: stability over runs, report parsing, approval hashes.
-    for (const own of [/\bstability\s*\(/, /\bbugTests\s*\(/, /\bapprovalHash\s*\(/, /docs\/bugs/]) {
+    for (const own of [/\bstability\s*\(/, /\bbugEntries\s*\(/, /\bfailurePlace\s*\(/, /\bapprovalHash\s*\(/, /docs\/bugs/]) {
       assert.doesNotMatch(source.replace(/^\s*\/\/.*$/gm, ''), own, `${script} has no own ${own}`);
     }
   }

@@ -1,9 +1,9 @@
 // Checks for closing a batch (procedure 2, plan section 6), used by scripts/check-batch-done.mjs and, for the verdict
 // over three runs and known bugs, by scripts/gate.mjs. Pure functions, except readKnownBugs, which reads docs/bugs/.
 import { existsSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { isAbsolute, join, posix, relative } from 'node:path';
 import { ROOT } from './config.mjs';
-import { listFiles } from './fingerprint.mjs';
+import { fileHash, listFiles } from './fingerprint.mjs';
 import { approvalHash } from './test-cases.mjs';
 
 // Test sources are scanned without a TypeScript parser: comments and string contents are blanked first, so a rule never
@@ -96,7 +96,7 @@ export function stability(key, records) {
     .map((record) => ({ runId: record.runId, test: record.tests.find((t) => testKey(t) === key) }))
     .filter((r) => r.test && r.test.status !== 'skipped' && r.test.status !== 'not run');
   const last = results.slice(-3);
-  const runs = last.map((r) => ({ runId: r.runId, status: r.test.status }));
+  const runs = last.map((r) => ({ runId: r.runId, status: r.test.status, place: failurePlace(r.test.error?.location) }));
   if (last.length < 3) return { status: 'too-few', runs };
   if (last.every((r) => r.test.status === 'passed')) return { status: 'passed', runs };
   if (last.every((r) => r.test.status !== 'passed')) return { status: 'failing', runs };
@@ -151,27 +151,57 @@ export function honestProof(test, results, currentInputs) {
   return { ok: false, retargetedOnly: mutationProof(test, results, currentInputs).ok };
 }
 
-// Known application bugs: approved reports in docs/bugs/ with lines "- **Test:** <file> › <title>".
-export function bugTests(text) {
-  return text
-    .split(/\r?\n/)
-    .map((line) => /^- \*\*Test:\*\*\s*(.+?)\s*$/.exec(line)?.[1])
-    .filter(Boolean)
-    .map((value) => value.replace(/\s*›\s*/, ' › '));
+// Where a test failed, as "tests/<file>:<line>" relative to the repository (the run record stores Playwright's absolute
+// path). null when the result has no location.
+export function failurePlace(location) {
+  if (!location?.file || !Number.isInteger(location.line)) return null;
+  const file = (isAbsolute(location.file) ? relative(ROOT, location.file) : location.file).replaceAll('\\', '/');
+  return `${file}:${location.line}`;
 }
 
-// Bug reports in docs/bugs/ that count: named BUG-nnn-…md and approved by Tomáš in exactly this version.
-// reports: [{ file, text }]; approvals: docs/approvals.json; hash: approvalHash of lib/test-cases.mjs.
-// Returns { known: Map(test key -> report file), unapproved: [{ file, key }] } (a listed test whose report is not approved).
-export function knownBugs(reports, approvals, hash) {
+export const BUG_REPORT = /(^|\/)BUG-\d{3}-[^/]*\.md$/;
+// The spec file of a test key "<file> › <title>", relative to the repository.
+const specOf = (key) => `tests/${key.split(' › ')[0]}`;
+
+// Tests a bug report lists: "- **Test:** <file> › <title>", each followed directly by "  - **Pád:** řádek <n>", the
+// line of the test file it fails at (docs/bugs/README.md). Returns [{ key, place }]; place is null without that line.
+export function bugEntries(text) {
+  const lines = text.split(/\r?\n/);
+  const entries = [];
+  lines.forEach((line, index) => {
+    const value = /^- \*\*Test:\*\*\s*(.+?)\s*$/.exec(line)?.[1];
+    if (!value) return;
+    const key = value.replace(/\s*›\s*/, ' › ');
+    const failLine = /^ {2}- \*\*Pád:\*\*\s*řádek\s+(\d+)\s*$/.exec(lines[index + 1] ?? '')?.[1];
+    entries.push({ key, place: failLine ? `${specOf(key)}:${Number(failLine)}` : null });
+  });
+  return entries;
+}
+
+// Spec files a bug report lists, relative to the repository: their fingerprints are part of the approval.
+export const bugSpecFiles = (text) => [...new Set(bugEntries(text).map((e) => specOf(e.key)))];
+
+// Bug reports in docs/bugs/ that count: named BUG-nnn-…md, approved by Tomáš in exactly this version, every listed
+// test with its failure line, and the spec files of the listed tests unchanged since the approval.
+// reports: [{ file, text }]; approvals: docs/approvals.json; hash: approvalHash of lib/test-cases.mjs;
+// specHash: repo-relative path -> fingerprint of the file now (null when missing).
+// Returns { known: Map(test key -> { file, place }), unapproved: [{ file, key, why }] }.
+export function knownBugs(reports, approvals, hash, specHash) {
   const known = new Map();
   const unapproved = [];
   for (const { file, text } of reports) {
-    if (!/(^|\/)BUG-\d{3}-[^/]*\.md$/.test(file)) continue;
-    const approved = approvals[file]?.sha256 === hash(text);
-    for (const key of bugTests(text)) {
-      if (approved) known.set(key, file);
-      else unapproved.push({ file, key });
+    if (!BUG_REPORT.test(file)) continue;
+    const approval = approvals[file];
+    let why = null;
+    if (approval?.sha256 !== hash(text)) why = 'is not approved in this version';
+    else {
+      const changed = bugSpecFiles(text).filter((spec) => !approval.tests?.[spec] || approval.tests[spec] !== specHash(spec));
+      if (changed.length > 0) why = `was approved for another version of ${changed.join(', ')}; the test changed, approve the report again`;
+    }
+    for (const { key, place } of bugEntries(text)) {
+      if (!place) unapproved.push({ file, key, why: 'gives no failure line ("  - **Pád:** řádek <n>" under the Test line)' });
+      else if (why) unapproved.push({ file, key, why });
+      else known.set(key, { file, place });
     }
   }
   return { known, unapproved };
@@ -182,18 +212,27 @@ export function readKnownBugs() {
   const approvalsFile = join(ROOT, 'docs', 'approvals.json');
   const approvals = existsSync(approvalsFile) ? JSON.parse(readFileSync(approvalsFile, 'utf8')) : {};
   const reports = listFiles(['docs/bugs']).map((file) => ({ file, text: readFileSync(join(ROOT, file), 'utf8') }));
-  return knownBugs(reports, approvals, approvalHash);
+  const specHash = (spec) => (existsSync(join(ROOT, spec)) ? fileHash(join(ROOT, spec)) : null);
+  return knownBugs(reports, approvals, approvalHash, specHash);
 }
 
 // Verdict over the last three runs of each test, shared by check:done (part 4) and the gate (part 4): a test passes
-// when it passed all three, or failed all three and an approved bug report lists it. Anything else stops.
-// records: run records oldest first; known: Map from knownBugs. Returns [{ key, ok, text }].
+// when it passed all three, or ended "failed" in all three at the line an approved bug report gives for it (not
+// timedOut, not elsewhere: another failure is not the known bug). Anything else stops.
+// records: run records oldest first; known: Map from knownBugs.
+// Returns [{ key, ok, text, knownBug? }]; knownBug is the report file when the known bug excused the test.
 export function runVerdicts(keys, records, known) {
   return keys.map((key) => {
     const s = stability(key, records);
-    const runs = s.runs.map((r) => `${r.runId}:${r.status}`).join(', ');
+    const runs = s.runs.map((r) => `${r.runId}:${r.status}${r.place ? ` at ${r.place}` : ''}`).join(', ');
     if (s.status === 'passed') return { key, ok: true, text: key };
-    if (s.status === 'failing' && known.has(key)) return { key, ok: true, text: `${key} fails on the known bug ${known.get(key)}` };
+    if (s.status === 'failing' && known.has(key)) {
+      const bug = known.get(key);
+      if (s.runs.every((r) => r.status === 'failed' && r.place === bug.place)) {
+        return { key, ok: true, knownBug: bug.file, text: `${key} fails on the known bug ${bug.file} at ${bug.place}` };
+      }
+      return { key, ok: false, text: `${key}: ${bug.file} expects "failed" at ${bug.place} in each of the last three runs, they were ${runs}` };
+    }
     if (s.status === 'failing') return { key, ok: false, text: `${key}: failed its last three runs and no approved bug report lists it (${runs})` };
     if (s.status === 'unstable') return { key, ok: false, text: `${key}: unstable, last three runs ${runs}` };
     return { key, ok: false, text: `${key}: only ${s.runs.length} run(s) on the current inputs, three needed (npm test -- --tag …)` };

@@ -2,8 +2,8 @@
 // Parts: (1) judge files match the approved manifest, (2) lint and type check (tsc --noEmit) of test code,
 // (3) app_src clean at the pinned commit,
 // (4) the whole suite 3× with fixed settings, every listed test executed, nothing skipped, same inputs each time;
-//     every test passed all three runs, or failed all three and an approved report in docs/bugs/ lists it (the same
-//     verdict as check:done, lib/batch.mjs),
+//     every test passed all three runs, or ended "failed" in all three at the line an approved report in docs/bugs/
+//     gives for it (the same verdict as check:done, lib/batch.mjs),
 // (5) the mutants whose test or shared test code changed since the last passed gate run again and must be killed
 //     at their expected line (lib/gate-mutants.mjs).
 // Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
@@ -97,7 +97,7 @@ else {
   if (records.length === RUNS) {
     const bugs = readKnownBugs();
     const keys = [...new Set(records.flatMap((record) => record.tests.map(testKey)))];
-    for (const { file, key } of bugs.unapproved) if (keys.includes(key)) console.log(`  ! ${file} lists ${key} but is not approved in this version`);
+    for (const { file, key, why } of bugs.unapproved) if (keys.includes(key)) console.log(`  ! ${file} lists ${key} but ${why}`);
     for (const verdict of runVerdicts(keys, records, bugs.known)) {
       if (!verdict.ok) fail(verdict.text);
       else if (verdict.text !== verdict.key) console.log(`  ✔ ${verdict.text}`);
