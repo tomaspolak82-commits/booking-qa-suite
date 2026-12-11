@@ -143,6 +143,12 @@ test('protect-shell: subagents run only the suite commands', () => {
     'git diff --output=x', 'git checkout -- tests', 'npm test -- --tag @US-05/AK2 --retries=3', 'npm run gate',
     'npm run mutate -- mutants/../scripts/x.json',
   ]) blocked('protect-shell', 'Bash', sh(command), builder);
+  // A cd into the project root before an allowed command is fine (seen in the verification 2026-12-11), elsewhere not.
+  allowed('protect-shell', 'Bash', sh(`cd "${ROOT.replaceAll('\\', '/')}" && npm test -- --tag @smoke`), builder);
+  allowed('protect-shell', 'Bash', sh(`cd ${ROOT} && git status`), builder);
+  blocked('protect-shell', 'Bash', sh(`cd "${join(ROOT, 'app_src')}" && npm test`), builder);
+  blocked('protect-shell', 'Bash', sh(`cd "${ROOT}" && node -e 1`), builder);
+  blocked('protect-shell', 'Bash', sh(`cd "${ROOT}" && npm test && rm x`), builder);
   blocked('protect-shell', 'PowerShell', sh('Get-ChildItem'), { who: 'test-reviewer' });
   allowed('protect-shell', 'Bash', sh('cat x'));
   allowed('protect-shell', 'Read', { file_path: 'x' }, builder);

@@ -183,7 +183,15 @@ const SUBAGENT_COMMANDS = [
   /^npm run (?:check:tc|check:stories|check:inventory|test:scripts)$/,
   new RegExp(GIT_READ),
 ];
-export const subagentCommandAllowed = (command) => typeof command === 'string' && SUBAGENT_COMMANDS.some((re) => re.test(command.trim()));
+// Subagents often prefix `cd "<project folder>" && `; only a cd into the project root itself is accepted.
+const CD_PREFIX = /^cd\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))\s*&&\s*/;
+function withoutCdToRoot(command, cwd) {
+  const match = CD_PREFIX.exec(command);
+  if (!match) return command;
+  return repoPath(match[1] ?? match[2] ?? match[3], cwd) === '' ? command.slice(match[0].length) : command;
+}
+export const subagentCommandAllowed = (command, cwd = ROOT) => typeof command === 'string'
+  && SUBAGENT_COMMANDS.some((re) => re.test(withoutCdToRoot(command.trim(), cwd)));
 
 // Commands that only Tomáš runs, or that switch protections off, whoever asks.
 const FORBIDDEN = [

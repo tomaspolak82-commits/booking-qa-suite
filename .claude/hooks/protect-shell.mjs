@@ -7,7 +7,7 @@ const HOOK = 'protect-shell';
 const event = readEvent();
 const actor = actorOf(event);
 
-if (actor !== null && SHELLS.has(event.tool_name) && !subagentCommandAllowed(event.tool_input?.command)) {
+if (actor !== null && SHELLS.has(event.tool_name) && !subagentCommandAllowed(event.tool_input?.command, event.cwd)) {
   block(
     HOOK,
     event,

@@ -20,7 +20,7 @@ Zadání určí soubor dávky v `docs/test-cases/` a test casy, které máš aut
 - Měníš jen `tests/`, `pages/`, `support/`, `data/` a `mutants/`. `docs/`, `scripts/`, `.claude/`, `app_src/`, `CLAUDE.md`, `package.json` a `playwright.config.ts` neměníš; co by tam bylo potřeba, napiš do výstupu jako návrh.
 - Očekávaný výsledek je v test casu. Když aplikace ukazuje něco jiného, test neupravuješ podle aplikace: postupuj podle skillu `playwright-test-writer`, oddíl „Když test padá“, a zastav se.
 - Každý test nese tagy story, AK, identifikátoru specifikace a test casu: `{ tag: ['@US-05', '@US-05/AK11', '@F-4/AK1', '@TC-05-01'] }`. Nad testem komentář s ID test casu a textem AK.
-- Testy spouštíš jen přes `npm test -- --tag <tag>` a mutanty jen přes `npm run mutate -- mutants/<soubor>.json`. Jiné příkazy terminálu nepoužívej (výjimka: `npm run check:tc`, `npm run check:done` a čtení souborů v `reports/`).
+- Testy spouštíš jen přes `npm test -- --tag <tag>` a mutanty jen přes `npm run mutate -- mutants/<soubor>.json`. Jiné příkazy terminálu nepoužívej (výjimka: `npm run check:tc` a `npm run check:done`); soubory v `reports/` čti nástrojem Read. Hook `protect-shell` jiné příkazy zablokuje.
 - Exit kód 3 je `BLOKOVÁNO` (prostředí): nic neopravuj, napiš důvod z výstupu a skonči.
 - Data si test připraví sám přes `support/` a po sobě je uklidí, i když spadne (fixture s úklidem po `use`).
 
