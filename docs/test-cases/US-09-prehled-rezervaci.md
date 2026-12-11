@@ -34,11 +34,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Co je přehled.** Stránka `/sprava` po přihlášení (`app_src/src/app/sprava/admin-section.tsx`): nahoře lišta čekajících (sekce s přístupným názvem „Čeká na potvrzení“), pod ní navigace „Přehled“ s odkazy „Předchozí týden“ / „Předchozí den“, „Dnes“, „Další týden“ / „Další den“ a „Den“ (v týdenním pohledu) nebo „Týden“ (v denním pohledu), pod ní jeden `overview-day` na každý zobrazený den. Zobrazení a den jsou v adrese `?pohled=den|tyden&den=RRRR-MM-DD` (`admin-section.tsx:42-46, 86-99`); bez parametrů je to týden dneška. Texty jsou v `app_src/src/texts/cs.ts:68-80, 424-428`: stav „čeká na potvrzení“ / „potvrzená“ / „zrušená“, „Žádná rezervace nečeká na potvrzení.“, „Žádné rezervace ani blokace.“, „Blokováno“, „celý den“ (štítek `kód`: specifikace znění nepředepisuje, kromě věty z AK3). Texty bere test z `data/`, ne psané v testu.
 - **Přihlášení (příprava, ne předmět testu).** Každý test se přihlásí správným heslem z fixtury `ownerPassword` přes formulář a ověří, že je správa vidět (navigace „Správa“ a tlačítko „Odhlásit“), přesně podle Společných zásad dávky `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `testOwner`, úklid `sessions` a `login_attempts` při pádu i po něm). Žádný test této dávky nezkouší přihlášení samo ani přístup bez přihlášení (US-08, TK-02).
 - **Data a úklid.** Test si připraví vlastní službu (`testServices.create`, jedinečný název) a vlastní rezervace přímo v databázi (`testBookings.insertOccupying`: libovolný den, čas, stav a místo, i v minulosti; databáze minulost nekontroluje, jen překryv dvou nezrušených rezervací a `ends_at > starts_at`, `app_src/migrations/0000_init.sql:24`, `0005_booking-location-and-overlap-guard.sql:6-7`). Každá rezervace má jedinečné jméno klienta (`uniqueName`) a jedinečný telefon (`uniquePhone`) a je zapsána k úklidu dřív, než se vloží. Blokace vkládá `testBlocks.insert` a `testBlocks.insertWholeDay` (úklid i při pádu). Časy a dny se popisují relativně: „D0“ je dnešek v Praze podle hodin serveru, „D(+n)“ je n dní po něm, „PO“ je pondělí týdne D0. Pevné kalendářní dny mají jen test casy, jejichž AK je výslovně vyžaduje (AK10, TC-09-15, TC-09-17, TC-09-28), protože kalendář (přestupný den, přelom roku, přechody času) na dnešku nezávisí. Rezervace jednoho testu se nepřekrývají (jiné dny nebo jiné časy); kdyby vložení narazilo na překryv s cizí rezervací, je výsledek `BLOKOVÁNO: cizí rezervace v čase testu`, ne pád.
-- **Cizí data.** Přehled a hlavně lišta ukazují i rezervace jiných testů a běhů. Test proto ověřuje jen řádky, které sám připravil (vyhledá je podle jedinečného jména), a nepočítá absolutní počty. Výjimky: (1) lišta je celá ověřitelná proti databázi: počet řádků `pending-row` se rovná počtu řádků `bookings` se stavem `pending` v databázi v okamžiku načtení a jejich pořadí odpovídá pořadí podle `starts_at`, pak `id` (databáze je tu nezávislá věštba, ne aplikace); (2) den (nebo týden), o kterém test tvrdí, že je prázdný, test nejdřív v databázi ověří (žádná rezervace ani blokace se nedotýká tohoto času), jinak je výsledek `BLOKOVÁNO: cizí data v prázdném dni`; (3) test casy, které tvrdí, že lišta čekajících je prázdná (TC-09-05, TC-09-06), ověří v databázi, že neexistuje žádná čekající rezervace, jinak `BLOKOVÁNO: cizí čekající rezervace`. Cizí řádky test nemaže.
-- **Čas.** Test casy, které používají „dnes“, výchozí zobrazení nebo „Dnes“, nastaví hodiny serveru fixturou `serverClock` na D0 12:00 pražského času (`pragueInstant`; hodiny se po testu vrátí). Hodiny serveru ovlivňují jen „dnes“ v přehledu (`ownerOverview` bere `new Date()` z Node, `app_src/src/modules/bookings/api.ts:580`), nikoli databázi. Přechody času: na jaře 2026-03-29 v 2:00 se skočí na 3:00, na podzim 2026-10-25 v 3:00 se vrací na 2:00 (zdroj: AK10).
-- **Každé načtení a každé odeslání se dokládá vlastní odpovědí.** Před každým načtením adresy a před každým kliknutím na odkaz nebo tlačítko test začne čekat na odpověď právě této akce, přečte její stav HTTP (vždy 200; jiný stav nebo chybová stránka je pád testu, ne `BLOKOVÁNO`) a teprve potom ověřuje stránku. U přímého načtení (`page.goto`) je to odpověď dokumentu `GET /sprava` s očekávanými parametry. U kliknutí na odkaz přehledu Next.js navigaci řeší v prohlížeči požadavkem na tutéž adresu s parametrem `_rsc`; prefetch odkazů se v produkci děje na pozadí a pro dynamickou trasu se podle dokumentace přeskočí nebo je částečný (Context7, Next.js 16.4.5, `Link` `prefetch`, 2026-12-11), proto test porovnává adresu požadavku s adresou odkazu i hlavičky a prefetch nepočítá. Tvar odpovědi neodvozuji z dokumentace; builder ho určí na první odpovědi, a když navigační požadavek od prefetche nerozliší, použije plné načtení adresy odkazu (`href` přečtený z odkazu a ověřený proti očekávané adrese) a kliknutí ověří adresou po navigaci. U tlačítka „Potvrdit“ je to odpověď serverové akce (POST s hlavičkou `Next-Action`, `confirmAction`, `app_src/src/app/actions.ts:99-110`), po níž aplikace stránku znovu vykreslí (`revalidatePath`). Starý stav stránky další akci nedokazuje: před každým dalším krokem test ověří změnu proti předchozímu (jiný nadpis dne, jiná adresa, zmizelý řádek).
-- **Lokátory (jen názvy pro buildera, v testu je nepíšu).** Kontejnery podle `data-testid`: `overview-day` (zúžit přístupným názvem dne, tj. textem nadpisu dne), `booking-row`, `block-row`, `pending-row`, `booking-status` (jediné `data-testid` v přehledu, `admin-section.tsx:73, 108, 115, 120`, `booking-status.tsx:13`). Lišta je sekce s názvem „Čeká na potvrzení“ (`admin-section.tsx:65`). Tlačítko „Potvrdit“ nemá `data-testid`: přístupný název je „Potvrdit: <jméno klienta>“ (`aria-label`, `admin-section.tsx:25`); stejná rezervace může mít tlačítko v liště i ve dni, proto se hledá uvnitř lišty. Řádek se najde podle jedinečného jména klienta. Nadpis dne je v pražském českém tvaru „pondělí 7. 12. 2026“ (`app_src/src/app/format.ts:12, 19-21`; mezery můžou být nezlomitelné, test porovnává podle `\s`); očekávaný text si test sestaví z kalendářního dne, který zvolil (pomocník `czechDayLabel`: název dne v týdnu + `czechDatePattern`), ne z přehledu. Barvu stavu čte test přes vypočtený styl prvku `booking-status` (`background-color`).
-- **Pomocníci, které sada zatím nemá (jen pojmenování pro buildera).** Page object přehledu správy (lišta, řádky lišty a dnů, navigace přehledu, stav a vypočtená barva stavu, nadpisy dnů); `czechDayLabel(day)` v `support/dates.ts` (název dne v týdnu a datum) a funkce pro pondělí týdne daného dne; čtení pořadí čekajících rezervací z databáze (`select id, customer_name from bookings where status = 'pending' order by starts_at, id`); čtení `status`, `version` a řádků `audit_log` podle `entity_id` (všech akcí, ne jen `booking.created`; `testAudit.bookingCreatedFor` počítá jen vytvoření); úklid karty klienta, kterou potvrzení založí (podle jedinečného jména, tabulka `clients`); zachycení odpovědi serverové akce a navigační odpovědi podle bodu výše.
+- **Cizí data.** Přehled a hlavně lišta ukazují i rezervace jiných testů a běhů. Test proto ověřuje jen řádky, které sám připravil (vyhledá je podle jedinečného jména), a nepočítá absolutní počty. Cizí řádky lišty test neřadí ani nepočítá a nemaže je. Lišta se ověřuje jen přes vlastní řádky: jejich přítomnost, vzájemné pořadí, nepřítomnost vlastních rezervací, které v liště být nemají, tlačítka „Potvrdit“ a to, že lišta leží v DOM před navigací přehledu a prvním dnem (pozice v dokumentu). Výjimky z „žádných absolutních počtů“: (1) den nebo týden, o kterém test tvrdí, že je prázdný, test nejdřív v databázi ověří (žádná rezervace ani blokace se nedotýká tohoto času); (2) test casy, které tvrdí, že lišta čekajících je prázdná (TC-09-05, TC-09-06), ověří v databázi nulu čekajících rezervací (jinak `BLOKOVÁNO: cizí čekající rezervace`). **Základní den D0 a volný interval.** Aby cizí data nevyřadila pokrytí, test nepoužívá skutečný dnešek, ale nastaví hodiny serveru na pondělí VD 12:00 pražského času: VD je první pondělí od skutečného dneška + 150 dní (hledá po týdnech dál, nejvýš do + 700 dní), pro které databáze neobsahuje žádnou rezervaci ani blokaci, která se dotýká dnů VD-35 až VD+42; nenajde-li se takové VD, je výsledek `BLOKOVÁNO: žádný volný týden pro test`. „D0“ v test casech níže znamená VD, pokud test case neříká jinak (např. TC-09-09, D0 = VD+2), „PO“ je pondělí týdne D0. Test casy, které nepotřebují „dnes“, a prázdné týdny (TC-09-13) si podle stejného pravidla vyberou volný týden. Pevné kalendářní dny (AK10, TC-09-15, 17, 28) volný interval vybrat nemůžou: u nich test v databázi ověří, že se zvolených týdnů nic nedotýká, jinak `BLOKOVÁNO: cizí data v týdnu`.
+- **Čas.** Test casy, které používají „dnes“, výchozí zobrazení nebo „Dnes“, nastaví hodiny serveru fixturou `serverClock` na D0 12:00 pražského času (`pragueInstant`; hodiny se po testu vrátí). Hodiny serveru ovlivňují jen „dnes“ v přehledu (`ownerOverview` bere `new Date()` z Node, `app_src/src/modules/bookings/api.ts:580`), nikoli databázi: přihlášení (`now()` v SQL) a vše, co čte databáze, jde dál podle skutečného času. Přechody času: na jaře 2026-03-29 v 2:00 se skočí na 3:00, na podzim 2026-10-25 v 3:00 se vrací na 2:00 (zdroj: AK10).
+- **Načtení a odeslání se dokládají vlastní odpovědí, navigace odkazy má výjimku.** Před každým přímým načtením adresy (`page.goto`) test začne čekat na odpověď dokumentu `GET /sprava` s očekávanými parametry, přečte její stav HTTP (vždy 200; jiný stav nebo chybová stránka je pád testu, ne `BLOKOVÁNO`) a teprve potom ověřuje stránku. **Navigace odkazy přehledu** („Předchozí/Další týden“, „Předchozí/Další den“, „Dnes“, „Den“, „Týden“; komponenta `Link`, `admin-section.tsx:83-99`) výjimka: klientská navigace Next.js se může obsloužit z cache prohlížeče nebo z prefetche a pak žádná nová odpověď serveru nepřijde (prefetch je jen v produkci a u dynamické trasy se přeskočí nebo je částečný, Context7, Next.js 16.4.5, `Link` `prefetch`, 2026-12-11; zda se tu navigace z cache opravdu obslouží, neověřeno), proto odpověď na kliknutí test nečeká. Důkazem navigace je cílová adresa (`pohled`, `den` v adrese odkazu a v adrese stránky po kliknutí) a obsah stránky po ní (počet a nadpisy dnů, řádky); starý stav další krok nedokazuje, test před dalším krokem ověří změnu proti předchozímu. Kde je potřeba odpověď serveru (HTTP 200 a obsah vykreslený serverem), test otevře adresu odkazu (`href` přečtený z odkazu a ověřený proti očekávané adrese) plným načtením (`page.goto`) a vyhodnotí odpověď jako výše. V krocích níže „ověří navigaci“ znamená právě tohle: adresa a obsah po kliknutí, pak plné načtení téže adresy s odpovědí 200 a stejným obsahem. U tlačítka „Potvrdit“ platí původní pravidlo: je to odpověď serverové akce (POST s hlavičkou `Next-Action`, `confirmAction`, `app_src/src/app/actions.ts:99-110`), po níž aplikace stránku znovu vykreslí (`revalidatePath`). Starý stav stránky další akci nedokazuje: před každým dalším krokem test ověří změnu proti předchozímu (jiný nadpis dne, jiná adresa, zmizelý řádek). Po každém přepnutí zobrazení nebo posunu test ověří počet sekcí `overview-day` (7 v týdnu, 1 ve dni) a jejich nadpisy, ne jen jeden den.
+- **Lokátory (jen názvy pro buildera, v testu je nepíšu).** Kontejnery podle `data-testid`: `overview-day` (zúžit přístupným názvem dne, tj. textem nadpisu dne), `booking-row`, `block-row`, `pending-row`, `booking-status` (jediné `data-testid` v přehledu, `admin-section.tsx:73, 108, 115, 120`, `booking-status.tsx:13`). Lišta je sekce s názvem „Čeká na potvrzení“ (`admin-section.tsx:65`). Tlačítko „Potvrdit“ nemá `data-testid`: přístupný název je „Potvrdit: <jméno klienta>“ (`aria-label`, `admin-section.tsx:25`); stejná rezervace může mít tlačítko v liště i ve dni, proto se hledá uvnitř lišty. Řádek se najde podle jedinečného jména klienta. Nadpis dne je v pražském českém tvaru „pondělí 7. 12. 2026“ (`app_src/src/app/format.ts:12, 19-21`; mezery můžou být nezlomitelné, test porovnává podle `\s`); očekávaný text si test sestaví z kalendářního dne, který zvolil (pomocník `czechDayLabel`: název dne v týdnu + `czechDatePattern`), ne z přehledu. Barvu stavu čte test jako účinnou barvu pozadí prvku `booking-status`: vypočtené `background-color` prvku, a je-li průhledné (alfa 0), první nadřazený prvek s neprůhledným pozadím; průhledné pozadí se jako odlišení nepočítá. Štítek stavu musí být viditelný (`toBeVisible`) a mít neprázdný text.
+- **Pomocníci, které sada zatím nemá (jen pojmenování pro buildera).** Page object přehledu správy (lišta, řádky lišty a dnů, navigace přehledu, stav a vypočtená barva stavu, nadpisy dnů); `czechDayLabel(day)` v `support/dates.ts` (název dne v týdnu a datum) a funkce pro pondělí týdne daného dne; výběr volného týdne VD a kontrola prázdného intervalu v databázi (rezervace i blokace); pozice lišty v DOM vůči navigaci přehledu; čtení `status`, `version` a řádků `audit_log` podle `entity_id` (všech akcí, ne jen `booking.created`; `testAudit.bookingCreatedFor` počítá jen vytvoření); úklid karty klienta, kterou potvrzení založí (podle jedinečného jména, tabulka `clients`); zachycení odpovědi serverové akce a odpovědi plného načtení; účinná barva pozadí podle bodu Lokátory.
 
 ## TC-09-01: Lišta ukáže všechny čekající rezervace z různých týdnů, nejstarší termín první, i když se majitelka dívá na jiný týden
 
@@ -48,11 +48,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** přihlášená majitelka; hodiny serveru na D0 12:00. Vlastní čekající rezervace s jedinečnými jmény: A v D(-14) 10:00 až 11:00 (minulost), B v D(+7) 10:00 až 11:00, C v D(+7) 15:00 až 16:00 (stejný den jako B, později), D v D(+21) 09:00 až 10:00. Vloží se v pořadí D, B, A, C, aby pořadí vložení nesouhlasilo s pořadím termínů. Dál vlastní potvrzená rezervace E v D(+2) 10:00 až 11:00 a zrušená rezervace F v D(+3) 10:00 až 11:00 (do lišty nepatří). Zobrazený týden je ten, který obsahuje D(+56): žádná z vlastních rezervací v něm není.
 - **Kroky:**
   1. Majitelka otevře `/sprava?pohled=tyden&den=<D(+56)>`; test vyhodnotí odpověď načtení.
-  2. Test zjistí řádky lišty (`pending-row`) a v nich vlastní rezervace A, B, C, D, E, F podle jmen.
-  3. Test načte z databáze všechny čekající rezervace podle `starts_at`, pak `id`.
-  4. Majitelka klikne na „Den“ (denní pohled); test vyhodnotí odpověď a znovu zjistí řádky lišty. Pak majitelka otevře `/sprava?pohled=den&den=<D(+100)>`; test vyhodnotí odpověď a řádky lišty zjistí potřetí.
-- **Očekávaný výsledek:** V liště jsou rezervace A, B, C a D, v tomto pořadí (nejstarší termín první; B před C ve stejném dni), každá s tlačítkem „Potvrdit“ (AK1). E a F v liště nejsou. Žádná z nich není v zobrazeném týdnu, takže lišta neukazuje nic jen proto, že je ve dni. Stejnou lištu vidí majitelka i v denním pohledu jiného dne. Počet řádků lišty a jejich pořadí odpovídají čekajícím rezervacím v databázi. Každý vlastní řádek lišty obsahuje termín (den v týdnu, datum a čas začátku), název služby, jméno a telefon klienta (štítek `kód`: obsah řádku z `admin-section.tsx:74`, spec ho nepředepisuje).
-- **Důkaz:** pohled majitelky (řádky `pending-row`, jejich pořadí a obsah, tlačítka „Potvrdit: <jméno>“); databáze: seznam čekajících rezervací podle `starts_at` a `id` se shoduje s pořadím a počtem řádků lišty, stavy A až F podle jmen; odpovědi načtení 200
+  2. Test najde mezi řádky lišty (`pending-row`) vlastní A, B, C, D, E, F podle jmen, zapíše jejich vzájemné pořadí v dokumentu a ověří, že lišta leží v DOM před navigací přehledu a před prvním dnem.
+  3. Majitelka klikne na „Den“ (denní pohled); test ověří navigaci a znovu zjistí vlastní řádky lišty. Pak majitelka otevře `/sprava?pohled=den&den=<D(+100)>`; test vyhodnotí odpověď a vlastní řádky lišty zjistí potřetí.
+  4. Test přečte z databáze stavy A až F podle jmen.
+- **Očekávaný výsledek:** V liště jsou vlastní rezervace A, B, C a D ve vzájemném pořadí A, B, C, D (nejstarší termín první; B před C ve stejném dni), každá s tlačítkem „Potvrdit“ (AK1); cizí řádky mezi nimi test neřadí ani nepočítá. E a F v liště nejsou. Žádná z nich není v zobrazeném týdnu, takže lišta neukazuje nic jen proto, že je ve dni. Lišta leží nad přehledem (před navigací a dny). Stejné vlastní řádky vidí majitelka i v denním pohledu jiného dne, ve stejném pořadí. Každý vlastní řádek lišty obsahuje termín (den v týdnu, datum a čas začátku), název služby, jméno a telefon klienta (štítek `kód`: obsah řádku z `admin-section.tsx:74`, spec ho nepředepisuje).
+- **Důkaz:** pohled majitelky (vlastní řádky `pending-row`, jejich vzájemné pořadí, obsah, tlačítka „Potvrdit: <jméno>“, pozice lišty v DOM); databáze: stavy A až F podle jmen; odpovědi načtení 200 u přímých načtení, navigace podle zásady Navigace
 
 ## TC-09-02: Čekající rezervace ze zobrazeného týdne je v liště a zároveň ve dni
 
@@ -63,7 +63,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Kroky:**
   1. Majitelka otevře `/sprava` (výchozí týden); test vyhodnotí odpověď.
   2. Test zjistí rezervace G a H v liště a G ve dni PO.
-  3. Majitelka klikne na „Další týden“ dvakrát (na týden D(+14)); test po každém kliknutí vyhodnotí odpověď.
+  3. Majitelka klikne na „Další týden“ dvakrát (na týden D(+14)); test po každém kliknutí ověří navigaci (adresa, sedm nadpisů dnů).
   4. Test zjistí H v liště a ve dni, G v liště.
 - **Očekávaný výsledek:** V kroku 2 je G v liště právě jednou a ve dni PO se stavem „čeká na potvrzení“; H je v liště a ve dnech týdne není. V kroku 4 jsou G i H v liště, H je navíc ve svém dni (AK1: lišta nezávisí na zobrazeném týdnu, den ukazuje jen to, co v něm je).
 - **Důkaz:** pohled majitelky (řádky `pending-row` a `booking-row`, text stavu); databáze: obě rezervace mají stav `pending`; odpovědi načtení 200
@@ -98,10 +98,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK3
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. V databázi není žádná čekající rezervace (test to ověří dotazem, jinak `BLOKOVÁNO: cizí čekající rezervace`). Vlastní potvrzená rezervace N v D0 10:00 až 11:00 a zrušená rezervace O v D0 11:00 až 11:30.
+- **Předpoklady:** hodiny D0 12:00. Nula čekajících rezervací v celé databázi: test to ověří dotazem před vložením vlastních dat i po něm, jinak `BLOKOVÁNO: cizí čekající rezervace`. Vlastní potvrzená rezervace N v D0 10:00 až 11:00 a zrušená rezervace O v D0 11:00 až 11:30.
 - **Kroky:**
-  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď.
-  2. Test zjistí lištu čekajících a rezervace N a O ve dni D0.
+  1. Test ověří v databázi nulu čekajících rezervací, vloží N a O a ověří nulu znovu.
+  2. Majitelka otevře `/sprava`; test vyhodnotí odpověď.
+  3. Test zjistí lištu čekajících a rezervace N a O ve dni D0.
 - **Očekávaný výsledek:** Lišta ukáže text „Žádná rezervace nečeká na potvrzení“ (AK3; v aplikaci s tečkou na konci, `cs.ts:69`). V liště není žádný řádek `pending-row` ani tlačítko „Potvrdit“ a není v ní nadpis „Čeká na potvrzení“ (štítek `kód`: bez čekajících jen věta, `admin-section.tsx:63-66`, poznámka v kódu odkazuje na rozhodnutí Tomáše 2026-11-11). Potvrzená a zrušená rezervace dál jsou ve dni D0, takže se do lišty nepočítají.
 - **Důkaz:** pohled majitelky (text lišty, žádný `pending-row`); databáze: žádná rezervace se stavem `pending`, N a O mají stavy `confirmed` a `cancelled`; odpověď načtení 200
 
@@ -110,11 +111,12 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK3
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. V databázi není žádná čekající rezervace kromě vlastní P (test to ověří, jinak `BLOKOVÁNO: cizí čekající rezervace`). Vlastní čekající rezervace P v D(+1) 10:00 až 11:00 s jedinečným jménem a telefonem (výběr klienta předvolený na „Nový klient“, jako v TC-09-04).
+- **Předpoklady:** hodiny D0 12:00. Test před vložením P ověří v databázi nulu čekajících rezervací (cizích), po vložení právě jednu (P); jinak `BLOKOVÁNO: cizí čekající rezervace`. Vlastní čekající rezervace P v D(+1) 10:00 až 11:00 s jedinečným jménem a telefonem (výběr klienta předvolený na „Nový klient“, jako v TC-09-04).
 - **Kroky:**
-  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a ověří P v liště.
-  2. Test začne čekat na odpověď akce a majitelka klikne v liště na „Potvrdit“ u P; test vyhodnotí odpověď (HTTP 200).
-  3. Test počká na obnovenou stránku a zjistí lištu.
+  1. Test ověří nulu čekajících, vloží P a ověří, že čeká právě jedna (P).
+  2. Majitelka otevře `/sprava`; test vyhodnotí odpověď a ověří P v liště.
+  3. Test začne čekat na odpověď akce a majitelka klikne v liště na „Potvrdit“ u P; test vyhodnotí odpověď (HTTP 200).
+  4. Test počká na obnovenou stránku a zjistí lištu; v databázi ověří nulu čekajících.
 - **Očekávaný výsledek:** Po potvrzení lišta ukáže „Žádná rezervace nečeká na potvrzení“, bez řádku `pending-row`, bez nadpisu „Čeká na potvrzení“ a bez tlačítka „Potvrdit“ (AK2, AK3).
 - **Důkaz:** pohled majitelky (lišta před a po); odpověď akce 200; databáze: P má stav `confirmed`, žádná rezervace nemá stav `pending`; úklid založené karty klienta
 
@@ -147,15 +149,15 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK5
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. Vlastní rezervace v D0: V1 čekající 08:00 až 08:30, V2 čekající 08:30 až 09:00 (dvě čekající), W potvrzená 09:00 až 09:30, X zrušená 09:30 až 10:00.
+- **Předpoklady:** hodiny serveru na D0 = VD+2 (středa, ne pondělí) 12:00, aby se pondělí zobrazeného týdne lišilo od dneška a přepnutí „Den“ vs. „Dnes“ bylo rozlišitelné. Vlastní rezervace v D0: V1 čekající 08:00 až 08:30, V2 čekající 08:30 až 09:00 (dvě čekající), W potvrzená 09:00 až 09:30, X zrušená 09:30 až 10:00.
 - **Kroky:**
-  1. Majitelka otevře `/sprava` (týdenní pohled); test vyhodnotí odpověď.
-  2. Test přečte u V1, V2, W, X text a vypočtenou barvu pozadí prvku `booking-status`.
-  3. Majitelka klikne na „Den“ (denní pohled; kód vede na pondělí zobrazeného týdne, `admin-section.tsx:98`) a pak na „Dnes“ (denní pohled dneška); test po každém kliknutí vyhodnotí odpověď.
-  4. Test znovu přečte text a barvu u V1, V2, W, X.
-  5. Majitelka klikne na „Týden“ (zpět na týdenní pohled, `admin-section.tsx:96`); test vyhodnotí odpověď a znovu přečte text a barvu.
-- **Očekávaný výsledek:** Ve všech třech zobrazeních má každá rezervace stav napsaný textem (V1 a V2 „čeká na potvrzení“, W „potvrzená“, X „zrušená“) a barva pozadí stavu čeká, potvrzená a zrušená je navzájem různá (tři různé neprázdné hodnoty); V1 a V2 mají stejnou barvu (barva patří stavu, ne řádku) (AK5). Test neověřuje konkrétní odstín: specifikace barvy nepředepisuje.
-- **Důkaz:** pohled majitelky (text a vypočtená barva `booking-status` ve třech zobrazeních); databáze: stavy podle jmen; odpovědi načtení 200
+  1. Majitelka otevře `/sprava` (týdenní pohled); test vyhodnotí odpověď, ověří sedm sekcí a jejich nadpisy.
+  2. Test přečte u V1, V2, W, X text, viditelnost štítku a účinnou barvu pozadí prvku `booking-status`.
+  3. Majitelka klikne na „Den“ (denní pohled; kód vede na pondělí zobrazeného týdne, `admin-section.tsx:98`, tedy ne na D0); test ověří navigaci, jednu sekci a její nadpis (pondělí, V1 až X tam nejsou). Pak majitelka klikne na „Dnes“ (denní pohled D0); test ověří navigaci, jednu sekci a nadpis D0.
+  4. Test znovu přečte text, viditelnost a účinnou barvu u V1, V2, W, X.
+  5. Majitelka klikne na „Týden“ (zpět na týdenní pohled, `admin-section.tsx:96`); test ověří navigaci, sedm sekcí a nadpisy a znovu přečte text, viditelnost a barvu.
+- **Očekávaný výsledek:** Ve všech třech zobrazeních má každá rezervace viditelný štítek stavu s textem (V1 a V2 „čeká na potvrzení“, W „potvrzená“, X „zrušená“) a účinná barva pozadí stavu čeká, potvrzená a zrušená je navzájem různá (tři různé neprůhledné hodnoty; průhledné pozadí se jako odlišení nepočítá); V1 a V2 mají stejnou barvu (barva patří stavu, ne řádku) (AK5). Test neověřuje konkrétní odstín: specifikace barvy nepředepisuje.
+- **Důkaz:** pohled majitelky (text, viditelnost a účinná barva `booking-status` ve třech zobrazeních, počet a nadpisy sekcí po každém přepnutí); databáze: stavy podle jmen; odpověď načtení 200 (přímé načtení), navigace podle zásady Navigace
 
 ## TC-09-10: Týdenní přehled ukáže dny od pondělí do neděle
 
@@ -175,7 +177,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK6
 - **Typ:** hraniční
 - **Vrstva:** E2E
-- **Předpoklady:** nejbližší neděle od dneška (N, relativně k D0) a nejbližší pondělí od dneška včetně (M, nejpozději D(+6)); N je rovněž nejbližší neděle od dneška včetně; dvě části testu, každá s vlastním nastavením hodin. Žádná data se nevkládají; test ověřuje jen nadpisy dnů.
+- **Předpoklady:** nejbližší neděle od skutečného dneška včetně (N) a nejbližší pondělí od skutečného dneška včetně (M, nejpozději za 6 dní); rozhoduje jen nastavení hodin, takže na cizích datech nezáleží; dvě části testu, každá s vlastním nastavením hodin. Žádná data se nevkládají; test ověřuje jen nadpisy dnů.
 - **Kroky:**
   1. Test nastaví hodiny serveru na N 12:00 pražského času. Majitelka otevře `/sprava`; test vyhodnotí odpověď a přečte nadpisy dnů.
   2. Test nastaví hodiny na M 12:00. Majitelka otevře `/sprava`; test vyhodnotí odpověď a přečte nadpisy dnů.
@@ -187,7 +189,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK6
 - **Typ:** hraniční
 - **Vrstva:** E2E
-- **Předpoklady:** nejbližší pondělí od dneška (M). Pražská půlnoc na pondělí je v UTC ještě neděle (v zimě 23:00, v létě 22:00 UTC předchozího dne), takže hodiny 00:30 pražského času v pondělí mají v UTC datum neděle. Test hodiny serveru nastaví vždy podle pražského času (`pragueInstant`).
+- **Předpoklady:** nejbližší pondělí od skutečného dneška včetně (M). Pražská půlnoc na pondělí je v UTC ještě neděle (v zimě 23:00, v létě 22:00 UTC předchozího dne), takže hodiny 00:30 pražského času v pondělí mají v UTC datum neděle. Test hodiny serveru nastaví vždy podle pražského času (`pragueInstant`).
 - **Kroky:**
   1. Test nastaví hodiny serveru na M-1 (neděle) 23:30 pražského času. Majitelka otevře `/sprava`; test vyhodnotí odpověď a přečte nadpisy dnů.
   2. Test nastaví hodiny na M 00:30 pražského času. Majitelka otevře `/sprava`; test vyhodnotí odpověď a přečte nadpisy dnů.
@@ -199,9 +201,9 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK6
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** týden, který obsahuje D(+400) (od pondělí do neděle). Test v databázi ověří, že se tohoto týdne (od jeho pondělí 00:00 do následujícího pondělí 00:00 v pražském čase) nedotýká žádná rezervace ani blokace, jinak `BLOKOVÁNO: cizí data v prázdném dni`. Žádná data se nevkládají.
+- **Předpoklady:** prázdný týden PT (pondělí až neděle): první týden od skutečného dneška + 400 dní, hledaný po týdnech dál (nejvýš do + 900 dní), o kterém test v databázi ověří, že se jeho (pondělí 00:00 až následující pondělí 00:00 v pražském čase) nedotýká žádná rezervace ani blokace; nenajde-li se, `BLOKOVÁNO: žádný prázdný týden`. Žádná data se nevkládají.
 - **Kroky:**
-  1. Majitelka otevře `/sprava?pohled=tyden&den=<D(+400)>`; test vyhodnotí odpověď.
+  1. Majitelka otevře `/sprava?pohled=tyden&den=<kterýkoli den PT>`; test vyhodnotí odpověď.
   2. Test přečte nadpisy dnů a text v každém dni.
 - **Očekávaný výsledek:** Přehled ukáže sedm dnů od pondělí do neděle a v každém větu „Žádné rezervace ani blokace.“ (AK6: dny jsou vidět i prázdné; věta je štítek `kód`, `cs.ts:78`). Žádný řádek `booking-row` ani `block-row` v týdnu není.
 - **Důkaz:** pohled majitelky (sedm dnů, věta v každém, žádný řádek); databáze: v týdnu žádná rezervace ani blokace; odpověď načtení 200
@@ -214,11 +216,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** hodiny D0 12:00. Vlastní potvrzené rezervace (potvrzené, aby se nepletly s lištou) s jedinečnými jmény: Y1 v PO-7 10:00 až 11:00 (minulý týden), Y2 v PO 10:00 až 11:00 (tento týden), Y3 v PO+7 10:00 až 11:00 (příští týden).
 - **Kroky:**
   1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a ověří, že je vidět jen Y2 a že týden je PO až PO+6.
-  2. Majitelka klikne na „Další týden“; test vyhodnotí odpověď a přečte nadpisy dnů a rezervace.
-  3. Majitelka klikne na „Předchozí týden“ dvakrát za sebou, po každém kliknutí test vyhodnotí odpověď a přečte nadpisy a rezervace.
-  4. Majitelka klikne na „Dnes“; test vyhodnotí odpověď a přečte nadpisy a rezervace.
+  2. Majitelka klikne na „Další týden“; test ověří navigaci (adresa, sedm nadpisů dnů, rezervace).
+  3. Majitelka klikne na „Předchozí týden“ dvakrát za sebou; po každém kliknutí test ověří navigaci (adresa, všech sedm nadpisů, rezervace).
+  4. Majitelka klikne na „Dnes“; test ověří navigaci (adresa, sedm nadpisů, rezervace).
 - **Očekávaný výsledek:** Po kroku 2 je týden PO+7 až PO+13 a je vidět jen Y3. Po prvním „Předchozí týden“ je to znovu týden PO (Y2), po druhém týden PO-7 až PO-1 (Y1). Každé kliknutí posunulo přehled právě o 7 dní (AK7). Po „Dnes“ je přehled zpět v týdnu dneška (Y2).
-- **Důkaz:** pohled majitelky (nadpisy sedmi dnů po každém kroku, řádky rezervací); odpovědi načtení 200; databáze: Y1, Y2, Y3 mají stav `confirmed`
+- **Důkaz:** pohled majitelky (nadpisy sedmi dnů po každém kroku, řádky rezervací); odpovědi načtení 200; databáze: Y1, Y2, Y3 mají stav `confirmed`; navigace podle zásady Navigace (adresa, obsah, plné načtení adresy odkazu s odpovědí 200)
 
 ## TC-09-15: Posun o týden přes přelom roku
 
@@ -228,10 +230,10 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** pevný kalendářní den: čtvrtek 31. 12. 2026 (týden od pondělí 28. 12. 2026 do neděle 3. 1. 2027). Na dnešku test nezávisí; žádná data se nevkládají.
 - **Kroky:**
   1. Majitelka otevře `/sprava?pohled=tyden&den=2026-12-31`; test vyhodnotí odpověď a přečte nadpisy dnů.
-  2. Majitelka klikne na „Další týden“; test vyhodnotí odpověď a přečte nadpisy.
-  3. Majitelka klikne na „Předchozí týden“ dvakrát; test po každém kliknutí vyhodnotí odpověď a přečte nadpisy.
+  2. Majitelka klikne na „Další týden“; test ověří navigaci a přečte všech sedm nadpisů.
+  3. Majitelka klikne na „Předchozí týden“ dvakrát; po každém kliknutí test ověří navigaci a přečte všech sedm nadpisů.
 - **Očekávaný výsledek:** Krok 1: pondělí 28. 12. 2026 až neděle 3. 1. 2027. Krok 2: pondělí 4. 1. 2027 až neděle 10. 1. 2027. Krok 3: nejdřív znovu 28. 12. 2026 až 3. 1. 2027, potom pondělí 21. 12. 2026 až neděle 27. 12. 2026 (AK7: posun o týden i přes změnu roku).
-- **Důkaz:** pohled majitelky (nadpisy sedmi dnů po každém kroku); odpovědi načtení 200
+- **Důkaz:** pohled majitelky (nadpisy sedmi dnů po každém kroku); odpověď přímého načtení 200, navigace podle zásady Navigace
 
 ## TC-09-16: Předchozí a další den posunou denní přehled o den
 
@@ -241,11 +243,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** hodiny D0 12:00. Vlastní potvrzené rezervace s jedinečnými jmény: Z1 v D(-1) 10:00 až 11:00, Z2 v D0 10:00 až 11:00, Z3 v D(+1) 10:00 až 11:00.
 - **Kroky:**
   1. Majitelka otevře `/sprava?pohled=den`; test vyhodnotí odpověď a ověří jeden den D0 a rezervaci Z2.
-  2. Majitelka klikne na „Další den“; test vyhodnotí odpověď a přečte nadpis a rezervace.
-  3. Majitelka klikne na „Předchozí den“ dvakrát za sebou; test po každém kliknutí vyhodnotí odpověď a přečte nadpis a rezervace.
-  4. Majitelka klikne na „Dnes“; test vyhodnotí odpověď a přečte nadpis a rezervace.
+  2. Majitelka klikne na „Další den“; test ověří navigaci a přečte nadpis a rezervace.
+  3. Majitelka klikne na „Předchozí den“ dvakrát za sebou; po každém kliknutí test ověří navigaci a přečte nadpis a rezervace.
+  4. Majitelka klikne na „Dnes“; test ověří navigaci a přečte nadpis a rezervace.
 - **Očekávaný výsledek:** Denní přehled má vždy právě jeden `overview-day`. Po kroku 2 je to D(+1) se Z3, po prvním „Předchozí den“ znovu D0 se Z2, po druhém D(-1) se Z1 (každé kliknutí o jeden den, AK8). Po „Dnes“ je to zase D0 se Z2 a denní pohled zůstal.
-- **Důkaz:** pohled majitelky (jeden nadpis dne a jeho rezervace po každém kroku); odpovědi načtení 200; databáze: Z1, Z2, Z3 mají stav `confirmed`
+- **Důkaz:** pohled majitelky (jeden nadpis dne a jeho rezervace po každém kroku); odpověď přímého načtení 200, navigace podle zásady Navigace; databáze: Z1, Z2, Z3 mají stav `confirmed`
 
 ## TC-09-17: Posun o den přes konec měsíce, roku, přestupný den a přechody času
 
@@ -254,36 +256,37 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Vrstva:** E2E
 - **Předpoklady:** pevné kalendářní dny, na dnešku test nezávisí, žádná data se nevkládají. Názvy dnů v týdnu si test spočítá z kalendáře.
 - **Kroky:**
-  1. Majitelka otevře `/sprava?pohled=den&den=2028-03-01`, test vyhodnotí odpověď, klikne na „Předchozí den“ a vyhodnotí odpověď.
-  2. Majitelka otevře `/sprava?pohled=den&den=2026-12-31`, test vyhodnotí odpověď, klikne na „Další den“ a vyhodnotí odpověď.
-  3. Majitelka otevře `/sprava?pohled=den&den=2026-03-28`, klikne na „Další den“ dvakrát; test po každém načtení a kliknutí vyhodnotí odpověď a přečte nadpis.
-  4. Majitelka otevře `/sprava?pohled=den&den=2026-10-24`, klikne na „Další den“ dvakrát; test po každém načtení a kliknutí vyhodnotí odpověď a přečte nadpis.
+  1. Majitelka otevře `/sprava?pohled=den&den=2028-03-01`, test vyhodnotí odpověď načtení, majitelka klikne na „Předchozí den“ a test ověří navigaci.
+  2. Majitelka otevře `/sprava?pohled=den&den=2026-12-31`, test vyhodnotí odpověď načtení, majitelka klikne na „Další den“ a test ověří navigaci.
+  3. Majitelka otevře `/sprava?pohled=den&den=2026-03-28` (test vyhodnotí odpověď načtení), klikne na „Další den“ dvakrát; po každém kliknutí test ověří navigaci a přečte nadpis.
+  4. Majitelka otevře `/sprava?pohled=den&den=2026-10-24` (test vyhodnotí odpověď načtení), klikne na „Další den“ dvakrát; po každém kliknutí test ověří navigaci a přečte nadpis.
 - **Očekávaný výsledek:** Krok 1: středa 1. 3. 2028, po kliknutí úterý 29. 2. 2028 (přestupný den). Krok 2: čtvrtek 31. 12. 2026, po kliknutí pátek 1. 1. 2027. Krok 3: sobota 28. 3. 2026, neděle 29. 3. 2026, pondělí 30. 3. 2026 (den přechodu na letní čas se neztratí ani nezdvojí). Krok 4: sobota 24. 10. 2026, neděle 25. 10. 2026, pondělí 26. 10. 2026 (den přechodu na zimní čas se neztratí ani nezdvojí). V každém kroku je v přehledu jediný den (AK8).
-- **Důkaz:** pohled majitelky (nadpis jediného dne po každém načtení a kliknutí); odpovědi načtení 200
+- **Důkaz:** pohled majitelky (nadpis jediného dne po každém načtení a kliknutí); odpovědi přímých načtení 200, navigace podle zásady Navigace
 
 ## TC-09-18: Týden ukáže všechny tři stavy barvou i textem a blokaci
 
 - **AK:** US-09/AK9
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. Vlastní rezervace v zobrazeném týdnu (PO až PO+6) s jedinečnými jmény, každá v jiném dni nebo čase bez překryvu: AA čekající v PO 09:00 až 10:00, AB potvrzená v PO+1 09:00 až 10:00, AC zrušená v PO+2 09:00 až 10:00 a blokace BL v PO+3 od 12:00 do 13:00 (`testBlocks.insert`).
+- **Předpoklady:** hodiny D0 12:00. Vlastní rezervace v zobrazeném týdnu (PO až PO+6) s jedinečnými jmény, každá v jiném dni nebo čase bez překryvu: AA čekající v PO 09:00 až 10:00, AB potvrzená v PO+1 09:00 až 10:00, AC zrušená v PO+2 09:00 až 10:00 a blokace BL v PO+3 od 12:00 do 13:00 (`testBlocks.insert`). Blokace nemá jméno, popisek „Blokováno 12:00–13:00“ je proto jednoznačný jen tehdy, když v týdnu není jiná blokace: volný interval VD-35 až VD+42 to zaručuje (test před vložením ověří v databázi, že se týdne nedotýká žádná jiná blokace, jinak `BLOKOVÁNO: cizí blokace v týdnu`).
 - **Kroky:**
-  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď.
-  2. Test přečte u AA, AB, AC den, text a vypočtenou barvu stavu a najde blokaci BL v jejím dni.
-- **Očekávaný výsledek:** Přehled týdne ukáže AA, AB i AC, každou ve svém dni, se stavem napsaným textem („čeká na potvrzení“, „potvrzená“, „zrušená“) a třemi navzájem různými barvami (AK9). V dni PO+3 je blokace jako řádek `block-row` s textem „Blokováno“ a časem 12:00 až 13:00 (text je štítek `kód`: `admin-section.tsx:116`, `cs.ts:79`); blokace není mezi řádky rezervací a nemá stav rezervace. Blokace není v jiném dni.
+  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a ověří sedm sekcí.
+  2. Test přečte u AA, AB, AC den, text, viditelnost štítku a účinnou barvu stavu a projde všech sedm dnů a najde blokaci BL právě v jednom z nich.
+- **Očekávaný výsledek:** Přehled týdne ukáže AA, AB i AC, každou ve svém dni, se stavem napsaným textem („čeká na potvrzení“, „potvrzená“, „zrušená“) a třemi navzájem různými účinnými barvami (AK9). V dni PO+3 je blokace jako řádek `block-row` s textem „Blokováno“ a časem 12:00 až 13:00 (text je štítek `kód`: `admin-section.tsx:116`, `cs.ts:79`); blokace není mezi řádky rezervací a nemá stav rezervace. Blokace není v jiném dni.
 - **Důkaz:** pohled majitelky (řádky rezervací se stavem a barvou, řádek blokace v odpovídajícím dni); databáze: stavy AA, AB, AC a řádek blokace s časem; odpověď načtení 200
 
-## TC-09-19: Blokace přes půlnoc je v obou dnech, blokace na celý den jen v jednom
+## TC-09-19: Blokace přes dvě půlnoci je i v prostředním dni, blokace na celý den jen v jednom
 
 - **AK:** US-09/AK9
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. Vlastní blokace: BM od PO+1 22:00 do PO+2 08:00 (pražský čas, přes půlnoc) a BN na celý den PO+4 (`testBlocks.insertWholeDay`, půlnoc až půlnoc). Pomocník, který chybí: `testBlocks.insert` bere jeden `isoDay` a oba časy ve stejném dni (`support/blocks.ts:14`), pro BM je potřeba vložení blokace s koncem v jiném dni (s úklidem jako ostatní).
+- **Předpoklady:** hodiny D0 12:00. Vlastní blokace: BM od PO+1 22:00 do PO+3 08:00 (pražský čas, přes dvě půlnoci, prostřední den PO+2 je blokovaný celý) a BN na celý den PO+5 (`testBlocks.insertWholeDay`, půlnoc až půlnoc). Pomocník, který chybí: `testBlocks.insert` bere jeden `isoDay` a oba časy ve stejném dni (`support/blocks.ts:14`); pro BM je potřeba vložení blokace s koncem v jiném dni (s úklidem jako ostatní). Popisky vlastních blokací jsou jednoznačné jen když se týdne ani pondělí PO+7 nedotýká žádná jiná blokace (volný interval to zaručuje, test to před vložením ověří v databázi, jinak `BLOKOVÁNO: cizí blokace v týdnu`).
 - **Kroky:**
   1. Majitelka otevře `/sprava`; test vyhodnotí odpověď.
-  2. Test přečte řádky `block-row` v dnech PO+1, PO+2, PO+3, PO+4 a PO+5.
-- **Očekávaný výsledek:** BM je ukázaná v PO+1 i v PO+2, nikde jinde. BN je ukázaná v PO+4 jako „celý den“ a v PO+5 (následující den) ani v PO+3 není (celodenní blokace končí o půlnoci a do dalšího dne nezasahuje). Obě jsou blokace dne v přehledu (AK9). Obsah řádků (časy, „celý den“) je štítek `kód` (`admin-section.tsx:106, 116`, `format.ts:37-43`).
-- **Důkaz:** pohled majitelky (řádky `block-row` po dnech); databáze: dvě vlastní blokace s uloženými časy; odpověď načtení 200
+  2. Test projde všech sedm dnů PO až PO+6 a u každého zapíše řádky `block-row` (počet a text).
+  3. Majitelka klikne na „Další týden“; test ověří navigaci a přečte řádky `block-row` ve všech sedmi dnech (PO+7 až PO+13), zvlášť v pondělí PO+7.
+- **Očekávaný výsledek:** BM je ukázaná v PO+1 (od 22:00), v PO+2 (prostřední den, celý) i v PO+3 (do 08:00), v žádném jiném dni. BN je ukázaná v PO+5 jako „celý den“ a ani v PO+4, ani v PO+6 není (celodenní blokace končí o půlnoci a do dalšího dne nezasahuje). V příštím týdnu, včetně pondělí PO+7, není žádná z nich. Obě jsou blokace dne v přehledu (AK9). Obsah řádků (časy, „celý den“) je štítek `kód` (`admin-section.tsx:106, 116`, `format.ts:37-43`).
+- **Důkaz:** pohled majitelky (řádky `block-row` po všech čtrnácti dnech); databáze: dvě vlastní blokace s uloženými časy a žádná jiná blokace v intervalu; odpověď načtení 200, navigace podle zásady Navigace
 
 ## TC-09-20: Zrušená rezervace se ukáže i tehdy, když její čas obsadila jiná rezervace
 
@@ -302,13 +305,14 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK10
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** pevné dny podle AK: týden s nedělí 29. 3. 2026 (pondělí 23. 3. až neděle 29. 3.). Přechod: 29. 3. v 2:00 se hodiny posunou na 3:00. Vlastní potvrzené rezervace s jedinečnými jmény, vložené pražským časem (`insertOccupying`): DA sobota 28. 3. 10:00 až 11:00; DB neděle 29. 3. 01:00 až 01:30; DC neděle 29. 3. 03:30 až 04:00; DD neděle 29. 3. 10:00 až 11:00; DE pondělí 30. 3. 10:00 až 11:00 (příští týden). Čas 02:00 až 03:00 se nepoužije, v Praze 29. 3. neexistuje. Na dnešku test nezávisí.
+- **Předpoklady:** pevné dny podle AK: týden s nedělí 29. 3. 2026 (pondělí 23. 3. až neděle 29. 3.). Přechod: 29. 3. v 2:00 se hodiny posunou na 3:00. Vlastní potvrzené rezervace s jedinečnými jmény, vložené pražským časem (`insertOccupying`): DA sobota 28. 3. 10:00 až 11:00; DF neděle 29. 3. 00:30 až 01:00 (v UTC je to ještě sobota 28. 3. 23:30); DB neděle 29. 3. 01:00 až 01:30; DC neděle 29. 3. 03:30 až 04:00; DD neděle 29. 3. 10:00 až 11:00; DG pondělí 30. 3. 00:00 až 00:30 (v UTC je to ještě neděle 29. 3. 22:00; patří do příštího týdne); DE pondělí 30. 3. 10:00 až 11:00 (v UTC 08:00; příští týden). Čas 02:00 až 03:00 se nepoužije, v Praze 29. 3. neexistuje. Na dnešku test nezávisí; týdny 23. 3. až 5. 4. 2026 test v databázi ověří jako volné od cizích dat, jinak `BLOKOVÁNO: cizí data v týdnu`.
 - **Kroky:**
   1. Test v databázi přečte uložené časy v UTC.
-  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-03-29`; test vyhodnotí odpověď a přečte nadpisy dnů a řádky DA až DE.
-  3. Majitelka klikne na „Další týden“; test vyhodnotí odpověď a přečte rezervace.
-- **Očekávaný výsledek:** Krok 1 (příprava, podle pravidel časových pásem): DA 09:00 UTC, DB 00:00 UTC, DC 01:30 UTC, DD 08:00 UTC (10:00 v zimě je 09:00 UTC, v létě 08:00 UTC, R-16/AK1). Krok 2: týden pondělí 23. 3. až neděle 29. 3. 2026; DA je v sobotě v 10:00 až 11:00, DB, DC a DD v neděli v 01:00 až 01:30, 03:30 až 04:00 a 10:00 až 11:00, tedy v čase, který klient zvolil (AK10); DE v tomto týdnu není. Krok 3: DE je v pondělí 30. 3. v 10:00 až 11:00.
-- **Důkaz:** pohled majitelky (nadpisy, čas každého řádku a jeho den); databáze: uložené časy v UTC podle kroku 1; odpovědi načtení 200
+  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-03-29`; test vyhodnotí odpověď, přečte všech sedm nadpisů dnů a řádky DA až DG (den a čas každého).
+  3. Majitelka klikne na „Další týden“; test ověří navigaci, přečte všech sedm nadpisů (30. 3. až 5. 4.) a řádky DA až DG.
+  4. Majitelka klikne na „Předchozí týden“; test ověří navigaci, přečte všech sedm nadpisů a řádky DA až DG (zpět týden 23. 3. až 29. 3.).
+- **Očekávaný výsledek:** Krok 1 (příprava, podle pravidel časových pásem): DA 09:00 UTC, DF 23:30 UTC (28. 3.), DB 00:00 UTC, DC 01:30 UTC, DD 08:00 UTC, DG 22:00 UTC (29. 3.), DE 08:00 UTC (30. 3.) (10:00 v zimě je 09:00 UTC, v létě 08:00 UTC, R-16/AK1). Krok 2: týden pondělí 23. 3. až neděle 29. 3. 2026; DA je v sobotě v 10:00 až 11:00; DF, DB, DC a DD jsou v neděli v 00:30 až 01:00, 01:00 až 01:30, 03:30 až 04:00 a 10:00 až 11:00, tedy v čase, který klient zvolil (AK10); DF není v sobotě, i když je v UTC 28. 3.; DG a DE v tomto týdnu nejsou. Krok 3: týden pondělí 30. 3. až neděle 5. 4.; DG je v pondělí 30. 3. v 00:00 až 00:30 a DE v pondělí v 10:00 až 11:00, DA až DD tam nejsou; DG není v neděli 29. 3. Krok 4: stejný obsah jako v kroku 2.
+- **Důkaz:** pohled majitelky (nadpisy sedmi dnů v každém týdnu, čas každého řádku a jeho den, nepřítomnost v sousedních dnech a týdnech); databáze: uložené časy v UTC podle kroku 1; odpověď načtení 200, navigace podle zásady Navigace
 
 ## TC-09-22: Týden přechodu na zimní čas ukáže časy tak, jak je klient zvolil, a dny nezdvojí
 
@@ -318,9 +322,9 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** pevné dny podle AK: týden s nedělí 25. 10. 2026 (pondělí 19. 10. až neděle 25. 10.). Přechod: 25. 10. ve 3:00 se hodiny vrátí na 2:00, den má 25 hodin. Vlastní potvrzené rezervace, vložené pražským časem: EA sobota 24. 10. 10:00 až 11:00; EB neděle 25. 10. 01:00 až 01:30 (v UTC je to ještě 24. 10. 23:00); EC neděle 25. 10. 10:00 až 11:00; ED neděle 25. 10. 23:00 až 23:30; EE pondělí 26. 10. 00:30 až 01:00 (v UTC je to ještě 25. 10. 23:30; patří do příštího týdne). Čas 02:00 až 03:00 se nepoužije, v Praze 25. 10. nastane dvakrát.
 - **Kroky:**
   1. Test v databázi přečte uložené časy v UTC.
-  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-10-25`; test vyhodnotí odpověď a přečte nadpisy dnů a řádky EA až EE.
-  3. Majitelka otevře denní pohled `/sprava?pohled=den&den=2026-10-25`; test vyhodnotí odpověď a přečte řádky.
-  4. Majitelka otevře `/sprava?pohled=den&den=2026-10-25` a klikne na „Další den“; test vyhodnotí odpověď a přečte řádky.
+  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-10-25`; test vyhodnotí odpověď a přečte všech sedm nadpisů dnů a řádky EA až EE.
+  3. Majitelka otevře denní pohled `/sprava?pohled=den&den=2026-10-25`; test vyhodnotí odpověď a přečte nadpis a řádky.
+  4. Majitelka klikne na „Další den“; test ověří navigaci a přečte nadpis a řádky.
 - **Očekávaný výsledek:** Krok 1: EA 08:00 UTC, EB 23:00 UTC (24. 10.), EC 09:00 UTC, ED 22:00 UTC, EE 23:30 UTC (25. 10.). Krok 2: týden 19. 10. až 25. 10.; EA v sobotě 24. 10. v 10:00 až 11:00, EB, EC, ED v neděli 25. 10. v 01:00 až 01:30, 10:00 až 11:00 a 23:00 až 23:30 (EB není v sobotě, i když je v UTC 24. 10.); EE v týdnu není (AK10). Krok 3: neděle 25. 10. ukáže jen EB, EC, ED. Krok 4: pondělí 26. 10. ukáže EE v 00:30 až 01:00.
 - **Důkaz:** pohled majitelky (nadpisy, čas a den každého řádku); databáze: uložené časy v UTC podle kroku 1; odpovědi načtení 200
 
@@ -331,23 +335,24 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** pevné dny: neděle 29. 3. 2026 (den má 23 hodin) a neděle 25. 10. 2026 (den má 25 hodin). Vlastní blokace na celý den (`testBlocks.insertWholeDay`, půlnoc až půlnoc v pražském čase) v obou dnech, v každé části testu jedna.
 - **Kroky:**
-  1. Majitelka otevře `/sprava?pohled=tyden&den=2026-03-29`; test vyhodnotí odpověď a přečte řádky `block-row` ve všech sedmi dnech.
-  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-10-25`; test vyhodnotí odpověď a přečte řádky `block-row` ve všech sedmi dnech.
-- **Očekávaný výsledek:** Blokace je vždy jen v dni přechodu (29. 3., resp. 25. 10.), právě jednou, jako „celý den“; v sousedních dnech není (AK9, AK10: den se 23 nebo 25 hodinami je blokovaný celý; text „celý den“ je štítek `kód`, `format.ts:37-43`).
-- **Důkaz:** pohled majitelky (řádky `block-row` po dnech); databáze: uložené časy blokace v UTC odpovídají půlnoci až půlnoci v pražském čase; odpovědi načtení 200
+  1. Majitelka otevře `/sprava?pohled=tyden&den=2026-03-29`; test vyhodnotí odpověď a přečte řádky `block-row` ve všech sedmi dnech; pak klikne na „Další týden“, ověří navigaci a přečte řádky ve všech sedmi dnech (včetně pondělí 30. 3.).
+  2. Majitelka otevře `/sprava?pohled=tyden&den=2026-10-25`; test vyhodnotí odpověď a přečte řádky `block-row` ve všech sedmi dnech; pak klikne na „Další týden“, ověří navigaci a přečte řádky ve všech sedmi dnech (včetně pondělí 26. 10.).
+- **Očekávaný výsledek:** Blokace je vždy jen v dni přechodu (29. 3., resp. 25. 10.), právě jednou, jako „celý den“; v sousedních dnech ani v následujícím týdnu není (AK9, AK10: den se 23 nebo 25 hodinami je blokovaný celý; text „celý den“ je štítek `kód`, `format.ts:37-43`).
+- **Důkaz:** pohled majitelky (řádky `block-row` po dnech); databáze: uložené časy blokace v UTC odpovídají půlnoci až půlnoci v pražském čase; odpovědi přímých načtení 200, navigace podle zásady Navigace
 
 ## TC-09-24: Čekající rezervace po proběhlém čase zůstane čekající a v liště, i když čas běží dál
 
 - **AK:** US-09/AK11
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00. Vlastní čekající rezervace s jedinečnými jmény, jejichž čas už proběhl: FA v D0 09:00 až 10:00 (skončila dnes před hodinami serveru), FB v D(-30) 10:00 až 11:00. Test si zapíše jejich `status` a `version` a počet řádků `audit_log` s `entity_id` jejich `id` (všech akcí).
+- **Předpoklady:** vlastní čekající rezervace s jedinečnými jmény: FA v D0 09:00 až 10:00 (načte se před jejím koncem i po něm), FB v D(-30) 10:00 až 11:00 (čas dávno proběhl). Hodiny serveru se nastaví třikrát: t1 = D0 09:30 (FA ještě neskončila), t2 = D0 10:30 (FA skončila), t3 = D(+10) 12:00. Hodiny serveru posouvají jen `new Date()` v Node (přehled), ne databázi (`now()` v SQL, přihlášení); tabulky `bookings` a `audit_log` se čtou přímo a hodiny se jich netýkají. Test si před prvním načtením zapíše `status`, `version` a počet řádků `audit_log` s `entity_id` jejich `id` (všech akcí) u FA i FB.
 - **Kroky:**
-  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a ověří FA a FB v liště s tlačítkem „Potvrdit“.
-  2. Test posune hodiny serveru na D(+10) 12:00 a majitelka otevře `/sprava` znovu; test vyhodnotí odpověď a ověří FA a FB v liště.
-  3. Test přečte stav, verzi a řádky `audit_log` FA a FB v databázi.
-- **Očekávaný výsledek:** Obě rezervace jsou v liště před i po posunu času se stavem „čeká na potvrzení“ a tlačítkem „Potvrdit“ (AK11). V databázi zůstal stav `pending`, verze se nezměnila a nepřibyl žádný auditní záznam: nic rezervaci samo nezrušilo ani nezměnilo (R-17: žádná automatická změna).
-- **Důkaz:** pohled majitelky (lišta po obou načteních); databáze: `status = 'pending'`, stejná `version`, stejný počet řádků `audit_log` podle `entity_id`; odpovědi načtení 200
+  1. Test nastaví hodiny na t1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a u FA a FB v liště zapíše řádek (termín, služba, jméno, telefon) a přítomnost tlačítka „Potvrdit“; u FA ve dni D0 zapíše text stavu v řádku `booking-row`.
+  2. Test nastaví hodiny na t2 a majitelka otevře `/sprava` znovu; test vyhodnotí odpověď a zapíše totéž.
+  3. Test nastaví hodiny na t3 a majitelka otevře `/sprava` znovu; test vyhodnotí odpověď a zapíše řádky a tlačítka FA a FB v liště.
+  4. Test po každém načtení přečte `status`, `version` a řádky `audit_log` FA a FB v databázi.
+- **Očekávaný výsledek:** FA i FB jsou v liště při všech třech načtení se stejným řádkem a tlačítkem „Potvrdit“ (lišta stav textem nevykresluje, ukazuje termín, údaje a tlačítka; AK11). Ve dni D0 je FA v t1 i v t2 se stavem „čeká na potvrzení“. V databázi zůstal po každém načtení stav `pending`, verze se nezměnila a nepřibyl žádný auditní záznam: nic rezervaci samo nezrušilo ani nezměnilo, ani po proběhnutí času (R-17: žádná automatická změna).
+- **Důkaz:** pohled majitelky (lišta po třech načteních, text stavu FA v řádku dne); databáze: `status = 'pending'`, stejná `version`, stejný počet řádků `audit_log` podle `entity_id` po každém načtení; odpovědi načtení 200
 
 ## TC-09-25: V přehledu minulého dne je neprošlá čekající rezervace dál se stavem „čeká na potvrzení“
 
@@ -396,15 +401,27 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Očekávaný výsledek:** Krok 1: pondělí 28. 2. 2028 až neděle 5. 3. 2028. Krok 2: pondělí 27. 12. 1999 až neděle 2. 1. 2000. Krok 3: jeden den, úterý 29. 2. 2028. Zadané platné datum se nenahradí dneškem (AK12 nahrazuje jen neplatné).
 - **Důkaz:** pohled majitelky (nadpisy dnů); odpovědi načtení 200
 
-## TC-09-29: Kombinace platné hodnoty a neplatné hodnoty respektuje platnou (podle návrhu k Q1)
+## TC-09-29: Kombinace platné hodnoty a neplatné hodnoty respektuje platnou (podle kódu)
 
 - **AK:** US-09/AK12
 - **Typ:** hraniční
 - **Vrstva:** E2E
-- **Předpoklady:** hodiny D0 12:00. Žádná data se nevkládají. Očekávání tohoto test casu vychází z návrhu k Q1 (chování kódu, `app_src/src/modules/bookings/api.ts:573-585`, štítek `kód`); po odpovědi Tomáše se případně změní.
+- **Předpoklady:** hodiny D0 12:00. Žádná data se nevkládají. Očekávání tohoto test casu vychází z výkladu AK12 výše (chování kódu, `app_src/src/modules/bookings/api.ts:573-585`, štítek `kód`).
 - **Kroky:**
   1. Majitelka otevře `/sprava?pohled=den&den=neplatne`; test vyhodnotí odpověď a přečte nadpisy dnů.
   2. Majitelka otevře `/sprava?pohled=den&den=2026-02-30`; test vyhodnotí odpověď a přečte nadpisy.
   3. Majitelka otevře `/sprava?pohled=mesic&den=2028-02-29`; test vyhodnotí odpověď a přečte nadpisy.
 - **Očekávaný výsledek:** Kroky 1 a 2: platné zobrazení „den“ se zachová, neplatné datum se nahradí dneškem, takže je to denní přehled dneška (jeden den D0). Krok 3: neznámé zobrazení se nahradí týdnem, platné datum se zachová, takže je to týden od pondělí 28. 2. 2028 do neděle 5. 3. 2028.
 - **Důkaz:** pohled majitelky (počet a nadpisy dnů po každé adrese); odpovědi načtení 200
+
+## TC-09-30: Rezervace v jednom dni jsou seřazené podle začátku, ne podle pořadí vložení
+
+- **AK:** US-09/AK4
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** hodiny D0 12:00. Vlastní rezervace v D0 s jedinečnými jmény, vložené v jiném pořadí, než v jakém začínají: JA čekající 14:00 až 15:00, JB potvrzená 08:00 až 09:00, JC zrušená 11:00 až 12:00, JD potvrzená 09:30 až 10:30. Řazení podle začátku (pak podle `id`) je štítek `kód` (`app_src/src/modules/bookings/db/repository.ts:156-162`), specifikace pořadí v dni nepředepisuje.
+- **Kroky:**
+  1. Majitelka otevře `/sprava`; test vyhodnotí odpověď a přečte pořadí řádků `booking-row` ve dni D0 (vlastní JA až JD podle jmen).
+  2. Majitelka klikne na „Den“ a pak na „Dnes“ (denní pohled D0); test po každém kliknutí ověří navigaci a po druhém přečte pořadí vlastních řádků ve dni.
+- **Očekávaný výsledek:** V týdenním i denním pohledu jsou vlastní řádky ve dni D0 v pořadí podle začátku: JB (08:00), JD (09:30), JC (11:00), JA (14:00); cizí řádky test do pořadí nezapočítává. Dny jsou v týdnu seřazené od pondělí do neděle.
+- **Důkaz:** pohled majitelky (pořadí vlastních řádků v obou pohledech); databáze: začátky JA až JD; odpověď načtení 200, navigace podle zásady Navigace
