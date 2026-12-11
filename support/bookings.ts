@@ -2,7 +2,8 @@
 // A service with a booking cannot be deleted, so these are removed before the services (see fixtures.ts).
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import type { PreparedService } from './services';
+import { uniquePhone } from './phones';
+import { uniqueName, type PreparedService } from './services';
 
 export type StoredBooking = {
   id: string;
@@ -101,6 +102,30 @@ export class TestBookings {
         input.location,
       ],
     );
+  }
+
+  // Books every start the service can have on one day at the studio, back to back from the opening time on, so the day
+  // has no free time left (a precondition, not the behaviour under test). Each booking has its own name and phone and is
+  // registered for cleanup. `opensAt` and `closesAt` are Prague "HH:MM". Returns how many bookings were written.
+  async occupyDay(input: { service: PreparedService; isoDay: string; opensAt: string; closesAt: string }): Promise<number> {
+    const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    const timeOf = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    const step = input.service.durationMinutes;
+    let written = 0;
+    for (let start = minutesOf(input.opensAt); start + step <= minutesOf(input.closesAt); start += step) {
+      await this.insertDirect({
+        service: input.service,
+        isoDay: input.isoDay,
+        time: timeOf(start),
+        customerName: uniqueName('QA Obsazeno'),
+        customerPhone: uniquePhone(),
+        location: 'studio',
+        address: null,
+        note: null,
+      });
+      written += 1;
+    }
+    return written;
   }
 
   // Registers a phone for cleanup: for a test whose client name is not unique (a one-character name), the booking

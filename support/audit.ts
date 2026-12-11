@@ -25,6 +25,28 @@ export class TestAudit {
   }
 }
 
+// Makes the write of an audit record fail on purpose (docs/decisions.md, "Vyvolání chyby zápisu auditu"): a rule in
+// qa.audit_fail_rules, read by a trigger on audit_log that the test run installs. A rule matches an action and the
+// beginning of the client name of the booking the record belongs to. The rule is removed by disarm() and, if the test
+// fails before that, by the fixture (fixtures.ts), so it never leaks into another test.
+export class TestAuditFailure {
+  private readonly armed: string[] = [];
+
+  constructor(private readonly db: pg.Pool) {}
+
+  async arm(action: string, customerNamePrefix: string): Promise<void> {
+    // Registered before the insert, so a rule that got in is removed even when the insert reports an error.
+    this.armed.push(customerNamePrefix);
+    await this.db.query('insert into qa.audit_fail_rules (action, customer_name_prefix) values ($1, $2)', [action, customerNamePrefix]);
+  }
+
+  async disarm(): Promise<void> {
+    if (this.armed.length === 0) return;
+    await this.db.query('delete from qa.audit_fail_rules where customer_name_prefix = any($1::text[])', [this.armed]);
+    this.armed.length = 0;
+  }
+}
+
 // The address this test sends in x-forwarded-for (fixtures.ts, extraHTTPHeaders); the app counts bookings by it.
 export function clientAddressOf(headers: Record<string, string> | undefined): string {
   const address = headers?.['x-forwarded-for'];

@@ -1,0 +1,16 @@
+# BUG-001: Bez JavaScriptu stránka ukáže jen „Načítám…“, chybí výběr rezervace i telefon majitelky
+
+- **AK:** US-05/AK23
+- **Test:** us-05/booking-without-javascript.spec.ts › without JavaScript the owner phone is on the page at once and also on a day without a free time
+- **Test:** us-05/booking-without-javascript.spec.ts › without JavaScript the form shows the sentence with the owner phone and the booking is not made, with JavaScript the same data is saved
+- **Závažnost:** střední
+- **Kroky:**
+  1. V tabulce `contact` je kontaktní telefon majitelky `+420 602 111 222`, existuje aktivní služba.
+  2. Klient otevře úvodní stránku `/` v prohlížeči s vypnutým JavaScriptem (Playwright `javaScriptEnabled: false`).
+  3. Klient si stránku prohlédne.
+- **Očekávání podle AK:** US-05/AK23: „Když klient otevře stránku bez JavaScriptu, pak rezervaci přes web nelze dokončit a stránka ukáže kontaktní telefon majitelky.“ Tomáš k otázce Q1 rozhodl (2026-12-11) doslovné čtení: telefon je vidět hned po otevření stránky, a také po volbě dne bez volného času (`docs/test-cases/US-05-odolnost-odeslani.md`, Q1, TC-05-43). Kód aplikace navíc slibuje, že výběr služby a dne funguje i bez JavaScriptu (`app_src/src/app/page.tsx:7`, F-3).
+- **Skutečnost:** hlavní část stránky (`main`) obsahuje jen odstavec „Načítám…“. Na stránce není nadpis rezervace, seznam služeb, výběr místa a dne ani formulář, a nikde není telefon majitelky. Klient bez JavaScriptu tedy nevidí nic, čím by si termín objednal, ani číslo, kam zavolat. Věta s telefonem existuje jen v `<noscript>` uvnitř formuláře (`app_src/src/app/booking-form.tsx:66-70`), ke kterému se bez JavaScriptu nedostane.
+- **Pravděpodobná příčina (odhad podle kódu, neověřeno ladicím během):** `app_src/src/app/page.tsx:22-24` obaluje celou rezervační část do `<Suspense fallback={<p>{texts.app.loading}</p>}>`. Část čte `searchParams`, takže se stránka streamuje: server nejdřív pošle náhradní text a skutečný obsah doplní do skrytého prvku, který na viditelné místo přesune až skript v prohlížeči. Bez JavaScriptu zůstane náhradní text.
+- **Důkaz:** `reports/runs/2026-12-11T13-06-28-770Z-_US-05_AK23/record.json` (0 z 2 prošlo); TC-05-43 padá na řádku 101 (odkaz s telefonem po otevření stránky není), TC-05-40 na řádku 37 (nadpis rezervační části není), stav stránky v `error-context.md`, snímky a trace v `test-results/2026-12-11T13-06-28-770Z-_US-05_AK23/us-05-booking-without-java-51179-n-a-day-without-a-free-time-chromium/` a `test-results/2026-12-11T13-06-28-770Z-_US-05_AK23/us-05-booking-without-java-f3943-ript-the-same-data-is-saved-chromium/` (`trace.zip`, `test-failed-1.png`).
+- **Návrh opravy (nepovinný, aplikace se v této sadě nemění):** dát kontaktní telefon mimo hranici `Suspense` (např. do záhlaví stránky nebo pod nadpis), aby byl v HTML viditelný hned, a zvážit vykreslení rezervační části bez streamování, aby výběr podle F-3 fungoval i bez JavaScriptu. Ve dni bez volného času by telefon měl být vidět i podle druhé části TC-05-43 (`booking-form.tsx:53` dnes vrací jen „V tento den není volný termín.“).
+- **Poznámka k testům:** TC-05-40 kvůli této chybě nedošel k ověření věty s telefonem ani nedokončené rezervace; po opravě aplikace je potřeba ho znovu prověřit, ne jen vzít jako zelený.

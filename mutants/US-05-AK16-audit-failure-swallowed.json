@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK16-audit-failure-swallowed",
+  "ak": "US-05/AK16",
+  "tag": "@US-05/AK16",
+  "description": "A failed audit write is swallowed, so the client is shown the confirmation although the transaction cannot be committed and nothing is saved (R-11/AK1).",
+  "file": "src/modules/audit/api.ts",
+  "find": "await insertEntry(tx, entry);",
+  "replace": "try { await insertEntry(tx, entry); } catch { /* swallowed by the mutant */ }",
+  "expectFail": {
+    "file": "us-05/booking-audit-failure.spec.ts",
+    "line": 40
+  }
+}

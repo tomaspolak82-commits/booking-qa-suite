@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK6-cancel-button-in-confirmation",
+  "ak": "US-07/AK6",
+  "tag": "@US-07/AK6",
+  "description": "The confirmation after saving gets a button \"Zrušit rezervaci\" next to the phone.",
+  "file": "src/app/booking-form.tsx",
+  "find": "{t.cancelContact}: <a href={telLink(contactPhone)}>{contactPhone}</a>",
+  "replace": "{t.cancelContact}: <a href={telLink(contactPhone)}>{contactPhone}</a> <button type=\"button\">Zrušit rezervaci</button>",
+  "expectFail": {
+    "file": "us-07/no-cancel-controls.spec.ts",
+    "line": 70
+  }
+}

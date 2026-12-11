@@ -61,7 +61,20 @@ export const ERROR_TEXT = {
   INVALID_INPUT: 'Zkontrolujte prosím vyplněná pole: jméno nejvýš 100 znaků, poznámka nejvýš 500 znaků.',
   INVALID_PHONE: 'Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.',
   SLOT_TAKEN: 'Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.',
+  // Any failure while saving (also a failed audit record): app_src/src/app/actions.ts:63-65, texts/cs.ts:450. Label: kód.
+  UNEXPECTED: 'Něco se pokazilo. Zkuste to prosím znovu.',
 } as const;
+
+// The sentence that every error ends with, followed by the owner's phone link (texts.booking.errorContact, cs.ts:40).
+export const ERROR_CONTACT_TEXT = 'Pokud si nevíte rady, zavolejte nám';
+
+// Shown inside <noscript> of the form (texts.booking.noScript, cs.ts:39) and in the form of a day without a free time
+// (texts.booking.noFreeTime, cs.ts:25). Label: kód (the specification gives no wording).
+export const NO_SCRIPT_TEXT = 'Rezervace přes web potřebuje zapnutý JavaScript. Termín si můžete domluvit i po telefonu';
+export const NO_FREE_TIME_TEXT = 'V tento den není volný termín.';
+
+// Default weekly schedule of the studio: Monday to Friday 9:00 to 17:00 (app_src/migrations/0004_settings.sql). Label: kód.
+export const STUDIO_OPENING = { opensAt: '09:00', closesAt: '17:00' } as const;
 
 // The status text of the form while the check against robots runs starts with this (texts.booking.verifying: "Ověřujeme,
 // že formulář neposílá robot…", AK22). Only the beginning, as the test cases say.

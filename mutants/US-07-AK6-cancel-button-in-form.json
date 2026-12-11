@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK6-cancel-button-in-form",
+  "ak": "US-07/AK6",
+  "tag": "@US-07/AK6",
+  "description": "The booking form gets a button \"Zrušit rezervaci\" (a control for cancelling on the page with the form).",
+  "file": "src/app/booking-form.tsx",
+  "find": "<AltchaWidget onStateChange={setAltcha} />",
+  "replace": "<AltchaWidget onStateChange={setAltcha} /><button type=\"button\">Zrušit rezervaci</button>",
+  "expectFail": {
+    "file": "us-07/no-cancel-controls.spec.ts",
+    "line": 37
+  }
+}

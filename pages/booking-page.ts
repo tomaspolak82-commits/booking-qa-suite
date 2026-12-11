@@ -33,6 +33,11 @@ export class BookingPage {
     await this.page.goto('/');
   }
 
+  // The heading of the booking section. It appears when the section has streamed in; until then the page shows "Načítám…".
+  get sectionHeading(): Locator {
+    return this.page.getByRole('heading', { name: 'Objednat masáž', exact: true });
+  }
+
   // --- choosing place, service and day (GET form, no label of its own, so reached through its fields) ---
 
   async chooseOffer(place: PlaceLabel, serviceName: string, isoDay: string): Promise<void> {

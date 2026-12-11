@@ -1,0 +1,13 @@
+{
+  "id": "US-07-AK6-change-link-in-confirmation",
+  "ak": "US-07/AK6",
+  "tag": "@US-07/AK6",
+  "description": "The confirmation after saving gets a link \"Změnit termín\" next to the phone (a link, so no button and no form element is added).",
+  "file": "src/app/booking-form.tsx",
+  "find": "{t.cancelContact}: <a href={telLink(contactPhone)}>{contactPhone}</a>",
+  "replace": "{t.cancelContact}: <a href={telLink(contactPhone)}>{contactPhone}</a> <a href=\"/\">Změnit termín</a>",
+  "expectFail": {
+    "file": "us-07/no-cancel-controls.spec.ts",
+    "line": 73
+  }
+}
