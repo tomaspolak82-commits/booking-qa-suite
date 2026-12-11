@@ -126,5 +126,9 @@
   "docs/test-cases/US-05-formular-a-kontroly.md": {
     "sha256": "0253fa904ffa196796a2a2440a4966e1bc033a2898726bfa5b12a3a065cb390a",
     "approvedAt": "2026-12-11T10:44:23.990Z"
+  },
+  "docs/test-cases/US-05-odolnost-odeslani.md": {
+    "sha256": "a0056f1181a092c2bbaed3e81d501a1da1aec7c5ec9065b94fed04cc25f2f469",
+    "approvedAt": "2026-12-11T12:38:10.441Z"
   }
 }
