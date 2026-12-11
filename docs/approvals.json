@@ -137,5 +137,13 @@
     "tests": {
       "tests/us-05/booking-without-javascript.spec.ts": "ccb0cfdbb1208b3bae8428031f630bc4efeac61f31f05c926957d7a437fcfe5b"
     }
+  },
+  "docs/test-cases/US-02-nabidka-a-obsazenost.md": {
+    "sha256": "f08b82f6089c8a7a04bb7ee55446dd8ec7d2058717361356888408ecc6f99e5b",
+    "approvedAt": "2026-12-11T17:51:32.695Z"
+  },
+  "docs/test-cases/US-02-pracovni-doba-a-soukromi.md": {
+    "sha256": "6f48ee1de3a21ae8c3d07d6b9c0a779cb83319a92320c978a8670e109a46bdf7",
+    "approvedAt": "2026-12-11T17:51:50.246Z"
   }
 }
