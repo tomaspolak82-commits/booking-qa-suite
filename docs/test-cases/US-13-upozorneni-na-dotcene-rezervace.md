@@ -18,7 +18,7 @@ Story: US-13
 - US-13/AK4: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-09 a TC-13-10)
 - US-13/AK5: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-11 a TC-13-12)
 - US-13/AK6: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-13)
-- US-13/AK7: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-14)
+- US-13/AK7: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-14 a TC-13-18)
 - US-13/AK8: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-15 a TC-13-16)
 - US-13/AK14: dávka `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (TC-13-17)
 
@@ -37,6 +37,8 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady `doc
 - **Rezervace po uložení beze změny.** Test před zápisem blokace uloží stav každé dotčené rezervace (stav, začátek, konec, `version`, `cancelled_by`) a po uložení blokace ho porovná: nic se nezměnilo a v `audit_log` není žádný řádek `booking.*` s `entity_id` těchto rezervací (chybí `TestBookings.versionOf` a čtení `audit_log` podle `entity_id`, jen pojmenování).
 - **Co dokazuje „neuložilo se“.** V `blocks` ve dni testu není žádný nový řádek a počet řádků `audit_log` s akcí `block.created` se nezměnil; odpověď serveru nemá stav `saved`. Samotná hláška na stránce nestačí.
 - **Co dokazuje „uložilo se rovnou, bez upozornění“.** Odpověď serveru se stavem `saved` hned na první odeslání (ne `confirm`), ve formuláři „Uloženo.“, na stránce není prvek `affected`, a řádek v `blocks`.
+- **Každé kliknutí má vlastní POST a odpověď; otisk se čte ze stavu akce.** Platí pravidlo z `docs/test-cases/US-13-zapis-a-ucinek-blokace.md` (každé kliknutí „Zablokovat“ a „Přesto zablokovat“ se páruje s vlastním POST, HTTP 200 a vlastním výsledkem). U každé odpovědi se stavem `confirm` test přečte z těla neprázdný `fingerprint` ze stavu akce (`app_src/src/app/sprava/admin-actions.ts:46-56,84`). Pozor na záměnu: stav nese i `values` s odeslanými poli, tedy i hodnotu `confirm` z požadavku (`admin-actions.ts:61-65,74,84`); test čte pole `fingerprint`, ne `values.confirm`. Tvar odpovědi (stav, `affected`, `fingerprint`, `values`) se ověří na vzorovém platném odeslání (první upozornění v TC-13-21); od té chvíle je chybějící, prázdný nebo vadný `fingerprint` pád testu (aplikace jím porušuje kód v `modules/bookings/api.ts:515`), ne `BLOKOVÁNO`. `BLOKOVÁNO` je jen vzorové odeslání, které nenese ani `saved`, ani `confirm`. U kopie požadavku test navíc ověří skutečně odeslanou hodnotu pole `confirm` (z těla kopie před odesláním), aby kopie nenesla jinou hodnotu, než test zamýšlel.
+- **Úklid blokací.** Jako v D1: před každou akcí se zaznamenají ID všech blokací, po ní se hledají nová ID v celé tabulce (ne jen v dni testu) a uklízí se podle nich; nulový přírůstek `block.created` se měří až po přípravném úspěšném zápisu, který počítadlo dokazatelně zvýšil.
 - **Kopie požadavku.** TC-13-22 posílá kopie požadavku z formuláře majitelky mimo prohlížeč. Zachycuje se druhé odeslání (tlačítko „Přesto zablokovat“), protože jen to nese pole `confirm` a `withFields` pole nikdy nepřidává (`docs/test-cases/TK-02-opravneni-spravy.md`, „Požadavek mimo prohlížeč“). Odpověď kopie, která není HTTP 200, je pád testu, ne `BLOKOVÁNO`.
 
 ## TC-13-21: Blokace přes čekající a potvrzenou rezervaci napoprvé nic neuloží, vypíše je a po potvrzení se uloží beze změny rezervací
@@ -52,7 +54,7 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady `doc
   4. Majitelka klikne na „Přesto zablokovat“; test vyhodnotí odpověď serveru.
   5. Test přečte řádky `blocks`, seznam blokací majitelky, stav R1, R2, R3 a řádky `audit_log` rezervací.
 - **Očekávaný výsledek:** Po kroku 2 odpověď nemá stav `saved` (má `confirm`) a formulář ukáže upozornění se dvěma řádky: R1 (13:00–14:00, jméno, telefon) a R2 (14:00–15:00, jméno, telefon) v tomto pořadí; R3 tam není. Blokace není uložená a tlačítko „Přesto zablokovat“ je vidět (AK9: před uložením aplikace upozorní a vypíše dotčené rezervace). Po kroku 4 odpověď má stav `saved`, ve formuláři je „Uloženo.“ a v seznamu je blokace 13:30–14:30 (AK9: po potvrzení se uloží). R1 je dál čekající, R2 dál potvrzená a R3 dál čekající, beze změny času i verze, žádná není zrušená.
-- **Důkaz:** odpověď kroku 2 (200, `confirm`, jména R1 a R2, jméno R3 chybí); `blocks` po kroku 3 bez řádku, počet `block.created` beze změny; odpověď kroku 4 (200, `saved`); `blocks` po kroku 5: jediný nový řádek 13:30–14:30 pražského času; stav a `version` R1, R2, R3 shodné se stavem z kroku 1; v `audit_log` žádný řádek `booking.*` těchto rezervací; v `audit_log` jeden nový `block.created`
+- **Důkaz:** odpověď kroku 2 (200, `confirm`, neprázdný `fingerprint`, jména R1 a R2, jméno R3 chybí; vzorové odeslání, na kterém se ověří tvar odpovědi); `blocks` po kroku 3 bez řádku, počet `block.created` beze změny; odpověď kroku 4 (200, `saved`); `blocks` po kroku 5: jediný nový řádek 13:30–14:30 pražského času; stav a `version` R1, R2, R3 shodné se stavem z kroku 1; v `audit_log` žádný řádek `booking.*` těchto rezervací; v `audit_log` jeden nový `block.created`
 
 ## TC-13-22: Blokaci přes rezervace neuloží ani opakované odeslání, ani chybný nebo cizí otisk potvrzení, jen správný
 
@@ -61,14 +63,15 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady `doc
 - **Vrstva:** API, databáze
 - **Předpoklady:** dny D a D2; v den D čekající rezervace R 13:00–14:00, v den D2 čekající rezervace S 13:00–14:00; v obou dnech žádná blokace. Kód: otisk není tajný, falešný jen přiměje server zeptat se znovu (`app_src/src/modules/bookings/contracts.ts:130`).
 - **Kroky:**
-  1. Majitelka v prohlížeči zadá den D2, od 13:00, do 15:00 a odešle; test z odpovědi přečte otisk FS (`"fingerprint"`, řetězec, který je sám JSON, v těle je s escapovanými uvozovkami; tvar test ověří na první odpovědi, jinak `BLOKOVÁNO`).
-  2. Majitelka klikne na „Přesto zablokovat“; test zachytí tento požadavek (druhé odeslání, nese pole `confirm` s hodnotou FS), ověří odpověď `saved` a smaže vzniklou blokaci dne D2.
+  1. Majitelka v prohlížeči zadá den D2, od 13:00, do 15:00 a odešle; test zachytí tento první požadavek (bez pole `confirm`) a z odpovědi přečte otisk FS (`"fingerprint"`, řetězec, který je sám JSON, v těle je s escapovanými uvozovkami).
+  2. Majitelka klikne na „Přesto zablokovat“; test zachytí tento požadavek (druhé odeslání, nese pole `confirm` s hodnotou FS), ověří odpověď `saved`, smaže vzniklou blokaci dne D2 a teprve potom zapíše počet `block.created` v `audit_log` (přípravný úspěšný zápis zvýšil počítadlo o jedna).
   3. Majitelka v prohlížeči zadá den D, od 13:00, do 15:00 a odešle; test z odpovědi přečte otisk F této blokace, odpověď má stav `confirm`.
-  4. Test pošle mimo prohlížeč tyto kopie zachyceného požadavku s týmiž hlavičkami, vždy se dnem D, od 13:00, do 15:00: (a) pole `confirm` nahrazené hodnotou `x`; (b) pole `confirm` beze změny (otisk FS dne D2); (c) pole `confirm` nahrazené prázdným řetězcem. Test u každé zkontroluje odpověď.
-  5. Test přečte řádky `blocks` ve dni D, počet `block.created` v `audit_log` a stav R.
-  6. Kontrolní větev: test pošle kopii s polem `confirm` nahrazeným otiskem F a zkontroluje odpověď a `blocks`.
-- **Očekávaný výsledek:** Kopie (a), (b) i (c) skončí HTTP 200 se stavem `confirm` (server se zeptá znovu a vypíše R) a blokace se neuloží; chybná, cizí ani prázdná hodnota potvrzení blokaci nepustí (AK9: uloží se po potvrzení, ne bez něj). Kontrolní kopie se správným otiskem F vrátí `saved` a uloží blokaci 13:00–15:00 dne D; R zůstane čekající a beze změny.
-- **Důkaz:** těla odpovědí (200; u kopií (a) až (c) `"status":"confirm"` a bez `"status":"saved"`, u kontrolní `"status":"saved"`); `blocks` ve dni D po kroku 4 bez řádku, po kroku 6 jeden řádek 13:00–15:00; počet `block.created` po kroku 4 beze změny; stav a `version` R beze změny
+  4. Test pošle mimo prohlížeč kopii zachyceného prvního požadavku z kroku 1 (bez pole `confirm`) se dnem D, od 13:00, do 15:00, opakovaně dvakrát po sobě; po prvním upozornění nesmí žádné z odeslání projít.
+  5. Test pošle mimo prohlížeč tyto kopie zachyceného druhého požadavku z kroku 2 s týmiž hlavičkami, vždy se dnem D, od 13:00, do 15:00: (a) pole `confirm` nahrazené hodnotou `x`; (b) pole `confirm` beze změny (otisk FS dne D2); (c) pole `confirm` nahrazené prázdným řetězcem. Test u každé před odesláním ověří, že tělo nese zamýšlenou hodnotu `confirm`, a zkontroluje odpověď.
+  6. Test přečte řádky `blocks` (nová ID oproti kroku 2 v celé tabulce), počet `block.created` v `audit_log` a stav R.
+  7. Kontrolní větev: test pošle kopii s polem `confirm` nahrazeným otiskem F (ověří, že tělo nese F) a zkontroluje odpověď a `blocks`; potom znovu přečte stav R.
+- **Očekávaný výsledek:** Obě opakování kroku 4 i kopie (a), (b) a (c) skončí HTTP 200 se stavem `confirm` (server se zeptá znovu a vypíše R, s neprázdným otiskem) a blokace se neuloží; opakované odeslání bez potvrzení, chybná, cizí ani prázdná hodnota potvrzení blokaci nepustí (AK9: uloží se po potvrzení, ne bez něj). Kontrolní kopie se správným otiskem F vrátí `saved` a uloží blokaci 13:00–15:00 dne D; R zůstane čekající a beze změny i po uložení.
+- **Důkaz:** těla odpovědí (200; u opakování a kopií (a) až (c) `"status":"confirm"` s neprázdným `fingerprint` a bez `"status":"saved"`, u kontrolní `"status":"saved"`); skutečně odeslané hodnoty `confirm` z těl kopií; `blocks` ve dni D po kroku 5 bez řádku, po kroku 7 jeden řádek 13:00–15:00; počet `block.created` po kroku 5 beze změny, po kroku 7 vyšší o jedna; stav a `version` R beze změny před i po kroku 7
 
 ## TC-13-23: Rezervace, která přibude mezi upozorněním a potvrzením, blokaci neuloží a majitelka dostane nový seznam
 
@@ -82,7 +85,7 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady `doc
   3. Majitelka klikne na „Přesto zablokovat“ (otisk ze stavu před R2); test vyhodnotí odpověď serveru a přečte upozornění a řádky `blocks`.
   4. Majitelka klikne na „Přesto zablokovat“ znovu (nový otisk); test vyhodnotí odpověď serveru a přečte řádky `blocks`, seznam blokací a stav R1 a R2.
 - **Očekávaný výsledek:** Upozornění v kroku 1 vypíše jen R1. Krok 3 blokaci neuloží: odpověď nemá stav `saved` (má `confirm`) a upozornění teď vypisuje R1 i R2 v pořadí podle začátku, s tlačítkem „Přesto zablokovat“ (AK10: potvrzení blokaci potichu neuloží a majitelka dostane nový seznam). Krok 4 blokaci 13:00–15:00 uloží (`saved`). R1 i R2 zůstanou čekající a beze změny.
-- **Důkaz:** odpověď kroku 1 (200, `confirm`, jméno R1, bez jména R2); odpověď kroku 3 (200, `confirm`, jména R1 a R2, bez `saved`); `blocks` po kroku 3 bez řádku a počet `block.created` beze změny; odpověď kroku 4 (200, `saved`); `blocks` po kroku 4 jeden řádek 13:00–15:00; stav a `version` R1 a R2 bez změny a bez řádků `booking.*` v `audit_log`
+- **Důkaz:** odpověď kroku 1 (200, `confirm`, neprázdný `fingerprint` F1, jméno R1, bez jména R2); odpověď kroku 3 (200, `confirm`, neprázdný `fingerprint` F2 různý od F1, jména R1 a R2, bez `saved`; skutečně odeslané `confirm` bylo F1); `blocks` po kroku 3 bez řádku a počet `block.created` beze změny; odpověď kroku 4 (200, `saved`); `blocks` po kroku 4 jeden řádek 13:00–15:00; stav a `version` R1 a R2 bez změny a bez řádků `booking.*` v `audit_log`
 
 ## TC-13-24: Co mezi upozorněním a potvrzením přibude jinde než v rozsahu blokace, nebo zrušené, potvrzení nezastaví; potvrzená rezervace ano
 
@@ -145,3 +148,31 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady `doc
   5. Test přečte řádky `blocks` ve dni D2.
 - **Očekávaný výsledek:** Kroky 1 a 2 vrátí hned `saved`, ve formuláři je „Uloženo.“ a upozornění se neukáže (AK13: blokace, která nezasahuje do žádné čekající ani potvrzené rezervace, se uloží bez upozornění). Krok 4 vrátí `confirm` a vypíše právě RB (celodenní blokace zasáhne rezervaci kdekoli ve dni); neuloží se.
 - **Důkaz:** odpovědi akcí (200; kroky 1 a 2 `saved`, krok 4 `confirm` s jménem RB); `blocks`: ve dni D jeden řádek 13:00–15:00, ve dni D3 jeden řádek od půlnoci do půlnoci pražského času, ve dni D2 žádný; stav RA a RB beze změny
+
+## TC-13-28: Změna verze stále dotčené rezervace mezi upozorněním a potvrzením blokaci neuloží, starý otisk se nevrátí
+
+- **AK:** US-13/AK10
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** den D; v den D čekající rezervace R1 13:00–14:00, žádná jiná rezervace ani blokace. Kód: otisk obsahuje rozsah blokace a dvojice `[id, version]` dotčených rezervací (`app_src/src/modules/bookings/api.ts:505-512`), takže změna verze téže rezervace otisk změní, i když seznam jmen zůstane stejný. Spec AK10 mluví o rezervaci, která „přibude“; tento případ z kódu přidává zpřísnění (štítek `kód`), a nic jej nevylučuje.
+- **Kroky:**
+  1. Majitelka zadá den D, od 13:00, do 15:00 a klikne na „Zablokovat“; test vyhodnotí odpověď serveru, přečte neprázdný `fingerprint` F1 a upozornění s R1.
+  2. Test změní R1 stejným zápisem, jakým aplikace mění verzi: poznámka rezervace upravená v databázi s `version = version + 1` (test ověří, že se verze zvýšila a ID zůstalo, jinak `BLOKOVÁNO`: příprava nezabrala). Teprve potom zapíše počet `block.created` v `audit_log` a počet řádků `audit_log` s `entity_id` R1.
+  3. Majitelka klikne na „Přesto zablokovat“ (nese F1); test vyhodnotí odpověď serveru, přečte `fingerprint` F2 a upozornění.
+  4. Test přečte řádky `blocks` (nová ID v celé tabulce) a počty z kroku 2 znovu.
+  5. Majitelka klikne na „Přesto zablokovat“ znovu (nese F2); test vyhodnotí odpověď serveru a přečte `blocks`.
+- **Očekávaný výsledek:** Krok 3 blokaci neuloží: odpověď má stav `confirm`, neprázdný `fingerprint` F2 různý od F1 a upozornění vypisuje R1 (stejné jméno). V kroku 4 není žádná nová blokace a počty v `audit_log` se oproti kroku 2 nezměnily. Krok 5 blokaci 13:00–15:00 uloží (`saved`) a R1 zůstane čekající (AK10: potvrzení po změně potichu neuloží, majitelka dostane nový seznam).
+- **Důkaz:** odpovědi akcí (200; krok 1 `confirm` s F1, krok 3 `confirm` s F2 ≠ F1 a bez `saved`, krok 5 `saved`); skutečně odeslané `confirm` v kroku 3 bylo F1, v kroku 5 F2; `blocks` po kroku 4 bez nového řádku, po kroku 5 jeden řádek 13:00–15:00; počty `block.created` a řádků auditu R1 po kroku 4 stejné jako po kroku 2
+
+## TC-13-29: Otisk potvrzení patří k rozsahu blokace: potvrzení jiného úseku se stejnou množinou rezervací blokaci neuloží
+
+- **AK:** US-13/AK10
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** den D; v den D čekající rezervace R1 13:00–14:00, žádná jiná rezervace ani blokace. Oba úseky níže (13:00–15:00 a 13:30–14:30) zasahují do R1 a do žádné jiné rezervace, tedy mají stejnou množinu dotčených rezervací a liší se jen rozsahem. Kód: otisk obsahuje `startsAt` a `endsAt` blokace (`api.ts:507-512`; štítek `kód`: spec vazbu na rozsah nepředepisuje, ale potvrzení jiné blokace než té, na kterou se majitelka dívala, by obešlo AK10).
+- **Kroky:**
+  1. Majitelka zadá den D, od 13:00, do 15:00 a klikne na „Zablokovat“; test vyhodnotí odpověď serveru a přečte neprázdný `fingerprint` FA a upozornění s R1.
+  2. Majitelka v téže stránce změní „Do“ na 14:30 (úsek 13:00–14:30 sdílí s původním R1) a klikne na „Přesto zablokovat“ (nese FA); test vyhodnotí odpověď serveru, přečte `fingerprint` FB a upozornění a řádky `blocks` (nová ID v celé tabulce).
+  3. Majitelka klikne na „Přesto zablokovat“ znovu (nese FB); test vyhodnotí odpověď serveru a přečte `blocks`.
+- **Očekávaný výsledek:** Krok 2 blokaci neuloží: odpověď má stav `confirm`, `fingerprint` FB různý od FA, upozornění vypisuje R1; v `blocks` není nový řádek. Krok 3 uloží blokaci 13:00–14:30 (rozsah, který majitelka odeslala naposledy), R1 zůstane čekající.
+- **Důkaz:** odpovědi akcí (200; krok 1 `confirm` s FA, krok 2 `confirm` s FB ≠ FA a bez `saved`, krok 3 `saved`); skutečně odeslané `confirm` v kroku 2 bylo FA a pole „Do“ `14:30`; `blocks` po kroku 2 bez nového řádku, po kroku 3 jeden řádek 13:00–14:30 pražského času (ne 13:00–15:00); stav a `version` R1 beze změny
