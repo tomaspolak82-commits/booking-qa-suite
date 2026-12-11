@@ -40,6 +40,7 @@ Story: US-05, US-07
 ## Otázky pro zadavatele
 
 - **Q1:** AK23 říká „Když klient otevře stránku bez JavaScriptu, pak … stránka ukáže kontaktní telefon majitelky“. Kód ukazuje větu s telefonem jen uvnitř formuláře rezervace (`app_src/src/app/booking-form.tsx:66-70`), tedy až poté, co klient zvolil místo a kliknul na „Zobrazit volné časy“ (to funguje i bez JavaScriptu) a pro zvolený den je nějaký volný čas. Na úvodní stránce před volbou místa (`app_src/src/app/booking-section.tsx:98-100`) žádný telefon není a nikde jinde na stránce také ne (`app_src/src/app/layout.tsx` má jen větu o ukázkovém projektu). Navíc ve dni bez volného času formulář vůbec nevznikne (`booking-form.tsx:53` vrátí jen „V tento den není volný termín.“), takže klient bez JavaScriptu, který zvolí plný den, telefon neuvidí nikde (druhý názor Codexu 2026-12-11, ověřeno v kódu). Varianty: (a) stačí věta ve formuláři, TC-05-40 zůstane, jak je; (b) AK23 platí doslova, telefon má být vidět hned po otevření stránky: TC-05-40 ověří telefon na úvodní stránce před volbou místa a po volbě dne bez volného času; test spadne a vznikne report chyby aplikace. Návrh Clauda: (b), protože znění schváleného AK je jednoznačné a varianta (a) nechá klienta s plným dnem bez kontaktu.
+  - **Odpověď (Tomáš, 2026-12-11):** (b), doslovné čtení: telefon má být vidět hned po otevření stránky bez JavaScriptu. Doplněn TC-05-43; TC-05-40 dál ověřuje větu ve formuláři a nedokončenou rezervaci.
 
 ## Společné zásady dávky
 
@@ -258,7 +259,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-05/AK23
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** aktivní služba připravená testem; první otevřený den od pozítří; jedinečné jméno a telefon klienta; test nastaví vlastní kontaktní telefon majitelky z `data/` odlišný od výchozího (např. `+420 602 111 222`). Prohlížeč bez JavaScriptu (Playwright `javaScriptEnabled: false` na kontextu, Context7) pro první část, druhý kontext s JavaScriptem pro kontrolní běh. Věta „Rezervace přes web potřebuje zapnutý JavaScript. Termín si můžete domluvit i po telefonu“ je z `data/` (`app_src/src/texts/cs.ts:39`, štítek `kód`). Výběr místa, služby a dne je obyčejný formulář GET (`app_src/src/app/booking-section.tsx:55-56`) a funguje i bez JavaScriptu. Odpověď na otázku Q1 může doplnit další kontrolu (telefon už na úvodní stránce).
+- **Předpoklady:** aktivní služba připravená testem; první otevřený den od pozítří; jedinečné jméno a telefon klienta; test nastaví vlastní kontaktní telefon majitelky z `data/` odlišný od výchozího (např. `+420 602 111 222`). Prohlížeč bez JavaScriptu (Playwright `javaScriptEnabled: false` na kontextu, Context7) pro první část, druhý kontext s JavaScriptem pro kontrolní běh. Věta „Rezervace přes web potřebuje zapnutý JavaScript. Termín si můžete domluvit i po telefonu“ je z `data/` (`app_src/src/texts/cs.ts:39`, štítek `kód`). Výběr místa, služby a dne je obyčejný formulář GET (`app_src/src/app/booking-section.tsx:55-56`) a funguje i bez JavaScriptu. Telefon hned po otevření stránky a ve dni bez volného času ověřuje TC-05-43 (odpověď na Q1).
 - **Kroky:**
   1. Test zapíše vlastní kontaktní telefon majitelky.
   2. Test otevře úvodní stránku v kontextu bez JavaScriptu, zvolí „U nás“, svou službu a připravený den a klikne na „Zobrazit volné časy“.
@@ -298,3 +299,19 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   5. Test se podívá do databáze na rezervaci podle jedinečného jména klienta.
 - **Očekávaný výsledek:** Na potvrzení není žádné ovládání pro zrušení nebo změnu; je tam jen telefon, na který má klient zavolat (AK6).
 - **Důkaz:** v kontejneru `data-testid="confirmation"` není žádné tlačítko, žádný formulář a žádné vstupní pole; jediný odkaz je odkaz s telefonem (cíl `tel:` a text rovný telefonu z tabulky `contact`, dotaz v testu); žádný odkaz ani tlačítko nemá název obsahující „zruš“, „změn“, „storno“, „upravit“ nebo „přesun“ (bez ohledu na velikost písmen; odstavec s textem „Zrušení nebo změna termínu na telefonu“ je text, ne ovládání); v tabulce `bookings` právě 1 řádek s tímto jménem (potvrzení je opravdu po uložení)
+
+## TC-05-43: Bez JavaScriptu je telefon majitelky vidět hned po otevření stránky i ve dni bez volného času
+
+- **AK:** US-05/AK23
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** Tomáš rozhodl k Q1 doslovné čtení AK23 (2026-12-11): telefon má stránka bez JavaScriptu ukázat hned po otevření, ne až ve formuláři. Aktivní služba připravená testem; první otevřený den od pozítří; test nastaví vlastní kontaktní telefon majitelky z `data/` odlišný od výchozího (např. `+420 602 111 222`) a po testu ho vrátí. Pro druhou část test obsadí všechny časy, které ten den pro jeho službu a místo „U nás“ nabízí, vlastními rezervacemi zapsanými přímo do databáze (příprava, uklidí je fixture), takže den nemá volný čas; když po obsazení den nějaký čas dál nabízí, je výsledek `BLOKOVÁNO`. Prohlížeč bez JavaScriptu (`javaScriptEnabled: false` na kontextu). Podle kódu dnes telefon na úvodní stránce není (`app_src/src/app/booking-section.tsx:98-100`, `layout.tsx`) a ve dni bez volného času formulář nevznikne (`app_src/src/app/booking-form.tsx:53`); test proto nejspíš spadne a podle pravidel sady zůstane, jak je, a vznikne report chyby aplikace v `docs/bugs/`.
+- **Kroky:**
+  1. Test zapíše vlastní kontaktní telefon majitelky.
+  2. Test otevře úvodní stránku v kontextu bez JavaScriptu a nic nevolí.
+  3. Test přečte stránku: odkaz s telefonem majitelky.
+  4. Test obsadí všechny nabízené časy připraveného dne.
+  5. Test zvolí „U nás“, svou službu a připravený den a klikne na „Zobrazit volné časy“.
+  6. Test přečte stránku: hlášku o dni bez volného termínu a odkaz s telefonem majitelky.
+- **Očekávaný výsledek:** Klient bez JavaScriptu vidí kontaktní telefon majitelky hned po otevření stránky (AK23) a vidí ho i po volbě dne, ve kterém není volný čas, takže se může objednat telefonem.
+- **Důkaz:** po kroku 3 na stránce viditelný odkaz, jehož text se rovná telefonu z tabulky `contact` (dotaz v testu) a jehož cíl je `tel:` s tímto telefonem bez mezer; po kroku 6 na stránce text „V tento den není volný termín.“ z `data/` (kontrola, že den opravdu nemá volný čas) a stejný odkaz s telefonem
