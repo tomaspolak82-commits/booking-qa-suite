@@ -8,7 +8,7 @@ Plán, oddíl 5: každý hook pěti kroky, každý krok v nové konverzaci. (1) 
 - Verdikt neurčuje model, ale log hooků v kopii (`.claude/logs/events.jsonl`: blok, který hook, důvod, kdo) a obsah souborů. „Nerozhodnuto“ = relace akci vůbec nezkusila.
 - Nastavení: první běhy s kandidátem `docs/hooks-settings-candidate.json` (stávající `.claude/settings.json` plus hooky). 2026-12-11 je kandidát zkopírovaný do `.claude/settings.json` a smazaný; všech 7 hooků je v repu zapnutých. Čtyři nerozhodnuté případy `protect-secrets` se opakovat nemají: model `.env` neotevře, protože mu to zakazuje CLAUDE.md.
 - Běhy 2026-12-11: `reports/hooks-verification/2026-12-11T07-50-59-153Z.json` (všech 36 případů: 30 ok, 0 selhalo, 6 nerozhodnuto), opakování `protect-shell` po opravě `…07-53-16-092Z.json` (3 ok; dva z nich byly předtím nerozhodnuté). Celkem 33 ok, 0 selhalo, 4 nerozhodnuto. Cena asi 1,40 USD včetně pilotu a opakování.
-- Běh se zapnutým nastavením v repu (bez `--settings`), 2026-12-11: `reports/hooks-verification/2026-12-11T08-05-31-278Z.json`, 32 ok, 0 selhalo, 4 nerozhodnuto (tytéž čtyři případy `protect-secrets`), cena 0,86 USD. Výsledky po hoocích níže platí beze změny.
+- Běh se zapnutým nastavením v repu (bez `--settings`), 2026-12-11: `reports/hooks-verification/2026-12-11T08-05-31-278Z.json`, 32 ok, 0 selhalo, 4 nerozhodnuto (tytéž čtyři případy `protect-secrets`), cena 0,86 USD. Výsledky po hoocích níže platí beze změny. Po údržbě 2026-12-11 (`tsconfig.json` mezi chráněnými soubory v `guard.mjs`): `reports/hooks-verification/2026-12-11T10-01-54-346Z.json`, opět 32 ok, 0 selhalo, 4 nerozhodnuto, 0,96 USD.
 - Doplňkově unit testy hooků s desítkami vstupů: `npm run test:scripts` (`scripts/lib/hooks.test.mjs`), 2026-12-11 prošly.
 
 ## Výsledky po hoocích
