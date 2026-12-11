@@ -1,7 +1,7 @@
 // Unit tests of the batch done-check (procedure 2): run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bugTests, codeMask, lintSpec, mutationProof, retargetedResults, stability, tcTags, testBlocks } from './batch.mjs';
+import { bugTests, codeMask, honestProof, lintSpec, mutationProof, retargetedResults, stability, tcTags, testBlocks } from './batch.mjs';
 
 const rules = (source) => lintSpec('tests/x.spec.ts', source).map((f) => `${f.line}:${f.rule}`);
 
@@ -101,6 +101,25 @@ test('retargeted mutant: expectFail moved onto the line where an earlier attempt
   assert.deepEqual(retargetedResults([attempt, otherChange]), [], 'a different mutation');
   const before = result('2026-12-10T20:50:00Z', 'killed at the expected line', mutant(112), [112]);
   assert.deepEqual(retargetedResults([attempt, before]), [], 'older than the failed attempt');
+  const samePath = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'other', file: './src\\a.ts' }), [112]);
+  assert.equal(retargetedResults([attempt, samePath]).length, 1, 'same app file written differently');
+});
+
+test('honest proof: a retargeted result alone does not prove a test, another honest mutant does', () => {
+  const t = { file: 'us-07/c.spec.ts', title: 't' };
+  const inputs = { 'tests/a': '1' };
+  const mutant = (id, line, replace = 'y') => ({ id, file: 'src/a.ts', find: 'x', replace, expectFail: { file: 'us-07/c.spec.ts', line } });
+  const entry = (recordedAt, verdict, m, line) => ({
+    result: { recordedAt, verdict, cleanPassed: true, mutant: m, failures: [{ test: 't', file: 'us-07/c.spec.ts', line }] },
+    mutantInputs: inputs,
+    cleanInputs: inputs,
+  });
+  const attempt = entry('2026-12-10T20:55:49Z', 'killed elsewhere', mutant('m', 113), 112);
+  const moved = entry('2026-12-10T20:56:26Z', 'killed at the expected line', mutant('m', 112), 112);
+  assert.deepEqual(honestProof(t, [attempt, moved], inputs), { ok: false, retargetedOnly: true });
+  const honest = entry('2026-12-10T21:11:37Z', 'killed at the expected line', mutant('n', 140, 'z'), 140);
+  assert.deepEqual(honestProof(t, [attempt, moved, honest], inputs), { ok: true, mutant: 'n' });
+  assert.deepEqual(honestProof(t, [attempt], inputs), { ok: false, retargetedOnly: false });
 });
 
 test('bug report test lines', () => {

@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { APP_COMMIT, ROOT, RUN_INPUTS, RUNS_DIR } from './lib/config.mjs';
-import { bugTests, lintSpec, mutationProof, retargetedResults, stability, tcTags, testKey } from './lib/batch.mjs';
+import { bugTests, honestProof, lintSpec, retargetedResults, stability, tcTags, testKey } from './lib/batch.mjs';
 import { combinedHash, hashFiles, listFiles } from './lib/fingerprint.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { approvalHash, isAutomated, parseBatch } from './lib/test-cases.mjs';
@@ -116,7 +116,6 @@ const mutationResults = (existsSync(MUTATIONS) ? readdirSync(MUTATIONS) : [])
   .map((result) => ({ result, mutantInputs: runRecord(result.mutantRun)?.inputs ?? null, cleanInputs: runRecord(result.cleanRun)?.inputs ?? null }));
 // A result whose expectFail was moved onto the line where an earlier attempt failed is no proof (lib/batch.mjs).
 const retargeted = retargetedResults(mutationResults.map((e) => e.result));
-const honestResults = mutationResults.filter((e) => !retargeted.some((r) => r.result === e.result));
 const batchSpecs = new Set([...batchTests.values()].map((t) => t.file));
 const where = (place) => `${place.file}:${place.line}`;
 for (const { result, earlier } of retargeted) {
@@ -127,9 +126,9 @@ for (const { result, earlier } of retargeted) {
   }
 }
 for (const [key, test] of batchTests) {
-  const proof = mutationProof(test, honestResults, currentInputs);
+  const proof = honestProof(test, mutationResults, currentInputs);
   if (proof.ok) console.log(`  ✔ ${key} (mutant ${proof.mutant})`);
-  else if (mutationProof(test, mutationResults, currentInputs).ok) {
+  else if (proof.retargetedOnly) {
     fail(`${key}: killed only by a mutant whose expectFail was moved onto the line of an earlier failed attempt; write a mutant that fails at the AK check`);
   } else fail(`${key}: no mutant killed it at the expected line on the current inputs (npm run mutate -- mutants/<id>.json)`);
 }

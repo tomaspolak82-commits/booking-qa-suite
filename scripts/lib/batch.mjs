@@ -1,4 +1,6 @@
 // Pure checks for closing a batch (procedure 2, plan section 6), used by scripts/check-batch-done.mjs.
+import { posix } from 'node:path';
+
 // Test sources are scanned without a TypeScript parser: comments and string contents are blanked first, so a rule never
 // fires on text and never misses code because a string contains a bracket.
 
@@ -115,7 +117,9 @@ export function mutationProof(test, results, currentInputs) {
 // moved onto a line where that attempt failed (review of US-05, finding 1). Such a result is no seen-to-fail proof.
 // results: mutation result files. Returns [{ result, earlier }], one per retargeted later result.
 export function retargetedResults(results) {
-  const sameMutation = (a, b) => a.id === b.id || (a.file === b.file && a.find === b.find && a.replace === b.replace);
+  // mutate.mjs normalises the target path before applying it, so "./src/a.ts" and "src\a.ts" are the same file.
+  const appFile = (file) => posix.normalize(file.replaceAll('\\', '/'));
+  const sameMutation = (a, b) => a.id === b.id || (appFile(a.file) === appFile(b.file) && a.find === b.find && a.replace === b.replace);
   const at = (place) => `${place.file}:${place.line}`;
   const found = [];
   for (const later of results) {
@@ -131,6 +135,15 @@ export function retargetedResults(results) {
     if (earlier) found.push({ result: later, earlier });
   }
   return found;
+}
+
+// Seen-to-fail proof of one test with retargeted results left out (check-batch-done, part 5).
+// Returns { ok: true, mutant } or { ok: false, retargetedOnly } (true = only a retargeted result would have proved it).
+export function honestProof(test, results, currentInputs) {
+  const retargeted = new Set(retargetedResults(results.map((e) => e.result)).map((r) => r.result));
+  const proof = mutationProof(test, results.filter((e) => !retargeted.has(e.result)), currentInputs);
+  if (proof.ok) return proof;
+  return { ok: false, retargetedOnly: mutationProof(test, results, currentInputs).ok };
 }
 
 // Known application bugs: approved reports in docs/bugs/ with lines "- **Test:** <file> › <title>".
