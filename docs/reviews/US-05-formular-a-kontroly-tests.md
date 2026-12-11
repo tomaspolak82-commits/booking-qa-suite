@@ -1,6 +1,8 @@
 # Review testů: US-05 formulář a kontroly údajů (dávka 1 fáze 5)
 
-Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-11 nad testy z commitu 861eb91 (TC-05-10 až TC-05-27). Nález 1 a 2 ověřila hlavní relace v kódu (`app_src/src/modules/bookings/contracts.ts:8`, `app_src/src/app/actions.ts:63-65`, `app_src/src/modules/bookings/domain/availability.ts:117`). Test casy po review zpřísněné (commit cfb15a8), Tomáš je schválil 2026-12-11.
+Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-11 nad testy z commitu 861eb91 (TC-05-10 až TC-05-27). Nález 1 a 2 ověřila hlavní relace v kódu (`app_src/src/modules/bookings/contracts.ts:7`, `app_src/src/app/actions.ts:63-65`, `app_src/src/modules/bookings/domain/availability.ts:117`). Test casy po review zpřísněné (commit cfb15a8), Tomáš je schválil 2026-12-11.
+
+Pravidlo „Odmítnutí musí přijít od aplikace“ z oddílu Společné zásady dávky platí pro vyjmenované test casy, i když jejich řádek Důkaz zmiňuje jen `alert`. U TC-05-17, 18, 19, 21, 23 a 26 je text hlášky v testech už ověřený (commit 861eb91); u TC-05-14 a 15 ho doplní oprava nálezu 1 (`INVALID_PHONE` do `ERROR_TEXT` v `data/booking-data.ts`). U nálezu 5 platí pro 101 znaků `NAME_LENGTH_MAX + 1`, stejně jako v TC-05-21.
 
 Opravy nálezů 1, 2 a 5 dělá `test-builder` po schválení; hlavní relace je zkontroluje čtením rozdílu a `npm run check:done`. Reviewer opravenou podobu znovu nekontroluje.
 
