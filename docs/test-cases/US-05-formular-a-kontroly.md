@@ -92,7 +92,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   6. Test přečte hodnoty polí formuláře.
   7. Test se podívá do databáze na rezervace podle jména klienta a podle jména cizí rezervace.
 - **Očekávaný výsledek:** Rezervace klienta se neuloží (čas je obsazený). Formulář ukáže hlášku o chybě a v polích zůstane to, co klient odeslal: jméno, telefon, adresa i poznámka (AK3). Tato cesta se od TC-05-11 liší tím, že kontrola údajů projde a selže až pravidlo termínu, které běží po ověření ALTCHA.
-- **Důkaz:** prvek s rolí `alert` je viditelný a potvrzení na stránce není; hodnoty polí se rovnají odeslaným hodnotám; v tabulce `bookings` je jen cizí rezervace (1 řádek), žádný řádek s jménem klienta
+- **Důkaz:** prvek s rolí `alert` je viditelný, nese hlášku pravidla termínu, že čas už není k dispozici (`SLOT_TAKEN` nebo `TIME_NOT_OFFERED` podle toho, kterou cestou kód obsazený čas odmítne; texty v `app_src/src/texts/cs.ts`, štítek `kód`), ne hlášku kontroly údajů, ověření formuláře ani obecné chyby, a potvrzení na stránce není; hodnoty polí se rovnají odeslaným hodnotám; v tabulce `bookings` je jen cizí rezervace (1 řádek), žádný řádek s jménem klienta
 
 ## TC-05-13: Telefon ve čtyřech podobách projde u „U vás doma“
 
@@ -221,8 +221,9 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   5. Klient vyplní jméno, adresu vymaže, klikne na „Odeslat rezervaci“.
   6. Test přečte stav pole adresy a počet požadavků.
   7. Test se podívá do databáze na rezervaci podle jedinečného jména klienta.
-- **Očekávaný výsledek:** Prázdné jméno ani prázdná adresa se neodešlou (AK12, AK8). Klient u pole vidí, že chybí. Na server nic nedorazí.
-- **Důkaz:** pole jména (a potom adresy) je podle prohlížeče neplatné (chybí hodnota, pseudotřída `:invalid`); počet požadavků odeslání je 0 po obou pokusech; potvrzení na stránce není; v tabulce `bookings` není řádek s tímto jménem
+  8. Kontrola počítadla: klient vyplní i adresu a odešle formulář; test počká na výsledek odeslání.
+- **Očekávaný výsledek:** Prázdné jméno ani prázdná adresa se neodešlou (AK12, AK8). Klient u pole vidí, že chybí. Na server nic nedorazí. Platné odeslání v posledním kroku se započítá, takže nuly předtím nejsou chybou počítadla.
+- **Důkaz:** pole jména (a potom adresy) je podle prohlížeče neplatné (chybí hodnota, pseudotřída `:invalid`); počet požadavků odeslání i událostí `submit` je 0 po obou pokusech; potvrzení na stránce není; v tabulce `bookings` není řádek s tímto jménem po krocích 3 a 5; po kroku 8 je počet požadavků odeslání 1, počet událostí `submit` 1 a v tabulce `bookings` právě 1 řádek s tímto jménem
 
 ## TC-05-21: Prázdné jméno a jméno o 101 znacích neprojdou
 
@@ -239,7 +240,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   6. Klient zadá jméno o 100 znacích a odešle formulář.
   7. Test se podívá do databáze na rezervace podle jména o 100 znacích a podle jména o 101 znacích.
 - **Očekávaný výsledek:** Prázdné jméno i jméno o 101 znacích odeslání zastaví (AK12). Jméno o 100 znacích projde, takže ostatní pole byla v pořádku.
-- **Důkaz:** u obou odmítnutých hodnot zachycený požadavek s polem `name` o zkoušené délce (0, 101), prvek s rolí `alert` viditelný a potvrzení není; v tabulce `bookings` právě 1 řádek se jménem o 100 znacích a žádný řádek se jménem o 101 znacích
+- **Důkaz:** u obou odmítnutých hodnot zachycený požadavek s polem `name` o zkoušené délce (0, 101), prvek s rolí `alert` viditelný a potvrzení není; po každém odmítnutí v tabulce `bookings` žádný řádek s jedinečným telefonem tohoto běhu (tím se pozná i uložené prázdné jméno); na konci právě 1 řádek s tímto telefonem, se jménem o 100 znacích
 
 ## TC-05-22: Jméno o 1 a o 100 znacích projde
 
