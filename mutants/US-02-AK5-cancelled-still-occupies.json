@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK5-cancelled-still-occupies",
+  "ak": "US-02/AK5",
+  "tag": "@US-02/AK5",
+  "description": "The query of occupying bookings no longer leaves out cancelled bookings, so the time of a cancelled booking stays taken. The check of the whole list after the cancellation (line 60) must fail; the list before it (line 54) is unaffected.",
+  "file": "src/modules/bookings/db/repository.ts",
+  "find": "export function findOccupying(tx: Tx, from: Date, to: Date) {",
+  "replace": "export function findOccupying(tx: Tx, from: Date, to: Date) {\n  return queries(tx)\n    .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt, location: bookings.location })\n    .from(bookings)\n    .where(and(lt(bookings.startsAt, to), gt(bookings.endsAt, from)));\n}\nexport function findOccupyingUnused(tx: Tx, from: Date, to: Date) {",
+  "expectFail": {
+    "file": "us-02/cancelled-bookings.spec.ts",
+    "line": 60
+  }
+}

@@ -19,6 +19,15 @@ export function firstOpenDayFromDayAfterTomorrow(now: Date = new Date()): Calend
   return toCalendarDay(candidate);
 }
 
+// The next open day (Monday to Friday) after `day`: "day D2" of the batch US-02-nabidka-a-obsazenost.
+export function openDayAfter(day: CalendarDay): CalendarDay {
+  const candidate = new Date(`${day.iso}T12:00:00Z`);
+  do {
+    candidate.setUTCDate(candidate.getUTCDate() + 1);
+  } while (candidate.getUTCDay() === 0 || candidate.getUTCDay() === 6);
+  return toCalendarDay(candidate);
+}
+
 // How the confirmation writes a day in the Term pair: "11. 12. 2026" (day and month without a leading zero,
 // separated by ordinary or non-breaking spaces). Built from the day the test chose, not read from the app.
 export function czechDatePattern(day: CalendarDay): RegExp {

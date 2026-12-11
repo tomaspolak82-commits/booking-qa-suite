@@ -104,6 +104,81 @@ export class TestBookings {
     );
   }
 
+  // A booking of somebody else with the start, end, status and place the test chooses (US-02: what occupies time), written
+  // straight into the table as a precondition. The end is not tied to the service's length; the app reads only start and
+  // end. `from` and `to` are Prague "HH:MM" of `isoDay`; a cancelled booking is written as cancelled by the owner (the
+  // table's check bookings_cancelled_by_with_status). A booking at the client's home needs an address of 5 to 200
+  // characters, one at the studio none. The name is registered for cleanup first. Returns the id of the row.
+  async insertOccupying(input: {
+    service: PreparedService;
+    isoDay: string;
+    from: string;
+    to: string;
+    status: 'pending' | 'confirmed' | 'cancelled';
+    location: 'client_home' | 'studio';
+    address: string | null;
+    customerName: string;
+    customerPhone: string;
+  }): Promise<string> {
+    this.track(input.customerName);
+    const result = await this.db.query(
+      `insert into bookings (service_id, starts_at, ends_at, customer_name, customer_phone, customer_address, note, status, cancelled_by,
+                             form_token, location, service_name, service_duration_minutes, service_price_czk)
+       values ($1, ($2::date + $3::time) at time zone 'Europe/Prague', ($2::date + $4::time) at time zone 'Europe/Prague',
+               $5, $6, $7, null, $8::text, case when $8::text = 'cancelled' then 'owner' else null end,
+               $9, $10, $11, $12::int, $13::int)
+       returning id`,
+      [
+        input.service.id,
+        input.isoDay,
+        input.from,
+        input.to,
+        input.customerName,
+        input.customerPhone,
+        input.address,
+        input.status,
+        randomUUID(),
+        input.location,
+        input.service.name,
+        input.service.durationMinutes,
+        input.service.priceCzk,
+      ],
+    );
+    return result.rows[0].id;
+  }
+
+  // The owner cancels a booking (status cancelled, cancelled by the owner), written straight into the table as a precondition.
+  async cancelByOwner(bookingId: string): Promise<void> {
+    const result = await this.db.query(
+      `update bookings set status = 'cancelled', cancelled_by = 'owner' where id = $1 and status in ('pending', 'confirmed')`,
+      [bookingId],
+    );
+    if (result.rowCount !== 1) throw new Error(`booking ${bookingId} not found or not open, nothing was cancelled`);
+  }
+
+  // Status and Prague start and end of one booking.
+  async stateOf(bookingId: string): Promise<{ status: string; startsAtTime: string; endsAtTime: string }> {
+    const result = await this.db.query(
+      `select status, to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time,
+              to_char(ends_at at time zone 'Europe/Prague', 'HH24:MI') as ends_at_time
+         from bookings where id = $1`,
+      [bookingId],
+    );
+    if (result.rows.length !== 1) throw new Error(`booking ${bookingId} not found`);
+    const row = result.rows[0];
+    return { status: row.status, startsAtTime: row.starts_at_time, endsAtTime: row.ends_at_time };
+  }
+
+  // How many bookings that are not cancelled start at this Prague time of this day (any client).
+  async countOpenStartingAt(isoDay: string, time: string): Promise<number> {
+    const result = await this.db.query(
+      `select count(*)::int as n from bookings
+        where status <> 'cancelled' and starts_at = ($1::date + $2::time) at time zone 'Europe/Prague'`,
+      [isoDay, time],
+    );
+    return result.rows[0].n;
+  }
+
   // Books every start the service can have on one day at the studio, back to back from the opening time on, so the day
   // has no free time left (a precondition, not the behaviour under test). Each booking has its own name and phone and is
   // registered for cleanup. `opensAt` and `closesAt` are Prague "HH:MM". Returns how many bookings were written.

@@ -4,9 +4,11 @@ import { test as base, expect } from '@playwright/test';
 import { randomInt } from 'node:crypto';
 import pg from 'pg';
 import { TestAudit, TestAuditFailure } from './audit';
+import { TestBlocks } from './blocks';
 import { TestBookings } from './bookings';
 import { TestContact } from './contact';
 import { TestServices } from './services';
+import { TestSettings } from './settings';
 
 export type SuiteOptions = {
   testDatabaseUrl: string;
@@ -24,6 +26,8 @@ type TestFixtures = {
   testServices: TestServices;
   testBookings: TestBookings;
   testContact: TestContact;
+  testBlocks: TestBlocks;
+  testSettings: TestSettings;
   testAudit: TestAudit;
   auditFailure: TestAuditFailure;
 };
@@ -88,6 +92,20 @@ export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
     const contact = new TestContact(db);
     await use(contact);
     await contact.restore();
+  },
+
+  // Blocks written for the test (support/blocks.ts); removed afterwards, also when the test fails.
+  testBlocks: async ({ db }, use) => {
+    const blocks = new TestBlocks(db);
+    await use(blocks);
+    await blocks.removeCreated();
+  },
+
+  // Booking rules written for the test (support/settings.ts); the original values are put back afterwards, also when it fails.
+  testSettings: async ({ db }, use) => {
+    const settings = new TestSettings(db);
+    await use(settings);
+    await settings.restore();
   },
 
   // Reads audit_log and booking_submissions; nothing to clean up.

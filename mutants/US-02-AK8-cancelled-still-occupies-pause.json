@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK8-cancelled-still-occupies-pause",
+  "ak": "US-02/AK8",
+  "tag": "@US-02/AK8",
+  "description": "The query of occupying bookings no longer leaves out cancelled bookings, so the cancelled booking at the client's home keeps its travel pause and 11:00 and 13:00 stay unavailable. The check of the whole list after the cancellation (line 163) must fail; the list before it (line 159) is unaffected.",
+  "file": "src/modules/bookings/db/repository.ts",
+  "find": "export function findOccupying(tx: Tx, from: Date, to: Date) {",
+  "replace": "export function findOccupying(tx: Tx, from: Date, to: Date) {\n  return queries(tx)\n    .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt, location: bookings.location })\n    .from(bookings)\n    .where(and(lt(bookings.startsAt, to), gt(bookings.endsAt, from)));\n}\nexport function findOccupyingUnused(tx: Tx, from: Date, to: Date) {",
+  "expectFail": {
+    "file": "us-02/cancelled-bookings.spec.ts",
+    "line": 163
+  }
+}

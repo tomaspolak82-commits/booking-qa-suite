@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK1-offer-ignores-service-length",
+  "ak": "US-02/AK1",
+  "tag": "@US-02/AK1",
+  "description": "The offer is computed for a fixed length of 60 minutes instead of the length of the chosen service, so a 90 minute service is offered the times of a 60 minute one. The check of the whole list for service B (line 53) must fail; service A (60 minutes) is unaffected.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const times = freeStarts(await dayInput(tx, settings.data, date, service.data.durationMinutes, place.data, now));",
+  "replace": "const times = freeStarts(await dayInput(tx, settings.data, date, 60, place.data, now));",
+  "expectFail": {
+    "file": "us-02/offer-by-service.spec.ts",
+    "line": 53
+  }
+}

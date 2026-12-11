@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK7-adjacent-bookings-overlap",
+  "ak": "US-02/AK7",
+  "tag": "@US-02/AK7",
+  "description": "Two ranges that only touch count as overlapping (the first comparison of the overlap check is <= instead of <), so 10:00 next to a booking ending at 10:00 is not offered. The check of the whole list in TC-02-11 (line 43) must fail.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "a.startsAt.getTime() < b.endsAt.getTime() + gapMs",
+  "replace": "a.startsAt.getTime() <= b.endsAt.getTime() + gapMs",
+  "expectFail": {
+    "file": "us-02/adjacent-bookings.spec.ts",
+    "line": 43
+  }
+}
