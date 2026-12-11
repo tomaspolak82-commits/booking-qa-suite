@@ -37,6 +37,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Záznam o smazání.** Server zapíše `booking.deleted` s `actor = 'owner'`, `entity_id` = `id` smazané rezervace, `before` s klíči `status`, `startsAt` (okamžik ve formátu ISO), `location`, `serviceName` a `after` = null (`api.ts:754-760`, štítek `kód`: spec M-11/AK1 žádá „datum a čas, bez osobních údajů“, ostatní klíče jsou z kódu). Databáze dovolí v záznamu rezervace jen známé klíče s textovými hodnotami a odmítne jméno, telefon, adresu a poznámku (`app_src/src/modules/audit/db/schema.ts:10-27, 59-66`); obsah záznamů bez osobních údajů jako vlastnost patří do TK-06, tady se jen ověří, že záznam o smazání jedinečné jméno, telefon, adresu ani poznámku testu neobsahuje.
 - **Selhání zápisu auditu při smazání.** Pravidlo se musí zapsat podle `entity_id`, ne podle začátku jména klienta: spouštěč kontroluje jméno v tabulce `bookings` (`scripts/lib/test-db.mjs:154-156`), ale smazaná rezervace v té chvíli, v téže transakci, už neexistuje, takže pravidlo podle jména by nezabralo. Pomocník `TestAuditFailure.arm` umí zatím jen jméno (viz „Pro buildera“ v první dávce).
 - **Nabídka klienta.** Čas rezervace „R“ (10:00 až 11:00, „u nás“, den D) se klientům nenabízí, dokud rezervace existuje, a po smazání nabízí (stejný postup jako v TC-10-05: seznam před zápisem, před smazáním a po něm).
+- **Každé odeslání vlastní odpovědí.** Platí i pro přípravné kroky a první krok smazání: test před kliknutím čeká na odpověď právě toho odeslání, čte její HTTP stav a tělo (první krok smazání: `"status":"confirm"` a otisk), u smazání ověří odpověď akce i cílovou adresu `/sprava`; DOM nebo adresa samy odeslání nedokládají. Úklid při pádu běží podle všech vlastních `id` (u AK15 původního i nového), jmen, telefonů a vlastní adresy z `x-forwarded-for`. Kódy chyb, čísla verzí a tvar záznamů auditu jsou z kódu (štítek `kód`).
 - **ALTCHA (jen AK15).** Test pracuje jako v `docs/test-cases/US-05-odolnost-odeslani.md` (Společné zásady, zachycený požadavek a druhé platné řešení): první odeslání proběhne v prohlížeči se skutečným widgetem, požadavek se zachytí; další platné řešení spočítá test v Node. Hodiny serveru se nastaví před první výzvou ALTCHA a už se nemění. Výzva platí 10 minut (`app_src/src/modules/protection/domain/rules.ts:5`).
 
 ## TC-10-21: Smazání čekající rezervace po potvrzení otázky ji odstraní, uvolní čas a zapíše audit
@@ -64,13 +65,13 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** dvě rezervace: „P“ potvrzená u klienta doma (adresa 5 až 200 znaků) 10:00 až 11:00 a „Z“ zrušená majitelkou („u nás“ 13:00 až 14:00, `cancelled_by = 'owner'`). Doplňuje TC-10-21 o jiný stav, jiné místo a o rezervaci, jejíž čas už je volný: smazání se řídí jen verzí, ne stavem.
 - **Kroky:**
-  1. Test přečte řádky P a Z a záznamy `audit_log` obou.
-  2. Majitelka otevře detail P, klikne na „Smazat rezervaci“, počká na upozornění, začne čekat na odpověď akce a klikne na „Smazat natrvalo“; test počká na adresu `/sprava`.
-  3. Majitelka otevře detail Z, klikne na „Smazat rezervaci“, počká na upozornění, začne čekat na odpověď akce a klikne na „Smazat natrvalo“; test počká na adresu `/sprava`.
-  4. Test přečte řádky P a Z a záznamy `audit_log` obou.
-  5. Klient otevře nabídku pro den D a místo „U nás“.
+  1. Klient otevře nabídku pro den D a službu „A“ a test si zapíše seznamy „základ“ pro místo „U nás“ i „U vás doma“ (před zápisem P a Z); pak test zapíše P a Z, klient nabídky obnoví a test si zapíše seznamy „před“ (s obsazenými P a Z) pro obě místa; test přečte řádky P a Z a záznamy `audit_log` obou.
+  2. Majitelka otevře detail P, klikne na „Smazat rezervaci“ (test vyhodnotí odpověď prvního kroku, HTTP 200, `"status":"confirm"`), počká na upozornění, začne čekat na odpověď akce a klikne na „Smazat natrvalo“; test vyhodnotí odpověď akce (HTTP 200) a počká na adresu `/sprava`.
+  3. Klient obnoví nabídky pro obě místa a test si zapíše seznamy „po P“ (Z ještě existuje).
+  4. Majitelka otevře detail Z, klikne na „Smazat rezervaci“ (odpověď prvního kroku vyhodnotí stejně), počká na upozornění, začne čekat na odpověď akce a klikne na „Smazat natrvalo“; test vyhodnotí odpověď akce (HTTP 200) a počká na adresu `/sprava`.
+  5. Test přečte řádky P a Z a záznamy `audit_log` obou; klient obnoví nabídky pro obě místa a test si zapíše seznamy „po Z“.
 - **Očekávaný výsledek:** Obě rezervace zmizí a u každé je záznam o smazání s jejím stavem, místem a časem, bez osobních údajů (AK11). Čas P se znovu nabízí; čas Z se nabízel už před smazáním a nabízí se dál.
-- **Důkaz:** krok 4: ani P, ani Z v tabulce `bookings`; právě jeden záznam `booking.deleted` u každé: u P `before.status = 'confirmed'`, `before.location = 'client_home'`, `startsAt` = začátek P; u Z `before.status = 'cancelled'`, `before.location = 'studio'`, `startsAt` = začátek Z; adresa, jméno ani telefon v záznamech nejsou; krok 5: nabídka obsahuje 10:00 i 13:00
+- **Důkaz:** krok 5: ani P, ani Z v tabulce `bookings`; právě jeden záznam `booking.deleted` u každé: u P `before.status = 'confirmed'`, `before.location = 'client_home'`, `startsAt` = začátek P; u Z `before.status = 'cancelled'`, `before.location = 'studio'`, `startsAt` = začátek Z; adresa, jméno ani telefon v záznamech nejsou; nabídky pro obě místa: zrušená Z čas neobsazuje, proto „před“ obsahuje 13:00 stejně jako „základ“ (měřeno před smazáním Z) a neobsahuje 10:00 (obsazuje P); „po P“ se rovná „základu“ (10:00 je zpět) a 13:00 v něm je; „po Z“ se rovná „po P“, 13:00 je v něm i po smazání Z
 
 ## TC-10-23: První odeslání smazání nic nesmaže a potvrzení se nepamatuje
 
@@ -102,10 +103,10 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   5. Test pošle druhý požadavek R s polem `confirm` o hodnotě `x` a přečte odpověď.
   6. Test pošle druhý požadavek R s polem `confirm` převzatým z druhého požadavku S (otisk cizí rezervace) a přečte odpověď.
   7. Po každém z kroků 3 až 6 test přečte řádek R a záznamy `audit_log` rezervace R.
-  8. Kontrolní větev: test pošle druhý požadavek R beze změny.
+  8. Kontrolní větev, oba kroky smazání: test pošle znovu první požadavek R a přečte z odpovědi čerstvý otisk (`"status":"confirm"`, otisk pro `id` R a verzi 1), pak pošle druhý požadavek R s tímto otiskem a přečte odpověď.
   9. Test přečte řádek R a záznamy `audit_log` rezervace R.
 - **Očekávaný výsledek:** Žádný požadavek bez platného otisku rezervaci nesmaže (AK11): server znovu žádá o potvrzení. Stejný požadavek s původním, platným otiskem ji smaže, takže ostatní pole byla v pořádku a rozhodl otisk.
-- **Důkaz:** kroky 3 až 6: odpověď HTTP 200 bez kódu chyby, která nenese potvrzení smazání (server vrací upozornění s novým otiskem); krok 7: řádek R existuje, `version = 1`, žádný záznam `booking.deleted` po každém kroku; krok 8: odpověď HTTP 200; krok 9: řádek R není, právě jeden záznam `booking.deleted`; rezervace S zůstala (řádek existuje, žádný záznam o smazání)
+- **Důkaz:** kroky 3 až 6: odpověď HTTP 200, která výslovně nese `"status":"confirm"` a otisk pro `id` R a verzi 1 (kód: `admin-actions.ts:83-87`, `api.ts:749-750`; žádný kód chyby, žádné potvrzení smazání, u kroku 6 otisk není otiskem S); krok 7: řádek R existuje, `version = 1`, žádný záznam `booking.deleted` po každém kroku; krok 8: první odpověď nese `"status":"confirm"` s otiskem rovným otisku z druhého požadavku, druhá odpověď je HTTP 200 s přesměrováním na `/sprava` a bez `"status":"error"`; krok 9: řádek R není, právě jeden záznam `booking.deleted`; rezervace S zůstala (řádek existuje, žádný záznam o smazání)
 
 ## TC-10-25: Při selhání zápisu auditu se rezervace nesmaže a po odstranění příčiny se smaže
 
@@ -114,8 +115,8 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** čekající rezervace „R“ 10:00 až 11:00 „u nás“; pravidlo selhání auditu pro akci `booking.deleted` a `entity_id` = `id` R (podle odchylky ve Společných zásadách; pravidlo test po sobě smaže i při pádu). Kód: smazání a audit jsou v jedné transakci a chyba se zachytí v akci a vrátí `UNEXPECTED` (`api.ts:752-760`, `admin-actions.ts:77-82`, štítek `kód`). Zápis auditu zatím nikdo selhat nenechal.
 - **Kroky:**
-  1. Test zapíše pravidlo selhání auditu a přečte řádek R a záznamy `audit_log` rezervace R.
-  2. Majitelka otevře detail R a klikne na „Smazat rezervaci“; test počká na tlačítko „Smazat natrvalo“.
+  1. Test zapíše pravidlo selhání auditu a přečte snímek „před“: řádek R (všechna pole) a záznamy `audit_log` rezervace R. Zásah pravidla test dolože nezávisle na aplikaci: v transakci, kterou vždy vrátí zpět, vloží do `audit_log` záznam `booking.deleted` s `entity_id` = `id` R a očekává chybu spouštěče „qa: forced audit_log failure“ (spouštěč `entity_id` podporuje, `scripts/lib/test-db.mjs:150-157`).
+  2. Majitelka otevře detail R a klikne na „Smazat rezervaci“; test vyhodnotí odpověď prvního kroku (HTTP 200, `"status":"confirm"`) a počká na tlačítko „Smazat natrvalo“.
   3. Test začne čekat na odpověď akce a majitelka klikne na „Smazat natrvalo“.
   4. Test vyhodnotí odpověď a hlášku formuláře.
   5. Test přečte řádek R a záznamy `audit_log` rezervace R; klient obnoví nabídku dne D.
@@ -123,7 +124,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   7. Majitelka obnoví detail R, klikne na „Smazat rezervaci“, počká na tlačítko „Smazat natrvalo“, začne čekat na novou odpověď akce a klikne na „Smazat natrvalo“; test počká na adresu `/sprava`.
   8. Test přečte řádek R a záznamy `audit_log` rezervace R.
 - **Očekávaný výsledek:** Když zápis auditu selže, rezervace zůstane a nesmaže se (AK12): řádek, jeho stav i verze se nezmění a čas klientům zůstane nenabízen. Majitelka dostane obecnou chybovou hlášku. Po odstranění příčiny se tatáž rezervace smaže.
-- **Důkaz:** krok 4: odpověď HTTP 200 s `"code":"UNEXPECTED"` a prvek s rolí `alert` s textem `UNEXPECTED` z `data/`; adresa zůstane detailem R; krok 5: řádek R existuje, `status = 'pending'`, `version = 1`, žádný záznam `booking.deleted`, nabídka klienta neobsahuje 10:00; krok 8: řádek R není, právě jeden záznam `booking.deleted`. Když rezervace přes zapnuté pravidlo v kroku 3 přesto zmizí, je výsledek `BLOKOVÁNO: pravidlo selhání auditu nezabralo`
+- **Důkaz:** krok 4: odpověď HTTP 200 s `"code":"UNEXPECTED"` a prvek s rolí `alert` s textem `UNEXPECTED` z `data/`; adresa zůstane detailem R; krok 5: řádek R i záznamy auditu jsou stejné jako ve snímku „před“ (`status = 'pending'`, `version = 1`, žádný záznam `booking.deleted`), nabídka klienta neobsahuje 10:00; krok 8: řádek R není, právě jeden záznam `booking.deleted`. Pravidlo je po zásahu potvrzené (krok 1), takže jakákoli změna řádku R nebo auditu proti snímku „před“, včetně smazané rezervace, je **pád testu** (aplikace rollback nedodržela), ne `BLOKOVÁNO`. `BLOKOVÁNO: pravidlo selhání auditu nezabralo` je jen tehdy, když nezávislý důkaz v kroku 1 chybu spouštěče nevyvolal
 
 ## TC-10-26: Potvrzení smazání po úpravě rezervace ve druhé záložce rezervaci nesmaže a zeptá se znovu
 
@@ -159,7 +160,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   6. Kontrolní větev: majitelka obnoví detail R, klikne na „Smazat rezervaci“, počká na tlačítko „Smazat natrvalo“, začne čekat na odpověď akce a klikne na „Smazat natrvalo“; test počká na adresu `/sprava`.
   7. Test přečte řádek R a záznamy `audit_log` rezervace R.
 - **Očekávaný výsledek:** Zastaralé potvrzení rezervaci nesmaže, ani když v něm někdo dopíše aktuální číslo verze (AK13): nová kontrola je nutná. Po normálním dvojím odeslání z aktuální stránky se rezervace smaže.
-- **Důkaz:** krok 3: odpověď HTTP 200 s `"code":"STALE"`; krok 4: odpověď HTTP 200 bez kódu chyby, která nenese potvrzení smazání (server žádá o nové potvrzení); krok 5: řádek R existuje, `version = 2`, žádný záznam `booking.deleted` po obou krocích; krok 7: řádek R není, právě jeden záznam `booking.deleted`
+- **Důkaz:** krok 3: odpověď HTTP 200 s `"code":"STALE"`; krok 4: odpověď HTTP 200, která výslovně nese `"status":"confirm"` a otisk pro `id` R a **verzi 2** (ne starý otisk pro verzi 1; kód: `admin-actions.ts:83-87`, `api.ts:749-750`), žádné potvrzení smazání; krok 5: řádek R existuje, `version = 2`, žádný záznam `booking.deleted` po obou krocích; krok 7: řádek R není, právě jeden záznam `booking.deleted`
 
 ## TC-10-28: Smazání se zastaralým potvrzením po potvrzení, zrušení nebo smazání ve druhé záložce
 
@@ -217,7 +218,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **AK:** US-10/AK15
 - **Typ:** pozitivní
 - **Vrstva:** E2E, API, databáze
-- **Předpoklady:** jako TC-10-30 (zachycený požadavek, smazání majitelkou); navíc dvě nová platná řešení ALTCHA spočítaná v Node po nastavení hodin (US-05, druhé platné řešení) a cizí rezervace „X“ zapsaná přímo do databáze na tentýž čas 10:00 dne D (příprava, uklidí ji fixtura). Ukazuje, že po smazání platí všechny kontroly (i obsazený čas) a že se vrátí nová rezervace, ne smazaná.
+- **Předpoklady:** jako TC-10-30 (zachycený požadavek, smazání majitelkou); navíc dvě nová platná řešení ALTCHA spočítaná v Node po nastavení hodin (US-05, druhé platné řešení) a cizí rezervace „X“ zapsaná přímo do databáze na tentýž čas 10:00 dne D (příprava, uklidí ji fixtura). Tato dávka pokrývá jen to, co se mění smazáním: kontrolu formToken (po smazání nic nevrací), ALTCHA (spotřebované a chybějící řešení), obsazený čas a nový záznam i počítadlo adresy; ostatní kontroly veřejného odeslání (pole formuláře, mřížka, uzávěrka, limit telefonu, limit adresy) ověřuje US-05, US-02 a US-06. Ukazuje, že po smazání platí všechny kontroly (i obsazený čas) a že se vrátí nová rezervace, ne smazaná.
 - **Kroky:**
   1. Klient odešle formulář „u nás“ na 10:00 dne D v prohlížeči; test požadavek zachytí a počká na potvrzení.
   2. Test přečte řádek rezervace a zapamatuje si její `id` („staré `id`“).
@@ -226,6 +227,6 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   5. Test pošle kopii zachyceného požadavku s novým platným řešením ALTCHA (stejný `formToken`) a přečte odpověď.
   6. Test cizí rezervaci X smaže.
   7. Test pošle kopii zachyceného požadavku s dalším novým platným řešením ALTCHA (stejný `formToken`) a přečte odpověď.
-  8. Test přečte řádky podle jedinečného jména a telefonu klienta a záznamy `audit_log` obou `id`.
+  8. Test přečte řádky podle jedinečného jména a telefonu klienta, záznamy `audit_log` obou `id` a počet řádků `booking_submissions` s adresou klienta; stejný počet si zapíše i před krokem 5 (v kroku 3 po smazání) a po kroku 5.
 - **Očekávaný výsledek:** Po smazání se opakované odeslání bere jako nové (AK15): s obsazeným časem se odmítne a po uvolnění času se uloží jako nová rezervace s novým `id`. Smazaná rezervace se nevrátí.
-- **Důkaz:** krok 5: odpověď HTTP 200 s `"status":"error"` a `"code":"SLOT_TAKEN"`, v tabulce `bookings` stále žádný řádek klienta; krok 7: odpověď se stavem `saved` a shrnutím s jménem, telefonem a službou klienta; krok 8: právě jeden řádek s jedinečným jménem a právě jeden s telefonem, jeho `id` je jiné než staré `id`; právě jeden záznam `booking.created` s novým `id` (a staré `id` má `booking.created` a `booking.deleted`); `status = 'pending'`, začátek 10:00 dne D
+- **Důkaz:** krok 5: odpověď HTTP 200 s `"status":"error"` a `"code":"SLOT_TAKEN"`, v tabulce `bookings` stále žádný řádek klienta; krok 7: odpověď se stavem `saved` a shrnutím s jménem, telefonem a službou klienta; krok 8: právě jeden řádek s jedinečným jménem a právě jeden s telefonem, jeho `id` je jiné než staré `id`; právě jeden záznam `booking.created` s novým `id` (a staré `id` má `booking.created` a `booking.deleted`); `status = 'pending'`, začátek 10:00 dne D; počet řádků `booking_submissions` adresy klienta se po kroku 5 (odmítnutí) nezměnil a po kroku 7 (uložení) vzrostl o 1
