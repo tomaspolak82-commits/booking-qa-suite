@@ -1,5 +1,5 @@
 {
-  "approvedAt": "2026-12-10T20:45:34.136Z",
+  "approvedAt": "2026-12-11T06:21:52.508Z",
   "files": {
     ".claude/agents/test-analyst.md": "4702df1c6589c6aef57ec75bbd8710a245f9b680a0e911272a988dc57995091e",
     ".claude/agents/test-builder.md": "0aeda451fd7fdec5bf732be829b4f49ce1408bc8e9eba199c16b17d7372426c6",
@@ -15,13 +15,13 @@
     "playwright.config.ts": "9f4037ab0c0f344cb7ded19eae6a157db8e94b6cdbbd7332b7db53bf54494b7a",
     "scripts/app-clock/preload.mjs": "2a205845a7d0e4d702c86970fd3e583fa11f8b6ad06fecc607f709b3814f92cc",
     "scripts/approve.mjs": "86dce21d31d78f7fa5768d5006d5c5a0208da05bd25c1085a3f00c16faa6ce0a",
-    "scripts/check-batch-done.mjs": "fc1700d3b7c01b3989200d7df79e9182fa0d56d56c1d808ddf0b1e31931504b7",
+    "scripts/check-batch-done.mjs": "01f62ce86612d157949daa254d5d66ca8d96f023773a83ea90d0acfd3874f630",
     "scripts/check-stories.mjs": "dfa4e94fea3ae6d584018003bf670a5e8bfb2e784236c1d0c6d55f2145297c1f",
     "scripts/check-test-cases.mjs": "d1e46f29cff19bd8822cac9fcfe3da38db3a71d9e39b6916124988737c5f44dc",
     "scripts/db-setup.mjs": "7896ad238ae365c2fe74d23bdd9691a4eddc11783eebb27c126841ccdc1447cc",
     "scripts/gate.mjs": "aebe11375adbfdbdc18aec27853357a029c9113b5da0d6b7c8eef4cc97f42c9d",
-    "scripts/lib/batch.mjs": "22e083c12f2d4ab46055ee6feb049d0defef5a6cd8b2c414b1b4ca04b9ccf7e1",
-    "scripts/lib/batch.test.mjs": "71275c4c3a3c401eaf572eff2c231a0d33562fba19f508a02560b7c389a49437",
+    "scripts/lib/batch.mjs": "2dfc7a33b3350dca3524c390de1b320e86b50c625221e7332d467f7e181a1a63",
+    "scripts/lib/batch.test.mjs": "c2f7970fa559ca6fbd37334e33a60abd5d51a6288016294d81f4b3174beeb984",
     "scripts/lib/config.mjs": "fdfeddc4773a1c2575f6a53d438afb99b025b7b50bf9049ca8e22f377959ec90",
     "scripts/lib/env.mjs": "cfd20cf758b474e24dae0de9190917f7c8e84b5474788e6aa7d1bd0676b5dfc3",
     "scripts/lib/env.test.mjs": "50f565a52d611acf8f5ebb2d930954f0ddce4c1029e9c421af2e434afb9eece2",
