@@ -5,18 +5,21 @@
 //     every test passed all three runs, or ended "failed" in all three at the line an approved report in docs/bugs/
 //     gives for it (the same verdict as check:done, lib/batch.mjs),
 // (5) the mutants whose test or shared test code changed since the last passed gate run again and must be killed
-//     at their expected line (lib/gate-mutants.mjs).
+//     at their expected line (lib/gate-mutants.mjs). Without the clean run after each mutant: part 4 ran the clean app
+//     three times on the same inputs (lib/mutant.mjs, docs/decisions.md 2026-12-11: Rychlejší brána). Each mutant run
+//     must have the test inputs of part 4, and after the last mutant the inputs fingerprint must equal part 4's.
 // Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
 // Exit codes: 0 passed, 1 failed, 3 BLOKOVÁNO (environment missing; parts 1–3 still reported).
-import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { APP_COMMIT, APP_DIR, ROOT } from './lib/config.mjs';
 import { readKnownBugs, runProblems, runVerdicts, testKey } from './lib/batch.mjs';
+import { combinedHash } from './lib/fingerprint.mjs';
 import { mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
-import { appState, EXIT, runSuite } from './lib/run-suite.mjs';
+import { runMutant } from './lib/mutant.mjs';
+import { appState, EXIT, inputsFingerprint, runSuite } from './lib/run-suite.mjs';
 import { strayConfigs, typeCheck } from './lib/typecheck.mjs';
 
 const LAST_GATE = join(ROOT, 'reports', 'gate-last.json');
@@ -70,10 +73,10 @@ if (app.pinned && !app.dirty && appEnv.length === 0) console.log(`  ✔ clean at
 
 console.log(`\n(4) Whole suite ${RUNS}×`);
 let blocked = false;
+const records = [];
 if (failed) console.log('  - not run: parts 1–3 must pass first');
 else {
   const hashes = new Set();
-  const records = [];
   for (let i = 1; i <= RUNS; i++) {
     console.log(`  run ${i}/${RUNS}`);
     const result = await runSuite({ label: `gate-${i}` });
@@ -108,22 +111,36 @@ else {
 console.log('\n(5) Mutants of changed tests');
 const fingerprints = mutantFingerprints();
 if (failed || blocked) console.log('  - not run: parts 1–4 must pass first');
+else if (records.length !== RUNS) fail(`part 4 left ${records.length} run records, ${RUNS} needed for the mutants`);
 else {
+  // Part 4 passed: three records with one inputs hash, all on the clean pinned app.
+  const part4Hash = records[0].inputsHash;
+  const part4Tests = combinedHash(records[0].inputs);
+  const gateRuns = records.map((record) => record.runId);
   const due = mutantsDue(fingerprints, lastGateState?.mutants ?? null);
   const unchanged = Object.keys(fingerprints).length - due.length;
-  console.log(`  ${due.length} due, ${unchanged} unchanged since the last passed gate`);
+  console.log(`  ${due.length} due, ${unchanged} unchanged since the last passed gate; clean run ${gateRuns.join(', ')}`);
   for (const [i, file] of due.entries()) {
     console.log(`  mutant ${i + 1}/${due.length}: ${file}`);
-    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'mutate.mjs'), file], { cwd: ROOT, encoding: 'utf8' });
-    // The last ✔/x line of mutate.mjs is its verdict; a refusal or BLOKOVÁNO is on stderr.
-    const verdict = (result.stdout ?? '').split(/\r?\n/).filter((line) => /^[✔x] /.test(line)).at(-1) ?? (result.stderr ?? '').trim();
-    console.log(`    ${verdict}`);
-    if (result.status === EXIT.BLOCKED) {
+    const run = await runMutant(join(ROOT, file), { gateRuns });
+    console.log(`    ${run.message}`);
+    for (const f of run.failures ?? []) console.log(`      failed: ${f.file}:${f.line} ${f.message ?? ''}`);
+    if (run.resultFile) console.log(`      result: ${relative(ROOT, run.resultFile)}`);
+    if (run.testInputs && combinedHash(run.testInputs) !== part4Tests) {
+      fail(`${file}: the test inputs differ from part 4 (a file in tests/, pages/, data/, support/ or a setting changed during the gate)`);
+    }
+    if (run.exit === EXIT.BLOCKED) {
       blocked = true;
       break;
     }
-    if (result.status !== EXIT.PASSED) fail(`${file} was not killed at its expected line (npm run mutate -- ${file})`);
+    if (run.exit !== EXIT.PASSED) fail(`${file} was not killed at its expected line (npm run mutate -- ${file})`);
   }
+  // The proof without clean runs rests on part 4: the inputs after the mutants must be those part 4 tested.
+  const end = appState();
+  const endHash = inputsFingerprint(end).hash;
+  if (!end.pinned || end.dirty) fail(`app_src is not clean at the pinned commit after the mutants:\n${end.status}`);
+  if (endHash !== part4Hash) fail('the inputs fingerprint after the mutants differs from part 4');
+  else console.log(`  ✔ inputs fingerprint unchanged since part 4 (${part4Hash.slice(0, 12)})`);
 }
 
 if (failed) {
