@@ -122,5 +122,9 @@
   "docs/test-cases/US-05-rezervace-u-nas.md": {
     "sha256": "28c2b62f6ac75fff19ff0495fd180495d8db0cbca1721a7411d65a1c41a92e8e",
     "approvedAt": "2026-12-10T20:38:43.387Z"
+  },
+  "docs/test-cases/US-05-formular-a-kontroly.md": {
+    "sha256": "e3ec3028d8ff076bdc87b002f82d8e3531e2bc8472a3ec00dacda070ebb812ed",
+    "approvedAt": "2026-12-11T08:55:56.451Z"
   }
 }
