@@ -1,5 +1,5 @@
 {
-  "approvedAt": "2026-12-11T15:14:30.758Z",
+  "approvedAt": "2026-12-11T19:20:38.260Z",
   "files": {
     ".claude/agents/test-analyst.md": "4702df1c6589c6aef57ec75bbd8710a245f9b680a0e911272a988dc57995091e",
     ".claude/agents/test-builder.md": "0e4e08b8d64f3e9815409c1911ded8cff90821357daace07d5ca7d6f82a95e31",
@@ -27,7 +27,7 @@
     "scripts/check-stories.mjs": "dfa4e94fea3ae6d584018003bf670a5e8bfb2e784236c1d0c6d55f2145297c1f",
     "scripts/check-test-cases.mjs": "d1e46f29cff19bd8822cac9fcfe3da38db3a71d9e39b6916124988737c5f44dc",
     "scripts/db-setup.mjs": "9207c0d9337c3cef73839c0aaecd00cee68b6824ee4245744bfac677af53f15e",
-    "scripts/gate.mjs": "7d39c3a4985dca183f9e6d0693285f5d0d76957b44d02cec0e007eb681e5a4ec",
+    "scripts/gate.mjs": "cc2ae66093d990d0b70a2ed58ba363acf57c9abbbfcf4726a285d1ba505edc47",
     "scripts/lib/batch.mjs": "8c0956a8f485df21bdee2544e6d728410d53c7836a0cbf6ffa1e65e7ec9ddbfd",
     "scripts/lib/batch.test.mjs": "d332561c46756a1c57ba2c2475f6606f2c26f9fc857f9fb1402c5b20572e75c2",
     "scripts/lib/config.mjs": "4b6c504144c97fa5de407dd0f0c32f49e11dae8367e626af9ee20b2ea672d69a",
@@ -41,6 +41,8 @@
     "scripts/lib/hooks.test.mjs": "f3a33f85daf504e2fb9a49b65b806ccb3ac18fd0aaa30f59ca5fb99e7185c7a5",
     "scripts/lib/judges.mjs": "3002b287389ed9ded1cf8373938212d51d189e893685906699bfbb9bf10f5a00",
     "scripts/lib/lint-tests.mjs": "b725743fc628d2cd54044aa72fb0734849df48c7d5eb389e51a06dc7f3f18e8c",
+    "scripts/lib/mutant.mjs": "5ae77291c7a27d8264cfda74b7faedc3da4acd48dd9ada8cbc534c81441bcace",
+    "scripts/lib/mutant.test.mjs": "34ec82c51651b5344491e2f1bb3bb99fcc5af5728e0de41d1c985960df434752",
     "scripts/lib/pg-auth-files.mjs": "8a2bf56e693f6d35abf37ef8cbd389a46aff1defd44ccd07b3a62a4be7cd67cf",
     "scripts/lib/protect-secrets.test.mjs": "d45ec021bb0f97ba21ae0555c5c95988ed1d5142d21e8e247c2cbc461adb07e7",
     "scripts/lib/run-suite.mjs": "d918af37fd8e683106d28d8c02aa6be020e34b0bdb82e212abd2246fa8ce3a01",
@@ -51,7 +53,7 @@
     "scripts/lib/test-db.test.mjs": "3b12bc9381b5fba3f71fd7cf0f075fa263f7d6ba750ac980fae44e561f67fb6a",
     "scripts/lib/typecheck.mjs": "3f2419ed65e0ea7362a0c12cb924a05a062212392bb699cda39174f6d9b9dd97",
     "scripts/lib/typecheck.test.mjs": "3e22b27a879bab40e165714e98d148f5cc6d2f40dc2bab03d8dd3349290d20ca",
-    "scripts/mutate.mjs": "460f0c48d4bb8c8205a3ef63b1085d95d4c5505336b43403dd46fb7ac5a7542d",
+    "scripts/mutate.mjs": "ba95c474a1b43cc6d457e085a40209c4a8bbf4930299594ef428773c6d52185e",
     "scripts/run-tests.mjs": "c3b8e64491e70d8e9eadfbdd5b672a1c12ceabeda58c53e2734fb89eaf1c829e",
     "scripts/setup/pg-install.mjs": "58aedc69397719442d546bbc912d360ecaaf94dc61d66a1584539449f5900782",
     "scripts/verify-hooks.mjs": "d0641dc418dbda7c50e5d85e0d614c2a1d1f2157c4e7162887946e14d64529a5",
