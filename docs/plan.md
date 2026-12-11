@@ -103,8 +103,10 @@ Návrhy skillů a agentů od Gemini slouží jako koncept; každý se přepíše
 | Ochrana | Událost | Co hlídá |
 |---|---|---|
 | `protect-secrets` | PreToolUse + `permissions.deny` | čtení souborů `.env` a všech variant (`.env.local`, `.env.prod` …) všemi nástroji včetně terminálu; sada sama žádný takový soubor nemá, hook chrání před cizím (např. v `app_src/`) |
-| `protect-tests` | PreToolUse | zápis do `tests/`, `pages/`, `data/`, `support/` povolí jen subagentovi `test-builder` (pole `agent_type` ve vstupu hooku, ověřeno v dokumentaci); hlavnímu agentovi a ostatním ho zablokuje |
-| `protect-judges` | PreToolUse | zápis do `CLAUDE.md`, `.claude/` (včetně `skills/`, `agents/`, `settings.json`), `scripts/`, `package.json`, `playwright.config.ts`, `docs/approvals.json` a `app_src/` (mimo kontrolovaný mutační krok) |
+| `protect-tests` | PreToolUse | zápis do `tests/`, `pages/`, `data/`, `support/` a `mutants/` povolí jen subagentovi `test-builder` (pole `agent_type` ve vstupu hooku, ověřeno v dokumentaci); hlavnímu agentovi a ostatním ho zablokuje. Builder nezapisuje jinam, analyst jen do `docs/` |
+| `protect-judges` | PreToolUse | zápis do `CLAUDE.md`, `.claude/` (včetně `skills/`, `agents/`, `settings.json`), `scripts/`, `package.json`, `playwright.config.ts`, `docs/approvals.json`, `app_src/` (mimo kontrolovaný mutační krok) a `reports/`; soudce mění jen hlavní relace v údržbě (`QA_JUDGES_UNLOCK=1`, `docs/decisions.md`, Fáze 4) |
+| `protect-shell` | PreToolUse | subagent smí v terminálu jen přesné příkazy sady |
+| `config-guard` | ConfigChange | zablokuje načtení změněného nastavení projektu a skillů mimo údržbu a uživatelského nastavení, které vypíná hooky |
 | `stop-dod` | Stop | když je rozpracovaná triage (padající test v posledním záznamu běhu), nepustí agenta skončit, dokud report chyb není úplný; nezáleží na tom, jestli agent skill použil. Ochrana proti smyčce přes `stop_hook_active`, testy sám nespouští (čte záznam běhu). Podmínku čerstvého přehledu kvality přidá fáze 6 |
 | `event-log` | PostToolUse | záznam akcí do `.claude/logs/` (mimo Git) |
 

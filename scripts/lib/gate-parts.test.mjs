@@ -1,6 +1,10 @@
-// Unit tests of the gate's lint and manifest comparison: run with `npm run test:scripts`.
+// Unit tests of the gate's lint, manifest comparison and mutant selection: run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { ROOT } from './config.mjs';
+import { mutantFingerprints, mutantsDue } from './gate-mutants.mjs';
 import { compareJudges } from './judges.mjs';
 import { lintSource, stripComments } from './lint-tests.mjs';
 
@@ -50,4 +54,19 @@ test('manifest comparison reports changed, new and missing judge files', () => {
     removed: ['CLAUDE.md'],
   });
   assert.deepEqual(compareJudges(approved, { ...approved }), { changed: [], added: [], removed: [] });
+});
+
+test('gate part 5: only new or changed mutants are due again', () => {
+  const previous = { 'mutants/a.json': '1', 'mutants/b.json': '2' };
+  assert.deepEqual(mutantsDue({ 'mutants/a.json': '1', 'mutants/b.json': 'CHANGED', 'mutants/c.json': '3' }, previous), ['mutants/b.json', 'mutants/c.json']);
+  assert.deepEqual(mutantsDue({ ...previous }, previous), []);
+  assert.deepEqual(mutantsDue({ ...previous }, null), ['mutants/a.json', 'mutants/b.json'], 'never passed: all are due');
+});
+
+test('gate part 5: every mutant file has a fingerprint over its own file, its spec and the shared test code', () => {
+  const fingerprints = mutantFingerprints();
+  const mutants = readdirSync(join(ROOT, 'mutants')).filter((f) => f.endsWith('.json'));
+  assert.deepEqual(Object.keys(fingerprints).sort(), mutants.map((f) => `mutants/${f}`).sort());
+  assert.ok(Object.values(fingerprints).every((h) => /^[0-9a-f]{64}$/.test(h)));
+  assert.deepEqual(mutantFingerprints(), fingerprints, 'the same files give the same fingerprints');
 });
