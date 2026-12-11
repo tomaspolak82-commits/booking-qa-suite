@@ -321,6 +321,14 @@ export class BookingPage {
     return this.bookingForm.getByRole('alert');
   }
 
+  // An error shown anywhere on the page, for checks made after the form has been replaced by the confirmation (then
+  // `errorAlert` is always empty, because the form it is scoped to is gone). Next.js has its own route announcer with the
+  // role alert (id __next-route-announcer__, in a shadow root that Playwright pierces), so exactly that element is left
+  // out; any other element with the role alert counts as an error of the application.
+  get pageErrorAlert(): Locator {
+    return this.page.getByRole('alert').and(this.page.locator(':not(#__next-route-announcer__)'));
+  }
+
   // The owner's phone in the error: a link inside the alert (the error ends with "… zavolejte nám: <telefon>").
   get errorContactLink(): Locator {
     return this.errorAlert.getByRole('link');

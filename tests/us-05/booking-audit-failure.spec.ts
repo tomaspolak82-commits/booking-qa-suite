@@ -35,6 +35,10 @@ test(
     await booking.fillClient(clientName, phone);
     await booking.submitAndWaitForReply();
 
+    // Precondition: the failure rule fired. When the booking went through, the rule is not installed and the test cannot
+    // say anything about AK16 (BLOKOVÁNO), which is not a failure of the application.
+    expect(await testBookings.findByCustomerName(clientName), 'BLOKOVÁNO: the audit failure rule did not fire').toHaveLength(0);
+
     // Assert: the message, the phone from the table and the form kept as the client filled it
     const ownerPhone = await testContact.current();
     await expect(booking.errorAlert).toContainText(ERROR_TEXT.UNEXPECTED);

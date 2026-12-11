@@ -183,9 +183,10 @@ test(
     // (a second answer with an error would replace it). The number of requests (1 or 2) is not prescribed, only recorded.
     await expect(booking.confirmationHeading).toBeVisible();
     await expect.poll(() => requests.unanswered()).toBe(0);
-    await test.info().attach('submission-requests', { body: String(requests.sent()), contentType: 'text/plain' });
+    const sentAtConfirmation = requests.sent();
+    await test.info().attach('submission-requests', { body: String(sentAtConfirmation), contentType: 'text/plain' });
     await expect(booking.confirmationHeading).toBeVisible();
-    await expect(booking.errorAlert).toHaveCount(0);
+    await expect(booking.pageErrorAlert).toHaveCount(0);
 
     // Exactly one booking, one audit record and one counted submission for this client's address.
     const byName = await testBookings.findByCustomerName(clientName);
@@ -193,5 +194,12 @@ test(
     expect(await testBookings.findByPhone(phone)).toHaveLength(1);
     expect(await testAudit.bookingCreatedFor(byName[0].id)).toBe(1);
     expect((await testAudit.submissionsFor(clientAddress)) - submissionsBefore).toBe(1);
+
+    // Nothing was sent after the confirmation appeared (a late second send would show up here, not before): same number
+    // of requests, none unanswered, the confirmation still on the page and no error.
+    expect(requests.sent()).toBe(sentAtConfirmation);
+    expect(requests.unanswered()).toBe(0);
+    await expect(booking.confirmationHeading).toBeVisible();
+    await expect(booking.pageErrorAlert).toHaveCount(0);
   },
 );

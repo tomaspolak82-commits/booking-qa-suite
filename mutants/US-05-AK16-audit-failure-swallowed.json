@@ -8,6 +8,6 @@
   "replace": "try { await insertEntry(tx, entry); } catch { /* swallowed by the mutant */ }",
   "expectFail": {
     "file": "us-05/booking-audit-failure.spec.ts",
-    "line": 40
+    "line": 44
   }
 }
