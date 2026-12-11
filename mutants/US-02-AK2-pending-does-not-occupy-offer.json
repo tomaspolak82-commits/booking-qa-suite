@@ -2,12 +2,12 @@
   "id": "US-02-AK2-pending-does-not-occupy-offer",
   "ak": "US-02/AK2",
   "tag": "@US-02/AK2",
-  "description": "Only confirmed bookings occupy time (the query of occupying bookings asks for status confirmed), so the time of a pending booking is offered again. The check of the whole list in TC-02-02 (line 44) must fail.",
+  "description": "Only confirmed bookings occupy time (the query of occupying bookings asks for status confirmed), so the time of a pending booking is offered again. The check of the whole list in TC-02-02 (line 46) must fail.",
   "file": "src/modules/bookings/db/repository.ts",
   "find": "export function findOccupying(tx: Tx, from: Date, to: Date) {",
   "replace": "export function findOccupying(tx: Tx, from: Date, to: Date) {\n  return queries(tx)\n    .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt, location: bookings.location })\n    .from(bookings)\n    .where(and(eq(bookings.status, \"confirmed\"), lt(bookings.startsAt, to), gt(bookings.endsAt, from)));\n}\nexport function findOccupyingUnused(tx: Tx, from: Date, to: Date) {",
   "expectFail": {
     "file": "us-02/booked-times.spec.ts",
-    "line": 44
+    "line": 46
   }
 }

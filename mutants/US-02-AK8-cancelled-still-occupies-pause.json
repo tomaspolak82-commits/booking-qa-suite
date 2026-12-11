@@ -2,12 +2,12 @@
   "id": "US-02-AK8-cancelled-still-occupies-pause",
   "ak": "US-02/AK8",
   "tag": "@US-02/AK8",
-  "description": "The query of occupying bookings no longer leaves out cancelled bookings, so the cancelled booking at the client's home keeps its travel pause and 11:00 and 13:00 stay unavailable. The check of the whole list after the cancellation (line 163) must fail; the list before it (line 159) is unaffected.",
+  "description": "Same mutation as US-02-AK5-cancelled-still-occupies: the query of occupying bookings no longer leaves out cancelled bookings, so the cancelled booking at the client's home is returned whole and occupies its entire time and its travel pause. The check of the whole list after the cancellation (line 167) fails because of that whole list (the overlap 11:30 to 12:30 and the pause 11:00 and 13:00 together); it does not prove the pause alone. A mutant that leaves only the pause cannot be written as one change in one file (the filter of cancelled bookings is in db/repository.ts, the pause in domain/availability.ts). The list before the cancellation (line 163) is unaffected.",
   "file": "src/modules/bookings/db/repository.ts",
   "find": "export function findOccupying(tx: Tx, from: Date, to: Date) {",
   "replace": "export function findOccupying(tx: Tx, from: Date, to: Date) {\n  return queries(tx)\n    .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt, location: bookings.location })\n    .from(bookings)\n    .where(and(lt(bookings.startsAt, to), gt(bookings.endsAt, from)));\n}\nexport function findOccupyingUnused(tx: Tx, from: Date, to: Date) {",
   "expectFail": {
     "file": "us-02/cancelled-bookings.spec.ts",
-    "line": 163
+    "line": 167
   }
 }

@@ -44,10 +44,21 @@ export class BookingOffer {
   }
 
   // The times on offer now, in the order of the page ("09:00", "09:30" ...). Waits until the group of times is on the page,
-  // which is when the offer has been rendered; reads the values of the radios.
+  // which is when the offer has been rendered; reads the trimmed text of the label of every radio, which is what the client
+  // sees (AK1: "zobrazí se"), not the value attribute. A radio without a label is not replaced by its value or by an empty
+  // string: it appears as "<bez popisku: VALUE>", so the comparison with the expected times fails visibly.
   async offeredTimes(): Promise<string[]> {
     await this.timeGroup.waitFor();
-    return this.timeOptions.evaluateAll((radios) => radios.map((radio) => (radio as HTMLInputElement).value));
+    return this.timeOptions.evaluateAll((radios) =>
+      radios.map((radio) => {
+        const input = radio as HTMLInputElement;
+        const text = Array.from(input.labels ?? [])
+          .map((label) => (label.textContent ?? '').trim())
+          .join(' ')
+          .trim();
+        return text === '' ? `<bez popisku: ${input.value}>` : text;
+      }),
+    );
   }
 
   async chooseTime(time: string): Promise<void> {

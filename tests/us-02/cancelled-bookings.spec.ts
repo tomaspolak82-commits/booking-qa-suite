@@ -7,6 +7,7 @@ import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient, newClient } from '../../support/clients';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { uniqueName } from '../../support/services';
 
@@ -15,10 +16,11 @@ import { uniqueName } from '../../support/services';
 test(
   'after a pending and a confirmed booking are cancelled their times are offered again and a submission for one passes',
   { tag: ['@US-02', '@US-02/AK5', '@R-01/AK4', '@TC-02-09'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const pendingOwner = foreignClient();
     const confirmedOwner = foreignClient();
@@ -80,10 +82,11 @@ test(
 test(
   'a cancelled booking under a block does not free the time of the block, only what the block does not cover',
   { tag: ['@US-02', '@US-02/AK6', '@R-01/AK3', '@R-01/AK4', '@TC-02-10'] },
-  async ({ page, testServices, testBookings, testBlocks, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testBlocks, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const forgedClient = newClient(testBookings);
@@ -132,10 +135,11 @@ test(
 test(
   'a cancelled booking at the client home no longer occupies the pause before and after it',
   { tag: ['@US-02', '@US-02/AK8', '@R-01/AK9', '@TC-02-13'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules({ travelPauseMinutes: 30 });
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const client = newClient(testBookings);

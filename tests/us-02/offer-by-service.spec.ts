@@ -6,6 +6,7 @@ import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient } from '../../support/clients';
 import { firstOpenDayFromDayAfterTomorrow, openDayAfter } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { uniqueName } from '../../support/services';
 
@@ -15,13 +16,14 @@ import { uniqueName } from '../../support/services';
 test(
   'the offer lists only the free times of the chosen service and day',
   { tag: ['@US-02', '@US-02/AK1', '@F-3/AK1', '@TC-02-01'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     // Arrange: own services (60 and 90 minutes), one foreign pending booking on day D 11:00-12:00, nothing on day D2
     const day = firstOpenDayFromDayAfterTomorrow();
     const nextDay = openDayAfter(day);
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
     await testSettings.requireOpeningHours(nextDay.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso, nextDay.iso]);
     const serviceA = await testServices.create({ name: uniqueName('QA masáž A'), ...TEST_SERVICE, durationMinutes: 60 });
     const serviceB = await testServices.create({ name: uniqueName('QA masáž B'), ...TEST_SERVICE, durationMinutes: 90 });
     const other = foreignClient();

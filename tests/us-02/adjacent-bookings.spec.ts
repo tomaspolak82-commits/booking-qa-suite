@@ -6,6 +6,7 @@ import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient, newClient } from '../../support/clients';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { uniqueName } from '../../support/services';
 
@@ -15,10 +16,11 @@ import { uniqueName } from '../../support/services';
 test(
   'a booking ending at 10:00 and one starting at 10:00 do not overlap and both are kept',
   { tag: ['@US-02', '@US-02/AK7', '@R-01/AK5', '@TC-02-11'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules({ homePauseMinutes: 0 });
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const client = newClient(testBookings);
@@ -63,10 +65,11 @@ test(
 test(
   'an overlap of one minute is refused and the first start after the neighbour is saved',
   { tag: ['@US-02', '@US-02/AK7', '@R-01/AK5', '@TC-02-12'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules({ homePauseMinutes: 0 });
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const forgedClient = newClient(testBookings);

@@ -6,6 +6,7 @@ import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient, newClient } from '../../support/clients';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { uniqueName } from '../../support/services';
 
@@ -18,10 +19,11 @@ const TIMES_AROUND_TEN_TO_ELEVEN = ['09:00', '11:00', '11:30', '12:00', '12:30',
 test(
   'a pending booking takes its time out of the offer',
   { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-02'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const otherId = await testBookings.insertOccupying({
@@ -53,10 +55,11 @@ test(
 test(
   'a submission for the time of a pending booking is refused, with a stale offer and with a time never offered',
   { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-03'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const staleClient = newClient(testBookings);
@@ -123,10 +126,11 @@ test(
 test(
   'a confirmed booking takes its time out of the offer like a pending one',
   { tag: ['@US-02', '@US-02/AK3', '@R-01/AK2', '@TC-02-04'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const otherId = await testBookings.insertOccupying({
@@ -157,10 +161,11 @@ test(
 test(
   'a submission for the time of a confirmed booking is refused, with a stale offer and with a time never offered',
   { tag: ['@US-02', '@US-02/AK3', '@R-01/AK2', '@TC-02-05'] },
-  async ({ page, testServices, testBookings, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const other = foreignClient();
     const staleClient = newClient(testBookings);

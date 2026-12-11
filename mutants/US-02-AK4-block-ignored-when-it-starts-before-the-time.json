@@ -2,12 +2,12 @@
   "id": "US-02-AK4-block-ignored-when-it-starts-before-the-time",
   "ak": "US-02/AK4",
   "tag": "@US-02/AK4",
-  "description": "A block counts only when it starts at or after the start of the wanted time, so a time that begins inside a block (12:30 in a block 12:00-13:00) is offered. The check of the whole list in TC-02-06 (line 30) must fail.",
+  "description": "A block counts only when it starts at or after the start of the wanted time, so a time that begins inside a block (12:30 in a block 12:00-13:00) is offered. The check of the whole list in TC-02-06 (line 32) must fail.",
   "file": "src/modules/bookings/domain/availability.ts",
   "find": "if (input.blocks.some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
   "replace": "if (input.blocks.some((block) => block.startsAt.getTime() >= wanted.startsAt.getTime() && overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
   "expectFail": {
     "file": "us-02/blocked-times.spec.ts",
-    "line": 30
+    "line": 32
   }
 }

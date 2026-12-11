@@ -6,6 +6,7 @@ import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { newClient } from '../../support/clients';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { uniqueName } from '../../support/services';
 
@@ -15,10 +16,11 @@ import { uniqueName } from '../../support/services';
 test(
   'a blocked part of the day is not offered and the times right before and after it are',
   { tag: ['@US-02', '@US-02/AK4', '@R-01/AK3', '@TC-02-06'] },
-  async ({ page, testServices, testBlocks, testSettings }) => {
+  async ({ page, db,testServices, testBlocks, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     await testBlocks.insert({ isoDay: day.iso, from: '12:00', to: '13:00' });
 
@@ -39,10 +41,11 @@ test(
 test(
   'a submission for a blocked time is refused, with a stale offer and with a time never offered',
   { tag: ['@US-02', '@US-02/AK4', '@R-01/AK3', '@TC-02-07'] },
-  async ({ page, testServices, testBookings, testBlocks, testSettings }) => {
+  async ({ page, db,testServices, testBookings, testBlocks, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const staleClient = newClient(testBookings);
     const forgedClient = newClient(testBookings);
@@ -92,10 +95,11 @@ test(
 test(
   'a short block inside a massage removes every time the massage would run into',
   { tag: ['@US-02', '@US-02/AK4', '@R-01/AK3', '@TC-02-08'] },
-  async ({ page, testServices, testBlocks, testSettings }) => {
+  async ({ page, db,testServices, testBlocks, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     await testBlocks.insert({ isoDay: day.iso, from: '12:10', to: '12:20' });
 

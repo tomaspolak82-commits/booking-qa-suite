@@ -2,12 +2,12 @@
   "id": "US-02-AK6-block-ignored-without-bookings",
   "ak": "US-02/AK6",
   "tag": "@US-02/AK6",
-  "description": "A block counts only while some booking exists around the day, so cancelling the booking under a block releases the block's time as well. The check of the whole list after the cancellation (line 114) must fail; the list before it (line 108) is unaffected.",
+  "description": "A block counts only while some booking exists around the day, so cancelling the booking under a block releases the block's time as well. The check of the whole list after the cancellation (line 117) must fail; the list before it (line 111) is unaffected.",
   "file": "src/modules/bookings/domain/availability.ts",
   "find": "if (input.blocks.some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
   "replace": "if (input.bookings.length > 0 && input.blocks.some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
   "expectFail": {
     "file": "us-02/cancelled-bookings.spec.ts",
-    "line": 114
+    "line": 117
   }
 }

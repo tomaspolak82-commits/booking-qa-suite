@@ -2,12 +2,12 @@
   "id": "US-02-AK7-overlap-of-one-minute-ignored",
   "ak": "US-02/AK7",
   "tag": "@US-02/AK7",
-  "description": "An overlap of one minute is not noticed (the new start is moved one minute later in the comparison), so 10:00 next to a booking ending at 10:01 is offered. The check of the whole list in TC-02-12 (line 92) must fail.",
+  "description": "An overlap of one minute is not noticed (the new start is moved one minute later in the comparison), so 10:00 next to a booking ending at 10:01 is offered. The check of the whole list in TC-02-12 (line 95) must fail.",
   "file": "src/modules/bookings/domain/availability.ts",
   "find": "a.startsAt.getTime() < b.endsAt.getTime() + gapMs",
   "replace": "a.startsAt.getTime() + MINUTE_MS < b.endsAt.getTime() + gapMs",
   "expectFail": {
     "file": "us-02/adjacent-bookings.spec.ts",
-    "line": 92
+    "line": 95
   }
 }
