@@ -86,7 +86,7 @@ test('protect-tests: terminal commands that change test code', () => {
 
 test('protect-judges: judge files only in a maintenance session of the main session', () => {
   const judges = ['scripts/gate.mjs', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/protect-tests.mjs',
-    'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/approvals.json', 'docs/judges-manifest.json'];
+    'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json', 'docs/judges-manifest.json'];
   for (const path of judges) {
     blocked('protect-judges', 'Edit', edit(path));
     blocked('protect-judges', 'Edit', edit(path), { who: 'general-purpose', unlocked: true });

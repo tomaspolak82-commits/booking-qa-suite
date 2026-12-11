@@ -1,6 +1,9 @@
 // Gate that closes a batch (plan, section 3). Run by Tomáš in his own terminal, never by an agent.
-// Parts: (1) judge files match the approved manifest, (2) lint of test code, (3) app_src clean at the pinned commit,
-// (4) the whole suite 3× with fixed settings, every listed test executed, nothing skipped, same inputs each time,
+// Parts: (1) judge files match the approved manifest, (2) lint and type check (tsc --noEmit) of test code,
+// (3) app_src clean at the pinned commit,
+// (4) the whole suite 3× with fixed settings, every listed test executed, nothing skipped, same inputs each time;
+//     every test passed all three runs, or failed all three and an approved report in docs/bugs/ lists it (the same
+//     verdict as check:done, lib/batch.mjs),
 // (5) the mutants whose test or shared test code changed since the last passed gate run again and must be killed
 //     at their expected line (lib/gate-mutants.mjs).
 // Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
@@ -9,10 +12,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_COMMIT, APP_DIR, ROOT } from './lib/config.mjs';
+import { readKnownBugs, runProblems, runVerdicts, testKey } from './lib/batch.mjs';
 import { mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { appState, EXIT, runSuite } from './lib/run-suite.mjs';
+import { strayConfigs, typeCheck } from './lib/typecheck.mjs';
 
 const LAST_GATE = join(ROOT, 'reports', 'gate-last.json');
 const RUNS = 3;
@@ -45,10 +50,15 @@ else {
   if (diff.changed.length + diff.added.length + diff.removed.length === 0) console.log(`  ✔ ${Object.keys(manifest.files).length} files match (approved ${manifest.approvedAt})`);
 }
 
-console.log('\n(2) Lint of tests/, pages/, data/, support/');
+console.log('\n(2) Lint and type check of tests/, pages/, data/, support/');
 const findings = lintTestCode();
 for (const f of findings) fail(`${f.file}:${f.line} [${f.rule}] ${f.text}  (${f.why})`);
 if (findings.length === 0) console.log('  ✔ no forbidden constructs');
+const types = typeCheck();
+for (const f of types.findings) fail(`${f.file}:${f.line} [${f.code}] ${f.text}`);
+if (types.error) fail(`type check did not run: ${types.error}`);
+if (types.ok) console.log('  ✔ types check (tsc --noEmit, tsconfig.json)');
+for (const file of strayConfigs()) fail(`${file}: own TypeScript settings in test code; only the root tsconfig.json (a judge file) applies`);
 
 console.log('\n(3) app_src');
 const app = appState();
@@ -63,6 +73,7 @@ let blocked = false;
 if (failed) console.log('  - not run: parts 1–3 must pass first');
 else {
   const hashes = new Set();
+  const records = [];
   for (let i = 1; i <= RUNS; i++) {
     console.log(`  run ${i}/${RUNS}`);
     const result = await runSuite({ label: `gate-${i}` });
@@ -72,10 +83,26 @@ else {
       if (!blocked) fail(result.message);
       break;
     }
-    if (result.exit !== EXIT.PASSED) fail(`run ${i} did not pass`);
-    if (result.record) hashes.add(result.record.inputsHash);
+    if (!result.record) {
+      fail(`run ${i} has no run record`);
+      break;
+    }
+    for (const problem of runProblems(result.record)) fail(`run ${i}: ${problem}`);
+    records.push(result.record);
+    hashes.add(result.record.inputsHash);
   }
   if (hashes.size > 1) fail('test inputs changed between the runs');
+  // Failed tests are judged like check:done does (lib/batch.mjs): failing in all three runs on a bug listed in an
+  // approved report in docs/bugs/ is allowed, anything else is not.
+  if (records.length === RUNS) {
+    const bugs = readKnownBugs();
+    const keys = [...new Set(records.flatMap((record) => record.tests.map(testKey)))];
+    for (const { file, key } of bugs.unapproved) if (keys.includes(key)) console.log(`  ! ${file} lists ${key} but is not approved in this version`);
+    for (const verdict of runVerdicts(keys, records, bugs.known)) {
+      if (!verdict.ok) fail(verdict.text);
+      else if (verdict.text !== verdict.key) console.log(`  ✔ ${verdict.text}`);
+    }
+  }
 }
 
 console.log('\n(5) Mutants of changed tests');

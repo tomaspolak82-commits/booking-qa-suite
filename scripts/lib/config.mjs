@@ -27,12 +27,13 @@ export const RUNS_DIR = join(ROOT, 'reports', 'runs');
 export const LAST_RUN = join(ROOT, 'reports', 'last-run.json');
 
 // Inputs of a test run: a run record is valid only for this exact content (plan, section 3).
-export const RUN_INPUTS = ['tests', 'pages', 'data', 'support', 'playwright.config.ts', 'package.json', 'package-lock.json'];
+// tsconfig.json too: Playwright reads it while transpiling (paths, baseUrl, class fields), not only the type check.
+export const RUN_INPUTS = ['tests', 'pages', 'data', 'support', 'playwright.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json'];
 // Folders written only by test-builder and checked by the gate's lint.
 export const TEST_CODE_DIRS = ['tests', 'pages', 'data', 'support'];
 
 // Judge files: whatever decides "done". Compared by the gate against the manifest Tomáš approved.
-export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/approvals.json'];
+export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];
 // Never part of the manifest: written while working (logs) or the manifest itself.
 export const JUDGES_EXCLUDED = ['.claude/logs', 'docs/judges-manifest.json'];
 export const JUDGES_MANIFEST = 'docs/judges-manifest.json';

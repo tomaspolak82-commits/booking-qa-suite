@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { APP_COMMIT, ROOT } from './config.mjs';
 import { combinedHash, fileHash, hashFiles, listFiles, sha256 } from './fingerprint.mjs';
 
-const SHARED = ['pages', 'data', 'support', 'playwright.config.ts', 'package.json', 'package-lock.json'];
+const SHARED = ['pages', 'data', 'support', 'playwright.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json'];
 
 // { "mutants/<id>.json": fingerprint } for every mutant file. A mutant whose spec file is missing is due like any changed
 // one: mutate.mjs then fails on it and the gate does not pass, so such a fingerprint is never stored.

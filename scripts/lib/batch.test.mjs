@@ -1,7 +1,7 @@
 // Unit tests of the batch done-check (procedure 2): run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bugTests, codeMask, honestProof, lintSpec, mutationProof, retargetedResults, stability, tcTags, testBlocks } from './batch.mjs';
+import { bugTests, codeMask, honestProof, knownBugs, lintSpec, mutationProof, retargetedResults, runProblems, runVerdicts, stability, tcTags, testBlocks } from './batch.mjs';
 
 const rules = (source) => lintSpec('tests/x.spec.ts', source).map((f) => `${f.line}:${f.rule}`);
 
@@ -125,4 +125,40 @@ test('honest proof: a retargeted result alone does not prove a test, another hon
 test('bug report test lines', () => {
   const text = '# BUG-001: x\n\n- **AK:** US-05/AK2\n- **Test:** us-05/a.spec.ts › address is not stored\n- **Test:** us-05/b.spec.ts›other\n';
   assert.deepEqual(bugTests(text), ['us-05/a.spec.ts › address is not stored', 'us-05/b.spec.ts › other']);
+});
+
+test('known bugs: only approved BUG-nnn reports in exactly this version count', () => {
+  const hash = (text) => `h:${text.length}`;
+  const ok = { file: 'docs/bugs/BUG-001-address.md', text: '- **Test:** us-05/a.spec.ts › t\n' };
+  const edited = { file: 'docs/bugs/BUG-002-phone.md', text: '- **Test:** us-05/b.spec.ts › u\n' };
+  const readme = { file: 'docs/bugs/README.md', text: '- **Test:** us-05/c.spec.ts › v\n' };
+  const approvals = { [ok.file]: { sha256: hash(ok.text) }, [edited.file]: { sha256: 'h:0' }, [readme.file]: { sha256: hash(readme.text) } };
+  const { known, unapproved } = knownBugs([ok, edited, readme], approvals, hash);
+  assert.deepEqual([...known], [['us-05/a.spec.ts › t', ok.file]]);
+  assert.deepEqual(unapproved, [{ file: edited.file, key: 'us-05/b.spec.ts › u' }]);
+});
+
+test('run verdicts (check:done and gate): failing three times passes only with an approved bug report', () => {
+  const key = 'us-05/a.spec.ts › t';
+  const failing = [record('1', 'failed'), record('2', 'failed'), record('3', 'failed')];
+  const bug = new Map([[key, 'docs/bugs/BUG-001-address.md']]);
+  assert.deepEqual(runVerdicts([key], failing, bug), [{ key, ok: true, text: `${key} fails on the known bug docs/bugs/BUG-001-address.md` }]);
+  assert.equal(runVerdicts([key], failing, new Map())[0].ok, false);
+  assert.match(runVerdicts([key], failing, new Map())[0].text, /no approved bug report lists it/);
+  // A known bug does not excuse an unstable test or too few runs.
+  const unstable = [record('1', 'failed'), record('2', 'passed'), record('3', 'failed')];
+  assert.deepEqual(runVerdicts([key], unstable, bug).map((v) => v.ok), [false]);
+  assert.deepEqual(runVerdicts([key], failing.slice(1), bug).map((v) => v.ok), [false]);
+  assert.deepEqual(runVerdicts([key], [record('1', 'passed'), record('2', 'passed'), record('3', 'passed')], new Map()), [{ key, ok: true, text: key }]);
+});
+
+test('run problems: skipped, missing, not executed, expected-to-fail and global errors make a run unusable', () => {
+  const summary = { expected: 3, executed: 3, skipped: 0, missing: [], notExpectedToPass: [], reportErrors: [] };
+  assert.deepEqual(runProblems({ summary }), []);
+  // Failed tests alone are no run problem: runVerdicts judges them.
+  assert.deepEqual(runProblems({ summary: { ...summary, failed: 1 } }), []);
+  assert.equal(runProblems({ summary: { ...summary, executed: 2, missing: ['x'] } }).length, 2);
+  assert.equal(runProblems({ summary: { ...summary, skipped: 1 } }).length, 1);
+  assert.equal(runProblems({ summary: { ...summary, notExpectedToPass: ['x'] } }).length, 1);
+  assert.equal(runProblems({ summary: { ...summary, reportErrors: ['boom'] } }).length, 1);
 });

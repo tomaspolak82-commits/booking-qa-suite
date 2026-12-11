@@ -3,7 +3,10 @@
 //   so every admin statement goes through psql, with the SQL on stdin (never on the command line).
 // - Every run: new random passwords for the two test roles, owner password and ALTCHA key, kept only in memory and
 //   passed to child processes explicitly; at the end the role passwords are removed (PASSWORD NULL).
-// - Before the first connection every address is checked: this computer, the fixed port, a name ending with _test.
+// - Before the first connection every address is checked: this computer, the fixed port, exactly PG.database.
+// - Every run starts from an empty database (docs/decisions.md, 2026-12-11: Testovací databáze znovu v každém běhu):
+//   open connections are ended, the database is dropped and created again with the owner role, then migrations,
+//   runtime privileges (the app's migrate.mjs), owner password and audit-failure hook.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
@@ -11,7 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { APP_DIR, PG } from './config.mjs';
-import { databaseUrlProblem } from './env.mjs';
+import { databaseName, databaseUrlProblem } from './env.mjs';
 
 // Letters and digits only: safe inside SQL literals, URLs and command lines.
 export function secret(length) {
@@ -28,16 +31,37 @@ export function runSecrets() {
   };
 }
 
-const url = (role, password) => `postgres://${role}:${password}@${PG.host}:${PG.port}/${PG.database}`;
+const url = (role, password, database) => `postgres://${role}:${password}@${PG.host}:${PG.port}/${database}`;
 
 // { test, app } addresses for this run, or throws when one fails the safety check (never expected: config is fixed).
-export function databaseUrls(secrets) {
-  const urls = { test: url(PG.ownerRole, secrets.ownerRolePassword), app: url(PG.runtimeRole, secrets.runtimeRolePassword) };
+// Besides the general check (this computer, a name ending with _test) the name must be exactly PG.database: every
+// run drops that database, so no other one may ever be reached through these addresses.
+export function databaseUrls(secrets, database = PG.database) {
+  const urls = { test: url(PG.ownerRole, secrets.ownerRolePassword, database), app: url(PG.runtimeRole, secrets.runtimeRolePassword, database) };
   for (const [name, value] of Object.entries(urls)) {
-    const problem = databaseUrlProblem(`${name} database address`, value) ?? (new URL(value).port === String(PG.port) ? undefined : `${name} database address must use port ${PG.port}`);
+    const problem =
+      databaseUrlProblem(`${name} database address`, value) ??
+      (new URL(value).port === String(PG.port) ? undefined : `${name} database address must use port ${PG.port}`) ??
+      (databaseName(value) === PG.database ? undefined : `${name} database address must point to ${PG.database} (got "${databaseName(value)}")`);
     if (problem) throw new Error(`refused before connecting: ${problem}`);
   }
   return urls;
+}
+
+// SQL that ends open connections to the test database, drops it and creates it again, empty, owned by the owner role.
+// Throws for any name other than exactly PG.database (a typo, another _test database, a production name).
+// WITH (FORCE) ends the other sessions first (PostgreSQL 13+); psql sends each statement on its own, so DROP and
+// CREATE DATABASE do not run inside a transaction block.
+export function recreateDatabaseSql(database = PG.database) {
+  if (database !== PG.database || !/^[a-z0-9_]+_test$/.test(database)) {
+    throw new Error(`refused to drop database "${database}": only ${PG.database} is recreated`);
+  }
+  return `drop database if exists ${database} with (force);\ncreate database ${database} owner ${PG.ownerRole};\n`;
+}
+
+function recreateDatabase() {
+  const result = psqlAdmin(recreateDatabaseSql());
+  if (!result.ok) throw new Error(`could not recreate database ${PG.database}: ${result.error.split('\n')[0]}`);
 }
 
 // Runs SQL as postgres through psql with Windows sign-in. Returns { ok, error }. -w: never ask for a password.
@@ -69,8 +93,10 @@ function setRolePasswords(ownerRolePassword, runtimeRolePassword) {
   return psqlAdmin(`alter role ${PG.ownerRole} password ${value(ownerRolePassword)};\nalter role ${PG.runtimeRole} password ${value(runtimeRolePassword)};\n`);
 }
 
-// Runs the app's migrations, sets the owner password and installs the audit-failure hook, for this run's secrets.
+// Recreates the database empty, runs the app's migrations (with the runtime role's privileges), sets the owner
+// password and installs the audit-failure hook, for this run's secrets.
 async function prepareDatabase(urls, secrets) {
+  recreateDatabase();
   // Only the test database address goes to the app's migration script, nothing else of this run.
   const migrate = spawnSync(process.execPath, ['scripts/db/migrate.mjs', '--test'], {
     cwd: APP_DIR,

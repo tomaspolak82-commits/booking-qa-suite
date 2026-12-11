@@ -16,10 +16,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { APP_COMMIT, ROOT, RUN_INPUTS, RUNS_DIR } from './lib/config.mjs';
-import { bugTests, honestProof, lintSpec, retargetedResults, stability, tcTags, testKey } from './lib/batch.mjs';
-import { combinedHash, hashFiles, listFiles } from './lib/fingerprint.mjs';
+import { honestProof, lintSpec, readKnownBugs, retargetedResults, runVerdicts, tcTags, testKey } from './lib/batch.mjs';
+import { combinedHash, hashFiles } from './lib/fingerprint.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
-import { approvalHash, isAutomated, parseBatch } from './lib/test-cases.mjs';
+import { isAutomated, parseBatch } from './lib/test-cases.mjs';
 
 const targets = process.argv.slice(2);
 if (targets.length !== 1) {
@@ -88,24 +88,14 @@ for (const file of specFiles) {
 if (problems.length === lintProblems) console.log(`  ✔ gate lint clean, ${specFiles.length} spec file(s) without locators and with assertions`);
 
 section('(4) Three runs on the current inputs');
-const knownBugs = new Map(); // test key -> bug file
-const approvals = existsSync(join(ROOT, 'docs', 'approvals.json')) ? readJson(join(ROOT, 'docs', 'approvals.json')) : {};
-for (const file of listFiles(['docs/bugs']).filter((f) => /\/BUG-\d{3}-.*\.md$/.test(f))) {
-  const text = readFileSync(join(ROOT, file), 'utf8');
-  const approved = approvals[file]?.sha256 === approvalHash(text);
-  for (const key of bugTests(text)) {
-    if (approved) knownBugs.set(key, file);
-    else if (batchTests.has(key)) console.log(`  ! ${file} lists ${key} but is not approved in this version`);
-  }
+// Same judgement as the gate (lib/batch.mjs: knownBugs, runVerdicts).
+const bugs = readKnownBugs();
+for (const { file, key } of bugs.unapproved) {
+  if (batchTests.has(key)) console.log(`  ! ${file} lists ${key} but is not approved in this version`);
 }
-for (const [key] of batchTests) {
-  const s = stability(key, records);
-  const runs = s.runs.map((r) => `${r.runId}:${r.status}`).join(', ');
-  if (s.status === 'passed') console.log(`  ✔ ${key}`);
-  else if (s.status === 'failing' && knownBugs.has(key)) console.log(`  ✔ ${key} fails on the known bug ${knownBugs.get(key)}`);
-  else if (s.status === 'failing') fail(`${key}: failed its last three runs and no approved bug report lists it (${runs})`);
-  else if (s.status === 'unstable') fail(`${key}: unstable, last three runs ${runs}`);
-  else fail(`${key}: only ${s.runs.length} run(s) on the current inputs, three needed (npm test -- --tag …)`);
+for (const verdict of runVerdicts([...batchTests.keys()], records, bugs.known)) {
+  if (verdict.ok) console.log(`  ✔ ${verdict.text}`);
+  else fail(verdict.text);
 }
 
 section('(5) Seen failing on a mutant');

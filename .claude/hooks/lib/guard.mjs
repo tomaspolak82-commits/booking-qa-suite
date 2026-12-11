@@ -17,7 +17,7 @@ export const isUnlocked = (env = process.env) => env[UNLOCK_VAR] === '1';
 const AREAS = {
   testCode: ['tests/', 'pages/', 'data/', 'support/', 'mutants/'],
   judges: [
-    'scripts/', '.claude/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts',
+    'scripts/', '.claude/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules/',
   ],
   app: ['app_src/'],
@@ -104,7 +104,7 @@ const mention = (names) => new RegExp(`${LEAD}(?:${names.map(pattern).join('|')}
 export const MENTIONS = {
   testCode: mention(['tests', 'pages', 'data', 'support', 'mutants']),
   judges: mention([
-    'scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts',
+    'scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules',
   ]),
   app: mention(['app_src']),

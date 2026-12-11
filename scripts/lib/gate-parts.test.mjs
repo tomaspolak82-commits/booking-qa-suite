@@ -1,6 +1,7 @@
 // Unit tests of the gate's lint, manifest comparison and mutant selection: run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ROOT } from './config.mjs';
@@ -69,4 +70,24 @@ test('gate part 5: every mutant file has a fingerprint over its own file, its sp
   assert.deepEqual(Object.keys(fingerprints).sort(), mutants.map((f) => `mutants/${f}`).sort());
   assert.ok(Object.values(fingerprints).every((h) => /^[0-9a-f]{64}$/.test(h)));
   assert.deepEqual(mutantFingerprints(), fingerprints, 'the same files give the same fingerprints');
+});
+
+test('gate part 4 and check:done judge failing tests and bug reports with the same functions, not a copy', async () => {
+  for (const script of ['gate.mjs', 'check-batch-done.mjs']) {
+    // Syntax only (node --check runs nothing): the gate itself is run by Tomáš alone.
+    const check = spawnSync(process.execPath, ['--check', join(ROOT, 'scripts', script)], { encoding: 'utf8' });
+    assert.equal(check.status, 0, `${script} parses: ${check.stderr}`);
+    const source = readFileSync(join(ROOT, 'scripts', script), 'utf8');
+    // Every name imported from lib/ exists there (node --check does not resolve imports).
+    for (const [, names, lib] of source.matchAll(/import \{([^}]*)\} from '\.\/lib\/([\w-]+\.mjs)'/g)) {
+      const exported = await import(`./${lib}`);
+      for (const name of names.split(',').map((n) => n.trim()).filter(Boolean)) assert.ok(name in exported, `${script}: ${lib} exports ${name}`);
+    }
+    const imported = /import \{([^}]*)\} from '\.\/lib\/batch\.mjs'/.exec(source)?.[1] ?? '';
+    for (const name of ['readKnownBugs', 'runVerdicts']) assert.match(imported, new RegExp(`\\b${name}\\b`), `${script} imports ${name}`);
+    // Own judgement would need these: stability over runs, report parsing, approval hashes.
+    for (const own of [/\bstability\s*\(/, /\bbugTests\s*\(/, /\bapprovalHash\s*\(/, /docs\/bugs/]) {
+      assert.doesNotMatch(source.replace(/^\s*\/\/.*$/gm, ''), own, `${script} has no own ${own}`);
+    }
+  }
 });

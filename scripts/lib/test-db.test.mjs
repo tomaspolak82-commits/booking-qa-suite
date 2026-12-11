@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { copyToFileSql, hbaLines, identLines } from './pg-auth-files.mjs';
-import { databaseUrls, runSecrets, secret } from './test-db.mjs';
+import { databaseUrls, recreateDatabaseSql, runSecrets, secret } from './test-db.mjs';
 
 test('pg_hba: postgres only through SSPI, test roles only with a password, only from this computer', () => {
   const rules = hbaLines().filter((line) => !line.startsWith('#'));
@@ -36,6 +36,28 @@ test('run values are new every time and in a safe alphabet', () => {
   assert.match(a.ownerPassword, /^[A-Za-z2-9]{24}$/);
   assert.match(a.altchaKey, /^[0-9a-f]{64}$/);
   assert.equal(secret(5).length, 5);
+});
+
+test('every run recreates exactly the test database, owned by the owner role, ending open connections', () => {
+  assert.equal(
+    recreateDatabaseSql(),
+    'drop database if exists booking_qa_test with (force);\ncreate database booking_qa_test owner massage_app;\n',
+  );
+  // Drop comes before create, and nothing else is dropped.
+  const sql = recreateDatabaseSql();
+  assert.ok(sql.indexOf('drop database') < sql.indexOf('create database'));
+  assert.equal(sql.match(/\bdrop\b/g).length, 1);
+});
+
+test('dropping any other database is refused, even one ending with _test', () => {
+  for (const name of ['booking_qa', 'booking_qa_test2', 'other_test', 'Booking_QA_Test', 'booking_qa_test; drop database postgres', 'postgres', '']) {
+    assert.throws(() => recreateDatabaseSql(name), /refused to drop database/, name);
+  }
+});
+
+test('database addresses must name exactly the test database, not just any _test one', () => {
+  assert.throws(() => databaseUrls(runSecrets(), 'other_test'), /must point to booking_qa_test/);
+  assert.throws(() => databaseUrls(runSecrets(), 'booking_qa'), /ends with _test/);
 });
 
 test('database addresses: this computer, fixed port, the _test database, the right roles', () => {

@@ -1,5 +1,10 @@
-// Pure checks for closing a batch (procedure 2, plan section 6), used by scripts/check-batch-done.mjs.
-import { posix } from 'node:path';
+// Checks for closing a batch (procedure 2, plan section 6), used by scripts/check-batch-done.mjs and, for the verdict
+// over three runs and known bugs, by scripts/gate.mjs. Pure functions, except readKnownBugs, which reads docs/bugs/.
+import { existsSync, readFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { ROOT } from './config.mjs';
+import { listFiles } from './fingerprint.mjs';
+import { approvalHash } from './test-cases.mjs';
 
 // Test sources are scanned without a TypeScript parser: comments and string contents are blanked first, so a rule never
 // fires on text and never misses code because a string contains a bracket.
@@ -153,4 +158,57 @@ export function bugTests(text) {
     .map((line) => /^- \*\*Test:\*\*\s*(.+?)\s*$/.exec(line)?.[1])
     .filter(Boolean)
     .map((value) => value.replace(/\s*›\s*/, ' › '));
+}
+
+// Bug reports in docs/bugs/ that count: named BUG-nnn-…md and approved by Tomáš in exactly this version.
+// reports: [{ file, text }]; approvals: docs/approvals.json; hash: approvalHash of lib/test-cases.mjs.
+// Returns { known: Map(test key -> report file), unapproved: [{ file, key }] } (a listed test whose report is not approved).
+export function knownBugs(reports, approvals, hash) {
+  const known = new Map();
+  const unapproved = [];
+  for (const { file, text } of reports) {
+    if (!/(^|\/)BUG-\d{3}-[^/]*\.md$/.test(file)) continue;
+    const approved = approvals[file]?.sha256 === hash(text);
+    for (const key of bugTests(text)) {
+      if (approved) known.set(key, file);
+      else unapproved.push({ file, key });
+    }
+  }
+  return { known, unapproved };
+}
+
+// knownBugs over the reports in docs/bugs/ and the approvals in docs/approvals.json of this repository.
+export function readKnownBugs() {
+  const approvalsFile = join(ROOT, 'docs', 'approvals.json');
+  const approvals = existsSync(approvalsFile) ? JSON.parse(readFileSync(approvalsFile, 'utf8')) : {};
+  const reports = listFiles(['docs/bugs']).map((file) => ({ file, text: readFileSync(join(ROOT, file), 'utf8') }));
+  return knownBugs(reports, approvals, approvalHash);
+}
+
+// Verdict over the last three runs of each test, shared by check:done (part 4) and the gate (part 4): a test passes
+// when it passed all three, or failed all three and an approved bug report lists it. Anything else stops.
+// records: run records oldest first; known: Map from knownBugs. Returns [{ key, ok, text }].
+export function runVerdicts(keys, records, known) {
+  return keys.map((key) => {
+    const s = stability(key, records);
+    const runs = s.runs.map((r) => `${r.runId}:${r.status}`).join(', ');
+    if (s.status === 'passed') return { key, ok: true, text: key };
+    if (s.status === 'failing' && known.has(key)) return { key, ok: true, text: `${key} fails on the known bug ${known.get(key)}` };
+    if (s.status === 'failing') return { key, ok: false, text: `${key}: failed its last three runs and no approved bug report lists it (${runs})` };
+    if (s.status === 'unstable') return { key, ok: false, text: `${key}: unstable, last three runs ${runs}` };
+    return { key, ok: false, text: `${key}: only ${s.runs.length} run(s) on the current inputs, three needed (npm test -- --tag …)` };
+  });
+}
+
+// Problems of one run record other than failed tests (those are judged by runVerdicts): a run with any of them does
+// not count, whatever its tests did. Returns a list of messages, empty when the run is usable.
+export function runProblems(record) {
+  const s = record.summary;
+  const problems = [];
+  if (s.executed !== s.expected) problems.push(`${s.executed} of ${s.expected} listed tests executed`);
+  if (s.skipped > 0) problems.push(`${s.skipped} test(s) skipped`);
+  if (s.missing.length > 0) problems.push(`not executed: ${s.missing.join(', ')}`);
+  if (s.notExpectedToPass.length > 0) problems.push(`expected not to pass (test.fail or similar): ${s.notExpectedToPass.join(', ')}`);
+  if (s.reportErrors.length > 0) problems.push(`errors outside tests: ${s.reportErrors.join('; ')}`);
+  return problems;
 }
