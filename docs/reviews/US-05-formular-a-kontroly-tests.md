@@ -6,7 +6,9 @@ Pravidlo „Odmítnutí musí přijít od aplikace“ z oddílu Společné zása
 
 Opravy nálezů 1, 2 a 5 dělá `test-builder` po schválení; hlavní relace je zkontroluje čtením rozdílu a `npm run check:done`. Reviewer opravenou podobu znovu nekontroluje.
 
-Otisk vstupů: doplní hlavní relace po opravách (řádek „Inputs fingerprint“ z `npm run check:done`).
+Opravy hotové 2026-12-11: nález 1 (`ERROR_TEXT.INVALID_PHONE`, ověření textu v TC-05-14 a 15, noví mutanti `US-05-AK6-leading-zero-accepted`, `-letters-accepted`, `-eight-digits-accepted`, každý zabitý na řádku s textem hlášky, v serverovém logu `dbCode 23514`), nález 2 (mutant `US-05-AK3-slot-taken-reported-as-time-not-offered` znovu zabitý na řádku se `SLOT_TAKEN`), nález 5 (`NAME_LENGTH_MAX` a `NAME_LENGTH_MAX + 1` v TC-05-24). Hlavní relace zkontrolovala rozdíl, `tsc` bez chyb, tři běhy `@US-05` 30/30.
+
+Otisk vstupů: a2b91ba5db7ff68717b53cd1c3494c5fa2f93b4c6b37693bc2556d7373c9c779
 
 ## Nálezy a jak se s nimi naložilo
 

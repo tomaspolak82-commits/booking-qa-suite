@@ -1,6 +1,6 @@
 // US-05 AK14: the booking table itself refuses a name, an address and a note outside the allowed length, when they are
 // written outside the application. Test case: docs/test-cases/US-05-formular-a-kontroly.md (TC-05-24).
-import { ADDRESS_200, ADDRESS_201, ADDRESS_4, ADDRESS_5, EMPTY_TEXT, NOTE_500, NOTE_501, TEST_SERVICE, VALID_ADDRESS, textOfLength } from '../../data/booking-data';
+import { ADDRESS_200, ADDRESS_201, ADDRESS_4, ADDRESS_5, EMPTY_TEXT, NAME_LENGTH_MAX, NOTE_500, NOTE_501, TEST_SERVICE, VALID_ADDRESS, textOfLength } from '../../data/booking-data';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
 import { expect, test } from '../../support/fixtures';
 import { uniquePhone } from '../../support/phones';
@@ -39,9 +39,9 @@ test(
     await write(control);
 
     // Step 2: name 100 characters goes through; 101 characters and an empty name are refused
-    const name100 = textOfLength(100, `${run} jm100`);
+    const name100 = textOfLength(NAME_LENGTH_MAX, `${run} jm100`);
     await write(name100);
-    await expect(write(textOfLength(101, `${run} jm101`))).rejects.toMatchObject(refusedBy('bookings_name_text'));
+    await expect(write(textOfLength(NAME_LENGTH_MAX + 1, `${run} jm101`))).rejects.toMatchObject(refusedBy('bookings_name_text'));
     await expect(write(EMPTY_TEXT)).rejects.toMatchObject(refusedBy('bookings_name_text'));
 
     // Step 3: address 5 and 200 characters go through; 4 and 201 characters are refused
@@ -62,7 +62,7 @@ test(
     const everyName = [
       control,
       name100,
-      textOfLength(101, `${run} jm101`),
+      textOfLength(NAME_LENGTH_MAX + 1, `${run} jm101`),
       EMPTY_TEXT,
       address5,
       address200,

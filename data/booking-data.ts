@@ -59,6 +59,7 @@ export const NOTE_5_SPACES = ' '.repeat(5);
 export const ERROR_TEXT = {
   INVALID_ADDRESS: 'Napište prosím adresu, kam za vámi máme přijet (ulice, číslo domu, obec).',
   INVALID_INPUT: 'Zkontrolujte prosím vyplněná pole: jméno nejvýš 100 znaků, poznámka nejvýš 500 znaků.',
+  INVALID_PHONE: 'Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.',
   SLOT_TAKEN: 'Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.',
 } as const;
 

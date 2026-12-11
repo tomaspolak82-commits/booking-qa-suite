@@ -204,6 +204,8 @@ test(
       const sent = await booking.submitAndWaitForReply();
       expect(sent.fieldValue('phone')).toBe(refused);
       await expect(booking.errorAlert).toBeVisible();
+      // The message of the phone check, not the general error of a value the database refused.
+      await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_PHONE);
       await expect(booking.confirmation).toBeHidden();
     }
 
@@ -242,6 +244,8 @@ test(
       const sent = await booking.submitAndWaitForReply();
       expect(sent.fieldValue('phone')).toBe(refused);
       await expect(booking.errorAlert).toBeVisible();
+      // The message of the phone check, not the general error of a value the database refused.
+      await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_PHONE);
       await expect(booking.confirmation).toBeHidden();
     }
 
