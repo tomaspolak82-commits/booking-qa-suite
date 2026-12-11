@@ -143,4 +143,6 @@ else if (!readFileSync(join(ROOT, reviewPath), 'utf8').includes(`Otisk vstupů: 
 console.log(`\nInputs fingerprint: ${inputsHash}`);
 for (const problem of problems) console.log(`FAIL ${problem}`);
 console.log(problems.length === 0 ? 'RESULT: DONE' : `RESULT: NOT DONE (${problems.length} problems)`);
+// The batch is closed by the gate, which only Tomáš runs; the agent passes this line on to him (Tomáš 2026-12-11).
+if (problems.length === 0) console.log('NEXT: Dávka je hotová, teď Tomáš spustí `npm run gate` ve svém terminálu.');
 process.exit(problems.length === 0 ? 0 : 1);
