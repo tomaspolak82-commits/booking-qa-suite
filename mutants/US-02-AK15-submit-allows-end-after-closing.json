@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK15-submit-allows-end-after-closing",
+  "ak": "US-02/AK15",
+  "tag": "@US-02/AK15",
+  "description": "A send is checked against working hours that end at 23:00 on every open day; the offer is unchanged. A service of 90 minutes started at 09:00 on a day open 9:00-10:00 then passes. TC-02-55 must fail at the check that the copy of the request for the short day is refused with the code OUTSIDE_HOURS (line 51); the offer part before it passes. Proves only the refusal of the send for a service longer than the working hours.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now), time);",
+  "replace": "const start = checkStart({ ...(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now)), schedule: settings.data.schedule.map((day) => (day ? { ...day, closesAt: \"23:00\" } : day)) }, time);",
+  "expectFail": {
+    "file": "us-02/service-longer-than-day.spec.ts",
+    "line": 51
+  }
+}

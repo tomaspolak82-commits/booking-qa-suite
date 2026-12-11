@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK14-submit-treats-closed-day-as-open",
+  "ak": "US-02/AK14",
+  "tag": "@US-02/AK14",
+  "description": "A send is checked against a schedule in which every closed day has the hours 9:00-17:00; the offer is unchanged. A start at 09:00 on a closed day then passes. TC-02-54 must fail at the check that the copy of the request for the closed day is refused with the code DAY_CLOSED (line 73), after 09:00 was saved on the open day in the browser. Proves only that the closed day is applied to a send.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now), time);",
+  "replace": "const start = checkStart({ ...(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now)), schedule: settings.data.schedule.map((day) => day ?? { opensAt: \"09:00\", closesAt: \"17:00\" }) }, time);",
+  "expectFail": {
+    "file": "us-02/closed-day.spec.ts",
+    "line": 73
+  }
+}

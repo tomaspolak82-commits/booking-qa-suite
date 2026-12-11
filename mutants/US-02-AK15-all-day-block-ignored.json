@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK15-all-day-block-ignored",
+  "ak": "US-02/AK15",
+  "tag": "@US-02/AK15",
+  "description": "Blocks longer than 12 hours are left out of the check of the start, in the offer and in a send alike, so a block of the whole day occupies nothing. The day with an all-day block then offers times. TC-02-57 must fail at the check that the part of the page after the choice is the sentence and nothing else (line 130). Proves only the offer part of TC-02-57.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (input.blocks.some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
+  "replace": "if (input.blocks.filter((block) => block.endsAt.getTime() - block.startsAt.getTime() < 12 * HOUR_MS).some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
+  "expectFail": {
+    "file": "us-02/service-longer-than-day.spec.ts",
+    "line": 131
+  }
+}

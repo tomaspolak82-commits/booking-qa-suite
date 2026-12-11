@@ -1,6 +1,8 @@
-// The booking rules and the weekly schedule as a precondition of a test (not the behaviour under test). The rules row is
-// written for the test and the original values are put back afterwards (fixtures.ts), also when the test fails.
-// The schedule is never changed here: a test only checks it, and when it differs the result is BLOKOVÁNO, not a silent edit.
+// The booking rules and the weekly schedule as a precondition of a test (not the behaviour under test). The rules row and
+// the schedule rows the test changes are written for the test and the original values are put back afterwards
+// (fixtures.ts), also when the test fails.
+// A test that only needs the schedule as it is checks it with requireOpeningHours: when it differs the result is
+// BLOKOVÁNO, not a silent edit. A test whose subject is the working hours writes the weekday itself (setWeekday).
 import type pg from 'pg';
 
 export type RuleValues = {
@@ -21,8 +23,13 @@ export const DEFAULT_RULES: RuleValues = {
   maxDaysAhead: 90,
 };
 
+// One row of weekly_schedule as stored: the times are "HH:MM:SS" text or null (a closed day may have none).
+type StoredWeekday = { closed: boolean; opensAt: string | null; closesAt: string | null };
+
 export class TestSettings {
   private original: RuleValues | undefined;
+  // The first state of every weekday this test changed (key: ISO weekday 1 = Monday to 7 = Sunday).
+  private readonly originalWeekdays = new Map<number, StoredWeekday>();
 
   constructor(private readonly db: pg.Pool) {}
 
@@ -46,10 +53,44 @@ export class TestSettings {
     }
   }
 
+  // Writes the weekday of `isoDay`: open from `opensAt` to `closesAt` (Prague "HH:MM"), or closed with those times kept
+  // (the table and the application allow a closed day with stored times, the flag decides, spec M-8/AK6). The first write
+  // to a weekday remembers its row; restore() puts it back. Every other weekday stays as it is.
+  async setWeekday(isoDay: string, day: { closed: boolean; opensAt: string; closesAt: string }): Promise<void> {
+    const weekday = await this.weekdayOf(isoDay);
+    if (!this.originalWeekdays.has(weekday)) this.originalWeekdays.set(weekday, await this.readWeekday(weekday));
+    await this.writeWeekday(weekday, { closed: day.closed, opensAt: day.opensAt, closesAt: day.closesAt });
+  }
+
   async restore(): Promise<void> {
-    if (!this.original) return;
-    await this.writeRules(this.original);
-    this.original = undefined;
+    if (this.original) {
+      await this.writeRules(this.original);
+      this.original = undefined;
+    }
+    for (const [weekday, stored] of this.originalWeekdays) await this.writeWeekday(weekday, stored);
+    this.originalWeekdays.clear();
+  }
+
+  private async weekdayOf(isoDay: string): Promise<number> {
+    const result = await this.db.query('select extract(isodow from $1::date)::int as weekday', [isoDay]);
+    return result.rows[0].weekday;
+  }
+
+  private async readWeekday(weekday: number): Promise<StoredWeekday> {
+    const result = await this.db.query('select closed, opens_at::text as opens_at, closes_at::text as closes_at from weekly_schedule where weekday = $1', [weekday]);
+    if (result.rows.length !== 1) throw new Error(`BLOKOVÁNO: the weekly schedule has no single row for weekday ${weekday}`);
+    const row = result.rows[0];
+    return { closed: row.closed, opensAt: row.opens_at, closesAt: row.closes_at };
+  }
+
+  private async writeWeekday(weekday: number, day: StoredWeekday): Promise<void> {
+    const result = await this.db.query('update weekly_schedule set closed = $2, opens_at = $3::time, closes_at = $4::time where weekday = $1', [
+      weekday,
+      day.closed,
+      day.opensAt,
+      day.closesAt,
+    ]);
+    if (result.rowCount !== 1) throw new Error(`weekly_schedule weekday ${weekday} was not updated`);
   }
 
   private async readRules(): Promise<RuleValues> {

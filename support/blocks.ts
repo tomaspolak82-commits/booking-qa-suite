@@ -22,6 +22,37 @@ export class TestBlocks {
     return id;
   }
 
+  // A block of the whole Prague day `isoDay`: from midnight of that day to midnight of the next one, as the application stores
+  // it (app_src/src/modules/bookings/domain/prague-time.ts, blockRange).
+  async insertWholeDay(isoDay: string): Promise<string> {
+    const id = randomUUID();
+    this.created.push(id);
+    await this.db.query(
+      `insert into blocks (id, starts_at, ends_at)
+       values ($1, $2::date::timestamp at time zone 'Europe/Prague', ($2::date + 1)::timestamp at time zone 'Europe/Prague')`,
+      [id, isoDay],
+    );
+    return id;
+  }
+
+  // The start and the end of one block as instants (milliseconds since 1970), read from the table.
+  async instantsOf(blockId: string): Promise<{ startsAtMs: number; endsAtMs: number }> {
+    const result = await this.db.query(
+      'select (extract(epoch from starts_at) * 1000)::bigint::text as starts_ms, (extract(epoch from ends_at) * 1000)::bigint::text as ends_ms from blocks where id = $1',
+      [blockId],
+    );
+    if (result.rows.length !== 1) throw new Error(`block ${blockId} not found`);
+    return { startsAtMs: Number(result.rows[0].starts_ms), endsAtMs: Number(result.rows[0].ends_ms) };
+  }
+
+  // Removes one block the test wrote before the end of the test (the owner lifts a block, US-02-pracovni-doba TC-02-47).
+  async remove(blockId: string): Promise<void> {
+    const result = await this.db.query('delete from blocks where id = $1', [blockId]);
+    if (result.rowCount !== 1) throw new Error(`block ${blockId} not found, nothing was removed`);
+    const index = this.created.indexOf(blockId);
+    if (index >= 0) this.created.splice(index, 1);
+  }
+
   // The blocks that touch the Prague day `isoDay`, by their start.
   async onDay(isoDay: string): Promise<StoredBlock[]> {
     const result = await this.db.query(

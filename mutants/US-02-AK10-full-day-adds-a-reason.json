@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK10-full-day-adds-a-reason",
+  "ak": "US-02/AK10",
+  "tag": "@US-02/AK10",
+  "description": "A day without a free time shows, after the sentence, a second paragraph with a reason (\"Obsazeno.\"). The sentence stays on the page exactly once, so TC-02-44 must fail at the check that the part of the page after the choice is the sentence and nothing else (line 57). Proves that an added reason is found there; a reason hidden in data is not simulated by this change.",
+  "file": "src/app/booking-form.tsx",
+  "find": "if (times.length === 0) return <p>{t.noFreeTime}</p>;",
+  "replace": "if (times.length === 0) return <><p>{t.noFreeTime}</p><p>Obsazeno.</p></>;",
+  "expectFail": {
+    "file": "us-02/full-day-privacy.spec.ts",
+    "line": 57
+  }
+}

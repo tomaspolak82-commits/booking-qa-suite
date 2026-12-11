@@ -17,6 +17,8 @@ export type StoredBooking = {
   // Start in Prague time, split so a test compares day and time without time zone arithmetic.
   startsOnDay: string;
   startsAtTime: string;
+  // End in Prague time ("HH:MM", on the same day for every booking the tests write).
+  endsAtTime: string;
 };
 
 export class TestBookings {
@@ -34,7 +36,8 @@ export class TestBookings {
     const result = await this.db.query(
       `select id, status, location, service_name, customer_name, customer_phone, customer_address, note,
               to_char(starts_at at time zone 'Europe/Prague', 'YYYY-MM-DD') as starts_on_day,
-              to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time
+              to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time,
+              to_char(ends_at at time zone 'Europe/Prague', 'HH24:MI') as ends_at_time
          from bookings where customer_name = $1`,
       [customerName],
     );
@@ -49,7 +52,18 @@ export class TestBookings {
       note: row.note,
       startsOnDay: row.starts_on_day,
       startsAtTime: row.starts_at_time,
+      endsAtTime: row.ends_at_time,
     }));
+  }
+
+  // The start and the end of one booking as instants (milliseconds since 1970), read from the table.
+  async instantsOf(bookingId: string): Promise<{ startsAtMs: number; endsAtMs: number }> {
+    const result = await this.db.query(
+      'select (extract(epoch from starts_at) * 1000)::bigint::text as starts_ms, (extract(epoch from ends_at) * 1000)::bigint::text as ends_ms from bookings where id = $1',
+      [bookingId],
+    );
+    if (result.rows.length !== 1) throw new Error(`booking ${bookingId} not found`);
+    return { startsAtMs: Number(result.rows[0].starts_ms), endsAtMs: Number(result.rows[0].ends_ms) };
   }
 
   // A booking of somebody else, written straight into the table as a precondition (not the behaviour under test): the
@@ -119,13 +133,15 @@ export class TestBookings {
     address: string | null;
     customerName: string;
     customerPhone: string;
+    // The client's note (optional, none when left out).
+    note?: string | null;
   }): Promise<string> {
     this.track(input.customerName);
     const result = await this.db.query(
       `insert into bookings (service_id, starts_at, ends_at, customer_name, customer_phone, customer_address, note, status, cancelled_by,
                              form_token, location, service_name, service_duration_minutes, service_price_czk)
        values ($1, ($2::date + $3::time) at time zone 'Europe/Prague', ($2::date + $4::time) at time zone 'Europe/Prague',
-               $5, $6, $7, null, $8::text, case when $8::text = 'cancelled' then 'owner' else null end,
+               $5, $6, $7, $14, $8::text, case when $8::text = 'cancelled' then 'owner' else null end,
                $9, $10, $11, $12::int, $13::int)
        returning id`,
       [
@@ -142,6 +158,7 @@ export class TestBookings {
         input.service.name,
         input.service.durationMinutes,
         input.service.priceCzk,
+        input.note ?? null,
       ],
     );
     return result.rows[0].id;
@@ -213,7 +230,8 @@ export class TestBookings {
     const result = await this.db.query(
       `select id, status, location, service_name, customer_name, customer_phone, customer_address, note,
               to_char(starts_at at time zone 'Europe/Prague', 'YYYY-MM-DD') as starts_on_day,
-              to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time
+              to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time,
+              to_char(ends_at at time zone 'Europe/Prague', 'HH24:MI') as ends_at_time
          from bookings where customer_phone = $1`,
       [customerPhone],
     );
@@ -228,6 +246,7 @@ export class TestBookings {
       note: row.note,
       startsOnDay: row.starts_on_day,
       startsAtTime: row.starts_at_time,
+      endsAtTime: row.ends_at_time,
     }));
   }
 

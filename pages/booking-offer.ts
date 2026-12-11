@@ -29,6 +29,73 @@ export class BookingOffer {
     await this.page.locator('html:not([data-qa-offer])').waitFor({ state: 'attached' });
   }
 
+  // --- the choice in two steps (batch US-02-pracovni-doba-a-soukromi, TC-02-58, TC-02-59: the days are looked at before one is chosen) ---
+
+  async choosePlaceAndService(place: PlaceLabel, serviceName: string): Promise<void> {
+    await this.page.getByRole('radio', { name: place, exact: true }).check();
+    await this.page.getByRole('combobox', { name: 'Služba', exact: true }).selectOption({ label: serviceName });
+  }
+
+  // Chooses the day and asks for the times (the place and the service are already chosen); returns when the answer page has
+  // replaced the open one, like showOffer.
+  async showOfferForDay(isoDay: string): Promise<void> {
+    await this.page.evaluate(() => {
+      document.documentElement.dataset.qaOffer = 'old';
+    });
+    await this.daySelect.selectOption({ value: isoDay });
+    await this.page.getByRole('button', { name: 'Zobrazit volné časy' }).click();
+    // The root element of the document without the mark: CSS on a tag, no role or label exists for the document (row 5).
+    await this.page.locator('html:not([data-qa-offer])').waitFor({ state: 'attached' });
+  }
+
+  // --- the choice of the day (the select "Den") ---
+
+  get daySelect(): Locator {
+    return this.page.getByRole('combobox', { name: 'Den', exact: true });
+  }
+
+  // The days the select offers, as their values ("YYYY-MM-DD"), in the order of the page.
+  async dayValues(): Promise<string[]> {
+    await this.daySelect.waitFor();
+    return this.daySelect.getByRole('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  }
+
+  // The day the select shows as chosen ("YYYY-MM-DD").
+  async selectedDay(): Promise<string> {
+    return this.daySelect.inputValue();
+  }
+
+  // Opens the home page with the service and the day in the address and no place (a link the client could follow): the page asks
+  // for the place and shows no times.
+  async openWithoutPlace(serviceId: string, isoDay: string): Promise<void> {
+    await this.page.goto(`/?sluzba=${serviceId}&den=${isoDay}`);
+  }
+
+  // The sentence that asks for the place while none is chosen (texts.booking.choosePlace).
+  choosePlaceSentence(text: string): Locator {
+    return this.page.getByText(text, { exact: true });
+  }
+
+  // --- a day without a free time ---
+
+  // The sentence the form is replaced with when a day has no free time (texts.booking.noFreeTime).
+  noFreeTimeSentence(text: string): Locator {
+    return this.page.getByText(text, { exact: true });
+  }
+
+  // What follows the choice of place, service and day in the booking section: the elements after the GET form, each as its
+  // tag and trimmed text ("p" with the sentence when nothing can be booked). The GET form is the one the select "Den" is in.
+  async partAfterTheChoice(): Promise<{ tag: string; text: string }[]> {
+    await this.daySelect.waitFor();
+    return this.daySelect.evaluate((select) => {
+      const following: { tag: string; text: string }[] = [];
+      for (let element = select.closest('form')?.nextElementSibling ?? null; element; element = element.nextElementSibling) {
+        following.push({ tag: element.tagName.toLowerCase(), text: (element.textContent ?? '').trim() });
+      }
+      return following;
+    });
+  }
+
   // --- the offered times (the group "Čas" of the booking form, a radio with the time as its name) ---
 
   get timeGroup(): Locator {

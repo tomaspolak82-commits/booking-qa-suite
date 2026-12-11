@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK16-tomorrow-after-cutoff-dropped-from-days",
+  "ak": "US-02/AK16",
+  "tag": "@US-02/AK16",
+  "description": "The days the client can choose start the day after tomorrow once the server clock is at or after 18:00 (the days list skips tomorrow after the cutoff hour). TC-02-59 must fail at the check that tomorrow is still the first day of the select at 19:00 (line 73); the check at 17:00 before it passes. Proves only that tomorrow stays in the list of days after the cutoff hour.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "return Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i + 1));",
+  "replace": "return Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i + 1 + (pragueTime(now) >= \"18:00\" ? 1 : 0)));",
+  "expectFail": {
+    "file": "us-02/unbookable-day-choice.spec.ts",
+    "line": 73
+  }
+}

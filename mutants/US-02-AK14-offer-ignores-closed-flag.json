@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK14-offer-ignores-closed-flag",
+  "ak": "US-02/AK14",
+  "tag": "@US-02/AK14",
+  "description": "The schedule is read without the flag \"Zavřeno\": a day with stored working hours counts as open whatever its flag, in the offer and in a send alike. A closed day with the hours 9:00-17:00 then offers times. TC-02-53 must fail at the check that the part of the page after the choice is the sentence and nothing else (line 35). Proves only that the flag, not the stored hours, decides that a day is closed.",
+  "file": "src/modules/settings/api.ts",
+  "find": "return !day.closed && opensAt && closesAt ? { opensAt, closesAt } : null;",
+  "replace": "return opensAt && closesAt ? { opensAt, closesAt } : null;",
+  "expectFail": {
+    "file": "us-02/closed-day.spec.ts",
+    "line": 35
+  }
+}

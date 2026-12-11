@@ -1,0 +1,13 @@
+{
+  "id": "US-02-AK13-submit-allows-start-before-opening",
+  "ak": "US-02/AK13",
+  "tag": "@US-02/AK13",
+  "description": "A send is checked against working hours that start one hour earlier than the stored ones (08:00); the offer is unchanged. A start at 08:30 then passes on a day that opens at 09:00. TC-02-52 must fail at the check that the copy of the request for 08:30 is refused with the code OUTSIDE_HOURS (line 149), after 09:00 was saved in the browser. Proves only that the opening time is applied to a send.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now), time);",
+  "replace": "const start = checkStart({ ...(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now)), schedule: settings.data.schedule.map((day) => (day ? { ...day, opensAt: \"08:00\" } : day)) }, time);",
+  "expectFail": {
+    "file": "us-02/working-hours-edges.spec.ts",
+    "line": 149
+  }
+}
