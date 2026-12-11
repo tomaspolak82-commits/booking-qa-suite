@@ -19,6 +19,7 @@ export type StoredBooking = {
 
 export class TestBookings {
   private readonly names: string[] = [];
+  private readonly phones: string[] = [];
 
   constructor(private readonly db: pg.Pool) {}
 
@@ -59,13 +60,30 @@ export class TestBookings {
     customerPhone: string;
     address: string;
   }): Promise<void> {
+    await this.insertDirect({ ...input, location: 'client_home', note: null });
+  }
+
+  // A booking written straight into the table, outside the application and its checks (US-05/AK14: the table's own
+  // checks). Every field not under test must be valid; the database may refuse the write, so the promise can reject
+  // with the database error (its `code` is the SQLSTATE, `constraint` the check). The name is registered for cleanup
+  // first, so a row that got in is removed. `time` is Prague "HH:MM"; the end is the service's length later.
+  async insertDirect(input: {
+    service: PreparedService;
+    isoDay: string;
+    time: string;
+    customerName: string;
+    customerPhone: string;
+    location: 'client_home' | 'studio';
+    address: string | null;
+    note: string | null;
+  }): Promise<void> {
     this.track(input.customerName);
     await this.db.query(
-      `insert into bookings (service_id, starts_at, ends_at, customer_name, customer_phone, customer_address, status, form_token, location,
+      `insert into bookings (service_id, starts_at, ends_at, customer_name, customer_phone, customer_address, note, status, form_token, location,
                              service_name, service_duration_minutes, service_price_czk)
        values ($1, ($2::date + $3::time) at time zone 'Europe/Prague',
                ($2::date + $3::time) at time zone 'Europe/Prague' + make_interval(mins => $4::int),
-               $5, $6, $7, 'pending', $8, 'client_home', $9, $4::int, $10::int)`,
+               $5, $6, $7, $11, 'pending', $8, $12, $9, $4::int, $10::int)`,
       [
         input.service.id,
         input.isoDay,
@@ -77,8 +95,43 @@ export class TestBookings {
         randomUUID(),
         input.service.name,
         input.service.priceCzk,
+        input.note,
+        input.location,
       ],
     );
+  }
+
+  // Registers a phone for cleanup: for a test whose client name is not unique (a one-character name), the booking
+  // is found and removed by the unique phone.
+  trackPhone(customerPhone: string): void {
+    this.phones.push(customerPhone);
+  }
+
+  async findByPhone(customerPhone: string): Promise<StoredBooking[]> {
+    const result = await this.db.query(
+      `select status, location, service_name, customer_name, customer_phone, customer_address, note,
+              to_char(starts_at at time zone 'Europe/Prague', 'YYYY-MM-DD') as starts_on_day,
+              to_char(starts_at at time zone 'Europe/Prague', 'HH24:MI') as starts_at_time
+         from bookings where customer_phone = $1`,
+      [customerPhone],
+    );
+    return result.rows.map((row) => ({
+      status: row.status,
+      location: row.location,
+      serviceName: row.service_name,
+      customerName: row.customer_name,
+      customerPhone: row.customer_phone,
+      customerAddress: row.customer_address,
+      note: row.note,
+      startsOnDay: row.starts_on_day,
+      startsAtTime: row.starts_at_time,
+    }));
+  }
+
+  // Which of these client names have a row in the table now.
+  async namesStored(customerNames: string[]): Promise<string[]> {
+    const result = await this.db.query('select customer_name from bookings where customer_name = any($1::text[])', [customerNames]);
+    return result.rows.map((row) => row.customer_name);
   }
 
   async removeByCustomerName(customerName: string): Promise<void> {
@@ -88,6 +141,8 @@ export class TestBookings {
   async removeTracked(): Promise<void> {
     await this.removeNames(this.names);
     this.names.length = 0;
+    if (this.phones.length > 0) await this.db.query('delete from bookings where customer_phone = any($1::text[])', [this.phones]);
+    this.phones.length = 0;
   }
 
   private async removeNames(names: string[]): Promise<void> {

@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK14-name-limit-101",
+  "ak": "US-05/AK14",
+  "tag": "@US-05/AK14",
+  "description": "The table's check of the client name allows 101 characters instead of 100 (R-09/AK1). Works only on a database built from the changed migration.",
+  "file": "migrations/0010_phase5-location-address-phone.sql",
+  "find": "char_length(\"bookings\".\"customer_name\") between 1 and 100",
+  "replace": "char_length(\"bookings\".\"customer_name\") between 1 and 101",
+  "expectFail": {
+    "file": "us-05/booking-storage-limits.spec.ts",
+    "line": 44
+  }
+}

@@ -45,6 +45,13 @@ export const NOTE_501 = textOfLength(501);
 export const ONE_CHARACTER_NAME = 'Ž';
 export const NAME_LENGTH_MAX = 100;
 
+// Values that are empty or only spaces, or too short (US-05/AK8, AK21).
+export const EMPTY_TEXT = '';
+export const ADDRESS_6_SPACES = ' '.repeat(6);
+export const ADDRESS_3 = 'abc';
+export const NAME_5_SPACES = ' '.repeat(5);
+export const NOTE_5_SPACES = ' '.repeat(5);
+
 export const TEST_SERVICE = {
   description: 'Zkušební masáž pro automatický test.',
   durationMinutes: 60,

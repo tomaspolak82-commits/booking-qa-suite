@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK20-phone-spaces-around-refused",
+  "ak": "US-05/AK20",
+  "tag": "@US-05/AK20",
+  "description": "The phone is no longer trimmed before the check, so spaces before and after the number make it invalid (R-08/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "const CzechPhone = z.string().trim().regex(",
+  "replace": "const CzechPhone = z.string().regex(",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 343
+  }
+}

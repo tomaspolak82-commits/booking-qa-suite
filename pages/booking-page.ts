@@ -18,6 +18,10 @@ export class SubmittedForm {
   }
 }
 
+const isSubmission = (request: Request): boolean => request.method() === 'POST' && 'next-action' in request.headers();
+
+export type SubmissionWatch = { requests: () => number; submitEvents: () => Promise<number> };
+
 export class BookingPage {
   constructor(private readonly page: Page) {}
 
@@ -100,13 +104,58 @@ export class BookingPage {
   // the server, so a test that sends such a value switches them off in this page only (batch US-05-formular-a-kontroly,
   // "Zásah do formuláře"). The app is not changed. Used by the test cases of the length and emptiness checks.
   async switchOffBrowserChecks(): Promise<void> {
-    await this.bookingForm.evaluate((form) => {
+    await this.bookingForm.evaluate((element) => {
+      const form = element as HTMLFormElement;
       form.noValidate = true;
       for (const field of form.querySelectorAll('[minlength], [maxlength]')) {
         field.removeAttribute('minlength');
         field.removeAttribute('maxlength');
       }
     });
+  }
+
+  // True while the form is still as switchOffBrowserChecks() left it: no browser validation and no length limit on any
+  // field. A test checks it after a refusal, so a refused value was stopped by the server and not by the browser.
+  async browserChecksAreOff(): Promise<boolean> {
+    return this.bookingForm.evaluate((element) => {
+      const form = element as HTMLFormElement;
+      return form.noValidate && form.querySelectorAll('[minlength], [maxlength]').length === 0;
+    });
+  }
+
+  // What the browser itself says about a field of the form (a form that was not touched): is a value missing, and does
+  // the field match :invalid (the browser would stop the submission and show it to the client).
+  async browserValidity(field: Locator): Promise<{ valueMissing: boolean; invalid: boolean }> {
+    return field.evaluate((element) => {
+      const input = element as HTMLInputElement;
+      return { valueMissing: input.validity.valueMissing, invalid: input.matches(':invalid') };
+    });
+  }
+
+  // Counts what a click on "Odeslat rezervaci" leads to: requests of the server action (what reaches the server) and
+  // submit events of the form (the browser fires one only when its own validation lets the form go). Count after the
+  // click: the browser decides about validation during the click, so a zero is final and not "not yet".
+  async watchSubmissions(): Promise<SubmissionWatch> {
+    let requests = 0;
+    this.page.on('request', (request: Request) => {
+      if (isSubmission(request)) requests += 1;
+    });
+    await this.bookingForm.evaluate((element) => {
+      const form = element as HTMLFormElement;
+      form.dataset.qaSubmitEvents = '0';
+      form.addEventListener('submit', () => {
+        form.dataset.qaSubmitEvents = String(Number(form.dataset.qaSubmitEvents) + 1);
+      });
+    });
+    return {
+      requests: () => requests,
+      submitEvents: () => this.bookingForm.evaluate((element) => Number((element as HTMLFormElement).dataset.qaSubmitEvents)),
+    };
+  }
+
+  // Only clicks "Odeslat rezervaci": for a form the browser is expected to stop, so no request is awaited.
+  async clickSubmit(): Promise<void> {
+    await this.submitButton.click();
   }
 
   // Adds the field "address" that the form itself does not have at "U nás", so it travels with the other fields
@@ -124,7 +173,7 @@ export class BookingPage {
   // Clicks "Odeslat rezervaci" and returns the request of the submission (the server action POST of the form).
   // The request is awaited before the click, so it cannot be missed. ALTCHA solves itself after the click.
   async submit(): Promise<SubmittedForm> {
-    const sent = this.page.waitForRequest((request: Request) => request.method() === 'POST' && 'next-action' in request.headers());
+    const sent = this.page.waitForRequest(isSubmission);
     await this.submitButton.click();
     const request = await sent;
     return new SubmittedForm(request.postData() ?? '');
@@ -135,7 +184,6 @@ export class BookingPage {
   // test's own checks after it decide; this is for submissions that are expected to be refused or to be repeated on
   // the same page, where an error from the previous try may still be on the screen.
   async submitAndWaitForReply(): Promise<SubmittedForm> {
-    const isSubmission = (request: Request) => request.method() === 'POST' && 'next-action' in request.headers();
     const answered = this.page.waitForResponse((response) => isSubmission(response.request()));
     const sent = await this.submit();
     await answered;

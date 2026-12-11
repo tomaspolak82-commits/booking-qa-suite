@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK21-note-spaces-not-trimmed",
+  "ak": "US-05/AK21",
+  "tag": "@US-05/AK21",
+  "description": "The note is no longer trimmed, so a note of only spaces is kept as it is and the booking is not saved without a note (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "note: z.string().trim().max(500).nullish()",
+  "replace": "note: z.string().max(500).nullish()",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 408
+  }
+}

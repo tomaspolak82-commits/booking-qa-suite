@@ -1,0 +1,13 @@
+{
+  "id": "US-05-AK9-address-minimum-six",
+  "ak": "US-05/AK9",
+  "tag": "@US-05/AK9",
+  "description": "The address needs 6 characters instead of 5, so an address of 5 characters is refused (R-09/AK1).",
+  "file": "src/modules/bookings/contracts.ts",
+  "find": "z.string().trim().min(5).max(200)",
+  "replace": "z.string().trim().min(6).max(200)",
+  "expectFail": {
+    "file": "us-05/booking-form-limits.spec.ts",
+    "line": 98
+  }
+}
