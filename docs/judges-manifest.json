@@ -1,5 +1,5 @@
 {
-  "approvedAt": "2026-12-11T06:21:52.508Z",
+  "approvedAt": "2026-12-11T06:46:11.615Z",
   "files": {
     ".claude/agents/test-analyst.md": "4702df1c6589c6aef57ec75bbd8710a245f9b680a0e911272a988dc57995091e",
     ".claude/agents/test-builder.md": "0aeda451fd7fdec5bf732be829b4f49ce1408bc8e9eba199c16b17d7372426c6",
@@ -15,7 +15,7 @@
     "playwright.config.ts": "9f4037ab0c0f344cb7ded19eae6a157db8e94b6cdbbd7332b7db53bf54494b7a",
     "scripts/app-clock/preload.mjs": "2a205845a7d0e4d702c86970fd3e583fa11f8b6ad06fecc607f709b3814f92cc",
     "scripts/approve.mjs": "86dce21d31d78f7fa5768d5006d5c5a0208da05bd25c1085a3f00c16faa6ce0a",
-    "scripts/check-batch-done.mjs": "01f62ce86612d157949daa254d5d66ca8d96f023773a83ea90d0acfd3874f630",
+    "scripts/check-batch-done.mjs": "1583da7f4d1c8813593fe4b6cea3f11c9e9e74ad7b314c8238bf4ad5ee902dba",
     "scripts/check-stories.mjs": "dfa4e94fea3ae6d584018003bf670a5e8bfb2e784236c1d0c6d55f2145297c1f",
     "scripts/check-test-cases.mjs": "d1e46f29cff19bd8822cac9fcfe3da38db3a71d9e39b6916124988737c5f44dc",
     "scripts/db-setup.mjs": "7896ad238ae365c2fe74d23bdd9691a4eddc11783eebb27c126841ccdc1447cc",
