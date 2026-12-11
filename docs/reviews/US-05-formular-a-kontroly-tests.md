@@ -1,0 +1,19 @@
+# Review testů: US-05 formulář a kontroly údajů (dávka 1 fáze 5)
+
+Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-11 nad testy z commitu 861eb91 (TC-05-10 až TC-05-27). Nález 1 a 2 ověřila hlavní relace v kódu (`app_src/src/modules/bookings/contracts.ts:8`, `app_src/src/app/actions.ts:63-65`, `app_src/src/modules/bookings/domain/availability.ts:117`). Test casy po review zpřísněné (commit cfb15a8), Tomáš je schválil 2026-12-11.
+
+Opravy nálezů 1, 2 a 5 dělá `test-builder` po schválení; hlavní relace je zkontroluje čtením rozdílu a `npm run check:done`. Reviewer opravenou podobu znovu nekontroluje.
+
+Otisk vstupů: doplní hlavní relace po opravách (řádek „Inputs fingerprint“ z `npm run check:done`).
+
+## Nálezy a jak se s nimi naložilo
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | TC-05-14 a TC-05-15 (US-05/AK6): po odmítnutí telefonu test ověřuje jen `alert`. Když aplikace neplatný telefon pustí (nula na začátku, písmena, 8 číslic), odmítne ho databáze (`bookings_phone_format`) a klient dostane obecnou hlášku `UNEXPECTED`, která je také `alert`; test projde. Mutanti existují jen pro `+421` a 10 číslic. | vysoká | oprava: test case nově vyžaduje text `INVALID_PHONE` (oddíl Společné zásady dávky); builder doplní ověření a mutanty pro nulu na začátku, písmena a 8 číslic, které padnou na řádku s hláškou |
+| 2 | TC-05-12: test chce jen `SLOT_TAKEN`, test case připouštěl i `TIME_NOT_OFFERED`; mutant „slot-taken-reported-as-time-not-offered“ tak neporušoval test case. | nízká až střední | oprava: test case zúžený na `SLOT_TAKEN` (obsazený čas v kódu jinou hlášku nedává); mutant tím odpovídá test casu |
+| 3 | Mutanty `AK8-address-required-removed` a `AK12-name-required-removed` (TC-05-20) neporušují AK8 a AK12: bez `required` odmítne prázdné pole aplikace sama. Dokazují jen „zastaví už prohlížeč“ z test casu. | nízká | vědomě neřešeno: jde o zařazení mutantu, ne o falešné projití; TC-05-20 tohle chování výslovně chce |
+| 4 | U přijímaných hodnot (AK5, AK9, AK10, AK12, AK13, AK20, AK21) padají mutanti na `confirmationHeading`, ne na kontrole databáze, kterou test case určuje jako důkaz přijetí. | nízká | vědomě neřešeno: test na potvrzení musí počkat, než zkontroluje databázi; kontrola databáze následuje hned po něm, falešné projití nehrozí |
+| 5 | TC-05-24: délky 100 a 101 napsané v testu (`textOfLength(100, …)`) místo `NAME_LENGTH_MAX` z `data/`. | nízká | oprava: builder použije hodnoty z `data/` |
+
+Reviewer potvrdil: `submitAndWaitForReply()` nečte výsledek předchozího pokusu (značka se vrací před každým kliknutím, přechod přes „Odesílám…“) a `watchSubmissions()` počítá (kontrolní platné odeslání v TC-05-20). Bez výhrad: TC-05-10, 11, 13, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27.
