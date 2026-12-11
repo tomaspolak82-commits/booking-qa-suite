@@ -116,8 +116,8 @@
     "approvedAt": "2026-12-10T16:33:01.748Z"
   },
   "docs/strategy.md": {
-    "sha256": "45e7e36964e89a3389c51b92419bb1dbf9f5f120e325b8c35170ca7886149b16",
-    "approvedAt": "2026-12-10T20:01:10.685Z"
+    "sha256": "8180271cd8fd428e8771a061240e5dd9d956c7823bb2408450a0f7f0f998b4ef",
+    "approvedAt": "2026-12-11T15:14:02.963Z"
   },
   "docs/test-cases/US-05-rezervace-u-nas.md": {
     "sha256": "28c2b62f6ac75fff19ff0495fd180495d8db0cbca1721a7411d65a1c41a92e8e",
@@ -130,5 +130,12 @@
   "docs/test-cases/US-05-odolnost-odeslani.md": {
     "sha256": "a0056f1181a092c2bbaed3e81d501a1da1aec7c5ec9065b94fed04cc25f2f469",
     "approvedAt": "2026-12-11T12:38:10.441Z"
+  },
+  "docs/bugs/BUG-001-booking-section-hidden-without-javascript.md": {
+    "sha256": "fcdde87437898c97f4bf72523c515084545ca8387e56169b4869efe086606d51",
+    "approvedAt": "2026-12-11T15:14:02.963Z",
+    "tests": {
+      "tests/us-05/booking-without-javascript.spec.ts": "ccb0cfdbb1208b3bae8428031f630bc4efeac61f31f05c926957d7a437fcfe5b"
+    }
   }
 }
