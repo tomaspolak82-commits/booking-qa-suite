@@ -2,7 +2,9 @@
 
 - **AK:** US-05/AK23
 - **Test:** us-05/booking-without-javascript.spec.ts › without JavaScript the owner phone is on the page at once and also on a day without a free time
+  - **Pád:** řádek 101
 - **Test:** us-05/booking-without-javascript.spec.ts › without JavaScript the form shows the sentence with the owner phone and the booking is not made, with JavaScript the same data is saved
+  - **Pád:** řádek 37
 - **Závažnost:** střední
 - **Kroky:**
   1. V tabulce `contact` je kontaktní telefon majitelky `+420 602 111 222`, existuje aktivní služba.
