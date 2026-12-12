@@ -111,3 +111,13 @@ export const TEST_SERVICE = {
   priceCzk: 700,
   active: true,
 } as const;
+
+// Services of the batch US-04-mrizka-zacatku of other lengths (service S45 and S90 of the test cases; the length range of a
+// service is 15 to 240 in steps of 5, app_src/migrations/0006_phase4-checks.sql:9). SERVICE_30 is only the snapshot of a
+// neighbouring booking of 30 minutes (TC-04-28), never offered to the client.
+export const SERVICE_30 = { description: 'Zkušební masáž 30 minut.', durationMinutes: 30, priceCzk: 400, active: true } as const;
+export const SERVICE_45 = { description: 'Zkušební masáž 45 minut.', durationMinutes: 45, priceCzk: 600, active: true } as const;
+export const SERVICE_90 = { description: 'Zkušební masáž 90 minut.', durationMinutes: 90, priceCzk: 1000, active: true } as const;
+
+// A day open round the clock (the week of the clock change, TC-04-31 to TC-04-36).
+export const ROUND_THE_CLOCK = { opensAt: '00:00', closesAt: '24:00' } as const;

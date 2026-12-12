@@ -1,28 +1,15 @@
 // US-04 AK12: on the day of the change to summer time a time that does not exist in Prague (2:00 and 2:30) is not offered, on the
 // day of the change to winter time a time that repeats (2:00 and 2:30) is not offered, the day being open from 0:00 to 24:00.
 // Test cases: docs/test-cases/US-04-mrizka-zacatku.md (TC-04-31 to TC-04-39).
-import { TEST_SERVICE } from '../../data/booking-data';
+import { ROUND_THE_CLOCK, SERVICE_90, TEST_SERVICE } from '../../data/booking-data';
 import { ALL_STARTS_60_ROUND_THE_CLOCK } from '../../data/gap-times';
 import { STARTS_60_ROUND_THE_CLOCK_ON_CLOCK_CHANGE_DAY } from '../../data/offer-times';
 import { GridClient } from '../../pages/booking-grid';
-import type { TestBookings } from '../../support/bookings';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { setOwnerPhone } from '../../support/gaps';
 import { prepareClockChangeWeek } from '../../support/grid';
 import { uniqueName } from '../../support/services';
-
-const ROUND_THE_CLOCK = { opensAt: '00:00', closesAt: '24:00' } as const;
-const SERVICE_90 = { description: 'Zkušební masáž 90 minut.', durationMinutes: 90, priceCzk: 1000, active: true } as const;
-const HOUR_MS = 3_600_000;
-
-// The one row of a client that was accepted: pending, at the studio, the day, the start and the end in Prague time.
-async function expectSavedRow(bookings: TestBookings, client: { name: string }, expected: { isoDay: string; from: string; to: string }) {
-  const rows = await bookings.findByCustomerName(client.name);
-  expect(rows).toHaveLength(1);
-  expect(rows[0]).toMatchObject({ status: 'pending', location: 'studio', startsOnDay: expected.isoDay, startsAtTime: expected.from, endsAtTime: expected.to });
-  return rows[0];
-}
 
 // TC-04-31
 // US-04/AK12: Když je pracovní doba v nejbližší den přechodu na letní čas od 0:00 do 24:00, pak se nenabídne čas, který v Praze neexistuje
@@ -107,28 +94,16 @@ test(
     // Steps 1 to 4: 02:00 and 02:30 on day Y are refused, each from a new page, and nothing is stored
     for (const [index, time] of ['02:00', '02:30'].entries()) {
       await grid.showOffer(service.name, week.change.iso);
-      await grid.fill(time, clients[index], week.change.iso, { forged: true });
-      const refused = await grid.send();
-      expect(refused.status).toBe(200);
-      expect(await testBookings.findByCustomerName(clients[index].name)).toEqual([]);
-      await grid.expectRefused(refused, 'TIME_NOT_OFFERED');
+      await grid.sendRefused(time, clients[index], week.change.iso, 'TIME_NOT_OFFERED');
     }
 
     // Step 5: 03:00 on day Y is saved
     await grid.showOffer(service.name, week.change.iso);
-    await grid.fill('03:00', clients[2], week.change.iso);
-    const acceptedY = await grid.send();
-    expect(acceptedY.status).toBe(200);
-    await grid.expectConfirmed(acceptedY, clients[2]);
-    await expectSavedRow(testBookings, clients[2], { isoDay: week.change.iso, from: '03:00', to: '04:00' });
+    await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
 
     // Step 6: the same 02:00 on day K, without a clock change, is saved
     await grid.showOffer(service.name, week.control.iso);
-    await grid.fill('02:00', clients[3], week.control.iso);
-    const acceptedK = await grid.send();
-    expect(acceptedK.status).toBe(200);
-    await grid.expectConfirmed(acceptedK, clients[3]);
-    await expectSavedRow(testBookings, clients[3], { isoDay: week.control.iso, from: '02:00', to: '03:00' });
+    await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
   },
 );
 
@@ -150,28 +125,16 @@ test(
     // Steps 1 to 4: 02:00 and 02:30 on day Y are refused, each from a new page, and nothing is stored
     for (const [index, time] of ['02:00', '02:30'].entries()) {
       await grid.showOffer(service.name, week.change.iso);
-      await grid.fill(time, clients[index], week.change.iso, { forged: true });
-      const refused = await grid.send();
-      expect(refused.status).toBe(200);
-      expect(await testBookings.findByCustomerName(clients[index].name)).toEqual([]);
-      await grid.expectRefused(refused, 'TIME_NOT_OFFERED');
+      await grid.sendRefused(time, clients[index], week.change.iso, 'TIME_NOT_OFFERED');
     }
 
     // Step 5: 03:00 on day Y is saved
     await grid.showOffer(service.name, week.change.iso);
-    await grid.fill('03:00', clients[2], week.change.iso);
-    const acceptedY = await grid.send();
-    expect(acceptedY.status).toBe(200);
-    await grid.expectConfirmed(acceptedY, clients[2]);
-    await expectSavedRow(testBookings, clients[2], { isoDay: week.change.iso, from: '03:00', to: '04:00' });
+    await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
 
     // Step 6: the same 02:00 on day K, without a clock change, is saved
     await grid.showOffer(service.name, week.control.iso);
-    await grid.fill('02:00', clients[3], week.control.iso);
-    const acceptedK = await grid.send();
-    expect(acceptedK.status).toBe(200);
-    await grid.expectConfirmed(acceptedK, clients[3]);
-    await expectSavedRow(testBookings, clients[3], { isoDay: week.control.iso, from: '02:00', to: '03:00' });
+    await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
   },
 );
 
@@ -195,13 +158,8 @@ test(
     expect(times).toContain('01:30');
 
     // Steps 3 and 4: it is saved, the hour 02:00-03:00 does not exist, so the end is 03:30 and the length 60 real minutes
-    await grid.fill('01:30', client, week.change.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    const row = await expectSavedRow(testBookings, client, { isoDay: week.change.iso, from: '01:30', to: '03:30' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(HOUR_MS);
+    const row = await grid.sendAccepted('01:30', client, week.change.iso, '03:30');
+    await grid.expectRealMinutes(row, 60);
   },
 );
 
@@ -225,21 +183,12 @@ test(
     const times = await grid.showOffer(service.name, week.change.iso);
     expect(times).toContain('23:00');
     expect(times).not.toContain('23:30');
-    await grid.fill('23:30', clientA, week.change.iso, { forged: true });
-    const refused = await grid.send();
-    expect(refused.status).toBe(200);
-    expect(await testBookings.findByCustomerName(clientA.name)).toEqual([]);
-    await grid.expectRefused(refused, 'OUTSIDE_HOURS');
+    await grid.sendRefused('23:30', clientA, week.change.iso, 'OUTSIDE_HOURS');
 
     // Steps 4 and 5: 23:00 is saved and ends at midnight, 60 real minutes
     await grid.showOffer(service.name, week.change.iso);
-    await grid.fill('23:00', clientB, week.change.iso);
-    const accepted = await grid.send();
-    expect(accepted.status).toBe(200);
-    await grid.expectConfirmed(accepted, clientB);
-    const row = await expectSavedRow(testBookings, clientB, { isoDay: week.change.iso, from: '23:00', to: '00:00' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(HOUR_MS);
+    const row = await grid.sendAccepted('23:00', clientB, week.change.iso, '00:00');
+    await grid.expectRealMinutes(row, 60);
   },
 );
 
@@ -264,21 +213,12 @@ test(
     expect(times).toEqual(['00:00', '00:30', '01:00']);
 
     // Steps 3 and 4: 01:30 is refused as outside the hours and nothing is stored
-    await grid.fill('01:30', clientA, week.change.iso, { forged: true });
-    const refused = await grid.send();
-    expect(refused.status).toBe(200);
-    expect(await testBookings.findByCustomerName(clientA.name)).toEqual([]);
-    await grid.expectRefused(refused, 'OUTSIDE_HOURS');
+    await grid.sendRefused('01:30', clientA, week.change.iso, 'OUTSIDE_HOURS');
 
     // Steps 5 and 6: 01:00 is saved, ends at 03:00 Prague time after 60 real minutes
     await grid.showOffer(service.name, week.change.iso);
-    await grid.fill('01:00', clientB, week.change.iso);
-    const accepted = await grid.send();
-    expect(accepted.status).toBe(200);
-    await grid.expectConfirmed(accepted, clientB);
-    const row = await expectSavedRow(testBookings, clientB, { isoDay: week.change.iso, from: '01:00', to: '03:00' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(HOUR_MS);
+    const row = await grid.sendAccepted('01:00', clientB, week.change.iso, '03:00');
+    await grid.expectRealMinutes(row, 60);
   },
 );
 
@@ -303,13 +243,8 @@ test(
     await grid.expectOfferFor(week.change.iso);
 
     // Steps 4 and 5: 01:30 is saved and lasts 60 real minutes, not 120
-    await grid.fill('01:30', client, week.change.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    const row = await expectSavedRow(testBookings, client, { isoDay: week.change.iso, from: '01:30', to: '02:30' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(HOUR_MS);
+    const row = await grid.sendAccepted('01:30', client, week.change.iso, '02:30');
+    await grid.expectRealMinutes(row, 60);
   },
 );
 
@@ -336,14 +271,7 @@ test(
     await grid.expectOfferFor(week.change.iso);
 
     // Steps 4 and 5: 01:30 is saved, the end is 04:00 Prague time and the length 90 real minutes
-    await grid.fill('01:30', client, week.change.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    const rows = await testBookings.findByCustomerName(client.name);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ status: 'pending', location: 'studio', startsOnDay: week.change.iso, startsAtTime: '01:30', endsAtTime: '04:00' });
-    const instants = await testBookings.instantsOf(rows[0].id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(5_400_000);
+    const row = await grid.sendAccepted('01:30', client, week.change.iso, '04:00');
+    await grid.expectRealMinutes(row, 90);
   },
 );

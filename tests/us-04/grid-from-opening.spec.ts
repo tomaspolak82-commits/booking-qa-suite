@@ -4,20 +4,11 @@
 import { TEST_SERVICE } from '../../data/booking-data';
 import { ALL_STARTS_60 } from '../../data/offer-times';
 import { GridClient } from '../../pages/booking-grid';
-import type { TestBookings } from '../../support/bookings';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { prepareGapDays, setOwnerPhone } from '../../support/gaps';
 import { gridDays } from '../../support/grid';
 import { uniqueName } from '../../support/services';
-
-// The one row of a client that was accepted: pending, at the studio, the day, the start and the end in Prague time.
-async function expectSavedRow(bookings: TestBookings, client: { name: string }, expected: { isoDay: string; from: string; to: string }) {
-  const rows = await bookings.findByCustomerName(client.name);
-  expect(rows).toHaveLength(1);
-  expect(rows[0]).toMatchObject({ status: 'pending', location: 'studio', startsOnDay: expected.isoDay, startsAtTime: expected.from, endsAtTime: expected.to });
-  return rows[0];
-}
 
 // TC-04-21
 // US-04/AK8: Když je interval začátků 30 minut a den začíná v 9:00, pak se nabízí 9:00 a 9:30; čas 9:15 se nenabízí a odeslání na 9:15 neprojde.
@@ -43,11 +34,7 @@ test(
     await grid.expectOfferFor(dayD.iso);
 
     // Steps 3 and 4: 09:30 is saved for 60 minutes
-    await grid.fill('09:30', client, dayD.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    await expectSavedRow(testBookings, client, { isoDay: dayD.iso, from: '09:30', to: '10:30' });
+    await grid.sendAccepted('09:30', client, dayD.iso, '10:30');
   },
 );
 
@@ -69,22 +56,14 @@ test(
 
     // Steps 1 to 4: 09:15 is added to the group of times and sent; the server refuses it and nothing is stored
     await grid.showOffer(service.name, dayD.iso);
-    await grid.fill('09:15', clientA, dayD.iso, { forged: true });
-    const refused = await grid.send();
-    expect(refused.status).toBe(200);
-    expect(await testBookings.findByCustomerName(clientA.name)).toEqual([]);
-    await grid.expectRefused(refused, 'NOT_ON_GRID');
+    await grid.sendRefused('09:15', clientA, dayD.iso, 'NOT_ON_GRID');
 
     // Step 5: a new page does not offer 09:15
     const times = await grid.showOffer(service.name, dayD.iso);
     expect(times).not.toContain('09:15');
 
     // Steps 6 and 7: the same day on the grid, 09:30, is saved
-    await grid.fill('09:30', clientB, dayD.iso);
-    const accepted = await grid.send();
-    expect(accepted.status).toBe(200);
-    await grid.expectConfirmed(accepted, clientB);
-    await expectSavedRow(testBookings, clientB, { isoDay: dayD.iso, from: '09:30', to: '10:30' });
+    await grid.sendAccepted('09:30', clientB, dayD.iso, '10:30');
   },
 );
 
@@ -106,20 +85,12 @@ test(
     for (const time of ['09:29', '09:31']) {
       const client = newClient(testBookings);
       await grid.showOffer(service.name, dayD.iso);
-      await grid.fill(time, client, dayD.iso, { forged: true });
-      const refused = await grid.send();
-      expect(refused.status).toBe(200);
-      expect(await testBookings.findByCustomerName(client.name)).toEqual([]);
-      await grid.expectRefused(refused, 'NOT_ON_GRID');
+      await grid.sendRefused(time, client, dayD.iso, 'NOT_ON_GRID');
     }
 
     // Step 5: 09:30 is saved
     const clientC = newClient(testBookings);
     await grid.showOffer(service.name, dayD.iso);
-    await grid.fill('09:30', clientC, dayD.iso);
-    const accepted = await grid.send();
-    expect(accepted.status).toBe(200);
-    await grid.expectConfirmed(accepted, clientC);
-    await expectSavedRow(testBookings, clientC, { isoDay: dayD.iso, from: '09:30', to: '10:30' });
+    await grid.sendAccepted('09:30', clientC, dayD.iso, '10:30');
   },
 );

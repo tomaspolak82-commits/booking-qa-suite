@@ -4,20 +4,11 @@
 import { TEST_SERVICE } from '../../data/booking-data';
 import { ALL_STARTS_60 } from '../../data/offer-times';
 import { GridClient } from '../../pages/booking-grid';
-import type { TestBookings } from '../../support/bookings';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { setOwnerPhone } from '../../support/gaps';
 import { prepareClockChangeWeek } from '../../support/grid';
 import { uniqueName } from '../../support/services';
-
-// The one row of a client that was accepted: pending, at the studio, the day, the start and the end in Prague time.
-async function expectSavedRow(bookings: TestBookings, client: { name: string }, expected: { isoDay: string; from: string; to: string }) {
-  const rows = await bookings.findByCustomerName(client.name);
-  expect(rows).toHaveLength(1);
-  expect(rows[0]).toMatchObject({ status: 'pending', location: 'studio', startsOnDay: expected.isoDay, startsAtTime: expected.from, endsAtTime: expected.to });
-  return rows[0];
-}
 
 // TC-04-29
 // US-04/AK11: Když je nejbližší budoucí den přechodu na letní čas (poslední neděle v březnu) nebo na zimní čas (poslední neděle v říjnu), pak se
@@ -44,13 +35,8 @@ test(
     await grid.expectOfferFor(week.change.iso);
 
     // Steps 6 and 7: 16:00 on day Y is saved for 60 real minutes
-    await grid.fill('16:00', client, week.change.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    const row = await expectSavedRow(testBookings, client, { isoDay: week.change.iso, from: '16:00', to: '17:00' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(3_600_000);
+    const row = await grid.sendAccepted('16:00', client, week.change.iso, '17:00');
+    await grid.expectRealMinutes(row, 60);
   },
 );
 
@@ -79,12 +65,7 @@ test(
     await grid.expectOfferFor(week.change.iso);
 
     // Steps 6 and 7: 16:00 on day Y is saved for 60 real minutes
-    await grid.fill('16:00', client, week.change.iso);
-    const reply = await grid.send();
-    expect(reply.status).toBe(200);
-    await grid.expectConfirmed(reply, client);
-    const row = await expectSavedRow(testBookings, client, { isoDay: week.change.iso, from: '16:00', to: '17:00' });
-    const instants = await testBookings.instantsOf(row.id);
-    expect(instants.endsAtMs - instants.startsAtMs).toBe(3_600_000);
+    const row = await grid.sendAccepted('16:00', client, week.change.iso, '17:00');
+    await grid.expectRealMinutes(row, 60);
   },
 );

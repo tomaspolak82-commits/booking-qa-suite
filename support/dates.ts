@@ -1,5 +1,24 @@
 // Calendar days relative to today in Europe/Prague (the app counts days there, spec R-16).
-const pragueDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' });
+const PRAGUE = 'Europe/Prague';
+
+// An environment without the time zone data of Europe/Prague cannot compute the days of the suite: that is BLOKOVÁNO (the rule
+// could not be computed, not an error of the app), not the RangeError that Intl throws for an unknown zone. Checked on first use.
+let pragueZoneChecked = false;
+function requirePragueZone(): void {
+  if (pragueZoneChecked) return;
+  if (!Intl.supportedValuesOf('timeZone').includes(PRAGUE)) {
+    throw new Error(`BLOKOVÁNO: this Node.js has no time zone data for ${PRAGUE} (Intl.supportedValuesOf('timeZone') does not list it)`);
+  }
+  pragueZoneChecked = true;
+}
+
+// A formatter in the zone of Prague; the zone is required first.
+function pragueFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  requirePragueZone();
+  return new Intl.DateTimeFormat('en-CA', { timeZone: PRAGUE, ...options });
+}
+
+const pragueDayText = (now: Date): string => pragueFormat({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
 export type CalendarDay = { iso: string; day: number; month: number; year: number };
 
@@ -13,7 +32,7 @@ const toCalendarDay = (date: Date): CalendarDay => ({
 // The first open day from the day after tomorrow on. The default schedule is Monday to Friday
 // (app_src/migrations/0004_settings.sql), the lead time is 18 hours and 90 days are offered, so this day is always bookable.
 export function firstOpenDayFromDayAfterTomorrow(now: Date = new Date()): CalendarDay {
-  const today = new Date(`${pragueDay.format(now)}T12:00:00Z`);
+  const today = new Date(`${pragueDayText(now)}T12:00:00Z`);
   const candidate = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000);
   while (candidate.getUTCDay() === 0 || candidate.getUTCDay() === 6) candidate.setUTCDate(candidate.getUTCDate() + 1);
   return toCalendarDay(candidate);
@@ -30,7 +49,7 @@ export function openDayAfter(day: CalendarDay): CalendarDay {
 
 // The Prague calendar day `count` days from today (any weekday, open or closed). `now` is only for tests of this file.
 export function dayFromToday(count: number, now: Date = new Date()): CalendarDay {
-  const today = new Date(`${pragueDay.format(now)}T12:00:00Z`);
+  const today = new Date(`${pragueDayText(now)}T12:00:00Z`);
   return toCalendarDay(new Date(today.getTime() + count * 24 * 60 * 60 * 1000));
 }
 
@@ -46,8 +65,7 @@ export function daysAfter(day: CalendarDay, count: number): CalendarDay {
 // The difference between Prague wall-clock time and UTC at this instant, in milliseconds (+1 h in winter, +2 h in summer).
 function pragueOffsetMs(instantMs: number): number {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Prague',
+    pragueFormat({
       hourCycle: 'h23',
       year: 'numeric',
       month: '2-digit',
