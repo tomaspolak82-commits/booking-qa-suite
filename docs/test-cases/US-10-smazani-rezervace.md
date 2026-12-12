@@ -71,7 +71,7 @@ Story: US-10
 - **Předpoklady:** Majitelka je přihlášená. Na den D je čekající rezervace R „u nás“ od 10:00 do 11:00. Smazání má vyžadovat potvrzení otázky.
 - **Kroky:**
   1. Test se podívá do databáze (rezervace R a její záznamy v auditu).
-  2. Majitelka otevře detail R a klikne na „Smazat rezervaci“. Ukáže se upozornění „Rezervace zmizí natrvalo…“ a tlačítko „Smazat natrvalo“.
+  2. Majitelka otevře detail R a klikne na „Smazat rezervaci“. Ukáže se upozornění „Rezervace zmizí natrvalo a nepůjde obnovit. V auditu zůstane jen datum a čas.“ a tlačítko „Smazat natrvalo“.
   3. Test se podívá do databáze. Klient otevře nabídku pro den D.
   4. Majitelka otevře přehled dne D a vrátí se na detail R.
   5. Detail ukazuje „Smazat rezervaci“. Tlačítko „Smazat natrvalo“ tam není.
@@ -111,8 +111,8 @@ Story: US-10
   5. Test selhání auditu vypne.
   6. Majitelka obnoví detail R, klikne na „Smazat rezervaci“ a potom na „Smazat natrvalo“. Stránka se přepne na přehled správy.
   7. Test se podívá do databáze.
-- **Očekávaný výsledek:** Když zápis auditu selže, rezervace zůstane a nesmaže se. Řádek, jeho stav i verze se nezmění a čas se klientům dál nenabízí. Majitelka dostane obecnou chybovou hlášku. Po odstranění příčiny se tatáž rezervace smaže.
-- **Důkaz:** Po kroku 3: odpověď serveru má kód `UNEXPECTED`, formulář ukáže obecnou chybovou hlášku a stránka zůstane na detailu R. Po kroku 4: R i její záznamy jsou stejné jako před akcí (čekající, verze 1, žádný záznam o smazání), nabídka klienta 10:00 neobsahuje. Po kroku 7: R není, právě jeden záznam o smazání.
+- **Očekávaný výsledek:** Když zápis auditu selže, rezervace zůstane a nesmaže se. Řádek, jeho stav i verze se nezmění a čas se klientům dál nenabízí. Majitelka dostane hlášku „Něco se pokazilo. Zkuste to prosím znovu.“ Po odstranění příčiny se tatáž rezervace smaže.
+- **Důkaz:** Po kroku 3: odpověď serveru má kód `UNEXPECTED`, formulář ukáže hlášku „Něco se pokazilo. Zkuste to prosím znovu.“ a stránka zůstane na detailu R. Po kroku 4: R i její záznamy jsou stejné jako před akcí (čekající, verze 1, žádný záznam o smazání), nabídka klienta 10:00 neobsahuje. Po kroku 7: R není, právě jeden záznam o smazání.
 
 ## TC-10-26: Potvrzení smazání po úpravě rezervace ve druhé záložce rezervaci nesmaže a zeptá se znovu
 
@@ -129,7 +129,7 @@ Story: US-10
   6. Majitelka v záložce A klikne na „Smazat rezervaci“ a potom na „Smazat natrvalo“. Stránka se přepne na přehled správy.
   7. Test se podívá do databáze.
 - **Očekávaný výsledek:** Zastaralé potvrzení rezervaci nesmaže: rezervace zůstane i s úpravou z druhé záložky a nevznikne záznam o smazání. Záložka A ukáže, že se rezervace mezitím změnila, a už nenabízí „Smazat natrvalo“. Majitelka musí otázku potvrdit znovu, a až tehdy se rezervace smaže.
-- **Důkaz:** Po kroku 3: poznámka „QA poznamka nova“, verze 2, jediný záznam o úpravě. Po kroku 4: odpověď serveru má kód `STALE` a formulář ukáže hlášku o změně. Po kroku 5: stejný stav jako po kroku 3, žádný záznam o smazání; záložka A nabízí „Smazat rezervaci“, „Smazat natrvalo“ ne. Po kroku 7: R není, právě jeden záznam o smazání.
+- **Důkaz:** Po kroku 3: poznámka „QA poznamka nova“, verze 2, jediný záznam o úpravě. Po kroku 4: odpověď serveru má kód `STALE` a formulář ukáže hlášku „Rezervace se mezitím změnila a nic jsem neuložil. Níže je její aktuální stav, zkontrolujte ho a zkuste to znovu.“ Po kroku 5: stejný stav jako po kroku 3, žádný záznam o smazání; záložka A nabízí „Smazat rezervaci“, „Smazat natrvalo“ ne. Po kroku 7: R není, právě jeden záznam o smazání.
 
 ## TC-10-27: Potvrzení smazání s otiskem staré verze nesmaže, ani když se v požadavku dopíše aktuální číslo verze
 

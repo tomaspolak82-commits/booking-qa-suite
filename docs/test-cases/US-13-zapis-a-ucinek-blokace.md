@@ -54,7 +54,7 @@ Story: US-13
   6. Klient znovu načte nabídku a odešle rezervaci na 14:30 (masáž by začínala uvnitř blokace a končila v 15:30; čas doplněný ručně).
   7. Klient znovu načte nabídku, vybere 12:00 (končí přesně v 13:00) a odešle rezervaci.
   8. Klient znovu načte nabídku, vybere 15:00 (začíná přesně v 15:00) a odešle rezervaci.
-- **Očekávaný výsledek:** Odeslání v krocích 3 až 6 neprojde: formulář ukáže hlášku, že čas je obsazený, a nic se neuloží (AK1: odeslání na zablokovaný čas neprojde, ani s nabídkou otevřenou před blokací, ani s časem podvrženým, ani když masáž do blokace zasahuje jen částí). Odeslání v krocích 7 a 8 projde a rezervace čekají na potvrzení na 12:00 a na 15:00.
+- **Očekávaný výsledek:** Odeslání v krocích 3 až 6 neprojde: formulář ukáže hlášku „Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.“ a nic se neuloží (AK1: odeslání na zablokovaný čas neprojde, ani s nabídkou otevřenou před blokací, ani s časem podvrženým, ani když masáž do blokace zasahuje jen částí). Odeslání v krocích 7 a 8 projde a rezervace čekají na potvrzení na 12:00 a na 15:00.
 - **Důkaz:** Databáze: po krocích 3 až 6 žádná rezervace s jmény těchto odeslání, po krocích 7 a 8 rezervace ve stavu `pending` začínající 12:00 a 15:00 pražského času; v blokacích pořád jediná 13:00–15:00. Pohled klienta: po krocích 3 až 6 hláška o obsazeném čase.
 
 ## TC-13-03: Blokace s minutami mimo celé a půl hodiny se uloží přesně a vyřadí jen časy, do kterých zasahuje
@@ -315,9 +315,9 @@ Story: US-13
 - **Předpoklady:** Jako TC-13-01. Pauza na přesun je nastavená na 30 minut. Klient má jedinečné jméno, telefon a platnou adresu. Spec R-02/AK7: kolem blokace se pauza nevyžaduje.
 - **Kroky:**
   1. Majitelka zablokuje den D od 13:00 do 15:00.
-  2. Klient otevře nabídku dne D pro službu A, místo „U klienta doma“, a podívá se na časy.
+  2. Klient otevře nabídku dne D pro službu A, místo „U vás doma (přijedeme za vámi)“, a podívá se na časy.
   3. Klient vybere 12:00 (končí přesně v 13:00), vyplní jméno, telefon a adresu a odešle rezervaci.
-  4. Klient znovu načte nabídku (U klienta doma), vybere 15:00 (začíná přesně v 15:00), vyplní jméno, telefon a adresu a odešle rezervaci.
+  4. Klient znovu načte nabídku („U vás doma (přijedeme za vámi)“), vybere 15:00 (začíná přesně v 15:00), vyplní jméno, telefon a adresu a odešle rezervaci.
 - **Očekávaný výsledek:** V kroku 2 klient vidí 9:00, 9:30, 10:00, 10:30, 11:00, 11:30, 12:00, 15:00, 15:30 a 16:00; pauza na přesun se k blokaci nepřičítá, takže se nabízí 12:00 i 15:00. Odeslání v krocích 3 a 4 projdou a rezervace čekají na potvrzení na 12:00 a 15:00.
 - **Důkaz:** Databáze: dvě rezervace ve stavu `pending` začínající 12:00 a 15:00 pražského času, místo „u klienta doma“. Pohled klienta: seznam časů se přesně rovná očekávanému.
 
@@ -433,4 +433,4 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-13-32
 
-- Pauza na přesun 30 minut je výchozí hodnota pravidel (`testSettings.useRules`); test ji nastaví výslovně. Kód: kolem blokace se pauza nepočítá, jen kolem rezervací (`availability.ts:112-123`; spec R-02/AK7). Adresa musí mít 5 až 200 znaků (pole „Adresa“ je jen u místa „U klienta doma“, `booking-form.tsx:93-108`). Každé odeslání má vlastní POST a odpověď `saved`; rezervace čte test z `bookings` podle jmen (místo `client_home`, stav `pending`).
+- Pauza na přesun 30 minut je výchozí hodnota pravidel (`testSettings.useRules`); test ji nastaví výslovně. Kód: kolem blokace se pauza nepočítá, jen kolem rezervací (`availability.ts:112-123`; spec R-02/AK7). Adresa musí mít 5 až 200 znaků (pole „Adresa“ je jen u místa „U vás doma (přijedeme za vámi)“, `booking-form.tsx:93-108`). Každé odeslání má vlastní POST a odpověď `saved`; rezervace čte test z `bookings` podle jmen (místo `client_home`, stav `pending`).

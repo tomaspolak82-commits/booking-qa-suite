@@ -260,7 +260,7 @@ Story: US-12
   3. Majitelka v záložce A změní poznámku na `QA poznamka z A` a klikne na „Uložit změny“.
   4. Majitelka v záložce A znovu změní poznámku na `QA poznamka z A` (formulář už nese novou verzi) a klikne na „Uložit změny“.
 - **Očekávaný výsledek:** Po kroku 3 úprava ze zastaralého formuláře neprojde a nic se nepřepíše: změna telefonu ze záložky B zůstane. Aplikace ukáže aktuální stav rezervace: formulář v záložce A má telefon P2 a původní poznámku (ne odeslanou). Po kroku 4 se úprava uloží.
-- **Důkaz:** Po kroku 2: R má telefon P2, verze 2, jeden záznam auditu. Po kroku 3: chybová hláška o změněné rezervaci, formulář v záložce A ukazuje telefon P2 a původní poznámku; R v databázi beze změny proti kroku 2. Po kroku 4: R má telefon P2 a poznámku `QA poznamka z A`, verze 3, dva záznamy auditu.
+- **Důkaz:** Po kroku 2: R má telefon P2, verze 2, jeden záznam auditu. Po kroku 3: hláška „Rezervace se mezitím změnila a nic jsem neuložil. Níže je její aktuální stav, zkontrolujte ho a zkuste to znovu.“, formulář v záložce A ukazuje telefon P2 a původní poznámku; R v databázi beze změny proti kroku 2. Po kroku 4: R má telefon P2 a poznámku `QA poznamka z A`, verze 3, dva záznamy auditu.
 
 ## TC-12-38: Zastaralý formulář po upozornění: potvrzení původním upozorněním se odmítne dřív, než se zkoumají pravidla
 
@@ -273,7 +273,7 @@ Story: US-12
   2. Majitelka v záložce B otevře detail R, změní telefon na P2 a klikne na „Uložit změny“. Změna se uloží.
   3. Majitelka v záložce A klikne na „Přesto uložit“.
 - **Očekávaný výsledek:** Úprava ze zastaralého formuláře neprojde a nic se nepřepíše: aplikace nezačne znovu zkoumat pravidla ani uložit čas 9:15, ale odmítne zastaralý formulář a ukáže aktuální stav rezervace (telefon P2, čas 10:00).
-- **Důkaz:** Po kroku 2: R má telefon P2, verze 2, jeden záznam auditu. Po kroku 3: chybová hláška o změněné rezervaci (ne nové upozornění, ne uložení); formulář v záložce A ukazuje čas 10:00 a telefon P2; R v databázi beze změny proti kroku 2.
+- **Důkaz:** Po kroku 2: R má telefon P2, verze 2, jeden záznam auditu. Po kroku 3: hláška „Rezervace se mezitím změnila a nic jsem neuložil. Níže je její aktuální stav, zkontrolujte ho a zkuste to znovu.“ (ne nové upozornění, ne uložení); formulář v záložce A ukazuje čas 10:00 a telefon P2; R v databázi beze změny proti kroku 2.
 
 ## TC-12-39: Posun rezervace u klienta o 30 minut se uloží bez chyby překryvu a bez upozornění na pauzu
 
@@ -315,7 +315,7 @@ Story: US-12
   2. Majitelka otevře detail R, změní poznámku na `QA poznamka nova` a klikne na „Uložit změny“.
   3. Test selhání zápisu auditu zruší.
   4. Majitelka klikne na „Uložit změny“ znovu.
-- **Očekávaný výsledek:** Po kroku 2 majitelka dostane obecnou chybovou hlášku a nic se neuloží: rezervace zůstane přesně taková, jaká byla. Úprava a její audit se ukládají společně. Po kroku 4 se tatáž úprava uloží.
+- **Očekávaný výsledek:** Po kroku 2 majitelka dostane obecnou chybovou hlášku „Něco se pokazilo. Zkuste to prosím znovu.“ a nic se neuloží: rezervace zůstane přesně taková, jaká byla. Úprava a její audit se ukládají společně. Po kroku 4 se tatáž úprava uloží.
 - **Důkaz:** Po kroku 2: R v databázi beze změny (poznámka původní, verze 1, všechna pole), žádný záznam auditu úpravy. Po kroku 4: nová poznámka, verze 2, jeden záznam auditu úpravy.
 
 ## TC-12-65: Úprava rezervace, kterou majitelka sama zapsala, se uloží a zapíše oba záznamy do auditu
@@ -354,7 +354,7 @@ Story: US-12
   2. Majitelka v záložce B otevře detail R a zruší ji volbou „Ruším já“.
   3. Majitelka v záložce A změní poznámku na `QA poznamka z A` a klikne na „Uložit změny“.
 - **Očekávaný výsledek:** Úprava ze zastaralého formuláře u mezitím zrušené rezervace neprojde a nic se nepřepíše. Stránka ukáže aktuální stav: rezervace je zrušená.
-- **Důkaz:** Po kroku 2: R je zrušená. Po kroku 3: chybová hláška, že rezervace už je zrušená, detail v záložce A ukazuje zrušenou rezervaci. Databáze: R zůstala zrušená, poznámka původní, verze stejná jako po kroku 2, žádný záznam auditu úpravy.
+- **Důkaz:** Po kroku 2: R je zrušená. Po kroku 3: hláška „Rezervace už je zrušená a nejde upravit.“, detail v záložce A ukazuje zrušenou rezervaci. Databáze: R zůstala zrušená, poznámka původní, verze stejná jako po kroku 2, žádný záznam auditu úpravy.
 
 ## Pro automatizaci
 

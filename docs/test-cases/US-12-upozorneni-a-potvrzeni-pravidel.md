@@ -169,7 +169,7 @@ Story: US-12
   1. Majitelka otevře „Zapsat rezervaci“, vyplní den D, čas 10:30, jméno a telefon a klikne na „Zapsat rezervaci“.
   2. Majitelka znovu otevře „Zapsat rezervaci“, vyplní den D, čas 10:15, jiné jméno a telefon a klikne na „Zapsat rezervaci“.
 - **Očekávaný výsledek:** Aplikace v obou případech odmítne zápis hned a „Přesto uložit“ nenabídne, ani u zápisu, který porušuje i mřížku. Čas je obsazený.
-- **Důkaz:** Pohled majitelky po obou krocích: chybová hláška o obsazeném čase, žádné upozornění, žádné tlačítko „Přesto uložit“. Databáze: žádná rezervace s oběma jmény, žádná karta klienta, počet záznamů o vzniku se nezměnil, rezervace P beze změny (čekající, 10:00 až 11:00).
+- **Důkaz:** Pohled majitelky po obou krocích: hláška „V tomto čase už je jiná rezervace nebo blokace. Překrývat se nesmí ani po potvrzení.“, žádné upozornění, žádné tlačítko „Přesto uložit“. Databáze: žádná rezervace s oběma jmény, žádná karta klienta, počet záznamů o vzniku se nezměnil, rezervace P beze změny (čekající, 10:00 až 11:00).
 
 ## TC-12-50: Překryv s potvrzenou rezervací a s blokací se neuloží (různé podoby překryvu)
 
@@ -197,7 +197,7 @@ Story: US-12
   2. Test pošle kopii požadavku z kroku 1 s časem 15:00.
   3. Test pošle kopii s časem 13:15.
 - **Očekávaný výsledek:** Úprava, která se překrývá s jinou rezervací nebo blokací, se neuloží ani po potvrzení upozornění. Rezervace zůstane na původním místě a čase. Aplikace „Přesto uložit“ nenabídne.
-- **Důkaz:** Pohled majitelky po kroku 1: chybová hláška o obsazeném čase, bez „Přesto uložit“. Odpovědi na kopie: odmítnutí kvůli obsazenému času. Databáze po každém kroku: R je 10:00 až 11:00, verze 1, žádný nový záznam auditu; P a blokace beze změny.
+- **Důkaz:** Pohled majitelky po kroku 1: hláška „V tomto čase už je jiná rezervace nebo blokace. Překrývat se nesmí ani po potvrzení.“, bez „Přesto uložit“. Odpovědi na kopie: odmítnutí kvůli obsazenému času. Databáze po každém kroku: R je 10:00 až 11:00, verze 1, žádný nový záznam auditu; P a blokace beze změny.
 
 ## TC-12-52: Hraniční případy překryvu: navazující čas, zrušená rezervace a blokace bez překryvu se uloží
 
@@ -226,7 +226,7 @@ Story: US-12
   5. Test vloží blokaci na D2 9:30 až 10:30.
   6. Majitelka klikne na „Přesto uložit“.
 - **Očekávaný výsledek:** Když mezi upozorněním a potvrzením přibude rezervace, která zapisovaný čas překryje, neuloží se nic: ani rezervace z formuláře, ani karta klienta. Totéž platí pro blokaci: překryv se neuloží ani po skutečném potvrzení.
-- **Důkaz:** Po krocích 3 a 6: chybová hláška o obsazeném čase. Databáze po kroku 3: žádná rezervace s jménem části A, žádná karta klienta, počet záznamů o vzniku se nezměnil, X beze změny. Databáze po kroku 6: žádná rezervace s jménem části B, žádná karta klienta, počet záznamů o vzniku se nezměnil, blokace beze změny.
+- **Důkaz:** Po krocích 3 a 6: hláška „V tomto čase už je jiná rezervace nebo blokace. Překrývat se nesmí ani po potvrzení.“ Databáze po kroku 3: žádná rezervace s jménem části A, žádná karta klienta, počet záznamů o vzniku se nezměnil, X beze změny. Databáze po kroku 6: žádná rezervace s jménem části B, žádná karta klienta, počet záznamů o vzniku se nezměnil, blokace beze změny.
 
 ## TC-12-54: Při úpravě přibude mezi upozorněním a potvrzením překrývající se rezervace nebo blokace: nic se nezmění
 
@@ -242,7 +242,7 @@ Story: US-12
   5. Test vloží blokaci D2 9:00 až 9:45.
   6. Majitelka klikne na „Přesto uložit“.
 - **Očekávaný výsledek:** Když mezi upozorněním a potvrzením přibude rezervace nebo blokace, která upravovaný čas překryje, neuloží se nic: R i R2 zůstanou na původním čase.
-- **Důkaz:** Po krocích 3 a 6: chybová hláška o obsazeném čase na detailu. Databáze: R je 10:00 až 11:00, R2 je 10:00 až 11:00, obě verze 1, žádný záznam auditu úpravy, X a blokace beze změny.
+- **Důkaz:** Po krocích 3 a 6: na detailu hláška „V tomto čase už je jiná rezervace nebo blokace. Překrývat se nesmí ani po potvrzení.“ Databáze: R je 10:00 až 11:00, R2 je 10:00 až 11:00, obě verze 1, žádný záznam auditu úpravy, X a blokace beze změny.
 
 ## TC-12-55: Změní-li se mezi upozorněním a potvrzením odeslané hodnoty, aplikace upozornění ukáže znovu
 
@@ -300,7 +300,7 @@ Story: US-12
   7. Majitelka otevře detail R, změní den na M a čas na 04:05 a klikne na „Uložit změny“. Aplikace upozorní na mřížku.
   8. Test zachytí potvrzení „Přesto uložit“ a pošle ho s časem změněným na 02:30.
 - **Očekávaný výsledek:** Čas, který v Praze neexistuje (2:30 v den přechodu na letní čas), se neuloží ani po potvrzení upozornění: aplikace odmítne hned a „Přesto uložit“ nenabídne. Totéž platí pro celou mezeru (2:00 až 2:55). Časy těsně před mezerou (1:00) a po ní (3:00) se uloží rovnou, takže odmítnutí způsobila jen neexistence času.
-- **Důkaz:** Po krocích 1, 2, 4 a 8: odmítnutí kvůli času, který není v nabídce; žádná rezervace ani karta klienta, R nezměněna. Po kroku 3 a 7: upozornění jen na mřížku, nic uloženo. Po krocích 5 a 6: nové potvrzené rezervace s začátky 1:00 a 3:00 pražského času; v UTC `00:00Z` a `01:00Z`. Po kroku 8: R má začátek 10:00 a konec 11:00 dne D, verze 1, bez záznamu auditu.
+- **Důkaz:** Po krocích 1, 2, 4 a 8: hláška „Tento čas v den změny času v Praze neexistuje nebo nastane dvakrát. Vyberte prosím jiný.“; žádná rezervace ani karta klienta, R nezměněna. Po kroku 3 a 7: upozornění jen na mřížku, nic uloženo. Po krocích 5 a 6: nové potvrzené rezervace s začátky 1:00 a 3:00 pražského času; v UTC `00:00Z` a `01:00Z`. Po kroku 8: R má začátek 10:00 a konec 11:00 dne D, verze 1, bez záznamu auditu.
 
 ## TC-12-58: Čas, který se při přechodu na zimní čas opakuje, se neuloží ani po potvrzení (zápis i úprava)
 
@@ -318,7 +318,7 @@ Story: US-12
   7. Test zachytí potvrzení „Přesto uložit“ a pošle ho s časem změněným na 02:30.
   8. Majitelka znovu otevře „Zapsat rezervaci“, vyplní den O, čas 03:00, další jméno a telefon a klikne na „Zapsat rezervaci“.
 - **Očekávaný výsledek:** Čas, který se v Praze opakuje (2:30 v den přechodu na zimní čas), se neuloží ani po potvrzení upozornění, ani při zápisu, ani při úpravě. Rezervace R zůstane na původním místě. Čas 3:00 po opakované hodině se uloží rovnou.
-- **Důkaz:** Po krocích 1, 2, 4, 5 a 7: odmítnutí kvůli času, který není v nabídce; žádná rezervace ani karta klienta, R nezměněna (začátek 10:00 a konec 11:00 dne D, verze 1, bez záznamu auditu). Po krocích 3 a 6: upozornění jen na mřížku, nic uloženo. Po kroku 8: nová potvrzená rezervace začínající ve 3:00 pražského času (v UTC `02:00Z`, po návratu na zimní čas).
+- **Důkaz:** Po krocích 1, 2, 4, 5 a 7: hláška „Tento čas v den změny času v Praze neexistuje nebo nastane dvakrát. Vyberte prosím jiný.“; žádná rezervace ani karta klienta, R nezměněna (začátek 10:00 a konec 11:00 dne D, verze 1, bez záznamu auditu). Po krocích 3 a 6: upozornění jen na mřížku, nic uloženo. Po kroku 8: nová potvrzená rezervace začínající ve 3:00 pražského času (v UTC `02:00Z`, po návratu na zimní čas).
 
 ## TC-12-59: Zápis na termín v minulosti: aplikace upozorní a po potvrzení ho uloží
 
@@ -373,8 +373,8 @@ Story: US-12
 - **Kroky:**
   1. Majitelka otevře detail R.
   2. Majitelka změní čas na 02:30 a poznámku na `QA poznamka nova` a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Čas 2:30 v Praze v ten den neexistuje, takže se úprava neuloží, ani poznámka. Aplikace odmítne hned a „Přesto uložit“ nenabídne. R zůstane ve 3:30 s původní poznámkou.
-- **Důkaz:** Pohled majitelky: chybová hláška o času, který není v nabídce. Databáze: R začíná ve 3:30 pražského času (v UTC `01:30Z`), konec 4:30, původní poznámka, verze 1, žádný záznam auditu úpravy.
+- **Očekávaný výsledek:** Čas 2:30 v Praze v ten den neexistuje, takže se úprava neuloží, ani poznámka (spec R-07/AK4 platí pro zápis i úpravu: „R-07 … při ručním zápisu a úpravě“, R-16 se porušit nesmí). Aplikace odmítne hned a „Přesto uložit“ nenabídne. R zůstane ve 3:30 s původní poznámkou.
+- **Důkaz:** Pohled majitelky: hláška „Tento čas v den změny času v Praze neexistuje nebo nastane dvakrát. Vyberte prosím jiný.“ Databáze: R začíná ve 3:30 pražského času (v UTC `01:30Z`), konec 4:30, původní poznámka, verze 1, žádný záznam auditu úpravy.
 
 ## Pro automatizaci
 
@@ -435,7 +435,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-12-48
 
-- Čtyři kódy: `BOOKING_CLOSED` (dnešek), `NOT_ON_GRID` (16:45 − 9:00 = 465 minut), `OUTSIDE_HOURS`, `PAUSE` (mezera 15 minut); každý právě jednou, žádný další. Pořadí AK nepředepisuje, test ho neověřuje. Na stránce čtyři položky `violations`.
+- Dnešní den týdne test otevře 9:00 až 17:00 (`setWeekday`; v sobotu a v neděli by se přidal `DAY_CLOSED` a vypadly by mřížka a pracovní doba, `availability.ts:89-99`). Čtyři kódy: `BOOKING_CLOSED` (dnešek), `NOT_ON_GRID` (16:45 − 9:00 = 465 minut), `OUTSIDE_HOURS`, `PAUSE` (mezera 15 minut); každý právě jednou, žádný další. Pořadí AK nepředepisuje, test ho neověřuje. Na stránce čtyři položky `violations`.
 
 ### TC-12-49
 

@@ -96,8 +96,8 @@ Story: US-12
   1. Majitelka otevře „Zapsat rezervaci“.
   2. Majitelka vyplní formulář s telefonem `77712345`.
   3. Majitelka klikne na „Zapsat rezervaci“.
-- **Očekávaný výsledek:** Rezervace se neuloží. Majitelka dostane hlášku o telefonu a ve formuláři zůstanou hodnoty, které zadala. Stránka zůstane na formuláři.
-- **Důkaz:** Pohled majitelky: hláška o telefonu, vyplněné jméno a telefon. Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
+- **Očekávaný výsledek:** Rezervace se neuloží. Majitelka dostane hlášku „Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.“ a ve formuláři zůstanou hodnoty, které zadala. Stránka zůstane na formuláři.
+- **Důkaz:** Pohled majitelky: hláška „Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.“, vyplněné jméno a telefon. Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
 
 ## TC-12-05: U klienta s prázdnou adresou: rezervace se neuloží
 
@@ -109,8 +109,8 @@ Story: US-12
   1. Majitelka otevře „Zapsat rezervaci“.
   2. Majitelka vyplní formulář s místem „u klienta“ a prázdnou adresou.
   3. Majitelka klikne na „Zapsat rezervaci“.
-- **Očekávaný výsledek:** Rezervace se neuloží a majitelka dostane hlášku, že u masáže u klienta má vyplnit adresu.
-- **Důkaz:** Pohled majitelky: hláška o adrese. Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
+- **Očekávaný výsledek:** Rezervace se neuloží a majitelka dostane hlášku „U masáže u klienta vyplňte adresu (ulice, číslo domu, obec).“
+- **Důkaz:** Pohled majitelky: hláška „U masáže u klienta vyplňte adresu (ulice, číslo domu, obec).“ Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
 
 ## TC-12-06: Neplatné telefony se neuloží, platný telefon se uloží v jednom tvaru
 
@@ -282,7 +282,7 @@ Story: US-12
   1. Majitelka vyplní platný formulář u klienta a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
   2. Test pošle kopii s adresou 1 v čase 10:00.
   3. Test pošle kopii s adresou 2 v čase 12:00.
-- **Očekávaný výsledek:** Adresa 1 má 200 znaků, takže se uloží celá a beze změny. Adresa 2 má 4 znaky, takže se neuloží (AK4 mluví o znacích).
+- **Očekávaný výsledek:** Adresa 1 má 200 znaků, takže se uloží celá a beze změny. Adresa 2 má 4 znaky, takže se neuloží (AK4 mluví o znacích). Výklad (ne přímo text AK): „znak“ je jeden znak, jak ho počítá databáze (`char_length`, emoji `🏠` je jeden znak), protože spec R-09/AK1 říká, že „délky hlídá aplikace i databáze“, a obě kontroly se proto musí shodnout. Aplikace dnes počítá jednotky UTF-16 (viz Pro automatizaci); kdyby zadavatel „znak“ vyložil jinak, test case se přepíše.
 - **Důkaz:** Databáze: po kopii 1 jedna rezervace s adresou rovnou zadanému textu a délkou 200 znaků; po kopii 2 žádná rezervace s jejím jménem a žádná karta klienta. Odpověď na kopii 2: odmítnutí kvůli adrese.
 
 ## TC-12-19: Při selhání zápisu auditu se rezervace ani karta klienta neuloží a po odstranění příčiny se uloží
@@ -297,7 +297,7 @@ Story: US-12
   3. Majitelka klikne na „Zapsat rezervaci“.
   4. Test selhání zápisu auditu zruší.
   5. Majitelka klikne na „Zapsat rezervaci“ znovu.
-- **Očekávaný výsledek:** Po kroku 3 majitelka dostane obecnou chybovou hlášku a nic se neuloží: ani rezervace, ani karta klienta, ani záznam o její vzniku. Rezervace a audit se ukládají jako jedna celistvá změna. Po kroku 5 se tatáž rezervace uloží, takže selhání nic nezablokovalo.
+- **Očekávaný výsledek:** Po kroku 3 majitelka dostane obecnou chybovou hlášku „Něco se pokazilo. Zkuste to prosím znovu.“ a nic se neuloží: ani rezervace, ani karta klienta, ani záznam o její vzniku. Rezervace a audit se ukládají jako jedna celistvá změna. Po kroku 5 se tatáž rezervace uloží, takže selhání nic nezablokovalo.
 - **Důkaz:** Databáze po kroku 3: žádná rezervace s tímto jménem, žádná karta klienta s tímto telefonem, žádný záznam o vzniku rezervace ani karty. Po kroku 5: jedna potvrzená rezervace a jeden záznam o jejím vzniku. Pohled majitelky: po kroku 3 obecná chyba, po kroku 5 detail rezervace.
 
 ## Pro automatizaci

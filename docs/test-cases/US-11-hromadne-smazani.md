@@ -310,8 +310,8 @@ Story: US-11
   1. Majitelka ukáže zrušené rezervace dne X a klikne na „Smazat natrvalo“.
   2. Test chybu zápisu auditu odstraní.
   3. Majitelka znovu ukáže zrušené rezervace dne X a klikne na „Smazat natrvalo“.
-- **Očekávaný výsledek:** Když zápis auditu u jedné rezervace selže, nesmaže se žádná, ani Z1 a Z2, které se zpracovávají dřív. Majitelka dostane obecnou chybovou hlášku. Po odstranění příčiny se smažou všechny tři.
-- **Důkaz:** Pohled majitelky: po kroku 1 obecná chyba a bez „Smazat natrvalo“. Databáze: po kroku 1 všechny tři existují, zrušené, verze 1, žádný záznam „booking.deleted“; po kroku 3 žádná v databázi není, u každé právě jeden záznam „booking.deleted“. Změna po kroku 1 je chyba aplikace; když chyba auditu při přípravě nezabrala, test skončí jako zablokovaný.
+- **Očekávaný výsledek:** Když zápis auditu u jedné rezervace selže, nesmaže se žádná, ani Z1 a Z2, které se zpracovávají dřív. Majitelka dostane obecnou chybovou hlášku „Něco se pokazilo. Zkuste to prosím znovu.“ Po odstranění příčiny se smažou všechny tři.
+- **Důkaz:** Pohled majitelky: po kroku 1 hláška „Něco se pokazilo. Zkuste to prosím znovu.“ a bez „Smazat natrvalo“. Databáze: po kroku 1 všechny tři existují, zrušené, verze 1, žádný záznam „booking.deleted“; po kroku 3 žádná v databázi není, u každé právě jeden záznam „booking.deleted“. Změna po kroku 1 je chyba aplikace; když chyba auditu při přípravě nezabrala, test skončí jako zablokovaný.
 
 ## TC-11-42: Při selhání samotného smazání u jedné rezervace se nesmaže žádná
 
@@ -325,7 +325,7 @@ Story: US-11
   3. Majitelka znovu ukáže zrušené rezervace dne X a klikne na „Smazat natrvalo“.
   4. Test uklidí a zopakuje kroky 1 až 3 pro 2. kolo.
 - **Očekávaný výsledek:** Když se smazání jedné rezervace nepovede, nesmaže se žádná. Po odstranění příčiny se smažou všechny tři. Platí v obou kolech.
-- **Důkaz:** Pohled majitelky: po kroku 1 obecná chyba. Databáze: po kroku 1 všechny tři existují, zrušené, verze 1, žádný záznam „booking.deleted“; po kroku 3 žádná z nich v databázi není, u každé právě jeden záznam „booking.deleted“.
+- **Důkaz:** Pohled majitelky: po kroku 1 hláška „Něco se pokazilo. Zkuste to prosím znovu.“ Databáze: po kroku 1 všechny tři existují, zrušené, verze 1, žádný záznam „booking.deleted“; po kroku 3 žádná z nich v databázi není, u každé právě jeden záznam „booking.deleted“.
 
 ## TC-11-43: Totéž potvrzení smazání odeslané podruhé nesmaže nic dalšího a aplikace nespadne
 

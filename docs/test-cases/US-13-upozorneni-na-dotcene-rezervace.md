@@ -35,7 +35,7 @@ Story: US-13
 - **Kroky:**
   1. Majitelka otevře správu blokací, zadá den D, od 13:30, do 14:30 a klikne na „Zablokovat“.
   2. Majitelka klikne na „Přesto zablokovat“.
-- **Očekávaný výsledek:** Po kroku 1 se blokace neuloží. Formulář ukáže upozornění se dvěma řádky: R1 (13:00–14:00, jméno, telefon) a R2 (14:00–15:00, jméno, telefon) v tomto pořadí; R3 tam není. Tlačítko „Přesto zablokovat“ je vidět (AK9: před uložením aplikace upozorní a vypíše dotčené rezervace). Po kroku 2 se ukáže „Uloženo.“ a v seznamu blokací je blokace 13:30–14:30 (AK9: po potvrzení se uloží). R1, R2 a R3 jsou beze změny: stejný stav, čas, telefon, jméno, poznámka i verze; žádná není zrušená.
+- **Očekávaný výsledek:** Po kroku 1 se blokace neuloží. Formulář ukáže upozornění s větou „Blokace zasahuje do těchto rezervací:“ a se dvěma řádky: R1 (13:00–14:00, jméno, telefon) a R2 (14:00–15:00, jméno, telefon) v tomto pořadí; R3 tam není. Tlačítko „Přesto zablokovat“ je vidět (AK9: před uložením aplikace upozorní a vypíše dotčené rezervace). Po kroku 2 se ukáže „Uloženo.“ a v seznamu blokací je blokace 13:30–14:30 (AK9: po potvrzení se uloží). R1, R2 a R3 jsou beze změny: stejný stav, čas, telefon, jméno, poznámka i verze; žádná není zrušená.
 - **Důkaz:** Databáze: po kroku 1 žádná nová blokace a stejný počet auditních záznamů „Blokace přidána“; po kroku 2 jediný nový řádek 13:30–14:30 pražského času, počet záznamů vyšší o jedna; celé řádky R1, R2 a R3 jsou shodné se stavem před krokem 1 a v auditu není žádný záznam o těchto rezervacích. Pohled majitelky: upozornění po kroku 1 a řádek v seznamu blokací po kroku 2.
 
 ## TC-13-22: Blokaci přes rezervace neuloží ani opakované odeslání, ani chybný nebo cizí kód potvrzení, jen správný
