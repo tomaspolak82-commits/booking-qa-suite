@@ -1,0 +1,20 @@
+Všech pět AK má přímý test. Čísla řádků konceptu níže odkazují na `docs/test-cases/US-04-mrizka-zacatku.md`.
+
+- **Vysoká · jisté — kladný test může projít po chybové odpovědi.** Ř. 39 požaduje HTTP 200 výslovně jen u kopie požadavku. U běžného odeslání stačí podle ř. 40 a 53–56 zachytit odpověď a najít rezervaci. Přitom po zápisu může selhat `formatDateTime` a akce vrátí `UNEXPECTED`. Ověření musí u každého odeslání vyžadovat HTTP 200 a u kladné větve také potvrzení se jménem daného klienta spolu s řádkem v DB. `app_src/src/app/actions.ts:58–65`, `app_src/src/app/booking-form.tsx:29–42`.
+
+- **Střední · jisté — kontrola data neodhalí záměnu podzimu za jaro.** Ř. 33 ověřuje neděli a rozdíl posunů o hodinu. Pokud pomocník pro říjen omylem vrátí březnový přechod, očekávání TC-04-30, 32, 34 i 36 stále vyjdou. Ověřit to lze dosazením jarního Y do podzimní větve. Kontrola má rozlišit měsíc, nejbližší budoucí výskyt a směr změny, na jaře +60 a na podzim −60 minut. Ř. 188–198, 220–228, 251–260, 281–289.
+
+- **Střední · jisté — ukotvení mřížky v 09:15 se zkouší jen na prázdném běžném dni.** V AK10 i AK11 otevření připadá na celou hodinu. Chybný návrat k celé a půl hodině po rezervaci nebo v den přechodu proto může projít. Rozlišující příklad je otevření v 09:15 a rezervace S45 od 10:15 do 11:00. Další začátek musí být 11:15. Při otevření v 09:15 mají také K i Y nabídnout 09:45 a vynechat 09:30. Ř. 95–102, 125–135, 157–164, 171–181, 188–198. `docs/user-stories/US-04-zacatky-a-mezery.md:21–23`.
+
+- **Střední · jisté — část důkazů nerozliší, který den či čas byl skutečně testován.** V TC-04-31/32 dá libovolná jiná běžná neděle se stejným rozvrhem stejných 47 voleb jako K. V TC-04-33/34 zase dva samostatné požadavky na 02:00 splní oba důkazy odmítnutí, i kdyby server 02:30 přijímal. U nabídky ověřit vybraný den i skryté `date` stejně jako na ř. 175–177. U každého záporného odeslání ověřit `date` a `time` příslušného požadavku. Ř. 208–213, 223–228, 237–244, 253–260. `app_src/src/app/actions.ts:31–47`.
+
+- **Střední · jisté — chyba výpočtu může skončit jako `BLOKOVÁNO`.** Ř. 33 tak klasifikuje každé neúspěšné ověření přechodu. Vrátí-li vlastní pomocník sobotu i při funkční zóně `Europe/Prague`, jde o chybu testu a celá přechodová větev se může přeskočit. Ověřit dosazením chybného dne při dostupných časových datech a požadovat pád. Také u odlišného rozvrhu na ř. 32 je pro `BLOKOVÁNO` podstatný původ odchylky.
+
+- **Střední · jisté — společná zásada odmítnutí odporuje konkrétním případům.** Ř. 37 požaduje den bez rezervací a uzavírá, že příčinou je pouze mřížka. TC-04-27 přitom vyžaduje vlastní přípravnou rezervaci 10:00–10:45. V TC-04-33/34 jsou 02:00 i 02:30 na mřížce a v TC-04-36/37 jsou na ní i odmítané 23:30 a 01:30. Doslovná společná kontrola by shodila správnou aplikaci. Ověřit pro každý případ zvlášť přípravné řádky a první chybový kód podle existence času a konce služby. Ř. 142–150, 243–244, 259–260, 288–289, 304–305. `app_src/src/modules/bookings/domain/availability.ts:97–108,130–134`.
+
+- **Nízká · jisté — TC-04-25 nedokazuje celý slib „na dni od 9:00 je to naopak“.** Na D2 odmítne 09:15, ale přijme 09:00. Chybné odmítnutí 09:30 na D2 by tento případ neodhalil. Ověřit kladnou větev na D2 odesláním 09:30 a uložením konce 10:30. Ř. 104, 114–118.
+
+**Ověření a meze posouzení**
+
+- Ruční přepočet potvrdil 15 a 14 začátků pro otevření v 09:00 a 09:15, po obsazení 12 a 13, u celodenní neděle 47 a 45. Při jarním zavření ve 03:00 vycházejí přesně `00:00, 00:30, 01:00`. Ř. 55, 101, 134, 163, 212, 227, 304.
+- Při skutečném běhu v sobotu Y−1 leží K už šest kalendářních dní v minulosti databáze. Popsaný úklid podle jména fungování na budoucím termínu nepotřebuje. Zda fixtura přidává filtr vůči databázovému `now()`, nelze ověřit. Stejně tak chybějí implementace zachycení odpovědí, ochrany ALTCHA, přesné texty `cs.ts`, migrace a převzaté zásady předchozí dávky. Ř. 29, 33, 37–42, 242, 258. Posouzení bylo statické. Žádné příkazy jsem nespouštěl a nic jsem nezměnil.
