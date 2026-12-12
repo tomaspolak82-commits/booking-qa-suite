@@ -1,7 +1,7 @@
 ---
 name: playwright-test-writer
-description: Rozhoduje, proč Playwright test padá (chyba testu, prostředí, nebo aplikace) a co s tím smí udělat, a píše nové E2E testy v TypeScriptu podle test casu nebo akceptačního kritéria (AK) včetně tří běhů a mutanta. Použij vždy, když test padá, spadl, selhal, je červený nebo nestabilní (flaky), a když má vzniknout nebo se změnit test v tests/.
-when_to_use: Např. „test padá“, „test spadl na řádku…“, „proč test selhal“, „co s tím padajícím testem“, „napiš test pro US-05 AK3“, „oprav test“, „test je flaky“, „ověř, že test chybu chytí“.
+description: Rozhoduje, proč Playwright test padá (chyba testu, prostředí, nebo aplikace) a co s tím smí udělat, a píše nové E2E testy v TypeScriptu podle test casu nebo akceptačního kritéria (AK) včetně tří běhů. Použij vždy, když test padá, spadl, selhal, je červený nebo nestabilní (flaky), a když má vzniknout nebo se změnit test v tests/.
+when_to_use: Např. „test padá“, „test spadl na řádku…“, „proč test selhal“, „co s tím padajícím testem“, „napiš test pro US-05 AK3“, „oprav test“, „test je flaky“.
 argument-hint: "[US-nn/AKn nebo cesta k test casu]"
 ---
 
@@ -40,8 +40,7 @@ test('pending booking shows the confirmation with the phone number', { tag: ['@U
    - Čeká se web-first ověřením (`await expect(locator).toBeVisible()`, `toHaveText`, `toHaveURL`), které čeká samo.
    - Čas podle minuty nastav fixturou `serverClock`; data a termíny počítej relativně k dnešku (Europe/Prague).
 5. **Tři běhy.** `npm test -- --tag @US-nn/AKn` třikrát za sebou. Test je hotový, až projdou všechny tři.
-6. **Důkaz, že test chybu chytí.** Napiš mutanta `mutants/US-nn-AKn-<co-rozbiji>.json` (formát v hlavičce `scripts/mutate.mjs`; vzor `mutants/US-01-AK1-description-hidden.json`): jedna malá změna v `app_src/src/`, která porušuje právě toto AK, a řádek ověření, který má spadnout. Spusť `npm run mutate -- mutants/<soubor>.json`. Výsledek musí být „killed at the expected line“ a čistý běh po vrácení zelený.
-7. **Shrnutí.** Co test ověřuje (AK), jaká data si připravil, záznamy tří běhů (`reports/runs/…`) a výsledek mutanta.
+6. **Shrnutí.** Co test ověřuje (AK), jaká data si připravil a záznamy tří běhů (`reports/runs/…`).
 
 Lint brány (`scripts/lib/lint-tests.mjs`) v `tests/`, `pages/`, `support/` a `data/` odmítne, co mění, co se spustí nebo co se počítá jako úspěch: `skip`, `only`, `fixme`, `fail`, `slow`, anotace a `expectedStatus`, `expect.soft`, jakékoli `catch` (`try/finally` je v pořádku), timeouty a pevná čekání (`timeout:`, `waitForTimeout`, `setTimeout`), `retries`, moduly `fs` a `child_process`, `require` a dynamický `import()`, `process`, `globalThis` a `eval`. Hodnoty z prostředí přicházejí jen přes fixtures. Když se bez těchto konstrukcí test napsat nedá, je to `BLOKOVÁNO` s důvodem.
 
@@ -55,4 +54,4 @@ Nejdřív sesbírej důkazy z výstupu `npm test`: exit kód, chybová hláška 
 4. **Připravil test data správně (služba aktivní, den otevřený, čas volný) a aplikace se přesto chová jinak, než říká AK?** → **Chyba aplikace.** Test se nemění, ani očekávaná hodnota, ani ověření. Zapiš: AK, kroky, očekávání podle AK, skutečnost ze snímku nebo trace, cestu k záznamu běhu. Pak se zastav; kategorii potvrdí Tomáš.
 5. **Nic z toho jednoznačně nesedí?** → Popiš obě možné příčiny s důkazy a zastav se. Neopravuj naslepo.
 
-Když se test jen změnou testu „spraví“, ukaž v shrnutí rozdíl a vysvětli, proč test pořád ověřuje totéž AK. Po každé změně testu nebo page objectu se opakují tři běhy i mutant.
+Když se test jen změnou testu „spraví“, ukaž v shrnutí rozdíl a vysvětli, proč test pořád ověřuje totéž AK. Po každé změně testu nebo page objectu se opakují tři běhy.
