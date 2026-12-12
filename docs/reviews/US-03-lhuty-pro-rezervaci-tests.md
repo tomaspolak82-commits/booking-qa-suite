@@ -13,13 +13,25 @@ Podle `critic.md`: vysoký nález 1 je změna soudce (`playwright.config.ts`), p
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | AK9: server běží v pásmu počítače (Praha), takže chyba, která počítá den v místním čase serveru místo v Praze, projde všemi testy. Mutanti AK9 používají UTC (`toISOString`), místní čas nepokrývají. | vysoká | čeká na Tomáše: návrh pouštět server v testech s `TZ=UTC` (změna `playwright.config.ts`, soudce). Zařadit do zadání pro okno s odemčenými soudci. |
-| 2 | AK8, AK10: nabídka dnů kolem přechodu času se netestuje, jen kontrola při odeslání. Chyba „dny po 24 hodinách“ v `availability.ts:47-50` by na jaře nabídla den 91 a na podzim zdvojila den. | střední | test case doplněný (Tomáš souhlasil a schválil, commity ecd645e a 7f4d8f1): nové TC-03-21 (jaro, X 23:30) a TC-03-22 (podzim, X 00:30) čtou nabídku dnů v prohlížeči; TC-03-15 a 16 zůstaly beze změny. Testy napíše builder v opravách. |
-| 3 | AK1, AK5, AK6, AK7: den odeslání nemá v TC-03-01 až 03 nastavenou pracovní dobu, neděle je v testech vždy zavřená. V sobotu se uzávěrka na otevřeném dni neověřila. | střední | k opravě (test-builder): připravit dnešek jako otevřený den (`{ day: today }`) v TC-03-01 až 03; pro AK5 zvážit otevřenou neděli, pokud to test case dovolí. |
-| 4 | Mutanti: `expectFail` u části mutantů míří na pomocný krok; `US-03-AK5-sunday-sending-refused` byl přepsán, aby obešel předpoklad; „spills“ a „also-closes“ jsou logicky totožní. | střední | k opravě (test-builder): nový mutant s původní věrohodnou chybou „zavřená neděle zavře pondělí“ a s poctivým `expectFail` na řádku, kde test padá; duplicitu nahradit chybou z nálezu 5. Mutanty s přesunutým `expectFail` (`…AK5-cutoff-spills…`, `…AK7-winter-time…`) maže Tomáš. |
-| 5 | Mutanti AK6 a AK7 „quarter-hour-early“ a „half-hour-early“ s přechodem času nesouvisí. | nízká | k opravě (test-builder): mutant „uzávěrka = půlnoc + 18 h“ (`availability.ts:56`), který se projeví jen ve dnech přechodu. |
+| 1 | AK9: server běží v pásmu počítače (Praha), takže chyba, která počítá den v místním čase serveru místo v Praze, projde všemi testy. Mutanti AK9 používají UTC (`toISOString`), místní čas nepokrývají. | vysoká | opraveno v údržbě soudců: `TZ: 'UTC'` ve `webServer.env` (commit 3c90644); celá sada s `TZ=UTC` 124/126, padají jen TC-05-40 a TC-05-43 na schválený BUG-001 (`reports/runs/2026-12-12T09-00-39-760Z-all`). Že proces serveru `TZ` opravdu dostal, neověřeno. |
+| 2 | AK8, AK10: nabídka dnů kolem přechodu času se netestuje, jen kontrola při odeslání. Chyba „dny po 24 hodinách“ v `availability.ts:47-50` by na jaře nabídla den 91 a na podzim zdvojila den. | střední | test case doplněný (Tomáš souhlasil a schválil, commity ecd645e a 7f4d8f1): nové TC-03-21 (jaro, X 23:30) a TC-03-22 (podzim, X 00:30) čtou nabídku dnů v prohlížeči; TC-03-15 a 16 zůstaly beze změny. Opraveno (023cc12): `tests/us-03/clock-change-offered-days.spec.ts`, mutanty `US-03-AK8-offered-days-in-24-hour-steps-from-now` a `…-from-midnight`. |
+| 3 | AK1, AK5, AK6, AK7: den odeslání nemá v TC-03-01 až 03 nastavenou pracovní dobu, neděle je v testech vždy zavřená. V sobotu se uzávěrka na otevřeném dni neověřila. | střední | k opravě (test-builder): připravit dnešek jako otevřený den (`{ day: today }`) v TC-03-01 až 03; pro AK5 zvážit otevřenou neděli, pokud to test case dovolí. Opraveno (023cc12) pro TC-03-01 až 03; neděle zůstává zavřená, protože TC-03-08 až 10 ji výslovně předepisují. |
+| 4 | Mutanti: `expectFail` u části mutantů míří na pomocný krok; `US-03-AK5-sunday-sending-refused` byl přepsán, aby obešel předpoklad; „spills“ a „also-closes“ jsou logicky totožní. | střední | k opravě (test-builder): nový mutant s původní věrohodnou chybou „zavřená neděle zavře pondělí“ a s poctivým `expectFail` na řádku, kde test padá; duplicitu nahradit chybou z nálezu 5. Mutanty s přesunutým `expectFail` (`…AK5-cutoff-spills…`, `…AK7-winter-time…`) maže Tomáš. Opraveno (023cc12): `US-03-AK5-closed-sunday-closes-monday`; Tomáš oba přesměrované smazal (7f4d8f1). Blízká dvojice `…AK5-cutoff-also-closes-day-after-tomorrow` a `…AK5-saturday-evening-closes-monday` zůstává, smazání je na Tomášovi. |
+| 5 | Mutanti AK6 a AK7 „quarter-hour-early“ a „half-hour-early“ s přechodem času nesouvisí. | nízká | k opravě (test-builder): mutant „uzávěrka = půlnoc + 18 h“ (`availability.ts:56`), který se projeví jen ve dnech přechodu. Opraveno (023cc12): `US-03-AK6-…` a `US-03-AK7-cutoff-midnight-plus-18-hours`. |
 | 6 | AK8: krok 6 TC-03-15 (den 91 v 00:00) nemá mutant. | nízká | vědomě neřešeno: krok je ověřený, chybí jen důkaz mutantem; mutant by vyžadoval změnu tvaru volání v aplikaci. |
 | 7 | Hlídač minuty (50 s) nemůže zasáhnout, timeout testu je 30 s. | nízká | vědomě neřešeno: riziko nestability kolem 17:59/18:00 je podle revieweru nulové. |
 | 8 | Potvrzení se ověřuje přes `toBeVisible`, ne jeho text. | nízká | vědomě neřešeno: uložení kryje kontrola databáze, text potvrzení ověřuje US-07. |
-| 9 | Lhůty se ověřují jen pro místo „U nás“. | nízká | test case doplněný (schváleno v 7f4d8f1): nový TC-03-23 ověřuje lhůty pro „U vás doma“. Test napíše builder v opravách. |
+| 9 | Lhůty se ověřují jen pro místo „U nás“. | nízká | test case doplněný (schváleno v 7f4d8f1): nový TC-03-23 ověřuje lhůty pro „U vás doma“. Opraveno (023cc12): `tests/us-03/home-visit-deadlines.spec.ts`, mutanty `US-03-AK3-home-visit-today-accepted` a `US-03-AK4-home-visit-day-91-accepted`. |
 | 10 | Krok (1) postupu B hlásí `BLOKOVÁNO` i tam, kde jde o chybu aplikace (uloženo na jiný den nebo čas). | nízká | vědomě neřešeno: test case to výslovně povoluje. |
+
+## Uzavření
+
+2026-12-12 (hlavní relace):
+- opravy nálezů 2, 3, 4, 5 a 9 v commitu 023cc12 (test-builder), kontrola typů `tsc --noEmit` exit 0;
+- tři běhy `@US-03` 23/23 se serverem v `TZ=UTC` (`reports/runs/2026-12-12T09-32-09-763Z-_US-03`, `…09-32-54-719Z…`, `…09-33-38-869Z…`; tři běhy před změnou pásma také 23/23), sdílené page objecty: `@US-02` 32/32 (`reports/runs/2026-12-12T09-05-55-788Z-_US-02`);
+- všech 29 mutantů US-03 „killed at the expected line“ s čistým během (`reports/mutations/US-03-*-2026-12-12T09-*`);
+- celá sada se serverem v `TZ=UTC` (okno údržby soudců): US-03 bez pádu.
+
+Otisk vstupů: 5d4b913b50344daa44f9f4aa36e04a3ebad52260fd14e4a41a363252f46cf7c5
+
+Zbývá brána (`npm run gate`), tu pouští Tomáš.

@@ -18,13 +18,13 @@ Podle `critic.md`: vysoký nález není. Opravují se tři s nejlepším poměre
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
 | 1 | AK2 až AK4: chybí dvojice „nová masáž u nás, následující u klienta“. Chyba „pauza na přesun jen po návratu od klienta“ (`availability.ts:118`) projde všemi 19 testy. | střední | čeká na Tomáše: návrh TC-04-20 níže. Po schválení napíše builder test a mutant s touto chybou. |
-| 2 | AK5 (TC-04-15, 16): server běží v pražském čase, takže výpočet dne v místním čase serveru (`availability.ts:119`, `sameDay`) testy nerozliší. | střední | řeší údržba soudců (`TZ: 'UTC'` v `playwright.config.ts`, schváleno 2026-12-12); potom `@US-04/AK5` znovu. |
-| 3 | Mutant `US-04-AK7-travel-pause-around-block-for-every-place` je duplicitní k `…pause-kept-around-block` a míří na pomocnou kontrolu nabídky; odeslání v AK7 nedokládá žádný mutant. | střední | k opravě (test-builder): nový mutant jen pro odeslání s `expectFail` na uložení v TC-04-14. Duplicitního mutanta maže Tomáš. |
+| 2 | AK5 (TC-04-15, 16): server běží v pražském čase, takže výpočet dne v místním čase serveru (`availability.ts:119`, `sameDay`) testy nerozliší. | střední | opraveno v údržbě soudců (`TZ: 'UTC'`, commit 3c90644); tři běhy `@US-04` se serverem v UTC 19/19 (viz Uzavření). Že proces serveru `TZ` opravdu dostal, neověřeno. |
+| 3 | Mutant `US-04-AK7-travel-pause-around-block-for-every-place` je duplicitní k `…pause-kept-around-block` a míří na pomocnou kontrolu nabídky; odeslání v AK7 nedokládá žádný mutant. | střední | pokus nevyšel (9ce1ab5): mutant `US-04-AK7-send-treats-block-as-booking-at-client` chybu chytil na správném ověření (uložení v TC-04-14), ale to leží v page objectu (`expectSaved`, `pages/booking-gaps.ts:83`) a Playwright hlásí pád tam, ne na řádku testu 62, takže verdikt je „killed elsewhere“. Posunout `expectFail` zakazuje pravidlo z 2026-12-11. Čeká na Tomáše: smazat tento mutant i duplicitní `…travel-pause-around-block-for-every-place`; jinak bránu shodí. |
 | 4 | `…AK2-pause-only-after-previous` a `…AK6-home-pause-only-after-previous` jsou táž chyba aplikace hlídaná dvěma testy. | nízká | vědomě neřešeno: oba testy jsou různé (TC-04-04 a TC-04-17) a mutant dokládá každý z nich; různých chyb je tak 17, ne 19. |
-| 5 | Odeslání v AK1, AK2 a AK5 nedokládá mutant; v AK5 chybí mutant pro konec dne. | nízká | k opravě (test-builder): mutant „u klienta pauza na přesun i před zavřením“ s `expectFail` v TC-04-09. Mutant na migraci (`bookings_no_overlap '[)'`) ne: nástroj mutantů migrace neověřeně umí. |
+| 5 | Odeslání v AK1, AK2 a AK5 nedokládá mutant; v AK5 chybí mutant pro konec dne. | nízká | opraveno (9ce1ab5): mutant `US-04-AK5-last-massage-at-client-needs-pause-before-closing`, „killed at the expected line“ (`first-and-last-massage.spec.ts:31`). Odeslání v AK1, AK2 a AK5 mutantem doložit nejde ze stejného důvodu jako u nálezu 3 (uložení ověřuje page object). Mutant na migraci ne: nástroj mutantů migrace neověřeně umí. |
 | 6 | TC-04-06, 08, 11, 14 kontrolují nabídku po kouscích (`toContain`), Společné zásady (TC řádek 36) chtějí celý seznam. Testy se drží textu kroků, rozpor je v TC. | nízká | vědomě neřešeno: stejné rozložení dne kontrolují celým seznamem TC-04-05, 07, 10 a 13. |
 | 7 | „Právě N rezervací dne“ se ověřuje nepřímo (počty podle začátku, ne celého dne). | nízká | vědomě neřešeno: odmítnutí klienti se ověřují podle jména, riziko malé. |
-| 8 | `requireOnGrid('00:00', '23:00', 30)` v `support/gaps.ts:88-89` je tautologie. | nízká | k opravě (test-builder). |
+| 8 | `requireOnGrid('00:00', '23:00', 30)` v `support/gaps.ts:88-89` je tautologie. | nízká | opraveno (9ce1ab5): předpoklad se počítá z otevření a intervalu, které funkce nastavila. |
 
 ## Návrh TC-04-20 (nález 1, čeká na Tomáše)
 
@@ -49,3 +49,15 @@ Výpočet níže: služba 60 minut, rozvrh 9:00–17:00, mřížka 30 minut, pau
 - **Očekávaný výsledek:** Den D: nabídne se právě 09:00, 09:30, 10:00, 10:30, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00 (11:00 až 13:00 se překrývá s masáží u klienta nebo před ní nenechá 30 minut). Podvržené 11:00 neprojde a nic se neuloží (AK3). Odeslání 10:30 projde. Den D2: obě masáže jsou u nás, pauza u nás je 0, takže se nabídne i 11:00; seznam je právě 09:00, 09:30, 10:00, 10:30, 11:00, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00.
 - **Důkaz:** seznam v kroku 2 se přesně rovná očekávanému seznamu a neobsahuje 11:00; po kroku 3 odpověď se stavem `error` a kódem `SLOT_TAKEN`, prvek s rolí `alert` s celým textem a žádné potvrzení; po kroku 4 žádný řádek s jménem klienta; po kroku 6 právě 1 řádek s jménem klienta: `status = 'pending'`, `location = 'studio'`, den D, začátek 10:30, konec 11:30 v pražském čase; seznam v kroku 8 se přesně rovná očekávanému seznamu a obsahuje 11:00
 ```
+
+## Uzavření
+
+2026-12-12 (hlavní relace):
+- opravy nálezů 5 a 8 v commitu 9ce1ab5, kontrola typů `tsc --noEmit` exit 0; nález 3 čeká na Tomáše (viz tabulka);
+- tři běhy `@US-04` 19/19 se serverem v `TZ=UTC` (`reports/runs/2026-12-12T09-34-23-715Z-_US-04`, `…09-35-23-394Z…`, `…09-36-23-166Z…`);
+- mutanty US-04: 20 z 21 „killed at the expected line“ s čistým během (`reports/mutations/US-04-*-2026-12-12T09-*`), `US-04-AK7-send-treats-block-as-booking-at-client` „killed elsewhere“ (nález 3);
+- TC-04-20 (nález 1) čeká na Tomášovo schválení, pak test a mutant.
+
+Otisk vstupů: 5d4b913b50344daa44f9f4aa36e04a3ebad52260fd14e4a41a363252f46cf7c5
+
+Zbývá brána (`npm run gate`), tu pouští Tomáš.
