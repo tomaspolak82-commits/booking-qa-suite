@@ -2,6 +2,33 @@
 
 Stav: schválený Tomášem 2026-12-10 spolu se sadou user stories. Po schválení doplněno: brána `npm run gate` a body 1, 3, 4, 5 z rozboru Fable (`docs/reviews/2026-12-10-hooks-fable.md`), otevřené body fáze 1 z `docs/decisions.md`. Staví se fáze po fázi; každá fáze končí ověřeným výsledkem, ne tvrzením agenta.
 
+## 0. Směr od 2026-12-12 (platí přednostně před oddíly 1 až 9)
+
+Tomáš 2026-12-12: cílem celku je ukázkový, opravdu funkční výrobek pro malou softwarovou firmu: úplná sada testů aplikace, slepé mutační měření přes Claude API a automatizace v n8n s obrannými kroky. Tento repozitář dělá jen první část (testy). Druhý názor Gemini 4 Neon (2026-12-12) je zapracovaný níže; co z něj neplatí, stojí na konci oddílu. Body 1 v oddílu 1 („viděn spadnout na záměrně rozbité aplikaci“) a fáze 6 až 8 v oddílu 7 tímto oddílem končí.
+
+**Pořadí práce**
+
+| Krok | Co | Kdo | Hotovo, když |
+|---|---|---|---|
+| A Narovnání (hned) | údržba soudců: mutanti pryč ze sady (zadání v chatu 2026-12-12, `docs/decisions.md` „Mutanti z této sady pryč“), opravy review mřížky US-04, nové schválení `docs/strategy.md` | Claude, údržbu spouští Tomáš | `npm run gate` projde bez mutantů; `check:done` DONE u US-03, US-04 obou dávek a US-05 |
+| B Tenký řez (hned po A) | B1 sada běží mimo Windows: založení databáze bez přihlášení účtem Windows (dnes SSPI v `scripts/lib/test-db.mjs`), PostgreSQL ve službě runneru, klon aplikace na zafixovaném commitu; B2 soukromé repo sady na GitHubu, workflow spouštěné na pokyn (`workflow_dispatch`) s pěti reprezentativními testy včetně ALTCHA, výstup `result.json` se stavem a nahraný HTML report; B3 n8n na vlastním serveru (Hostinger): spustí workflow, počká na výsledek, roztřídí stav, upozorní | Claude připraví lokálně; Tomáš schválí založení repa, push, klíč pro čtení repa aplikace a zapnutí workflow | pět běhů po sobě v Actions bez pádu; změřené minuty a doba ALTCHA; n8n doručí upozornění na uměle vyvolané selhání prostředí i na pád testu, každé jinak |
+| C Zbytek testů (souběžně s B, lokálně) | dávky US-06, US-08, US-09, pak po schválení US-10 až US-13 a TK-01, TK-02, TK-04 | Claude a buildery | každá dávka: tři běhy, review, `check:done` DONE |
+| D Celá sada v Actions | všech asi 150 testů v Actions, denní čistý běh, výsledky do přehledu | Claude, zapnutí Tomáš | tři denní běhy po sobě zelené mimo schválené chyby; minuty v limitu |
+| E booking-qa-evaluator | samostatné soukromé repo, neklonované na PC s agenty sady; postup v `10-projects/booking-qa-suite/README.md` znalostní databáze, oddíl „Náměty pro booking-qa-evaluator“ | po D, vlastní plán | první platné kolo slepé chyby vyhodnocené automaticky |
+| F Ukázka pro firmu | jedna stránka s historií běhů, skóre chycených chyb (nová sada proti 45 původním E2E testům, průnik), časem a cenou; pětiminutové demo od upozornění k důkazu | po E | demo projde podle scénáře |
+
+**Stav běhu pro automatizaci (kontrakt mezi Actions a n8n):** `ok`, `test_fail` (pád testu mimo schválené chyby), `known_bug` (padají jen testy se schválenou chybou), `infra_fail` (dnešní exit 3 BLOKOVÁNO: databáze, server, runner), `build_fail` (aplikace se nesestaví), v evaluatoru navíc `invalid_mutant`. Každý stav s odkazem na report a seznamem padajících testů.
+
+**Obranné kroky (kde a proč):**
+- V Actions: kroky odděleně (příprava databáze, build, testy), aby šel stav určit deterministicky, ne čtením logu; `retries` zůstává 0, nestabilní test je výsledek.
+- V n8n: opakování jen u `infra_fail` a u volání API (GitHub, Claude) s pauzou, nejvýš 2×; `test_fail` se neopakuje nikdy; hlídač, když se běh do stanovené doby neozve; jiné upozornění pro selhání prostředí a pro pád testu; zápis každého běhu do přehledu.
+
+**Náklady (ověřeno 2026-12-12, docs.github.com Actions billing):** GitHub Free má pro soukromé repo zahrnuto 12 USD měsíčně, při 0,006 USD za minutu Linuxu asi 2 000 minut (přepočet). Spotřebu jednoho běhu změří krok B; denní běhy v kroku D jen tehdy, když se vejdou. n8n běží na už placeném serveru.
+
+**Z druhého názoru Neonu neplatí:** `retries: 2` (schovalo by nestabilitu), veřejné repo kvůli minutám (kurz chce soukromé odevzdání; rozhodne Tomáš podle naměřené spotřeby), zmrazení testů do konce tenkého řezu (testy se píšou lokálně a CI je neblokuje), zjednodušení brány teď (je součást kurzu, po odstranění mutantů klesne na tři běhy celé sady).
+
+**Rizika kroku B:** klíč pro čtení soukromého repa massage-booking je tajný údaj (před vytvořením vysvětlit a čekat na Tomášovo OK); úprava `scripts/lib/test-db.mjs` a nový workflow jsou změny soudců; ALTCHA na slabším runneru může testy zpomalit (měří B2).
+
 ## 1. Cíl
 
 Agentický systém, který pro rezervační systém massage-booking navrhuje, píše, kontroluje a vyhodnocuje automatizované E2E testy (Playwright, TypeScript). Agenti vyrábějí, člověk (Tomáš) rozhoduje o požadavcích, o tom, co je chyba, a o tom, co je hotovo.
