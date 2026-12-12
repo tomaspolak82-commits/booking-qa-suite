@@ -26,11 +26,18 @@ export const PG = {
 export const RUNS_DIR = join(ROOT, 'reports', 'runs');
 export const LAST_RUN = join(ROOT, 'reports', 'last-run.json');
 
-// Inputs of a test run: a run record is valid only for this exact content (plan, section 3).
-// tsconfig.json too: Playwright reads it while transpiling (paths, baseUrl, class fields), not only the type check.
-export const RUN_INPUTS = ['tests', 'pages', 'data', 'support', 'playwright.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json'];
 // Folders written only by test-builder and checked by the gate's lint.
 export const TEST_CODE_DIRS = ['tests', 'pages', 'data', 'support'];
+// Judges of a run: files outside test code that change how every test runs (docs/decisions.md, 2026-12-12: kratší
+// brána a otisk vstupů po dávkách). tsconfig.json too: Playwright reads it while transpiling (paths, baseUrl, class
+// fields), not only the type check. The clock preload runs inside the app server; test-db.mjs builds its database.
+export const RUN_JUDGES = [
+  'playwright.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json', 'scripts/app-clock', 'scripts/lib/test-db.mjs',
+];
+// Code shared by many spec files: a change here makes the gate run the whole suite 3× (lib/inputs.mjs).
+export const SHARED_CODE_DIRS = ['pages', 'data', 'support'];
+// Inputs of a test run: a run record is valid only for this exact content (plan, section 3).
+export const RUN_INPUTS = [...TEST_CODE_DIRS, ...RUN_JUDGES];
 
 // Judge files: whatever decides "done". Compared by the gate against the manifest Tomáš approved.
 export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];

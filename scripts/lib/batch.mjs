@@ -89,15 +89,16 @@ export const testKey = (t) => `${t.file} › ${t.title}`;
 // Test case ids among a test's tags; Playwright's JSON report lists tags without the leading "@".
 export const tcTags = (tags) => tags.map((tag) => tag.replace(/^@/, '')).filter((tag) => /^TC-\d{2}-\d{2}$/.test(tag));
 
-// Stability of one test (plan, section 6, procedure 2): its last three results in valid runs (current inputs, clean app).
+// Stability of one test (plan, section 6, procedure 2): its last `needed` results (three in check:done; one or three in
+// the gate) in valid runs (current inputs, clean app).
 // records: valid run records sorted by start time, oldest first. Returns { status: 'passed'|'failing'|'unstable'|'too-few', runs }.
-export function stability(key, records) {
+export function stability(key, records, needed = 3) {
   const results = records
     .map((record) => ({ runId: record.runId, test: record.tests.find((t) => testKey(t) === key) }))
     .filter((r) => r.test && r.test.status !== 'skipped' && r.test.status !== 'not run');
-  const last = results.slice(-3);
+  const last = results.slice(-needed);
   const runs = last.map((r) => ({ runId: r.runId, status: r.test.status, place: failurePlace(r.test.error?.location) }));
-  if (last.length < 3) return { status: 'too-few', runs };
+  if (last.length < needed) return { status: 'too-few', runs };
   if (last.every((r) => r.test.status === 'passed')) return { status: 'passed', runs };
   if (last.every((r) => r.test.status !== 'passed')) return { status: 'failing', runs };
   return { status: 'unstable', runs };
@@ -168,14 +169,16 @@ export function readKnownBugs() {
   return knownBugs(reports, approvals, approvalHash, specHash);
 }
 
-// Verdict over the last three runs of each test, shared by check:done (part 4) and the gate (part 4): a test passes
-// when it passed all three, or ended "failed" in all three at the line an approved bug report gives for it (not
-// timedOut, not elsewhere: another failure is not the known bug). Anything else stops.
+// Verdict over the last `needed` runs of each test (three in check:done; one or three in the gate, lib/inputs.mjs
+// fullRunsDecision), shared by check:done (part 4) and the gate (part 4): a test passes when it passed all of them, or
+// ended "failed" in all of them at the line an approved bug report gives for it (not timedOut, not elsewhere: another
+// failure is not the known bug). Anything else stops.
 // records: run records oldest first; known: Map from knownBugs.
 // Returns [{ key, ok, text, knownBug? }]; knownBug is the report file when the known bug excused the test.
-export function runVerdicts(keys, records, known) {
+export function runVerdicts(keys, records, known, needed = 3) {
   return keys.map((key) => {
-    const s = stability(key, records);
+    const s = stability(key, records, needed);
+    const count = needed === 3 ? 'three' : String(needed);
     const runs = s.runs.map((r) => `${r.runId}:${r.status}${r.place ? ` at ${r.place}` : ''}`).join(', ');
     if (s.status === 'passed') return { key, ok: true, text: key };
     if (s.status === 'failing' && known.has(key)) {
@@ -183,11 +186,11 @@ export function runVerdicts(keys, records, known) {
       if (s.runs.every((r) => r.status === 'failed' && r.place === bug.place)) {
         return { key, ok: true, knownBug: bug.file, text: `${key} fails on the known bug ${bug.file} at ${bug.place}` };
       }
-      return { key, ok: false, text: `${key}: ${bug.file} expects "failed" at ${bug.place} in each of the last three runs, they were ${runs}` };
+      return { key, ok: false, text: `${key}: ${bug.file} expects "failed" at ${bug.place} in each of the last ${count} runs, they were ${runs}` };
     }
-    if (s.status === 'failing') return { key, ok: false, text: `${key}: failed its last three runs and no approved bug report lists it (${runs})` };
-    if (s.status === 'unstable') return { key, ok: false, text: `${key}: unstable, last three runs ${runs}` };
-    return { key, ok: false, text: `${key}: only ${s.runs.length} run(s) on the current inputs, three needed (npm test -- --tag …)` };
+    if (s.status === 'failing') return { key, ok: false, text: `${key}: failed its last ${count} runs and no approved bug report lists it (${runs})` };
+    if (s.status === 'unstable') return { key, ok: false, text: `${key}: unstable, last ${count} runs ${runs}` };
+    return { key, ok: false, text: `${key}: only ${s.runs.length} run(s) on the current inputs, ${count} needed (npm test -- --tag …)` };
   });
 }
 

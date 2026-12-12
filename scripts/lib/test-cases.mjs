@@ -1,6 +1,11 @@
 // Parsing and checking of a batch file in docs/test-cases/ (format: docs/test-cases/README.md).
-// Pure functions: the CLI (scripts/check-test-cases.mjs) reads the files and passes their text in.
+// Pure functions: the CLI (scripts/check-test-cases.mjs) reads the files and passes their text in. Exception:
+// allTestCaseIds reads docs/test-cases/ of this repository.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from './config.mjs';
+import { listFiles } from './fingerprint.mjs';
 
 export const LAYERS = ['E2E', 'API', 'databáze', 'kód', 'ruční'];
 export const AUTOMATED_LAYERS = ['E2E', 'API', 'databáze'];
@@ -89,6 +94,14 @@ export function parseBatch(text) {
 }
 
 export const isAutomated = (tc) => tc.layers.some((layer) => AUTOMATED_LAYERS.includes(layer));
+
+// Test case ids defined by the given batch texts, as a Set.
+export const testCaseIds = (texts) => new Set(texts.flatMap((text) => parseBatch(text).testCases.map((tc) => tc.id)));
+
+// Test case ids of every batch file in docs/test-cases/ (README.md and other files without test cases add none).
+export const allTestCaseIds = () => testCaseIds(
+  listFiles(['docs/test-cases']).filter((f) => f.endsWith('.md')).map((f) => readFileSync(join(ROOT, f), 'utf8')),
+);
 
 // batch: parseBatch result; criteria: Map storyId -> Set of AK ids (from the story files).
 // Returns a list of problems (strings); empty = the batch file is complete.
