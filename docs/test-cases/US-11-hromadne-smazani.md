@@ -37,7 +37,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Formulář smazání.** „Smazat zrušené rezervace natrvalo“ (`delete-range-form.tsx`): pole „První den“ a „Poslední den“ (uvnitř formuláře, proto se hledají podle názvu formuláře), vysvětlující věta (`texts.admin.deleteRange.safety`) je na stránce vždy, tlačítko „Ukázat zrušené rezervace“ a po prvním kroku „Smazat natrvalo“. Texty z `data/` (zdroj `app_src/src/texts/cs.ts:179-198`, štítek `kód`): „Natrvalo smažete tyto zrušené rezervace:“, „Počet rezervací: N“, „Smazání nejde vrátit. Smaže všechny najednou, nebo žádnou. V auditu zůstane jen datum a čas.“, „Smazáno natrvalo:“, „Ve vybraných dnech není žádná zrušená rezervace.“ a věta o nezrušených (jednotné číslo, 2 až 4, 5 a víc: `cs.ts:191-195`, nadpis obsahuje počet a důvod „Z bezpečnostních důvodů je nejdřív zrušte formulářem výše, potom je smažete“) s dovětkem „Tyto rezervace smazání nezmění.“
 - **Co smazání zasáhne (kód, `api.ts:813-851`, `repository.ts:45-59`).** Rezervace, které v rozmezí začínají (půlnoc prvního dne včetně, půlnoc po posledním dni ne), v jakémkoli stavu. Zrušené jsou ke smazání; čekající a potvrzené se jen vypíšou ve varování a nikdy se nesmažou (`api.ts:831-832`). Otisk (`api.ts:835`) je text `JSON.stringify({operation: "deleteRange", first, last, bookings: [[id, verze], …]})` jen se zrušenými rezervacemi; nezrušené v něm nejsou. První krok vrací obojí (seznam i nezrušené, `api.ts:836`). Když ve dnech není žádná zrušená rezervace, server otisk nezkoumá a vrátí `saved` s prázdným seznamem (`api.ts:834`); to je i odpověď na druhé odeslání téhož potvrzení po provedení.
 - **Mazání a audit (kód, `api.ts:838-848`).** Zrušené se mažou po jedné v pořadí začátku a `id`, každé s vlastním záznamem `booking.deleted` (`actor = 'owner'`, `entity_id` = `id` smazané rezervace, `before` s klíči `status`, `startsAt` jako ISO, `location`, `serviceName`, `after` = null); celé v jedné transakci. Databáze dovolí v záznamu rezervace jen známé klíče s textovými hodnotami a odmítne jméno, telefon, adresu a poznámku (US-10, Společné zásady; obsah záznamů jako vlastnost patří TK-06, tady se ověřuje, že osobní údaje testu v záznamu nejsou). Selhání auditu při smazání se vyvolá pravidlem podle `entity_id` (po smazání už řádek `bookings` ve spouštěči neexistuje, pravidlo podle jména by nezabralo).
-- **Blok dnů.** Číslo bloku test casu: test case č. n (pořadí v tomto souboru, `TC-11-nn`) začíná ve dni 100 + 7·(nn − 20) od dneška; dny „v minulosti“ (TC-11-23) leží 10 až 20 dní před dneškem. Dny přechodu času a pojistky jako v první dávce. Všechny zápisy a čtení jsou z `support/` a z fixtur; mazání, které provádí aplikace, se týká jen vlastních rezervací a kontrola prázdného bloku jí předchází (jinak `BLOKOVÁNO`).
+- **Blok dnů.** Blok test casu `TC-11-nn` je 14 dní od dne 100 + 14·nn od dneška, X leží ve dni 100 + 14·nn + 3 a kola začínají ve dni X + 4·(k − 1), stejně jako v první dávce (číslo nn je jedinečné v obou dávkách, bloky se tedy nekříží); dny „v minulosti“ (TC-11-23) leží 10 až 20 dní před dneškem. Dny přechodu času, zimní a letní den a pojistky jako v první dávce. Všechny zápisy a čtení jsou z `support/` a z fixtur; mazání, které provádí aplikace, se týká jen vlastních rezervací a kontrola prázdného bloku jí předchází (jinak `BLOKOVÁNO`).
 - **Doplnění k zásadám první dávky (platí pro všechny test casy této dávky).** Kontrola cizích dat pokrývá sjednocení všech odeslaných rozsahů, zvětšené o sousední den na každé straně, a termíny pomocných rezervací, které test zapíše až po zobrazení seznamu (u test casů, kde se rozsah mění, je to uvedeno). Odchylka seznamu od vlastních rezervací před potvrzením zastaví test: `BLOKOVÁNO` jen když cizí položku doloží databáze, jinak je to pád testu (chybný výběr aplikace). Odpovědi se čtou jako strukturovaný výsledek (`status`, `affected`, `done`, `kept`, `fingerprint`; `admin-actions.ts:83-87, 296-305`) spárovaný s konkrétním POST; věty „odpověď s `"status":"…"`“ níže znamenají tento výsledek. Dočasný spouštěč je nový druh zásahu do testovací databáze, schválený Tomášem 2026-12-12 (první dávka).
 - **Zrušená rezervace.** Příprava zapisuje zrušenou rezervaci přímo s `cancelled_by = 'owner'`; zrušené se smějí překrývat s jinými rezervacemi. U „P“ a „C“ (nezrušené) platí zákaz překryvu.
 
@@ -215,7 +215,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **AK:** US-11/AK10
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** dvě kola. 1. kolo: zimní den X (v lednu nejbližšího roku, který ještě nenastal; pražský čas je o hodinu před UTC), 2. kolo: letní den X (v červenci; o dvě hodiny před UTC). V každém kole rozmezí jen den X a zrušené rezervace (jedna hodina): „B0“ dne X-1 23:30 až dne X 00:30 (začíná předchozí den), „B1“ dne X 00:00 až 01:00 (začíná přesně o půlnoci prvního dne), „B2“ dne X 23:30 až dne X+1 00:30, „B3“ dne X+1 00:00 až 01:00 (začíná přesně o půlnoci dne po rozmezí). Správný výklad hranice je pražská půlnoc, ne půlnoc UTC (v zimě by se B3 dostala dovnitř a B1 vypadla, v létě podobně). Časy fixtur se zapisují jako okamžiky UTC: pražská půlnoc dne X je v zimě 23:00 UTC dne X-1, v létě 22:00 UTC dne X-1. Odpověď prvního kroku musí být HTTP 200 s výsledkem `confirm` a přesný seznam položek (B1 a B2) se porovná ve `affected` i v UI.
+- **Předpoklady:** dvě kola. 1. kolo: zimní den X (první 10. leden nejméně 100 dní po dnešku; pražský čas je o hodinu před UTC), 2. kolo: letní den X (první 10. červenec nejméně 100 dní po dnešku; o dvě hodiny před UTC). V každém kole rozmezí jen den X a zrušené rezervace (jedna hodina): „B0“ dne X-1 23:30 až dne X 00:30 (začíná předchozí den), „B1“ dne X 00:00 až 01:00 (začíná přesně o půlnoci prvního dne), „B2“ dne X 23:30 až dne X+1 00:30, „B3“ dne X+1 00:00 až 01:00 (začíná přesně o půlnoci dne po rozmezí). Správný výklad hranice je pražská půlnoc, ne půlnoc UTC (v zimě by se B3 dostala dovnitř a B1 vypadla, v létě podobně). Časy fixtur se zapisují jako okamžiky UTC: pražská půlnoc dne X je v zimě 23:00 UTC dne X-1, v létě 22:00 UTC dne X-1. Odpověď prvního kroku musí být HTTP 200 s výsledkem `confirm` a přesný seznam položek (B1 a B2) se porovná ve `affected` i v UI.
 - **Kroky:**
   1. Test přečte stav B0 až B3.
   2. Majitelka vybere jen den X a ukáže zrušené rezervace; test vyhodnotí odpověď a přečte seznam.
@@ -300,7 +300,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   8. Kontrolní větev: test pošle zachycený požadavek beze změny a přečte odpověď.
   9. Test přečte stav Z1 a Z2.
 - **Očekávaný výsledek:** Potvrzení k jinému rozmezí nic nesmaže a aplikace ukáže nový seznam pro nové rozmezí (AK13). Původní potvrzení pro původní rozmezí smaže obě rezervace.
-- **Důkaz:** kroky 2 až 6: odpověď HTTP 200 s `"status":"confirm"`, jiným otiskem než A (rozmezí v otisku odpovídá novému rozmezí) a seznamem: krok 2 a 3 se Z1 i Z2, krok 4 jen Z1, krok 5 jen Z2, krok 6 jen Z1 (přesné dvojice `id` a verze v otisku, v `affected` a v UI shodné); `first` a `last` v otisku odpovídají novému rozmezí; žádná nenese výsledek `saved` ani `error`; krok 7: Z1 a Z2 `cancelled`, `version = 1`, žádný záznam `audit_log`; krok 8: `"status":"saved"`; krok 9: Z1 a Z2 nejsou, u každé jeden záznam `booking.deleted`
+- **Důkaz:** kroky 2 až 6: odpověď HTTP 200 s `"status":"confirm"`, jiným otiskem než A (rozmezí v otisku odpovídá novému rozmezí) a seznamem: krok 2 a 3 se Z1 i Z2, krok 4 jen Z1, krok 5 jen Z2, krok 6 jen Z1 (přesné dvojice `id` a verze v otisku a přesná množina `id` v `affected`; do UI se tu nic nepřekresluje, protože kopie posílá test, UI ověřuje TC-11-48); `first` a `last` v otisku odpovídají novému rozmezí; žádná nenese výsledek `saved` ani `error`; krok 7: Z1 a Z2 `cancelled`, `version = 1`, žádný záznam `audit_log`; krok 8: `"status":"saved"`; krok 9: Z1 a Z2 nejsou, u každé jeden záznam `booking.deleted`
 
 ## TC-11-38: Seznam zrušených se mezi zobrazením a potvrzením změnil: nic se nesmaže a aplikace ukáže nový seznam
 
@@ -310,7 +310,7 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Předpoklady:** tři kola, v každém nový blok dnů, den X a majitelka ve dvou záložkách A a B téhož kontextu. V záložce A je po zobrazení seznam s „Smazat natrvalo“. Všechna kola mají „Z1“ zrušenou 09:00 až 10:00 a „Z2“ zrušenou 10:00 až 11:00. Změna 1. kolo: test zapíše přímo další zrušenou „Z3“ 11:00 až 12:00 (seznam přibyl). 2. kolo: v záložce B majitelka smaže Z2 jednotlivě (US-10: dvojí odeslání na detailu; seznam se zmenšil). 3. kolo: v prvním kroku je navíc čekající „P“ 13:00 až 14:00 (jen ve varování) a v záložce B ji majitelka zruší („Ruším já“); P se stane zrušenou a přijde do seznamu.
 - **Kroky:**
   1. V záložce A majitelka ukáže zrušené rezervace dne X; test zapíše otisk A.
-  2. Provede se změna kola (zápis testu, nebo záložka B; každé odeslání v B, jednotlivé smazání i zrušení, má vlastní odpověď, kterou test přečte, ověří HTTP 200 a výsledek bez chyby) a test počká, až se změna projeví. Termín Z3 a P se kontroluje před prvním zápisem testu.
+  2. Provede se změna kola (zápis testu, nebo záložka B; každé odeslání v B má vlastní odpověď, kterou test přečte; u zrušení ověří HTTP 200 a `"status":"saved"`, u jednotlivého smazání druhé odeslání nenese strukturovaný výsledek, protože `deleteBookingAction` po úspěchu přesměruje na `/sprava` (`admin-actions.ts:276`): test ověří HTTP 200 s hlavičkou `x-action-redirect` s cílem `/sprava` (hodnota má tvar `<cesta>;<typ>`, porovnává se část před středníkem) (u akce volané z prohlížeče Next.js vrací přesměrování jako odpověď 200 s touto hlavičkou, ne HTTP 303; ověřeno v `action-handler.js` nainstalovaného Next.js) a že stránka skončí na `/sprava`) a test počká, až se změna projeví. Termín Z3 a P se kontroluje před prvním zápisem testu.
   3. Test přečte stav rezervací kola.
   4. V záložce A test začne čekat na odpověď akce a majitelka klikne na „Smazat natrvalo“.
   5. Test vyhodnotí odpověď a přečte seznam.
@@ -318,14 +318,14 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   7. V záložce A test začne čekat na odpověď akce a majitelka klikne na nové „Smazat natrvalo“; test vyhodnotí odpověď a přečte stav rezervací kola.
   8. Test uklidí a zopakuje kroky 1 až 7 pro další kolo.
 - **Očekávaný výsledek:** Zastaralé potvrzení nic nesmaže a aplikace ukáže nový seznam (AK13): v 1. kole se třemi rezervacemi, ve 2. kole jen se Z1, ve 3. kole se Z1, Z2 a P. Po novém potvrzení se smažou rezervace z nového seznamu.
-- **Důkaz:** krok 5: odpověď HTTP 200 s výsledkem `confirm`, bez kódu chyby, s otiskem jiným než A; přesné dvojice `id` a verze v otisku, v `affected` a v UI: 1. kolo Z1, Z2, Z3 (verze 1), 2. kolo jen Z1, 3. kolo Z1, Z2 (verze 1) a P (verze 2, zrušená); „Počet rezervací“ 3, 1, 3; krok 6: žádná rezervace se nezměnila proti kroku 3 a nevznikl žádný záznam `booking.deleted` (ve 2. kole jediný záznam `booking.deleted` u Z2 ze záložky B; ve 3. kole jediný `booking.cancelled` u P); krok 7: `"status":"saved"`, rezervace z nového seznamu nejsou, u každé právě jeden záznam `booking.deleted`
+- **Důkaz:** krok 5: odpověď HTTP 200 s výsledkem `confirm`, bez kódu chyby, s otiskem jiným než A; přesné dvojice `id` a verze v otisku, přesná množina `id` v `affected` a přesná jména a telefony v UI: 1. kolo Z1, Z2, Z3 (verze 1), 2. kolo jen Z1, 3. kolo Z1, Z2 (verze 1) a P (verze 2, zrušená); „Počet rezervací“ 3, 1, 3; krok 6: žádná rezervace se nezměnila proti kroku 3 a nevznikl žádný záznam `booking.deleted` (ve 2. kole jediný záznam `booking.deleted` u Z2 ze záložky B; ve 3. kole jediný `booking.cancelled` u P); krok 7: `"status":"saved"`, rezervace z nového seznamu nejsou, u každé právě jeden záznam `booking.deleted`
 
 ## TC-11-39: Potvrzení pro stejné rezervace, z nichž se jedna změnila, nic nesmaže
 
 - **AK:** US-11/AK14
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** dvě kola, v každém nový blok dnů a den X; zrušené „Z1“ 09:00 až 10:00 a „Z2“ 11:00 až 12:00 (stejná `id` v seznamu před změnou i po ní). Aplikace zrušenou rezervaci upravit neumí (`api.ts:402`, ALREADY_CANCELLED), proto změnu nahradí příprava: test přímo v databázi zvýší `version` Z2 o 1 a v 1. kole k tomu změní poznámku (jako by ji někdo upravil). Specifikace M-12/AK4: potvrzení platí jen pro stejný seznam „v jejich verzích“.
+- **Předpoklady:** dvě kola, v každém nový blok dnů a den X; zrušené „Z1“ 09:00 až 10:00 a „Z2“ 11:00 až 12:00 (stejná `id` v seznamu před změnou i po ní). Aplikace zrušenou rezervaci upravit neumí (`api.ts:320`, ALREADY_CANCELLED), proto změnu nahradí příprava: test přímo v databázi zvýší `version` Z2 o 1 a v 1. kole k tomu změní poznámku (jako by ji někdo upravil); 2. kolo zvýší jen `version`. Specifikace M-12/AK4: potvrzení platí jen pro stejný seznam „v jejich verzích“.
 - **Kroky:**
   1. Majitelka ukáže zrušené rezervace dne X; test vyhodnotí odpověď a zapíše otisk A (Z1 a Z2 ve verzi 1).
   2. Test změní Z2 podle kola a přečte stav Z1 a Z2.
@@ -334,8 +334,9 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
   5. Test přečte stav Z1 a Z2.
   6. Test začne čekat na odpověď akce a majitelka klikne na nové „Smazat natrvalo“; test vyhodnotí odpověď.
   7. Test přečte stav Z1 a Z2.
-- **Očekávaný výsledek:** Stejná čísla rezervací, ale jedna změněná: nic se nesmaže a aplikace ukáže nový seznam (AK14). Po novém potvrzení se smažou obě.
-- **Důkaz:** krok 4: odpověď HTTP 200 s `"status":"confirm"`, otiskem jiným než A, ve kterém jsou přesně stejná `id` Z1 (verze 1) a Z2 (verze 2) a nic dalšího (otisk, `affected` i UI se shodují), „Počet rezervací: 2“; krok 5: Z1 a Z2 existují, Z2 `version = 2`, žádný záznam `booking.deleted`; krok 7: `"status":"saved"`, obě nejsou v `bookings`, u každé jeden záznam `booking.deleted`
+  8. Test uklidí a zopakuje kroky 1 až 7 pro 2. kolo (jiný blok dnů, změna jen verze Z2).
+- **Očekávaný výsledek:** Stejná čísla rezervací, ale jedna změněná: nic se nesmaže a aplikace ukáže nový seznam (AK14). Po novém potvrzení se smažou obě. Platí v obou kolech.
+- **Důkaz:** v každém kole krok 4: odpověď HTTP 200 s `"status":"confirm"`, otiskem jiným než A, ve kterém jsou přesně stejná `id` Z1 (verze 1) a Z2 (verze 2) a nic dalšího (verze jsou jen v otisku; `affected` má tatáž `id` a UI jména a telefony), „Počet rezervací: 2“; krok 5: Z1 a Z2 existují, Z2 `version = 2` (v 1. kole se změněnou poznámkou), žádný záznam `booking.deleted`; krok 7: `"status":"saved"`, obě nejsou v `bookings`, u každé jeden záznam `booking.deleted`
 
 ## TC-11-40: Potvrzení vydané pro hromadné zrušení smazání nespustí
 
@@ -462,10 +463,28 @@ Platí pro všechny test casy níže. Dávka přebírá beze změny Společné z
 - **Předpoklady:** blok dnů W, den X; jediná zrušená „Z“ 09:00 až 10:00 a čekající „P“ 11:00 až 12:00 (jen ve varování); majitelka ve dvou záložkách A a B. Kód: když při potvrzení už není žádná zrušená rezervace, server otisk nezkoumá a vrátí prázdné `saved` (`api.ts:834`, štítek `kód`: AK13 říká „ukáže nový seznam“, nový seznam je prázdný).
 - **Kroky:**
   1. V záložce A majitelka ukáže zrušené rezervace dne X; test vyhodnotí odpověď (`confirm`, otisk jen se Z, `kept` jen s P).
-  2. V záložce B majitelka smaže Z jednotlivě (dvojí odeslání na detailu podle US-10); test u každého ze dvou odeslání přečte vlastní odpověď (HTTP 200, bez chyby) a počká na adresu `/sprava`.
+  2. V záložce B majitelka smaže Z jednotlivě (dvojí odeslání na detailu podle US-10); test u každého ze dvou odeslání přečte vlastní odpověď (HTTP 200; první odeslání je `"status":"confirm"`, druhé přesměrování na `/sprava` bez strukturovaného výsledku, hlavička `x-action-redirect`, viz TC-11-38) a počká na adresu `/sprava`.
   3. Test přečte stav P a záznamy `audit_log` Z a P.
   4. V záložce A test začne čekat na odpověď akce a majitelka klikne na „Smazat natrvalo“.
   5. Test vyhodnotí odpověď a přečte text formuláře.
   6. Test přečte stav P a záznamy `audit_log` Z a P.
 - **Očekávaný výsledek:** Seznam se změnil, zastaralé potvrzení nic nesmaže (AK13) a aplikace řekne, že žádná zrušená rezervace není; P zůstane.
 - **Důkaz:** krok 5: odpověď HTTP 200 s výsledkem `saved`, prázdným `done` a `kept` s P, text „Ve vybraných dnech není žádná zrušená rezervace.“ z `data/`; kroky 3 a 6: Z není, právě jeden záznam `booking.deleted` (ze záložky B, po kroku 4 nepřibyl), P `pending`, `version = 1`, žádný záznam
+
+## TC-11-48: Změna dnů ve formuláři po zobrazení seznamu: potvrzení smazání nic nesmaže a formulář ukáže nový seznam
+
+- **AK:** US-11/AK13
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** blok dnů W, původní rozmezí X až X+1, po změně X až X+2; zrušené „Z1“ dne X 09:00 až 10:00, „Z2“ dne X+1 10:00 až 11:00 a „Z3“ dne X+2 10:00 až 11:00. Kontrola cizích dat pokrývá X-1 až X+3 a provede se před prvním zápisem testu. Doplňuje TC-11-37, které stejnou věc ověřuje na úrovni požadavků: tady jde o skutečné chování formuláře, kdy majitelka po zobrazení seznamu přepíše pole „Poslední den“ a klikne na „Smazat natrvalo“ (tlačítko odešle pole `from`, `to` i `confirm` z jednoho formuláře, `delete-range-form.tsx:39-50`). Specifikace M-12/AK4, AK13 („k jinému rozmezí“).
+- **Kroky:**
+  1. Test přečte stav Z1, Z2 a Z3.
+  2. Majitelka vyplní „První den“ dnem X a „Poslední den“ dnem X+1 a ukáže zrušené rezervace; test vyhodnotí odpověď (HTTP 200, `"status":"confirm"`) a zapíše otisk A (Z1 a Z2).
+  3. Majitelka přepíše „Poslední den“ na X+2 a seznam znovu neukazuje.
+  4. Test začne čekat na odpověď akce a majitelka klikne na „Smazat natrvalo“.
+  5. Test vyhodnotí odpověď, přečte seznam a pole formuláře.
+  6. Test přečte stav Z1, Z2 a Z3.
+  7. Test začne čekat na odpověď akce a majitelka klikne na nové „Smazat natrvalo“; test vyhodnotí odpověď.
+  8. Test přečte stav Z1, Z2 a Z3 a záznamy `audit_log`.
+- **Očekávaný výsledek:** Potvrzení k jinému rozmezí, než pro které se ukázal seznam, nic nesmaže a aplikace ukáže nový seznam pro nové rozmezí se třemi rezervacemi (AK13). Po novém potvrzení se smažou všechny tři.
+- **Důkaz:** krok 5: odpověď HTTP 200 s `"status":"confirm"`, bez kódu chyby, s otiskem jiným než A, jehož `first` je X a `last` X+2 a `bookings` jsou přesně dvojice `id` a verze Z1, Z2 a Z3 (verze 1), `affected` přesně s těmito třemi `id`; v UI „Počet rezervací: 3“ a jména a telefony Z1, Z2, Z3; pole „Poslední den“ ukazuje X+2; krok 6: všechny tři existují, `cancelled`, `version = 1`, žádný záznam `audit_log`; krok 8: odpověď kroku 7 `"status":"saved"` s `done` přesně Z1, Z2, Z3, žádná z nich není v `bookings`, u každé právě jeden záznam `booking.deleted`
