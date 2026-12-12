@@ -17,7 +17,7 @@ test(
   async ({ page, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);
-    await prepareDays(db, testSettings, [{ day: tomorrow }]);
+    await prepareDays(db, testSettings, [{ day: today }, { day: tomorrow }]); // today is open too: the cutoff is proven on a working day
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     const client = newClient(testBookings);
 
@@ -52,7 +52,7 @@ test(
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);
-    await prepareDays(db, testSettings, [{ day: tomorrow }]);
+    await prepareDays(db, testSettings, [{ day: today }, { day: tomorrow }]); // today is open too: the cutoff is proven on a working day
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
     // The phone the message ends with is the owner's, a value of the test (the fixture puts the original back)
     await testContact.set(OWNER_CONTACT_PHONE);
@@ -88,7 +88,7 @@ test(
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);
     const dayD = dayFromToday(2);
-    await prepareDays(db, testSettings, [{ day: tomorrow }, { day: dayD }]);
+    await prepareDays(db, testSettings, [{ day: today }, { day: tomorrow }, { day: dayD }]); // today is open too
     const service = await testServices.create({ name: uniqueName('QA masaz'), ...TEST_SERVICE });
 
     // Step 1: the booking in the browser at 12:00, its request is kept

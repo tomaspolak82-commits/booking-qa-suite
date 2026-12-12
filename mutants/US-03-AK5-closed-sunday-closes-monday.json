@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK5-closed-sunday-closes-monday",
+  "ak": "US-03/AK5",
+  "tag": "@US-03/AK5",
+  "description": "A day after a closed day is refused: when the day of sending is closed (the owner does not work on Sunday), tomorrow (Monday) is refused as BOOKING_CLOSED, because nobody would deal with it that day. This is the credible reading of 'a closed Sunday closes Monday'. The same function decides the offer and the send, so the offer for Monday on Sunday at 17:00 is empty already. Expected failure, set before the run: TC-03-08 at the check that 09:00 of Monday is offered on Sunday at 17:00 (line 30); the form for Monday cannot be opened at all, so no later line is reachable. Proves that the test starts on a closed Sunday before the cutoff and expects Monday to be bookable.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const closedOrTooFar = dayError(date, rules, input.now);",
+  "replace": "const closedOrTooFar = dayError(date, rules, input.now) ?? (dayNumber(date) - dayNumber(pragueDate(input.now)) === 1 && !input.schedule[weekdayIndex(pragueDate(input.now))] ? \"BOOKING_CLOSED\" : undefined);",
+  "expectFail": {
+    "file": "us-03/weekend-and-closed-days.spec.ts",
+    "line": 30
+  }
+}

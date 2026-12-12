@@ -18,6 +18,11 @@ export class BookingCopies {
     private readonly serviceName: string,
   ) {}
 
+  // The value of a field of the kept request (every copy carries it unchanged unless send() replaces it), or undefined.
+  capturedField(name: string): string | undefined {
+    return this.captured.fieldValue(name);
+  }
+
   // Sends the captured request for another day and time with a client of its own (name registered for cleanup before the send).
   // The ALTCHA solution is worked out here, so the test sets the server clock first and the solution belongs to that time.
   async send(isoDay: string, time: string): Promise<SentCopy> {

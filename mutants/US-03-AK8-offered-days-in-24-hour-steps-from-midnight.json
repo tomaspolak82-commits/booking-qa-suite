@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK8-offered-days-in-24-hour-steps-from-midnight",
+  "ak": "US-03/AK8",
+  "tag": "@US-03/AK8",
+  "description": "The select of days takes the Prague date of 'Prague midnight of today + i * 24 hours' instead of adding calendar days to today. The steps are right through the change to summer time (a day of 23 hours still ends before the next midnight plus one hour of the new offset) and wrong through the change to winter time: the 25-hour day of the change is offered twice and the last offered day is day 89. Expected failure, set before the run: TC-03-22 at the check that the last day of the select is day 90 (line 77); TC-03-21 stays green. Proves that the test of the winter time (the 25-hour day) is not satisfied by the summer-time test alone.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "return Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i + 1));",
+  "replace": "return Array.from({ length: maxDaysAhead }, (_, i) => pragueDate(new Date(pragueToUtc(today, \"00:00\").getTime() + (i + 1) * 24 * HOUR_MS)));",
+  "expectFail": {
+    "file": "us-03/clock-change-offered-days.spec.ts",
+    "line": 77
+  }
+}

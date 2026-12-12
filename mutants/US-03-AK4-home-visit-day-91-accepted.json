@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK4-home-visit-day-91-accepted",
+  "ak": "US-03/AK4",
+  "tag": "@US-03/AK4",
+  "description": "The furthest day is not checked for a visit at the client's home (no limit for visits), the studio keeps it. Expected failure, set before the run: TC-03-23 at the check that the copy for day 91 is refused as TOO_FAR_AHEAD (line 36), because the copy for 09:00 of day 91 is saved. TC-03-07 (studio) stays green. Proves that the test sends the copy for day 91 with the place 'U vás doma'.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const closedOrTooFar = dayError(date, rules, input.now);",
+  "replace": "const closedOrTooFar = ((error: ReturnType<typeof dayError>) => (input.location === \"client_home\" && error === \"TOO_FAR_AHEAD\" ? undefined : error))(dayError(date, rules, input.now));",
+  "expectFail": {
+    "file": "us-03/home-visit-deadlines.spec.ts",
+    "line": 36
+  }
+}
