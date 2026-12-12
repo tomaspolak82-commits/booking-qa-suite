@@ -1,7 +1,7 @@
 // US-02 AK5, AK6, AK8: a cancelled booking frees its time and the pause around it, but not a time that something else still
 // occupies (a block).
 // Test cases: docs/test-cases/US-02-nabidka-a-obsazenost.md (TC-02-09, TC-02-10, TC-02-13).
-import { ERROR_TEXT, TEST_SERVICE, VALID_ADDRESS } from '../../data/booking-data';
+import { errorAlertText, OWNER_CONTACT_PHONE, TEST_SERVICE, VALID_ADDRESS } from '../../data/booking-data';
 import { ALL_STARTS_60 } from '../../data/offer-times';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
@@ -82,12 +82,15 @@ test(
 test(
   'a cancelled booking under a block does not free the time of the block, only what the block does not cover',
   { tag: ['@US-02', '@US-02/AK6', '@R-01/AK3', '@R-01/AK4', '@TC-02-10'] },
-  async ({ page, db,testServices, testBookings, testBlocks, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testBlocks, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
     await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
     const other = foreignClient();
     const forgedClient = newClient(testBookings);
     await testBlocks.insert({ isoDay: day.iso, from: '12:00', to: '13:00' });
@@ -122,7 +125,7 @@ test(
     await offer.chooseTime('12:30');
     await booking.fillClient(forgedClient.name, forgedClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(forgedClient.name)).toHaveLength(0);
     expect(await testBlocks.onDay(day.iso)).toEqual([{ startsOnDay: day.iso, from: '12:00', to: '13:00' }]);

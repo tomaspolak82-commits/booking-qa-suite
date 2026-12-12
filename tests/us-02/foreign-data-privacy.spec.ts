@@ -21,7 +21,7 @@ import {
 } from '../../support/exposure';
 import { expect, test } from '../../support/fixtures';
 import { writeForeignDay } from '../../support/foreign';
-import { answerTextOf, refusedMarkers } from '../../support/replay';
+import { answerTextOf, asReadFromBrowser, refusedMarkers, savedMarkers } from '../../support/replay';
 import { uniqueName } from '../../support/services';
 import { DEFAULT_RULES } from '../../support/settings';
 
@@ -171,7 +171,10 @@ test(
 
     // The answers are what they should be: a refusal by the check of the phone, and the saved booking
     for (const marker of refusedMarkers('INVALID_PHONE')) expect(refusedAnswer).toContain(marker);
-    expect(savedAnswer).toContain('"status":"saved"');
+    // (the saved answer carries the state, the service, the client's name and the client's phone; the term is not known here)
+    for (const marker of savedMarkers({ service: service.name, name: client.name, phone: client.phone })) {
+      expect(savedAnswer).toContain(asReadFromBrowser(marker));
+    }
 
     // Step 5: one booking of the client, waiting for confirmation
     const stored = await testBookings.findByCustomerName(client.name);

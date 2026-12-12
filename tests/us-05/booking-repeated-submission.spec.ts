@@ -8,13 +8,29 @@ import { TEST_SERVICE } from '../../data/booking-data';
 import { BookingPage } from '../../pages/booking-page';
 import { clientAddressOf } from '../../support/audit';
 import { solvedAltcha } from '../../support/altcha';
-import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import type { StoredBooking } from '../../support/bookings';
+import { type CalendarDay, czechDatePattern, firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
 import { expect, test } from '../../support/fixtures';
 import { uniquePhone } from '../../support/phones';
-import { answerTextOf, asReadFromBrowser, CapturedSubmission, refusedMarkers, savedMarkers, whenIn } from '../../support/replay';
+import { answerTextOf, asReadFromBrowser, CapturedSubmission, refusedMarkers, savedMarkers, type SavedSummary, whenIn } from '../../support/replay';
 import { uniqueName } from '../../support/services';
 
 const ELEVEN_MINUTES_MS = 11 * 60 * 1000;
+
+// The term text (the "when" of the confirmation or of an answer) is the stored term: the day of the stored booking is the day
+// the test chose, the text names that day (day, month, year) and carries the stored start time.
+function expectTermOfStored(when: string, stored: StoredBooking, day: CalendarDay): void {
+  expect(stored.startsOnDay).toBe(day.iso);
+  expect(when).toMatch(czechDatePattern(day));
+  expect(when).toContain(stored.startsAtTime);
+}
+
+// What the answer to a repeated send must carry, taken from the stored booking (service, name, phone) and the term text
+// that matches the stored term; not from the confirmation alone.
+function summaryOfStored(stored: StoredBooking, shownWhen: string, day: CalendarDay): SavedSummary {
+  expectTermOfStored(shownWhen, stored, day);
+  return { service: stored.serviceName, when: shownWhen, name: stored.customerName, phone: stored.customerPhone };
+}
 
 // TC-05-34
 // US-05/AK17: Když klient po chybě nebo výpadku odešle týž formulář znovu a rezervace mezitím uložena byla, pak se druhá nevytvoří
@@ -41,16 +57,18 @@ test(
     const sentRequest = await booking.submitCapturingRequest();
     await expect(booking.confirmationHeading).toBeVisible();
     const captured = await CapturedSubmission.of(sentRequest, clientAddress);
-    const summary = await booking.confirmationSummary();
+    const shown = await booking.confirmationSummary();
+    const stored = await testBookings.findByCustomerName(clientName);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ serviceName: service.name, customerName: clientName, customerPhone: phone });
+    const bookingId = stored[0].id;
+    const summary = summaryOfStored(stored[0], shown.when, day);
 
-    // The answer of the server to the first send carries the state and the four values (without it the later checks say nothing).
+    // The answer of the server to the first send carries the state and the four values of the stored booking (without it the later checks say nothing).
     const firstAnswer = await answerTextOf(sentRequest);
     for (const marker of savedMarkers(summary)) {
       expect(firstAnswer, `BLOKOVÁNO: the first answer does not carry ${marker}`).toContain(asReadFromBrowser(marker));
     }
-    const stored = await testBookings.findByCustomerName(clientName);
-    expect(stored).toHaveLength(1);
-    const bookingId = stored[0].id;
 
     // Act: the same request again, unchanged (same formToken, same spent ALTCHA solution)
     const repeated = await captured.send(request);
@@ -97,15 +115,17 @@ test(
     const sentRequest = await booking.submitCapturingRequest();
     await expect(booking.confirmationHeading).toBeVisible();
     const captured = await CapturedSubmission.of(sentRequest, clientAddress);
-    const summary = await booking.confirmationSummary();
+    const shown = await booking.confirmationSummary();
+    const stored = await testBookings.findByCustomerName(clientName);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ serviceName: service.name, customerName: clientName, customerPhone: phone });
+    const bookingId = stored[0].id;
+    const summary = summaryOfStored(stored[0], shown.when, day);
 
     const firstAnswer = await answerTextOf(sentRequest);
     for (const marker of savedMarkers(summary)) {
       expect(firstAnswer, `BLOKOVÁNO: the first answer does not carry ${marker}`).toContain(asReadFromBrowser(marker));
     }
-    const stored = await testBookings.findByCustomerName(clientName);
-    expect(stored).toHaveLength(1);
-    const bookingId = stored[0].id;
 
     // Act: the server's clock goes 11 minutes ahead (the fixture puts it back), then the same request again
     await serverClock.set(new Date(Date.now() + ELEVEN_MINUTES_MS));
@@ -172,11 +192,14 @@ test(
     // Assert: all three end without error and return the same saved booking
     const stored = await testBookings.findByCustomerName(clientName);
     expect(stored).toHaveLength(1);
-    const summary = { service: service.name, name: clientName, phone: stored[0].customerPhone };
+    expect(stored[0]).toMatchObject({ serviceName: service.name, customerName: clientName, customerPhone: phone });
+    const summary = { service: stored[0].serviceName, name: stored[0].customerName, phone: stored[0].customerPhone };
     for (const answer of [first, copy, later]) {
       expect(answer.ok).toBe(true);
       for (const marker of savedMarkers(summary)) expect(answer.text).toContain(marker);
       expect(answer.text).not.toContain('"status":"error"');
+      // The term of every answer is the stored term (the day the test chose and the stored start time)
+      expectTermOfStored(whenIn(answer.text), stored[0], day);
     }
     // The same booking: the term in all three answers is the same.
     expect(whenIn(copy.text)).toBe(whenIn(first.text));
@@ -212,16 +235,18 @@ test(
     const sentRequest = await booking.submitCapturingRequest();
     await expect(booking.confirmationHeading).toBeVisible();
     const captured = await CapturedSubmission.of(sentRequest, clientAddress);
-    const summary = await booking.confirmationSummary();
-    expect(summary.service).toBe(service.name);
+    const shown = await booking.confirmationSummary();
+    expect(shown.service).toBe(service.name);
+    const stored = await testBookings.findByCustomerName(clientName);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ serviceName: service.name, customerName: clientName, customerPhone: phone });
+    const bookingId = stored[0].id;
+    const summary = summaryOfStored(stored[0], shown.when, day);
 
     const firstAnswer = await answerTextOf(sentRequest);
     for (const marker of savedMarkers(summary)) {
       expect(firstAnswer, `BLOKOVÁNO: the first answer does not carry ${marker}`).toContain(asReadFromBrowser(marker));
     }
-    const stored = await testBookings.findByCustomerName(clientName);
-    expect(stored).toHaveLength(1);
-    const bookingId = stored[0].id;
     expect(await testBookings.serviceSnapshotOf(bookingId)).toEqual({ name: service.name, durationMinutes: 60, priceCzk: 700 });
 
     // Act: the owner edits the service (name, 90 minutes, 900 CZK), then the same request again
@@ -264,16 +289,18 @@ test(
     const sentRequest = await booking.submitCapturingRequest();
     await expect(booking.confirmationHeading).toBeVisible();
     const captured = await CapturedSubmission.of(sentRequest, clientAddress);
-    const summary = await booking.confirmationSummary();
-    expect(summary.service).toBe(service.name);
+    const shown = await booking.confirmationSummary();
+    expect(shown.service).toBe(service.name);
+    const stored = await testBookings.findByCustomerName(clientName);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ serviceName: service.name, customerName: clientName, customerPhone: phone });
+    const bookingId = stored[0].id;
+    const summary = summaryOfStored(stored[0], shown.when, day);
 
     const firstAnswer = await answerTextOf(sentRequest);
     for (const marker of savedMarkers(summary)) {
       expect(firstAnswer, `BLOKOVÁNO: the first answer does not carry ${marker}`).toContain(asReadFromBrowser(marker));
     }
-    const stored = await testBookings.findByCustomerName(clientName);
-    expect(stored).toHaveLength(1);
-    const bookingId = stored[0].id;
 
     // Act: the owner switches the service off, then the same request again
     await testServices.deactivate(service.id);

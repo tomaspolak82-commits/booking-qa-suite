@@ -1,6 +1,6 @@
 // Read-only views of the audit log and of the per-address booking counter (tables audit_log, booking_submissions).
-// These tables are not cleaned after tests (cleaned before the audit log tests of US-18, docs/decisions.md), so a test
-// compares a difference against the state taken just before it acts, never an absolute number.
+// These tables are not cleaned between tests (the whole audit_log is kept, docs/decisions.md), so a test compares a
+// difference against the state taken just before it acts and looks at its own rows, never at an absolute number.
 import type pg from 'pg';
 
 export class TestAudit {

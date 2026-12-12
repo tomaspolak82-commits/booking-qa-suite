@@ -4,6 +4,7 @@ import {
   CLIENT_HOME_PLACE,
   CLIENT_NOTE,
   ERROR_TEXT,
+  errorAlertText,
   MIGRATION_CONTACT_PHONE,
   OWNER_CONTACT_PHONE,
   PHONE_10_DIGITS,
@@ -285,7 +286,7 @@ test(
 
     // Assert: refused for the phone, the link in the error shows and dials the owner's phone, not the default
     expect(sent.fieldValue('phone')).toBe(PHONE_WITH_LETTERS);
-    await expect(booking.errorAlert).toBeVisible();
+    await expect(booking.errorAlert).toHaveText(errorAlertText('INVALID_PHONE', ownerPhone));
     await expect(booking.errorContactLink).toHaveText(ownerPhone);
     await expect(booking.errorContactLink).toHaveAttribute('href', `tel:${ownerPhone.replaceAll(' ', '')}`);
     await expect(booking.errorContactLink).not.toHaveText(MIGRATION_CONTACT_PHONE);

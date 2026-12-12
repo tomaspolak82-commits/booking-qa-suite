@@ -47,7 +47,7 @@ test(
 
     const stored = await testBookings.findByCustomerName(clientName);
     expect(stored).toHaveLength(1);
-    expect(stored[0]).toMatchObject({ serviceName: service.name, startsOnDay: day.iso, startsAtTime: time, customerName: clientName });
+    expect(stored[0]).toMatchObject({ serviceName: service.name, startsOnDay: day.iso, startsAtTime: time, customerName: clientName, customerPhone: phone });
   },
 );
 

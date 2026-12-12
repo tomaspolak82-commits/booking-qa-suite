@@ -1,7 +1,7 @@
 // US-02 AK7: a booking ending at 10:00 and one starting at 10:00 do not overlap (with pause 0 both pass); an overlap of one
 // minute is refused.
 // Test cases: docs/test-cases/US-02-nabidka-a-obsazenost.md (TC-02-11, TC-02-12).
-import { ERROR_TEXT, TEST_SERVICE } from '../../data/booking-data';
+import { errorAlertText, OWNER_CONTACT_PHONE, TEST_SERVICE } from '../../data/booking-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient, newClient } from '../../support/clients';
@@ -65,12 +65,15 @@ test(
 test(
   'an overlap of one minute is refused and the first start after the neighbour is saved',
   { tag: ['@US-02', '@US-02/AK7', '@R-01/AK5', '@TC-02-12'] },
-  async ({ page, db,testServices, testBookings, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules({ homePauseMinutes: 0 });
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
     await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
     const other = foreignClient();
     const forgedClient = newClient(testBookings);
     const goodClient = newClient(testBookings);
@@ -100,7 +103,7 @@ test(
     await offer.chooseTime('10:00');
     await booking.fillClient(forgedClient.name, forgedClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(forgedClient.name)).toHaveLength(0);
 

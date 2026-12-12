@@ -3,10 +3,10 @@
 // Test cases: docs/test-cases/US-05-odolnost-odeslani.md, part C (TC-05-44).
 import { TEST_SERVICE } from '../../data/booking-data';
 import { BookingPage } from '../../pages/booking-page';
-import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { czechDatePattern, firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
 import { expect, test } from '../../support/fixtures';
 import { uniquePhone } from '../../support/phones';
-import { answerTextOf, asReadFromBrowser } from '../../support/replay';
+import { answerTextOf, asReadFromBrowser, whenIn } from '../../support/replay';
 import { newClientContext, secondClientAddress } from '../../support/second-client';
 import { uniqueName } from '../../support/services';
 
@@ -56,6 +56,11 @@ test(
       expect(answerB).toContain(asReadFromBrowser(`"name":${JSON.stringify(clientB.name)}`));
       expect(answerB).not.toContain(clientA.name);
       expect(answerA).toContain(asReadFromBrowser(`"name":${JSON.stringify(clientA.name)}`));
+      // The term of the answer to B is B's: the day chosen and B's start time, not A's (the term text is compared, like in TC-05-37)
+      const whenB = whenIn(answerB);
+      expect(whenB).toMatch(czechDatePattern(day));
+      expect(whenB).toContain(timeB);
+      expect(whenB).not.toContain(timeA);
 
       // Step 5: two bookings, one for each client, with their own phone and time, and two different ids
       const rowsA = await testBookings.findByCustomerName(clientA.name);

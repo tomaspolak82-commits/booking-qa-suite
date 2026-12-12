@@ -25,7 +25,7 @@ test(
     // Act
     const booking = new BookingPage(page);
     await booking.open();
-    await booking.chooseOffer('U nás', service.name, day.iso);
+    await booking.showOffer('U nás', service.name, day.iso);
     await expect(booking.confirmation).toBeHidden();
     const time = await booking.chooseFirstTime();
     await booking.fillClient(clientName, phone);

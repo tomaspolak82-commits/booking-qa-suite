@@ -1,7 +1,7 @@
 // US-02 AK2, AK3: a pending and a confirmed booking occupy their time in the same way: the time is not offered and a
 // submission for it is refused (also with an offer opened before the time was taken, and with a time that was never offered).
 // Test cases: docs/test-cases/US-02-nabidka-a-obsazenost.md (TC-02-02 to TC-02-05).
-import { ERROR_TEXT, TEST_SERVICE } from '../../data/booking-data';
+import { errorAlertText, OWNER_CONTACT_PHONE, TEST_SERVICE } from '../../data/booking-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { foreignClient, newClient } from '../../support/clients';
@@ -55,12 +55,15 @@ test(
 test(
   'a submission for the time of a pending booking is refused, with a stale offer and with a time never offered',
   { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-03'] },
-  async ({ page, db,testServices, testBookings, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
     await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
     const other = foreignClient();
     const staleClient = newClient(testBookings);
     const forgedClient = newClient(testBookings);
@@ -87,7 +90,7 @@ test(
     // Step 3 and 4: the stale offer is sent
     await booking.fillClient(staleClient.name, staleClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(staleClient.name)).toHaveLength(0);
 
@@ -100,7 +103,7 @@ test(
     await offer.chooseTime('10:00');
     await booking.fillClient(forgedClient.name, forgedClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(forgedClient.name)).toHaveLength(0);
     // Only the foreign booking is at 10:00
@@ -161,12 +164,15 @@ test(
 test(
   'a submission for the time of a confirmed booking is refused, with a stale offer and with a time never offered',
   { tag: ['@US-02', '@US-02/AK3', '@R-01/AK2', '@TC-02-05'] },
-  async ({ page, db,testServices, testBookings, testSettings }) => {
+  async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
     await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
     await requireEmptyDays(db, [day.iso]);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
+    await testContact.set(OWNER_CONTACT_PHONE);
+    const ownerPhone = await testContact.current();
+    expect(ownerPhone).toBe(OWNER_CONTACT_PHONE);
     const other = foreignClient();
     const staleClient = newClient(testBookings);
     const forgedClient = newClient(testBookings);
@@ -191,7 +197,7 @@ test(
 
     await booking.fillClient(staleClient.name, staleClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(staleClient.name)).toHaveLength(0);
 
@@ -202,7 +208,7 @@ test(
     await offer.chooseTime('10:00');
     await booking.fillClient(forgedClient.name, forgedClient.phone);
     await booking.submitAndWaitForReply();
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.SLOT_TAKEN);
+    await expect(booking.errorAlert).toHaveText(errorAlertText('SLOT_TAKEN', ownerPhone));
     await expect(booking.confirmation).toBeHidden();
     expect(await testBookings.findByCustomerName(forgedClient.name)).toHaveLength(0);
     expect(await testBookings.countOpenStartingAt(day.iso, '10:00')).toBe(1);

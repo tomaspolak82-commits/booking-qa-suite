@@ -42,6 +42,11 @@ export class BookingPage {
     await this.offer.chooseOffer(place, serviceName, isoDay);
   }
 
+  // Like chooseOffer, and returns only when the answer page has replaced the open one (booking-offer.ts, showOffer).
+  async showOffer(place: PlaceLabel, serviceName: string, isoDay: string): Promise<void> {
+    await this.offer.showOffer(place, serviceName, isoDay);
+  }
+
   // --- the booking form (<form aria-label="Objednat masáž">, appears after the place is chosen) ---
 
   get bookingForm(): Locator {
