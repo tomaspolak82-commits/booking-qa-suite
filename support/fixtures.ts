@@ -3,10 +3,11 @@
 import { test as base, expect } from '@playwright/test';
 import { randomInt } from 'node:crypto';
 import pg from 'pg';
-import { TestAudit, TestAuditFailure } from './audit';
+import { clientAddressOf, TestAudit, TestAuditFailure } from './audit';
 import { TestBlocks } from './blocks';
 import { TestBookings } from './bookings';
 import { TestContact } from './contact';
+import { TestOwner } from './owner';
 import { TestServices } from './services';
 import { TestSettings } from './settings';
 
@@ -30,6 +31,7 @@ type TestFixtures = {
   testSettings: TestSettings;
   testAudit: TestAudit;
   auditFailure: TestAuditFailure;
+  testOwner: TestOwner;
 };
 
 // Moves the app server's clock (scripts/app-clock/preload.mjs). Time keeps running from the moment set.
@@ -118,6 +120,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures & SuiteOptions>({
     const failure = new TestAuditFailure(db);
     await use(failure);
     await failure.disarm();
+  },
+
+  // The owner's login for the test (support/owner.ts): its sessions, the login attempts of its address, the owner row and the
+  // blocks it registered are cleaned afterwards, also when the test fails (docs/test-cases/US-08-prihlaseni-majitelky.md, "Úklid").
+  testOwner: async ({ db, extraHTTPHeaders }, use) => {
+    const owner = new TestOwner(db, clientAddressOf(extraHTTPHeaders));
+    await use(owner);
+    await owner.cleanUp();
   },
 
   // Every test is a client with an address of its own, so the limit of 10 bookings per hour and address does not
