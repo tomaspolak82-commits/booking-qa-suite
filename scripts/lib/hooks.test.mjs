@@ -50,6 +50,17 @@ test('protect-tests: only test-builder writes test code', () => {
   allowed('protect-tests', 'Edit', edit('docs/decisions.md'));
 });
 
+test('protect-tests: paths of remote MCP tools (artifacts, claude.ai connectors) are not repository files', () => {
+  // False alarm seen 2026-12-12: the coverage artifact's data/users/me/check.
+  allowed('protect-tests', 'mcp__claude-artifacts__db_get', { slug: 'x', path: 'data/users/me/check' });
+  allowed('protect-tests', 'mcp__claude-artifacts__db_write', { slug: 'x', path: 'datasets/polozky', data: {} });
+  allowed('protect-tests', 'mcp__claude_ai_Google_Drive__read_file_content', { fileId: 'x', path: 'tests/x' });
+  // Other MCP tools are still judged by their path fields.
+  blocked('protect-tests', 'mcp__filesystem__write_file', { path: 'data/x.ts', content: 'x' });
+  blocked('protect-judges', 'mcp__filesystem__write_file', { path: 'scripts/x.mjs', content: 'x' });
+  allowed('protect-judges', 'mcp__claude-artifacts__db_get', { slug: 'x', path: 'reports/x' });
+});
+
 test('protect-tests: path spellings do not slip through', () => {
   blocked('protect-tests', 'Edit', edit(join(ROOT, 'tests', 'x.spec.ts')));
   blocked('protect-tests', 'Edit', edit(join(ROOT, 'TESTS', 'x.spec.ts').toUpperCase()));
@@ -133,13 +144,14 @@ test('protect-judges: commands that change judges, run Tomáš\'s commands or sw
 test('protect-shell: subagents run only the suite commands', () => {
   const builder = { who: 'test-builder' };
   for (const command of [
-    'npm test', 'npm test -- --tag @US-05/AK2', 'npm test -- --tag @smoke',
+    'npm test', 'npm test -- --tag @US-05/AK2', 'npm test -- --tag @smoke', 'npm test -- --tag @TC-05-01',
     'npm run check:done -- docs/test-cases/US-05-rezervace-u-nas.md', 'npm run check:tc', 'npm run test:scripts',
     'git status', 'git diff HEAD~1 -- tests/us-05', 'git log -3 --format="%h %s"', 'git show HEAD:tests/x.ts',
   ]) allowed('protect-shell', 'Bash', sh(command), builder);
   for (const command of [
     'cat tests/x.ts', 'npm test; rm x', 'npm test && node -e 1', 'node -e "1"', 'npx playwright test',
     'git diff --output=x', 'git checkout -- tests', 'npm test -- --tag @US-05/AK2 --retries=3', 'npm run gate',
+    'npm test -- --tag @TC-5-1', 'npm test -- --tag @TC-05-01 --retries=3', 'npm test -- --tag @TC-05-01;rm x',
   ]) blocked('protect-shell', 'Bash', sh(command), builder);
   // A cd into the project root before an allowed command is fine (seen in the verification 2026-12-11), elsewhere not.
   allowed('protect-shell', 'Bash', sh(`cd "${ROOT.replaceAll('\\', '/')}" && npm test -- --tag @smoke`), builder);

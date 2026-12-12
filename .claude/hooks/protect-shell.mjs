@@ -11,7 +11,7 @@ if (actor !== null && SHELLS.has(event.tool_name) && !subagentCommandAllowed(eve
   block(
     HOOK,
     event,
-    `subagent ${actor} may run only: npm test [-- --tag @US-nn/AKn], ` +
+    `subagent ${actor} may run only: npm test [-- --tag @US-nn/AKn | @TC-nn-nn], ` +
       'npm run check:done|check:tc -- docs/test-cases/<batch>.md, npm run check:stories|test:scripts, ' +
       'git status|diff|log|show. Use Read, Grep and Glob to look at files',
   );

@@ -54,6 +54,18 @@ test('other tools: only path-like fields are checked', () => {
   allowed('mcp__context7__query-docs', { libraryId: '/x/y', query: 'how does dotenv load .env' });
 });
 
+test('commit messages and here-strings may name the file; a message built by substitution may not', () => {
+  allowed('PowerShell', { command: 'git commit -m "Exclude .env files from the copy"' });
+  allowed('Bash', { command: "git commit -q -m 'Ignore .env.local in the app copy'" });
+  allowed('Bash', { command: "git commit -F - <<'EOF'\nKeep .env out of the gate copy\nEOF\ngit log -1" });
+  allowed('PowerShell', { command: "git commit -m @'\nKeep .env out\n'@" });
+  blocked('Bash', { command: 'git commit -m "$(cat .env)"' });
+  blocked('PowerShell', { command: 'git commit -m "$(Get-Content .env)"' });
+  blocked('Bash', { command: 'git commit -m "`cat .env`"' });
+  blocked('Bash', { command: 'git commit -m "note" && cat .env' });
+  blocked('Bash', { command: 'cat .env' });
+});
+
 test('unreadable input fails (with onFailure: block the call is stopped)', () => {
   const result = spawnSync(process.execPath, [HOOK], { input: 'not json', encoding: 'utf8' });
   assert.notEqual(result.status, 0);

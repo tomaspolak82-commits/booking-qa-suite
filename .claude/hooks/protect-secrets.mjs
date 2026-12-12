@@ -5,11 +5,13 @@
 // on Windows); the hard boundary is the gate.
 // Exit 2 = blocked (stderr is the reason shown to Claude); exit 0 = no decision.
 import { readFileSync } from 'node:fs';
+import { maskMessages } from './lib/guard.mjs';
 
 // .env as a path token: start, separator or quote before it; end, separator or quote after it (with an optional suffix).
 const ENV_FILE = /(^|[\s"'`=:(<>|;&,\\/])\.env(\.[A-Za-z0-9_-]+)*(?=$|[\s"'`)<>|;&,\\/*?.])/g;
 const LOADERS = /\bloadEnvFile\b|\bdotenv\b|--env-file\b/;
 const ALLOWED = /^\.env\.example$/;
+const SUBSTITUTION = /\$\(|\$\{|`|<\(/;
 
 // Which input fields carry paths or commands, per tool. Text content (Write content, Agent prompts) is not checked,
 // so writing about .env in documentation stays possible.
@@ -32,7 +34,11 @@ function problem(toolName, toolInput) {
   const fields = FIELDS[toolName] ?? Object.keys(input).filter((key) => /path|file|uri|dir/i.test(key));
   for (const field of fields) {
     const value = input[field];
-    const texts = Array.isArray(value) ? value.filter((v) => typeof v === 'string') : typeof value === 'string' ? [value] : [];
+    const raw = Array.isArray(value) ? value.filter((v) => typeof v === 'string') : typeof value === 'string' ? [value] : [];
+    // Commit messages and here-strings are text, not commands: masked like protect-tests and protect-judges do
+    // (lib/guard.mjs maskMessages), so a message may mention the file name. Not when the command substitutes anything
+    // ($(…), ${…}, backticks, <(…)): a message built from a file's content would read the file.
+    const texts = SHELLS.has(toolName) ? raw.map((t) => (SUBSTITUTION.test(t) ? t : maskMessages(t))) : raw;
     for (const text of texts) {
       for (const match of text.matchAll(ENV_FILE)) {
         const name = match[0].slice(match[1].length);

@@ -10,7 +10,7 @@ import { adminProblem, withTestDatabase } from './test-db.mjs';
 
 export const EXIT = { PASSED: 0, FAILED: 1, REFUSED: 2, BLOCKED: 3 };
 const PLAYWRIGHT_CLI = join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
-export const TAG_PATTERN = /^@(US|TK)-\d{2}(\/AK\d+)?$|^@smoke$/;
+export const TAG_PATTERN = /^@(US|TK)-\d{2}(\/AK\d+)?$|^@TC-\d{2}-\d{2}$|^@smoke$/;
 
 const git = (...args) => spawnSync('git', ['-C', APP_DIR, ...args], { encoding: 'utf8' });
 
@@ -69,7 +69,7 @@ export function gateOptionsProblem(gate, tag) {
 // Returns { exit, record, message, listed? }. listed: the listed tests ({ id, file, line, tags, title }) when this run
 // listed them. Never throws for expected problems; prints progress.
 export async function runSuite({ tag, label = 'run', gate } = {}) {
-  if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @smoke)` };
+  if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @TC-05-01, @smoke)` };
   const gateProblem = gateOptionsProblem(gate, tag);
   if (gateProblem) throw new TypeError(gateProblem);
 

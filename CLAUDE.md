@@ -19,7 +19,7 @@ Kód je v `app_src/` (klon zafixovaný na commitu podle `docs/decisions.md`), je
 
 ## Příkazy
 
-- Testy: `npm test` (celá sada) nebo `npm test -- --tag @US-05/AK3` (story, kritérium, `@smoke`). Jiná cesta není, `npx playwright test` konfigurace odmítne. Exit 3 = `BLOKOVÁNO` (prostředí).
+- Testy: `npm test` (celá sada) nebo `npm test -- --tag @US-05/AK3` (story, kritérium, test case `@TC-05-01`, `@smoke`). Jiná cesta není, `npx playwright test` konfigurace odmítne. Exit 3 = `BLOKOVÁNO` (prostředí).
 - Kontrola user stories: `npm run check:stories`; testy pomocných skriptů: `npm run test:scripts`
 - `npm run gate` a `npm run approve` pouští jen Tomáš ve svém terminálu.
 

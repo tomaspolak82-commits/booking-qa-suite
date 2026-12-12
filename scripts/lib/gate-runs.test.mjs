@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runProblems } from './batch.mjs';
 import { repeatProblems, specFingerprints, testsToRepeat } from './gate-runs.mjs';
-import { gateOptionsProblem } from './run-suite.mjs';
+import { gateOptionsProblem, TAG_PATTERN } from './run-suite.mjs';
 
 const t = (id, file, line, tags, title = id) => ({ id, file, line, tags, title });
 const LISTED = [
@@ -51,6 +51,11 @@ test('gate options of runSuite are checked: the list of part 4, entries of it, a
   assert.match(gateOptionsProblem({ listed: LISTED }, '@US-03'), /tag cannot be combined/);
   assert.match(gateOptionsProblem({ listed: LISTED, only: [t('x', 'f', 1, [])] }), /entries of gate.listed/);
   assert.match(gateOptionsProblem({ listed: LISTED, only: [LISTED[0]], repeatEach: 1 }), /at least 2/);
+});
+
+test('npm test accepts story, criterion, test case and smoke tags, nothing else', () => {
+  for (const tag of ['@US-05', '@TK-02/AK5', '@TC-05-01', '@smoke']) assert.match(tag, TAG_PATTERN);
+  for (const tag of ['@TC-5-1', '@TC-05-01/AK1', '@TC-05', 'TC-05-01', '@US-05|@US-06']) assert.doesNotMatch(tag, TAG_PATTERN);
 });
 
 test('a run that executed tests it did not expect is a run problem; older records without the field are not', () => {

@@ -77,10 +77,13 @@ const READ_ONLY = new Set([
   'ToolSearch', 'Skill', 'Agent', 'AskUserQuestion',
 ]);
 export const SHELLS = new Set(['Bash', 'PowerShell', 'Monitor']);
+// MCP servers that work on remote data only and write no local file: their "path" fields name remote objects (e.g.
+// data/users/me/check of an artifact), not files of this repository. publish_files only reads the local files it sends.
+const REMOTE_MCP = /^mcp__(?:claude-artifacts|claude_ai_[A-Za-z0-9_]+|context7)__/;
 
 export function writtenPaths(toolName, toolInput) {
   const input = toolInput ?? {};
-  if (READ_ONLY.has(toolName) || SHELLS.has(toolName)) return [];
+  if (READ_ONLY.has(toolName) || SHELLS.has(toolName) || REMOTE_MCP.test(toolName ?? '')) return [];
   const fields = WRITE_FIELDS[toolName] ?? Object.keys(input).filter((key) => /path|file|uri|dir/i.test(key));
   const paths = [];
   const collect = (value) => {
@@ -177,7 +180,7 @@ export function commandProblem(hook, rawCommand, actor, unlocked) {
 const SAFE_ARG = String.raw`[A-Za-z0-9._@/~^:,-]+`;
 const GIT_READ = String.raw`^git (?:status|diff|log|show)(?: (?!--output|-o\b)${SAFE_ARG}| --format="[^"$\x60]*")*$`;
 const SUBAGENT_COMMANDS = [
-  /^npm test(?: -- --tag @(?:(?:US|TK)-\d{2}(?:\/AK\d+)?|smoke))?$/,
+  /^npm test(?: -- --tag @(?:(?:US|TK)-\d{2}(?:\/AK\d+)?|TC-\d{2}-\d{2}|smoke))?$/,
   /^npm run (?:check:done|check:tc) -- docs[\\/]test-cases[\\/][A-Za-z0-9._-]+\.md$/,
   /^npm run (?:check:tc|check:stories|check:inventory|test:scripts)$/,
   new RegExp(GIT_READ),
