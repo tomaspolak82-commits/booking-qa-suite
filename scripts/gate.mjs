@@ -5,6 +5,8 @@
 // (4) the whole suite 3× with fixed settings, every listed test executed, nothing skipped, same inputs each time;
 //     every test passed all three runs, or ended "failed" in all three at the line an approved report in docs/bugs/
 //     gives for it (the same verdict as check:done, lib/batch.mjs),
+// (4b) the tests in spec files new or changed since the last passed gate once more with --repeat-each 10, every
+//     repetition passed (lib/gate-runs.mjs; known-bug tests of part 4 left out),
 // (5) the mutants whose test or shared test code changed since the last passed gate run again and must be killed
 //     at their expected line (lib/gate-mutants.mjs). Without the clean run after each mutant: part 4 ran the clean app
 //     three times on the same inputs (lib/mutant.mjs, docs/decisions.md 2026-12-11: Rychlejší brána). Each mutant run
@@ -22,6 +24,7 @@ import { combinedHash } from './lib/fingerprint.mjs';
 import { mutantChanges, mutantFileHashes, mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
+import { REPEAT_EACH, repeatProblems, specFingerprints, testsToRepeat } from './lib/gate-runs.mjs';
 import { runMutant } from './lib/mutant.mjs';
 import { formatOwnerGuard } from './lib/owner-guard-report.mjs';
 import { checkOwnerGuard } from './lib/owner-guard.mjs';
@@ -97,6 +100,7 @@ console.log(`\n(4) Whole suite ${RUNS}×`);
 let blocked = false;
 const records = [];
 let listed = null;
+const knownBugKeys = new Set();
 if (failed) console.log('  - not run: parts 1–3 must pass first');
 else {
   const hashes = new Set();
@@ -129,6 +133,29 @@ else {
     for (const verdict of runVerdicts(keys, records, bugs.known)) {
       if (!verdict.ok) fail(verdict.text);
       else if (verdict.text !== verdict.key) console.log(`  ✔ ${verdict.text}`);
+      if (verdict.ok && verdict.knownBug) knownBugKeys.add(verdict.key);
+    }
+  }
+}
+
+// Three runs in a row catch a test that fails one time in ten only in 27 % of cases (docs/decisions.md 2026-12-12).
+console.log(`\n(4b) New or changed tests ${REPEAT_EACH}×`);
+const specs = specFingerprints();
+if (failed || blocked) console.log('  - not run: parts 1–4 must pass first');
+else if (!listed) fail('part 4 left no list of tests to repeat');
+else {
+  const due = testsToRepeat(listed, specs, lastGateState?.specs ?? null, knownBugKeys);
+  if (!lastGateState?.specs) console.log('  the last passed gate kept no spec fingerprints: every test counts as new');
+  if (due.length === 0) console.log('  - no spec file is new or changed since the last passed gate');
+  else {
+    console.log(`  ${due.length} tests in ${new Set(due.map((t) => t.file)).size} new or changed spec files, each ${REPEAT_EACH}×`);
+    const result = await runSuite({ label: 'gate-repeat', gate: { listed, only: due, repeatEach: REPEAT_EACH } });
+    console.log(`  ${result.message}`);
+    if (result.exit === EXIT.BLOCKED) blocked = true;
+    else if (!result.record) fail(`the repeat run has no run record (${result.message})`);
+    else {
+      if (result.record.inputsHash !== records[0].inputsHash) fail('the repeat run had other test inputs than part 4');
+      for (const problem of [...runProblems(result.record), ...repeatProblems(result.record, due, REPEAT_EACH)]) fail(`repeat: ${problem}`);
     }
   }
 }
@@ -177,5 +204,5 @@ if (blocked) {
   console.log('\nGATE BLOKOVÁNO: the checks before passed, the suite or a mutant could not run');
   process.exit(EXIT.BLOCKED);
 }
-writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), mutants: fingerprints, mutantFiles }, null, 2)}\n`);
+writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), mutants: fingerprints, mutantFiles, specs }, null, 2)}\n`);
 console.log('\nGATE PASSED');
