@@ -9,13 +9,15 @@
 // (4b) the tests in spec files new or changed since the last passed gate once more with --repeat-each 10, every
 //     repetition passed (lib/gate-runs.mjs; known-bug tests of part 4 left out).
 // docs/decisions.md, 2026-12-12: kratší brána a otisk vstupů po dávkách. Each batch has its own three runs in check:done.
-// Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
+// Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out, and the test case
+// batches Claude approved in docs/reviews/<batch>-tc.md since then.
 // Exit codes: 0 passed, 1 failed, 3 BLOKOVÁNO (environment missing; parts 1–3 still reported).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_COMMIT, APP_DIR, ROOT } from './lib/config.mjs';
 import { readKnownBugs, runProblems, runVerdicts, testKey } from './lib/batch.mjs';
 import { fullRunsDecision, sharedStateNow } from './lib/inputs.mjs';
+import { tcReviewApprovalsNow } from './lib/test-cases.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { REPEAT_EACH, repeatProblems, specFingerprints, testsToRepeat } from './lib/gate-runs.mjs';
@@ -43,6 +45,12 @@ if (manifest && (!lastGate || manifest.approvedAt > lastGate)) recent.push(['jud
 console.log(`\nApprovals since the last passed gate (${lastGate ?? 'never'}): ${recent.length}`);
 for (const [file, a] of recent) console.log(`  - ${a.approvedAt} ${file}`);
 if (recent.length > 0) console.log('  Check that you made each of them yourself.');
+// Test case batches Claude approved (docs/reviews/<batch>-tc.md) that the last passed gate did not see in this version.
+const tcReviews = tcReviewApprovalsNow();
+const newTcReviews = Object.keys(tcReviews).filter((file) => lastGateState?.tcReviews?.[file] !== tcReviews[file]);
+console.log(`\nTest cases approved by Claude since the last passed gate: ${newTcReviews.length}`);
+for (const file of newTcReviews) console.log(`  - ${file} (Schváleno: ${tcReviews[file].slice(0, 12)})`);
+if (newTcReviews.length > 0) console.log('  Read each review; reject one by telling Claude, the batch then goes back to procedure 1.');
 
 console.log('\n(1) Judge files against the approved manifest');
 if (!manifest) fail('no manifest: run `npm run approve -- --judges` in your terminal');
@@ -160,5 +168,5 @@ if (JSON.stringify(sharedStateNow(app.commit)) !== JSON.stringify(shared)) {
   console.log('\nGATE FAILED: shared code or a judge of a run changed while the gate ran');
   process.exit(EXIT.FAILED);
 }
-writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), specs, shared }, null, 2)}\n`);
+writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), specs, shared, tcReviews }, null, 2)}\n`);
 console.log('\nGATE PASSED');

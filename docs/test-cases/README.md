@@ -52,8 +52,8 @@ Story: US-05, US-07
 ## Schválení a uzavření dávky
 
 1. Analyst napíše soubor, `npm run check:tc -- <soubor> --draft` projde.
-2. Tomáš odpoví na otázky a soubor schválí: `npm run approve -- docs/test-cases/<soubor>`.
-3. Builder napíše testy, každý test projde 3× po sobě. Reviewer je zkontroluje; jeho nálezy a jak se s každým naložilo zapíše hlavní relace do `docs/reviews/<soubor dávky bez .md>-tests.md` s řádkem `Otisk vstupů: <hash>` (hash vypíše `check:done`), aby bylo vidět, ke které podobě testů review patří.
+2. Soubor schválí Claude jako seniorní tester (Tomáš 2026-12-12; Tomáš smí dál schvalovat sám přes `npm run approve -- docs/test-cases/<soubor>`). Po druhém názoru zapíše hlavní relace `docs/reviews/<soubor dávky bez .md>-tc.md`: posouzení (co druhý názor našel a jak se s tím naložilo), řádek `Druhý názor: docs/reviews/<soubor nebo složka s odpovědí>` a jako poslední řádek `Schváleno: <hash>`, kde hash je SHA-256 souboru dávky s konci řádků LF (vypíše ho `npm run check:tc -- <soubor>` na řádku `Approval hash of the batch file`). Každá změna souboru dávky schválení zruší; `check:tc` pak hlásí, že se soubor změnil. Brána vypíše schválení Claudem od minulé brány, Tomáš je tam vidí a může je odmítnout. Otázky, kde si kód a specifikace odporují, a rozhodnutí, co je chyba aplikace, zůstávají Tomášovi; dávka s nezodpovězenou otázkou schválení nedostane.
+3. Builder napíše testy, každý test projde 3× po sobě. Reviewer je zkontroluje; jeho nálezy a jak se s každým naložilo zapíše hlavní relace do `docs/reviews/<soubor dávky bez .md>-tests.md` s řádkem `Otisk vstupů: <hash>` (hash vypíše `check:done` jako otisk dávky: její spec soubory, vše, co importují, a soudci běhu), aby bylo vidět, ke které podobě testů review patří. Změna cizí dávky review nezneplatní, změna sdíleného souboru, který dávka importuje, ano.
 4. `npm run check:done -- docs/test-cases/<soubor>` ověří celou dávku (oddíl 6, postup 2 v plánu).
 
 Test, který padá na chybě aplikace, uzavření nebrání, když má schválený report v `docs/bugs/` (formát tam v `README.md`).

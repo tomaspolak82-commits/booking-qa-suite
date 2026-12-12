@@ -1,7 +1,9 @@
 // Unit tests of the test case check (procedure 1): run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { approvalHash, checkApprovals, checkBatch, isAutomated, parseBatch, storyCriteria } from './test-cases.mjs';
+import {
+  approvalHash, checkApprovals, checkBatch, isAutomated, parseBatch, parseTcReview, storyCriteria, tcReviewApprovalsNow, tcReviewPath,
+} from './test-cases.mjs';
 
 const STORY = '# US-05: X\n\n## Akceptační kritéria\n\n- **AK1:** Když a, pak b. *(zdroj: F-4)*\n- **AK2:** Když c, pak d. *(zdroj: F-4)*\n- **AK3:** Když e, pak f. *(zdroj: F-5)*\n';
 const criteria = new Map([['US-05', storyCriteria('US-05', STORY)]]);
@@ -100,4 +102,38 @@ test('approvals: missing, changed and matching versions; line endings do not mat
     ]),
     ['docs/b.md changed after approval (approved t)', 'docs/c.md is not approved (Tomáš: npm run approve -- docs/c.md)'],
   );
+});
+
+test('a batch file approved by Claude: review file with second opinion and the hash of exactly this version', () => {
+  const batchPath = 'docs/test-cases/US-14-sprava-sluzeb.md';
+  const text = '# Test casy: x\n';
+  const exists = (rel) => rel === 'docs/reviews/gemini-tc-simple-2026-12-12';
+  const review = (hash, opinion = 'docs/reviews/gemini-tc-simple-2026-12-12') => `# Posouzení\n\nDruhý názor: \`${opinion}\`\nSchváleno: ${hash}\n`;
+  const withReview = (reviewText) => ({ path: batchPath, text: reviewText, exists });
+  const notApproved = `${batchPath} is not approved (Tomáš: npm run approve -- ${batchPath}; or Claude: docs/reviews/US-14-sprava-sluzeb-tc.md)`;
+  assert.equal(tcReviewPath(batchPath), 'docs/reviews/US-14-sprava-sluzeb-tc.md');
+  assert.deepEqual(parseTcReview(review(approvalHash(text))), { hash: approvalHash(text), secondOpinion: 'docs/reviews/gemini-tc-simple-2026-12-12' });
+
+  assert.deepEqual(checkApprovals({}, [{ path: batchPath, text }], withReview(review(approvalHash(text)))), []);
+  assert.deepEqual(checkApprovals({}, [{ path: batchPath, text: 'a\r\nb' }], withReview(review(approvalHash('a\nb')))), [], 'line endings');
+  assert.deepEqual(checkApprovals({}, [{ path: batchPath, text: `${text}changed` }], withReview(review(approvalHash(text)))), [
+    notApproved,
+    `${batchPath} changed after docs/reviews/US-14-sprava-sluzeb-tc.md approved it`,
+  ]);
+  assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview(review(approvalHash(text), 'docs/reviews/none'))).join('\n'), /second opinion docs\/reviews\/none not found/);
+  assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview(`Schváleno: ${approvalHash(text)}\n`)).join('\n'), /no line "Druhý názor/);
+  assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview('Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12\n')).join('\n'), /no line "Schváleno/);
+  assert.deepEqual(checkApprovals({}, [{ path: batchPath, text }], withReview(null)), [notApproved]);
+  // Tomáš's approval still counts; a review never approves another file (stories stay Tomáš's).
+  assert.deepEqual(checkApprovals({ [batchPath]: { sha256: approvalHash(text), approvedAt: 't' } }, [{ path: batchPath, text }], withReview(null)), []);
+  assert.deepEqual(checkApprovals({}, [{ path: 'docs/user-stories/US-14-x.md', text }], withReview(review(approvalHash(text)))), [
+    'docs/user-stories/US-14-x.md is not approved (Tomáš: npm run approve -- docs/user-stories/US-14-x.md)',
+  ]);
+});
+
+test('approvals by Claude in this repository name only existing batch files and valid hashes', () => {
+  for (const [review, hash] of Object.entries(tcReviewApprovalsNow())) {
+    assert.match(review, /^docs\/reviews\/.+-tc\.md$/);
+    assert.match(hash, /^[0-9a-f]{64}$/);
+  }
 });

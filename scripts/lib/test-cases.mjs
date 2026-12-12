@@ -1,8 +1,8 @@
 // Parsing and checking of a batch file in docs/test-cases/ (format: docs/test-cases/README.md).
-// Pure functions: the CLI (scripts/check-test-cases.mjs) reads the files and passes their text in. Exception:
-// allTestCaseIds reads docs/test-cases/ of this repository.
+// Pure functions: the CLI (scripts/check-test-cases.mjs) reads the files and passes their text in. Exceptions:
+// allTestCaseIds and tcReviewApprovalsNow read this repository.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './config.mjs';
 import { listFiles } from './fingerprint.mjs';
@@ -98,6 +98,22 @@ export const isAutomated = (tc) => tc.layers.some((layer) => AUTOMATED_LAYERS.in
 // Test case ids defined by the given batch texts, as a Set.
 export const testCaseIds = (texts) => new Set(texts.flatMap((text) => parseBatch(text).testCases.map((tc) => tc.id)));
 
+// Valid approvals by Claude now: { "docs/reviews/<batch>-tc.md": hash of the approved batch file }. For the gate's list
+// of approvals since the last passed gate. Reads this repository.
+export function tcReviewApprovalsNow() {
+  const out = {};
+  const exists = (rel) => existsSync(join(ROOT, rel));
+  for (const review of listFiles(['docs/reviews']).filter((f) => /^docs\/reviews\/[^/]+-tc\.md$/.test(f))) {
+    const batchPath = `docs/test-cases/${review.slice('docs/reviews/'.length, -'-tc.md'.length)}.md`;
+    if (!exists(batchPath)) continue;
+    const reviewText = readFileSync(join(ROOT, review), 'utf8');
+    if (tcReviewProblems(batchPath, readFileSync(join(ROOT, batchPath), 'utf8'), reviewText, exists).length === 0) {
+      out[review] = parseTcReview(reviewText).hash;
+    }
+  }
+  return out;
+}
+
 // Test case ids of every batch file in docs/test-cases/ (README.md and other files without test cases add none).
 export const allTestCaseIds = () => testCaseIds(
   listFiles(['docs/test-cases']).filter((f) => f.endsWith('.md')).map((f) => readFileSync(join(ROOT, f), 'utf8')),
@@ -146,13 +162,52 @@ export function checkBatch(batch, criteria) {
   return problems;
 }
 
-// approvals: content of docs/approvals.json; files: [{ path, text }]. Problems for files not approved in this exact version.
-export function checkApprovals(approvals, files) {
+// Approval of a batch file by Claude (docs/decisions.md, 2026-12-12: Cílová čára, schvalování test casů Claudem):
+// docs/reviews/<batch>-tc.md holds the assessment, a line "Druhý názor: <path in docs/reviews/>" and a line
+// "Schváleno: <approvalHash of the batch file>". The gate lists such approvals made since the last passed gate.
+export const tcReviewPath = (batchPath) => `docs/reviews/${batchPath.split('/').at(-1).replace(/\.md$/, '')}-tc.md`;
+const APPROVED_LINE = /^Schváleno:\s*([0-9a-f]{64})\s*$/m;
+const SECOND_OPINION_LINE = /^Druhý názor:\s*`?(docs\/reviews\/[^\s`]+)`?\s*$/m;
+
+// { hash, secondOpinion } from the text of a -tc.md review; null where a line is missing.
+export function parseTcReview(text) {
+  return { hash: APPROVED_LINE.exec(text)?.[1] ?? null, secondOpinion: SECOND_OPINION_LINE.exec(text)?.[1] ?? null };
+}
+
+// Problems of Claude's approval of one batch file: review missing, a line missing, second opinion not found, or the
+// batch file changed since. review: text or null; exists(repo-relative path) -> boolean.
+export function tcReviewProblems(batchPath, batchText, review, exists) {
+  const reviewPath = tcReviewPath(batchPath);
+  if (review === null) return [`${reviewPath} is missing`];
+  const { hash, secondOpinion } = parseTcReview(review);
+  const problems = [];
+  if (!secondOpinion) problems.push(`${reviewPath} has no line "Druhý názor: docs/reviews/…"`);
+  else if (!exists(secondOpinion)) problems.push(`${reviewPath}: second opinion ${secondOpinion} not found`);
+  if (!hash) problems.push(`${reviewPath} has no line "Schváleno: <sha256 of the batch file>"`);
+  else if (hash !== approvalHash(batchText)) problems.push(`${batchPath} changed after ${reviewPath} approved it`);
+  return problems;
+}
+
+// approvals: content of docs/approvals.json; files: [{ path, text }]. Problems for files not approved in this exact
+// version. tcReview (optional): { path, text: review text or null, exists } for the batch file, which then counts as
+// approved by either Tomáš (approvals.json) or Claude's review file.
+export function checkApprovals(approvals, files, tcReview = null) {
   const problems = [];
   for (const { path, text } of files) {
     const approval = approvals[path];
+    if (approval?.sha256 === approvalHash(text)) continue;
+    if (tcReview?.path === path) {
+      const reviewProblems = tcReviewProblems(path, text, tcReview.text, tcReview.exists);
+      if (reviewProblems.length === 0) continue;
+      if (!approval) {
+        problems.push(`${path} is not approved (Tomáš: npm run approve -- ${path}; or Claude: ${tcReviewPath(path)})`);
+        if (tcReview.text !== null) problems.push(...reviewProblems);
+        continue;
+      }
+      problems.push(...reviewProblems);
+    }
     if (!approval) problems.push(`${path} is not approved (Tomáš: npm run approve -- ${path})`);
-    else if (approval.sha256 !== approvalHash(text)) problems.push(`${path} changed after approval (approved ${approval.approvedAt})`);
+    else problems.push(`${path} changed after approval (approved ${approval.approvedAt})`);
   }
   return problems;
 }
