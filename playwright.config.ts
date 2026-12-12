@@ -16,6 +16,8 @@ const CLOCK_PORT = 3101;
 // database and run values; its own port and its own test clock. It only answers the tests that open it.
 const NEW_YORK_APP_PORT = 3102;
 const NEW_YORK_CLOCK_PORT = 3103;
+// Side database service (scripts/run-services/side-db.mjs, TK-06/AK17); the port is SIDE_DB_PORT of scripts/lib/config.mjs.
+const SIDE_DB_PORT = 3104;
 const baseURL = `http://127.0.0.1:${APP_PORT}`;
 const newYorkBaseURL = `http://127.0.0.1:${NEW_YORK_APP_PORT}`;
 const clockPreload = pathToFileURL(fileURLToPath(new URL('./scripts/app-clock/preload.mjs', import.meta.url))).href;
@@ -26,6 +28,11 @@ type RunJudgeOptions = {
   // TK-05/AK8: the New York copy of the app and its test clock.
   newYorkBaseURL: string;
   newYorkServerClockUrl: string;
+  // TK-06/AK22, AK23: error output of the app server (GET, scripts/app-clock/preload.mjs).
+  serverLogUrl: string;
+  // TK-06/AK17: owner address of the side database and its service (scripts/run-services/side-db.mjs).
+  sideDatabaseUrl: string;
+  sideDatabaseServiceUrl: string;
 };
 
 // `next start` of the pinned build with the test clock; timeZone is the server's TZ.
@@ -73,13 +80,27 @@ export default defineConfig<object, SuiteOptions & RunJudgeOptions>({
     serverClockUrl: `http://127.0.0.1:${CLOCK_PORT}/clock`,
     newYorkBaseURL,
     newYorkServerClockUrl: `http://127.0.0.1:${NEW_YORK_CLOCK_PORT}/clock`,
+    serverLogUrl: `http://127.0.0.1:${CLOCK_PORT}/log`,
+    sideDatabaseUrl: process.env.QA_SIDE_DATABASE_URL ?? '',
+    sideDatabaseServiceUrl: `http://127.0.0.1:${SIDE_DB_PORT}/side-db`,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // Started together (Playwright starts the entries of the array at the same time) and stopped after the run.
+  // Started together (Playwright starts the entries of the array at the same time) and stopped after the run: the app,
+  // its New York copy and the side database service.
   webServer: [
     // The server runs in UTC, not in the PC's Central European time, so a day computed in the server's local time
     // instead of Europe/Prague shows up as a failure (review of US-03, finding 1; docs/decisions.md 2026-12-12).
     appServer('app', APP_PORT, CLOCK_PORT, baseURL, 'UTC'),
     appServer('app-new-york', NEW_YORK_APP_PORT, NEW_YORK_CLOCK_PORT, newYorkBaseURL, 'America/New_York'),
+    {
+      name: 'side-db',
+      command: 'node scripts/run-services/side-db.mjs',
+      url: `http://127.0.0.1:${SIDE_DB_PORT}/side-db/health`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+      env: { QA_SIDE_DATABASE_URL: process.env.QA_SIDE_DATABASE_URL ?? '', QA_SIDE_DB_PORT: String(SIDE_DB_PORT) },
+    },
   ],
 });

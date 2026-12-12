@@ -7,6 +7,8 @@ export const APP_DIR = join(ROOT, 'app_src');
 // Commit of massage-booking the suite is pinned to (docs/decisions.md, 2026-12-10: Aplikace pod testem).
 export const APP_COMMIT = '2566264c22dd7e7ec74fc0ed8bc2db9358b3572d';
 export const APP_PORT = 3100;
+// Port of the side database service (scripts/run-services/side-db.mjs); playwright.config.ts starts it.
+export const SIDE_DB_PORT = 3104;
 export const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
 
 // Local PostgreSQL 18 (docs/setup-postgres.md). No password is stored anywhere (Tomáš 2026-12-10):
@@ -17,6 +19,9 @@ export const PG = {
   host: 'localhost',
   port: 5432,
   database: 'booking_qa_test',
+  // Side database for migrations over old data (TK-06/AK17): created and dropped on request by
+  // scripts/run-services/side-db.mjs, dropped again at the end of every run (scripts/lib/test-db.mjs).
+  sideDatabase: 'booking_qa_side_test',
   ownerRole: 'massage_app', // owns the test database: migrations, data preparation in tests
   runtimeRole: 'massage_runtime', // restricted role the app server runs with, as in production
   psql: 'C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe',
@@ -33,6 +38,7 @@ export const TEST_CODE_DIRS = ['tests', 'pages', 'data', 'support'];
 // fields), not only the type check. The clock preload runs inside the app server; test-db.mjs builds its database.
 export const RUN_JUDGES = [
   'playwright.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json', 'scripts/app-clock', 'scripts/lib/test-db.mjs',
+  'scripts/run-services',
 ];
 // Code shared by many spec files: a change here makes the gate run the whole suite 3× (lib/inputs.mjs).
 export const SHARED_CODE_DIRS = ['pages', 'data', 'support'];

@@ -108,6 +108,8 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
     QA_RESULTS_FILE: resultsFile,
     QA_TEST_DATABASE_URL: urls.test,
     QA_APP_DATABASE_URL: urls.app,
+    // Side database (TK-06/AK17): owner address for the tests and scripts/run-services/side-db.mjs.
+    QA_SIDE_DATABASE_URL: urls.side,
     QA_OWNER_PASSWORD: secrets.ownerPassword,
     QA_ALTCHA_HMAC_KEY: secrets.altchaKey,
   };

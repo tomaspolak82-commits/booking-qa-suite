@@ -7,9 +7,13 @@
 // - Every run starts from an empty database (docs/decisions.md, 2026-12-11: Testovací databáze znovu v každém běhu):
 //   open connections are ended, the database is dropped and created again with the owner role, then migrations,
 //   runtime privileges (the app's migrate.mjs), owner password and audit-failure hook.
+// - Side database (TK-06/AK17, migrations over old data): exactly PG.sideDatabase, made on request by
+//   scripts/run-services/side-db.mjs in the state after one migration of the app, dropped before and after every run.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
@@ -33,31 +37,49 @@ export function runSecrets() {
 
 const url = (role, password, database) => `postgres://${role}:${password}@${PG.host}:${PG.port}/${database}`;
 
-// { test, app } addresses for this run, or throws when one fails the safety check (never expected: config is fixed).
-// Besides the general check (this computer, a name ending with _test) the name must be exactly PG.database: every
-// run drops that database, so no other one may ever be reached through these addresses.
-export function databaseUrls(secrets, database = PG.database) {
-  const urls = { test: url(PG.ownerRole, secrets.ownerRolePassword, database), app: url(PG.runtimeRole, secrets.runtimeRolePassword, database) };
+// { test, app, side } addresses for this run, or throws when one fails the safety check (never expected: config is
+// fixed). Besides the general check (this computer, a name ending with _test) the name must be exactly PG.database
+// (side: exactly PG.sideDatabase): every run drops those databases, so no other one may be reached through them.
+export function databaseUrls(secrets, database = PG.database, sideDatabase = PG.sideDatabase) {
+  const urls = {
+    test: url(PG.ownerRole, secrets.ownerRolePassword, database),
+    app: url(PG.runtimeRole, secrets.runtimeRolePassword, database),
+    side: url(PG.ownerRole, secrets.ownerRolePassword, sideDatabase),
+  };
   for (const [name, value] of Object.entries(urls)) {
-    const problem =
-      databaseUrlProblem(`${name} database address`, value) ??
-      (new URL(value).port === String(PG.port) ? undefined : `${name} database address must use port ${PG.port}`) ??
-      (databaseName(value) === PG.database ? undefined : `${name} database address must point to ${PG.database} (got "${databaseName(value)}")`);
+    const problem = sideDatabaseUrlProblem(value, name === 'side' ? PG.sideDatabase : PG.database, name);
     if (problem) throw new Error(`refused before connecting: ${problem}`);
   }
   return urls;
 }
 
-// SQL that ends open connections to the test database, drops it and creates it again, empty, owned by the owner role.
-// Throws for any name other than exactly PG.database (a typo, another _test database, a production name).
-// WITH (FORCE) ends the other sessions first (PostgreSQL 13+); psql sends each statement on its own, so DROP and
-// CREATE DATABASE do not run inside a transaction block.
-export function recreateDatabaseSql(database = PG.database) {
-  if (database !== PG.database || !/^[a-z0-9_]+_test$/.test(database)) {
-    throw new Error(`refused to drop database "${database}": only ${PG.database} is recreated`);
-  }
-  return `drop database if exists ${database} with (force);\ncreate database ${database} owner ${PG.ownerRole};\n`;
+// Problem with one address of this run, or undefined: this computer, the fixed port, exactly the expected database.
+export function sideDatabaseUrlProblem(value, expected = PG.sideDatabase, name = 'side') {
+  return (
+    databaseUrlProblem(`${name} database address`, value) ??
+    (new URL(value).port === String(PG.port) ? undefined : `${name} database address must use port ${PG.port}`) ??
+    (databaseName(value) === expected ? undefined : `${name} database address must point to ${expected} (got "${databaseName(value)}")`)
+  );
 }
+
+// SQL that ends open connections to the test database, drops it and creates it again, empty, owned by the owner role.
+// Throws for any name other than exactly PG.database or PG.sideDatabase (a typo, another _test database, a
+// production name). WITH (FORCE) ends the other sessions first (PostgreSQL 13+); psql sends each statement on its
+// own, so DROP and CREATE DATABASE do not run inside a transaction block.
+export function recreateDatabaseSql(database = PG.database) {
+  return `${dropDatabaseSql(database)}create database ${database} owner ${PG.ownerRole};\n`;
+}
+
+// SQL that ends open connections to one of the two databases of the suite and drops it; refuses any other name.
+export function dropDatabaseSql(database) {
+  if (![PG.database, PG.sideDatabase].includes(database) || !/^[a-z0-9_]+_test$/.test(database)) {
+    throw new Error(`refused to drop database "${database}": only ${PG.database} and ${PG.sideDatabase} are recreated`);
+  }
+  return `drop database if exists ${database} with (force);\n`;
+}
+
+// Drops the side database through psql (administrator); { ok, error }.
+export const dropSideDatabase = () => psqlAdmin(dropDatabaseSql(PG.sideDatabase));
 
 function recreateDatabase() {
   const result = psqlAdmin(recreateDatabaseSql());
@@ -126,12 +148,72 @@ export async function withTestDatabase(fn) {
   const issued = setRolePasswords(secrets.ownerRolePassword, secrets.runtimeRolePassword);
   if (!issued.ok) return { blocked: `could not set this run's role passwords: ${issued.error.split('\n')[0]}` };
   try {
+    // A side database left by a run that crashed is removed first; this run's tests make their own.
+    const leftover = dropSideDatabase();
+    if (!leftover.ok) throw new Error(`could not drop the side database ${PG.sideDatabase}: ${leftover.error.split('\n')[0]}`);
     await prepareDatabase(urls, secrets);
     return { value: await fn({ urls, secrets }) };
   } finally {
+    // Also when a test or the run failed: the side database never outlives the run.
+    const dropped = dropSideDatabase();
+    if (!dropped.ok) console.error(`x could not drop the side database ${PG.sideDatabase}: ${dropped.error.split('\n')[0]}`);
     const revoked = setRolePasswords(null, null);
     if (!revoked.ok) console.error(`x could not remove this run's role passwords: ${revoked.error.split('\n')[0]}`);
   }
+}
+
+// Journal of the app's migrations cut after the entry with this tag (Drizzle applies only the journal's entries).
+// Throws when the tag is not in the journal: a wrong tag must never mean "all migrations".
+export function journalUpTo(journal, tag) {
+  const index = journal.entries.findIndex((entry) => entry.tag === tag);
+  if (index < 0) throw new Error(`migration ${tag} is not in the app's journal`);
+  return { ...journal, entries: journal.entries.slice(0, index + 1) };
+}
+
+// Recreates the side database empty and applies the app's migrations up to and including `tag`, with the app's own
+// Drizzle and the app's own migration files (a copy of the folder whose journal ends at `tag`). Runtime privileges
+// are not set: runtime-grants.sql names tables of later migrations; migrateSideDatabase sets them with the rest.
+export async function resetSideDatabase(sideUrl, tag) {
+  const problem = sideDatabaseUrlProblem(sideUrl);
+  if (problem) throw new Error(`refused before connecting: ${problem}`);
+  const source = join(APP_DIR, 'migrations');
+  const journal = journalUpTo(JSON.parse(readFileSync(join(source, 'meta', '_journal.json'), 'utf8')), tag);
+  const created = psqlAdmin(recreateDatabaseSql(PG.sideDatabase));
+  if (!created.ok) throw new Error(`could not recreate database ${PG.sideDatabase}: ${created.error.split('\n')[0]}`);
+
+  const folder = mkdtempSync(join(tmpdir(), 'qa-side-migrations-'));
+  try {
+    mkdirSync(join(folder, 'meta'));
+    writeFileSync(join(folder, 'meta', '_journal.json'), JSON.stringify(journal, null, 2));
+    for (const entry of journal.entries) copyFileSync(join(source, `${entry.tag}.sql`), join(folder, `${entry.tag}.sql`));
+    const appRequire = createRequire(join(APP_DIR, 'package.json'));
+    const { drizzle } = appRequire('drizzle-orm/node-postgres');
+    const { migrate } = appRequire('drizzle-orm/node-postgres/migrator');
+    const AppPool = appRequire('pg').Pool;
+    const pool = new AppPool({ connectionString: sideUrl, max: 1 });
+    try {
+      await migrate(drizzle({ client: pool }), { migrationsFolder: folder });
+    } finally {
+      await pool.end();
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  return { database: PG.sideDatabase, migratedUpTo: tag };
+}
+
+// Applies the remaining migrations and the runtime privileges to the side database with the app's own migration
+// script, exactly as every run prepares the test database (prepareDatabase).
+export function migrateSideDatabase(sideUrl) {
+  const problem = sideDatabaseUrlProblem(sideUrl);
+  if (problem) throw new Error(`refused before connecting: ${problem}`);
+  const migrate = spawnSync(process.execPath, ['scripts/db/migrate.mjs', '--test'], {
+    cwd: APP_DIR,
+    env: { ...process.env, TEST_DATABASE_URL: sideUrl, DATABASE_URL: sideUrl },
+    encoding: 'utf8',
+  });
+  if (migrate.status !== 0) throw new Error(`migrations of ${PG.sideDatabase} failed: ${(migrate.stderr || migrate.stdout).trim().split('\n').at(-1)}`);
+  return { database: PG.sideDatabase, migrated: 'all' };
 }
 
 // An audit insert fails only when a test arms a matching rule in qa.audit_fail_rules (docs/decisions.md:

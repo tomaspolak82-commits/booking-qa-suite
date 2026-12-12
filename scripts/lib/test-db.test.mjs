@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { copyToFileSql, hbaLines, identLines } from './pg-auth-files.mjs';
-import { databaseUrls, recreateDatabaseSql, runSecrets, secret } from './test-db.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { APP_DIR } from './config.mjs';
+import { databaseUrls, dropDatabaseSql, journalUpTo, recreateDatabaseSql, runSecrets, secret, sideDatabaseUrlProblem } from './test-db.mjs';
 
 test('pg_hba: postgres only through SSPI, test roles only with a password, only from this computer', () => {
   const rules = hbaLines().filter((line) => !line.startsWith('#'));
@@ -69,4 +72,41 @@ test('database addresses: this computer, fixed port, the _test database, the rig
     assert.equal(parsed.port, '5432');
     assert.equal(parsed.pathname, '/booking_qa_test');
   }
+});
+
+test('the side database address: owner role, this computer, fixed port, exactly the side database', () => {
+  const urls = databaseUrls(runSecrets());
+  const side = new URL(urls.side);
+  assert.equal(side.username, 'massage_app');
+  assert.equal(side.hostname, 'localhost');
+  assert.equal(side.port, '5432');
+  assert.equal(side.pathname, '/booking_qa_side_test');
+  assert.equal(sideDatabaseUrlProblem(urls.side), undefined);
+  assert.match(sideDatabaseUrlProblem(urls.test), /must point to booking_qa_side_test/);
+  assert.match(sideDatabaseUrlProblem(urls.side.replace('5432', '5433')), /must use port 5432/);
+  assert.match(sideDatabaseUrlProblem(urls.side.replace('localhost', 'db.example.com')), /this computer/);
+  assert.throws(() => databaseUrls(runSecrets(), undefined, 'other_test'), /must point to booking_qa_side_test/);
+});
+
+test('only the test database and the side database can be dropped', () => {
+  assert.equal(dropDatabaseSql('booking_qa_side_test'), 'drop database if exists booking_qa_side_test with (force);\n');
+  assert.equal(recreateDatabaseSql('booking_qa_side_test'), 'drop database if exists booking_qa_side_test with (force);\ncreate database booking_qa_side_test owner massage_app;\n');
+  for (const name of ['booking_qa_side', 'booking_qa_side_test2', 'postgres', '', undefined]) {
+    assert.throws(() => dropDatabaseSql(name), /refused to drop database/, String(name));
+  }
+});
+
+test('the journal is cut right after the wanted migration, an unknown tag is refused', () => {
+  const journal = { version: '7', dialect: 'postgresql', entries: ['0000_a', '0001_b', '0002_c'].map((tag, idx) => ({ idx, tag, when: 1000 + idx })) };
+  assert.deepEqual(journalUpTo(journal, '0001_b').entries.map((e) => e.tag), ['0000_a', '0001_b']);
+  assert.equal(journalUpTo(journal, '0001_b').dialect, 'postgresql');
+  assert.equal(journal.entries.length, 3, 'the original journal is not changed');
+  assert.throws(() => journalUpTo(journal, '0003_d'), /not in the app's journal/);
+  assert.throws(() => journalUpTo(journal, ''), /not in the app's journal/);
+});
+
+test('the app journal has the migration TK-06/AK17 starts from, followed by the one that removes personal data', () => {
+  const journal = JSON.parse(readFileSync(join(APP_DIR, 'migrations', 'meta', '_journal.json'), 'utf8'));
+  const cut = journalUpTo(journal, '0013_phase6-cancel-source-version');
+  assert.equal(journal.entries[cut.entries.length].tag, '0014_phase6-audit-personal-data');
 });
