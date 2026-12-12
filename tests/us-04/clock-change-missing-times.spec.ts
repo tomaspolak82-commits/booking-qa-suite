@@ -99,11 +99,13 @@ test(
 
     // Step 5: 03:00 on day Y is saved
     await grid.showOffer(service.name, week.change.iso);
-    await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
+    const savedSpringChange = await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
+    expect(savedSpringChange.startsAtTime).toBe('03:00');
 
     // Step 6: the same 02:00 on day K, without a clock change, is saved
     await grid.showOffer(service.name, week.control.iso);
-    await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
+    const savedSpringControl = await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
+    expect(savedSpringControl.startsAtTime).toBe('02:00');
   },
 );
 
@@ -130,11 +132,13 @@ test(
 
     // Step 5: 03:00 on day Y is saved
     await grid.showOffer(service.name, week.change.iso);
-    await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
+    const savedWinterChange = await grid.sendAccepted('03:00', clients[2], week.change.iso, '04:00');
+    expect(savedWinterChange.startsAtTime).toBe('03:00');
 
     // Step 6: the same 02:00 on day K, without a clock change, is saved
     await grid.showOffer(service.name, week.control.iso);
-    await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
+    const savedWinterControl = await grid.sendAccepted('02:00', clients[3], week.control.iso, '03:00');
+    expect(savedWinterControl.startsAtTime).toBe('02:00');
   },
 );
 

@@ -91,6 +91,7 @@ test(
     // Step 5: 09:30 is saved
     const clientC = newClient(testBookings);
     await grid.showOffer(service.name, dayD.iso);
-    await grid.sendAccepted('09:30', clientC, dayD.iso, '10:30');
+    const savedC = await grid.sendAccepted('09:30', clientC, dayD.iso, '10:30');
+    expect(savedC.startsAtTime).toBe('09:30');
   },
 );

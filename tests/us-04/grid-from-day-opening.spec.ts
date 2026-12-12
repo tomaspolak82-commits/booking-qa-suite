@@ -62,7 +62,8 @@ test(
 
     // Step 3: on day D 09:15 is saved
     await grid.showOffer(service.name, dayD.iso);
-    await grid.sendAccepted('09:15', clients[1], dayD.iso, '10:15');
+    const savedD = await grid.sendAccepted('09:15', clients[1], dayD.iso, '10:15');
+    expect(savedD.startsAtTime).toBe('09:15');
 
     // Steps 4 and 5: on day D2 (from 09:00) 09:15 is refused and nothing is stored
     await grid.showOffer(service.name, dayD2.iso);
@@ -70,6 +71,7 @@ test(
 
     // Step 6: on day D2 09:00 is saved
     await grid.showOffer(service.name, dayD2.iso);
-    await grid.sendAccepted('09:00', clients[3], dayD2.iso, '10:00');
+    const savedD2 = await grid.sendAccepted('09:00', clients[3], dayD2.iso, '10:00');
+    expect(savedD2.startsAtTime).toBe('09:00');
   },
 );
