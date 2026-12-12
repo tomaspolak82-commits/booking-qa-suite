@@ -339,3 +339,42 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   5. Test se podívá do databáze na rezervace podle jmen z kroků 2 až 4.
 - **Očekávaný výsledek:** Na zavřený den(90) se nenabídne a nepřijme žádný čas, na den(91) se nepřijme žádný čas ani tehdy, kdyby byl otevřený (AK10). Po otevření den(90) téže kopie projde, takže příčinou prvního odmítnutí byl zavřený den.
 - **Důkaz:** odpověď po kroku 2 nese `error` a kód `DAY_CLOSED`; po kroku 3 nese `error` a kód `TOO_FAR_AHEAD`; po kroku 4 nese `saved`; v `bookings` žádný řádek z kroků 2 a 3 a právě 1 řádek z kroku 4 (den(90), 09:00, `pending`)
+
+## TC-03-21: Přechod na letní čas uvnitř 90 dní: výběr dne nabídne právě 90 po sobě jdoucích dnů
+
+- **AK:** US-03/AK8
+- **Typ:** hraniční
+- **Vrstva:** E2E
+- **Předpoklady:** výchozí pravidla (90 dní). Den X, den Y (nejbližší budoucí poslední neděle března) a ověření dne jako v TC-03-15: X je 20 dní před Y, takže Y leží mezi dnem odeslání a den(90) od X. Hodiny serveru se nastaví na X 23:30 pražského času (záměrně jako v TC-03-15). Očekávání je z AK8, z AK10 (poslední nabízený den je den(90), den(91) se nenabídne) a z F-3/AK1 (výběr dne je od zítřka do nejzazšího termínu, vše v pražských kalendářních dnech). Z kódu (štítek `kód`): nabídku dnů sestavuje `bookableDays` jako pražský dnešek + 1 až + 90 po kalendářních dnech (`app_src/src/modules/bookings/domain/availability.ts:47-50`), stránka ji vykreslí z hodin serveru při načtení (`app_src/src/app/booking-section.tsx:29, 31, 78`; `app_src/src/modules/bookings/api.ts:143`) a nabídka nezávisí na pracovní době dne ani na místě, takže na rozvrhu dnů v týdnu nezáleží. Smysl: chyba „dny po 24 hodinách“ by od 23:30 před přechodem na letní čas po skoku hodin přeskočila jeden den (den po Y by se nabídl až o den později) a poslední nabízený den by byl den(91).
+- **Kroky:**
+  1. Test vypočte X a Y (a ověří, že Y leží po X a před den(90) od X) a nastaví hodiny serveru na X 23:30 pražského času.
+  2. Klient otevře úvodní stránku, zvolí „U nás“ a svou službu; test přečte všechny hodnoty výběru „Den“ v pořadí.
+- **Očekávaný výsledek:** Nabídka dnů přes přechod na letní čas je úplná a bez děr: 90 dnů od zítřka (X + 1) do den(90) od X, každý den právě jednou, den přechodu Y je v nabídce, den(91) není (AK8, AK10, F-3/AK1).
+- **Důkaz:** výběr „Den“ má právě 90 hodnot; první hodnota je pražský zítřek od X, poslední den(90) od X; hodnota den(91) od X tam není; hodnoty jsou navzájem různé a každá je o jeden kalendářní den (v pražském kalendáři, počítáno jako datum, ne jako 24 hodin) po předchozí; hodnota Y je v nabídce na 20. místě
+
+## TC-03-22: Přechod na zimní čas uvnitř 90 dní: výběr dne nabídne právě 90 po sobě jdoucích dnů
+
+- **AK:** US-03/AK8
+- **Typ:** hraniční
+- **Vrstva:** E2E
+- **Předpoklady:** jako TC-03-21, jen přechod je poslední neděle října (Y; den má 25 hodin), X je 20 dní před ní a hodiny serveru se nastaví na X 00:30 pražského času (záměrně jako v TC-03-16). Smysl: chyba „dny po 24 hodinách“ by od 00:30 před přechodem na zimní čas po návratu hodin o hodinu nabídla jeden den dvakrát (24 hodin po dni před Y v 00:30 je ještě tentýž kalendářní den ve 23:30) a poslední nabízený den by byl den(89) od X.
+- **Kroky:**
+  1. Test vypočte X a Y (a ověří, že Y leží po X a před den(90) od X) a nastaví hodiny serveru na X 00:30 pražského času.
+  2. Klient otevře úvodní stránku, zvolí „U nás“ a svou službu; test přečte všechny hodnoty výběru „Den“ v pořadí.
+- **Očekávaný výsledek:** Nabídka dnů přes přechod na zimní čas je úplná a bez duplicit: 90 dnů od zítřka (X + 1) do den(90) od X, každý den právě jednou, den přechodu Y (25hodinový) je v nabídce jednou, den(91) není (AK8, AK10, F-3/AK1).
+- **Důkaz:** výběr „Den“ má právě 90 hodnot; první hodnota je pražský zítřek od X, poslední den(90) od X; hodnota den(91) od X tam není; hodnoty jsou navzájem různé a každá je o jeden kalendářní den po předchozí; hodnota Y je v nabídce právě jednou, na 20. místě
+
+## TC-03-23: U „U vás doma“ neprojde dnešek ani „dnes + 91“, „dnes + 90“ projde
+
+- **AK:** US-03/AK3, US-03/AK4
+- **Typ:** negativní
+- **Vrstva:** API, databáze
+- **Předpoklady:** postup B s hodinami na dnešek 12:00 pražského času, ale v kroku (1) klient zvolí místo „U vás doma (přijedeme za vámi)“ a vyplní platnou adresu z `data/` (5 až 200 znaků po ořezání mezer, pravidlo US-05, `app_src/src/modules/bookings/contracts.ts:11`), takže zachycený požadavek nese `location` = `client_home` i pole `address`; kopie ho pošlou beze změny těchto dvou polí (jinak `BLOKOVÁNO` podle postupu B, krok (1)). Dnešek, den(91) a den(90) mají své dny v týdnu otevřené 9:00–17:00 (nastaví test), takže jediné porušené pravidlo je lhůta; den D z kroku (1) je den(2) nebo později a kopie míří jinam. Každá kopie má vlastní jméno a telefon. Očekávání je z AK3, AK4 a R-05 (spec nerozlišuje místo); z kódu (štítek `kód`): pravidla lhůt se kontrolují v `assessStart` jako první pro obě místa (`app_src/src/modules/bookings/domain/availability.ts:86-87`; `location` slouží jen k pauzám, řádky 119-121) a `createBooking` volá `checkStart` s odeslaným místem (`app_src/src/modules/bookings/api.ts:189`); adresa se kontroluje před lhůtami (`api.ts:261-263`), proto má kopie platnou adresu a kontrolní větev (den(90)) musí projít. Kopie na den(90) je kontrolní větev: ukáže, že kopie, místo a adresa jsou v pořádku a odmítnutí způsobila lhůta. Pauzy mezi masážemi (cesta) se nepotkají, protože rezervace z kroku (1) je na jiný den.
+- **Kroky:**
+  1. Test provede postup B, krok (1) s místem „U vás doma“ a platnou adresou (hodiny na dnešek 12:00); test ověří, že zachycený požadavek nese `location` = `client_home` a pole `address`.
+  2. Test vezme čerstvé řešení ALTCHA a pošle kopii s dneškem a časem 13:00 (vlastní jméno a telefon); přečte odpověď.
+  3. Test vezme nové řešení a pošle kopii s dnem den(91) a časem 09:00 (jiné jméno a telefon); přečte odpověď.
+  4. Test vezme nové řešení a pošle kopii s dnem den(90) a časem 09:00 (jiné jméno a telefon); přečte odpověď.
+  5. Test se podívá do databáze na rezervace podle jmen z kroků 2 až 4.
+- **Očekávaný výsledek:** Lhůty platí i pro „U vás doma“: dnešek neprojde (AK3), den(91) neprojde (AK4), den(90) projde (AK4) a nic se u odmítnutých neuloží.
+- **Důkaz:** odpověď po kroku 2 nese `error` a kód `BOOKING_CLOSED`; po kroku 3 nese `error` a kód `TOO_FAR_AHEAD`; po kroku 4 nese `saved`; v `bookings` žádný řádek z kroků 2 a 3 a právě 1 řádek z kroku 4 (den(90), 09:00, `pending`, `location = 'client_home'`, `customer_address` = adresa z kroku 1)
