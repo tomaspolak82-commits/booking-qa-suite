@@ -1,7 +1,7 @@
-# Přehled pokrytí (12. 12. 2026 17:36:07)
+# Přehled pokrytí (12. 12. 2026 19:59:24)
 
-Kritéria (AK) celkem: 414. Uzavřeno: 0 (0 %). Testy napsané, dávka neuzavřená: 100 (24 %). Test casy schválené, bez testů: 180. Test casy v konceptu: 127. Bez dávky: 0 (0 %). Odloženo: 7.
-Test casy: 715 (automatizovaných 698, z nich s testem 201). Poslední běh celé sady (2026-12-12T14-56-33-034Z-gate-3): 211 testů, prošlo 209.
+Kritéria (AK) celkem: 414. Uzavřeno: 0 (0 %). Testy napsané, dávka neuzavřená: 99 (24 %). Test casy schválené, bez testů: 181. Test casy v konceptu: 127. Bez dávky: 0 (0 %). Odloženo: 7.
+Test casy: 716 (automatizovaných 700, z nich s testem 201). Poslední běh celé sady (2026-12-12T18-41-17-342Z-gate-3): 211 testů, prošlo 209.
 
 | Položka | AK | Uzavřeno | Testy | Schváleno | Koncept | Bez dávky | Odloženo | Test casy |
 |---|---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Test casy: 715 (automatizovaných 698, z nich s testem 201). Poslední běh cel�
 | US-01 | 13 | 0 | 0 | 12 | 0 | 0 | 1 | 14 |
 | US-02 | 16 | 0 | 16 | 0 | 0 | 0 | 0 | 32 |
 | US-03 | 10 | 0 | 10 | 0 | 0 | 0 | 0 | 23 |
-| US-04 | 12 | 0 | 12 | 0 | 0 | 0 | 0 | 39 |
+| US-04 | 12 | 0 | 11 | 1 | 0 | 0 | 0 | 40 |
 | US-05 | 23 | 0 | 23 | 0 | 0 | 0 | 0 | 44 |
 | US-06 | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 21 |
 | US-07 | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 8 |
@@ -40,7 +40,7 @@ Test casy: 715 (automatizovaných 698, z nich s testem 201). Poslední běh cel�
 | TK-02-opravneni-spravy | 20 | ne | 0/19 | – |
 | TK-03-ochrana-proti-robotum | 13 | ano | 0/13 | – |
 | TK-04-integrita-dat-a-soubezna-odeslani | 19 | ne | 0/18 | – |
-| TK-05-ukladani-a-zobrazeni-casu | 11 | ano | 0/10 | – |
+| TK-05-ukladani-a-zobrazeni-casu | 11 | ano | 0/11 | – |
 | TK-06-uloziste-auditu-a-technicky-log | 7 | ano | 0/4 | – |
 | TK-06-zapis-a-obsah-auditu | 15 | ano | 0/15 | – |
 | TK-07-pristupnost | 20 | ano | 0/18 | – |
@@ -50,7 +50,7 @@ Test casy: 715 (automatizovaných 698, z nich s testem 201). Poslední běh cel�
 | US-02-nabidka-a-obsazenost | 13 | ano | 13/13 | ne |
 | US-02-pracovni-doba-a-soukromi | 19 | ano | 19/19 | ne |
 | US-03-lhuty-pro-rezervaci | 23 | ano | 23/23 | ne |
-| US-04-mezery-mezi-masazemi | 20 | ano | 20/20 | ne |
+| US-04-mezery-mezi-masazemi | 21 | ano | 20/21 | – |
 | US-04-mrizka-zacatku | 19 | ano | 19/19 | ne |
 | US-05-formular-a-kontroly | 18 | ano | 18/18 | ne |
 | US-05-odolnost-odeslani | 17 | ano | 16/16 | ne |

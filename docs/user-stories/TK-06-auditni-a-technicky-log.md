@@ -34,7 +34,7 @@ US-18, US-05, US-10, US-14, US-15
 - **AK20:** Když se v katalogu databáze zkontrolují indexy tabulky auditního logu, pak existuje index podle typu záznamu. *(zdroj: L-3/AK1)* *(vrstva: databáze)*
 - **AK21:** Když auditní log obsahuje 200 záznamů a načte se první stránka výpisu, pak dotaz do databáze vrátí nejvýš 51 řádků (50 zobrazených a jeden navíc, který jen zjistí, že existuje další stránka). *(zdroj: L-3/AK1)* *(vrstva: databáze, kód)*
 - **AK22:** Když server zapíše chybu, do jejíž zprávy je nastražené jméno, telefon, heslo, token a adresa databáze, pak výstup technického logu obsahuje jen povolená pole (kód události, operaci, náhodné ID) a žádná z nastražených hodnot v něm není. *(zdroj: L-2/AK1, L-2)* *(vrstva: kód)*
-- **AK23:** Když operace skončí neočekávanou chybou serveru, pak v technickém logu vznikne záznam jen s povolenými poli (kód události, operace, náhodné ID). *(zdroj: L-2)* *(vrstva: API, kód)*
+- **AK23:** Když operace skončí neočekávanou chybou serveru, pak v technickém logu vznikne záznam jen s povolenými poli (kód události, operace, náhodné ID). *(zdroj: L-2)* *(vrstva: API)*
 
 ## Mimo rozsah
 
