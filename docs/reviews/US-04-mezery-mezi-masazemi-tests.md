@@ -73,3 +73,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `35
 | 3 | TC-04-15, 16: u cizí rezervace se po odeslání znovu nečte `status` a `location`. | nízká | vědomě neřešeno: přepis cizí rezervace při odeslání je málo věrohodný |
 | 4 | TC-04-05, 10, 13, 20 čtou zpět hodnotu, kterou test sám zapsal. | nízká | vědomě neřešeno: předepisuje to test case, nic neubírá |
 | 5 | Hlavička `data/offer-times.ts` tvrdila, že soubor patří jen dávce US-02 (z review mřížky). | nízká | opraveno |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Nový test TC-04-40: `docs/reviews/US-04-mezery-mezi-masazemi-tc-04-40-tests.md`. Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 02d93521ffb893a0b34a563a334a1fb4bd05c116ce6a0021fe24bd62adb38fbb

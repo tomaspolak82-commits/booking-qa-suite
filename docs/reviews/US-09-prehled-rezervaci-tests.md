@@ -24,3 +24,9 @@ Otisk vstupů: eca3d666efa4e64f1f80c67c4ad04ee5984b365145eab1f8366c6742e287d13c
 | 10 | `anywhereOnPage` bez `exact`, věta s tečkou z `cs.ts:69`. | nízká | vědomě neřešeno: pro důkaz nepřítomnosti záměrně volnější; znění schválil test case |
 
 Bez výhrad podle reviewera: TC-09-02, 03, 05, 06, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 28, 29 a 31.
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: ac4f486b4041cace156f62f38e4840844bc0fea144ccf6e9d6a9c1792dc119b8

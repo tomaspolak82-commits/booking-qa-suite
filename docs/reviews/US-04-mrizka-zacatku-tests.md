@@ -35,3 +35,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext). Rozdíl `e496311
 | 1 | Hlavička `data/offer-times.ts` tvrdila, že soubor patří jen dávce US-02. | nízká | opraveno (`test-builder`) |
 | 3 | Lint `check:done` [no-assertion]: TC-04-23, 25, 33 a 34 měly ověření jen v `pages/booking-grid.ts`, ne v těle testu (zjistil `check:done`, ne reviewer). | nízká | opraveno v 26776d6 (`test-builder`): přímé ověření uloženého začátku z řádku, který vrací `sendAccepted`; hlavní relace zkontrolovala rozdíl |
 | 2 | Seznam `['00:00','00:30','01:00']` v TC-04-37 je v testu, ne v `data/offer-times.ts`, kam ho řadí Společné zásady. | nízká | vědomě neřešeno: hodnota plyne z pravidla, na ověření nemá vliv |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 702dd875ef2c07937bc6a53c0a6f5cb2843dd5c19e7f136f2225e8dfdc8a214f

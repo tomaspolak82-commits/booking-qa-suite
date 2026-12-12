@@ -31,3 +31,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `d6
 | 2 | TC-05-05 neporovnával uložený telefon s potvrzením. | nízká | opraveno: `customerPhone` v kontrole databáze |
 | 3 | TC-05-03, 04: chybějící pole `address` v požadavku vede k pádu, ne k `BLOKOVÁNO` (dřívější nález 4). | nízká | vědomě neřešeno (beze změny) |
 | 4 | Žádný test nepošle u „U nás“ prázdné pole `address` (dřívější nález 7). | nízká | mezera v test casu (beze změny) |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: a686b8ad8e6ceef315c10c73e44466935e5f450b0ecf9e86fdbfae059ab1e60c

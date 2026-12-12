@@ -43,3 +43,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `78
 | 1 | Odmítnutí v TC-02-03, 05, 07, 10, 12 se kontrolovalo jen `toContainText(SLOT_TAKEN)`; chyba v části hlášky za větou (výzva, telefon) by prošla. | nízká | opraveno: celý text přes `errorAlertText('SLOT_TAKEN', …)` jako v dávce 2 |
 | 2 | Nálezy 3 a 4 předchozího review dokládala „killed at the expected line“ mutantů, kteří jsou odstranění. | nízká | vědomě neřešeno: mutanti v této sadě nejsou (Tomáš 2026-12-12); ověření ve spec souborech je beze změny |
 | 3 | Větev `BLOKOVÁNO` v `support/empty-days.ts:36-38` (cizí data v dnech testu) se nikdy neviděla spustit. | nízká | vědomě neřešeno: selhání vede k falešnému pádu, ne k falešné zelené |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 23ee5187cc5cc0f39552f7465127efae507f9552c86890b2a8666c60ef0df7e5

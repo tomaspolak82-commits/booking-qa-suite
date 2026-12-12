@@ -31,3 +31,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `65
 | 1 | TC-05-16 ověřoval jen odkaz s telefonem majitelky, ne že hláška je o telefonu. | nízká | opraveno: celý text `INVALID_PHONE` |
 | 2 | TC-05-11 neověřuje druh hlášky. | nízká | vědomě neřešeno: AK3 druh nežádá, totéž kryje TC-05-14 |
 | 3 | Hranice délky po ořezání mezer (jméno, adresa) se nezkouší. | nízká | vědomě neřešeno: nad rámec AK a test casů; námět na doplnění |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: aef34c97f5583e2c8cda8cebacdd2724ece6ed16cb6abd344bc3f1346d16365b

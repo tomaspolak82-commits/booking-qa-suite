@@ -22,3 +22,9 @@ Otisk vstupů: eca3d666efa4e64f1f80c67c4ad04ee5984b365145eab1f8366c6742e287d13c
 | 8 | Pevné hodnoty ve specech (`COPY_TIMES`, `SAMPLE_TIME`, `FIRST_SEND_LIMIT_MS`) a zkopírovaná pojistka hodin; druhé přihlášení v `pages/owner-bookings.ts`. | nízká | opraveno: hodnoty v `data/phone-limit.ts`, pojistka v `requireFirstSendInTime` (`support/phone-limit.ts`); sloučení přihlášení s `pages/owner-login-page.ts` vědomě odloženo po uzavření dávek |
 
 Bez výhrad podle reviewera: TC-06-01, 02, 03, 05, 06, 07, 08, 09, 11, 12, 13, 15, 16, 17 a 19.
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: ac2c336f212c61c31d8fc71d5e6d95b4cb9c03bf18fe5dd9584a7b6790c189a9

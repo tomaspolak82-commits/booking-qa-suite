@@ -33,3 +33,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `eb
 | 4 | TC-05-36: kontrola, že po potvrzení nepřišlo druhé odeslání, je snímek bez čekání na ustálení. | nízká | vědomě neřešeno: čekání „aby nic nepřišlo“ by bylo čekání na čas |
 | 5 | Test casy TC-05-37 a TC-05-44 odkazují na mutanty, kteří jsou odstranění. | nízká | vědomě neřešeno teď: text schváleného souboru se opraví po změně schvalování v údržbě soudců |
 | 6 | TC-05-40 a 43 padají na BUG-001, zbytek jejich ověření se nikdy nespustil. | nízká | čeká na opravu aplikace; pak plné nové běhy |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 064d6af4b8b445cd2a12b22859bb5f6e552be70bf537ba1545879c65000ebfd8

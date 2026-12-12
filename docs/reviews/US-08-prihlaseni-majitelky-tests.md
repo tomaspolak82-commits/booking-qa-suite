@@ -23,3 +23,9 @@ Otisk vstupů: eca3d666efa4e64f1f80c67c4ad04ee5984b365145eab1f8366c6742e287d13c
 | 7 | `ActionAnswer.state()` bez ukazatele hledal první `{"status":…}` v celém těle. | nízká | opraveno: bez ukazatele `"a":"$@<n>"` vyhodí srozumitelnou chybu |
 
 Bez výhrad podle reviewera: TC-08-01, 02, 03, 05, 06, 07, 08, 09, 10, 11 a 13.
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 079dd1f1992027a9498a56ff15c2b1a4b889ca4daa9de159052b157082267c91

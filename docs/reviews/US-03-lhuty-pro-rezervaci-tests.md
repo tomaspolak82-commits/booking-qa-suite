@@ -44,3 +44,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `35
 |---|---|---|---|
 | 1 | Test case (`docs/test-cases/US-03-lhuty-pro-rezervaci.md:30`) chce `BLOKOVÁNO`, když nejde ověřit den přechodu času; `support/clock-days.ts:45` od 729ed83 hlásí obyčejnou chybu (`BLOKOVÁNO` jen při chybějících datech zóny, rozhodnuto v review US-04). | nízká | vědomě neřešeno: platí novější rozhodnutí; text schváleného test casu se opraví při nejbližší úpravě schvalování (údržba soudců), aby se neztratilo schválení |
 | 2 | Odstraněním mutantů zmizel nezávislý důkaz síly ověření (TC-03-15 krok 6, TC-03-18 krok 4); testy se od posledního měření (023cc12) nezměnily. | nízká | vědomě neřešeno: mutanti v této sadě nejsou (Tomáš 2026-12-12) |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: fd1c5d0717f7e46697599fc65d516b7fe9cc3769e5f4a87420e8d6d27c0b0e66

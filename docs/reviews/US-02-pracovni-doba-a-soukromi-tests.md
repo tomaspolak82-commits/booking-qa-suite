@@ -48,3 +48,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `af
 |---|---|---|---|
 | 1 | TC-02-43: po uložení se v odpovědi neověřoval telefon klienta, který chce důkaz (dřívější nález 7). | nízká | opraveno: `savedMarkers` s telefonem klienta |
 | 2 | Hledání v datech stránky (TC-02-41, 44, 45) nechytí skrytý příznak obsazenosti na úrovni dne (např. v seznamu dnů). | nízká | vědomě neřešeno: test case to nežádá; námět na doplnění test casu, únik v aplikaci není doložený |
+
+## Potvrzení po doplňku soudců běhu (2026-12-12)
+
+Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
+
+Otisk vstupů: 5f73e2e3d832371559c1f49e04b03483e8c4c7d7dd91f326bdb2ef478bad718d
