@@ -115,8 +115,8 @@ function setRolePasswords(ownerRolePassword, runtimeRolePassword) {
   return psqlAdmin(`alter role ${PG.ownerRole} password ${value(ownerRolePassword)};\nalter role ${PG.runtimeRole} password ${value(runtimeRolePassword)};\n`);
 }
 
-// Recreates the database empty, runs the app's migrations (with the runtime role's privileges), sets the owner
-// password and installs the audit-failure hook, for this run's secrets.
+// Recreates the database empty, runs the app's migrations (with the runtime role's privileges), keeps a copy of the
+// fresh settings, sets the owner password and installs the audit-failure hook, for this run's secrets.
 async function prepareDatabase(urls, secrets) {
   recreateDatabase();
   // Only the test database address goes to the app's migration script, nothing else of this run.
@@ -133,6 +133,7 @@ async function prepareDatabase(urls, secrets) {
     await setOwnerPassword(pool, secrets.ownerPassword);
     await pool.query(AUDIT_FAIL_SQL);
     await pool.query('truncate qa.audit_fail_rules');
+    await pool.query(FRESH_SETTINGS_SQL);
   } finally {
     await pool.end();
   }
@@ -215,6 +216,14 @@ export function migrateSideDatabase(sideUrl) {
   if (migrate.status !== 0) throw new Error(`migrations of ${PG.sideDatabase} failed: ${(migrate.stderr || migrate.stdout).trim().split('\n').at(-1)}`);
   return { database: PG.sideDatabase, migrated: 'all' };
 }
+
+// Settings of the fresh database (US-15/AK1: defaults "when the app starts over a fresh database"): copied right after
+// the migrations, before the app server starts, and never written again by the suite. Tests change the live settings
+// and restore them, so only this copy shows what a fresh database has. Only the owner role reads it (schema qa).
+export const FRESH_SETTINGS_SQL = `
+create table qa.fresh_weekly_schedule as table public.weekly_schedule;
+create table qa.fresh_booking_rules as table public.booking_rules;
+`;
 
 // An audit insert fails only when a test arms a matching rule in qa.audit_fail_rules (docs/decisions.md:
 // Vyvolání chyby zápisu auditu). Runs with its owner's privileges, so the app's restricted role needs no access to qa.

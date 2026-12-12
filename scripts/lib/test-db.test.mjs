@@ -5,7 +5,7 @@ import { copyToFileSql, hbaLines, identLines } from './pg-auth-files.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_DIR } from './config.mjs';
-import { databaseUrls, dropDatabaseSql, journalUpTo, recreateDatabaseSql, runSecrets, secret, sideDatabaseUrlProblem } from './test-db.mjs';
+import { FRESH_SETTINGS_SQL, databaseUrls, dropDatabaseSql, journalUpTo, recreateDatabaseSql, runSecrets, secret, sideDatabaseUrlProblem } from './test-db.mjs';
 
 test('pg_hba: postgres only through SSPI, test roles only with a password, only from this computer', () => {
   const rules = hbaLines().filter((line) => !line.startsWith('#'));
@@ -109,4 +109,12 @@ test('the app journal has the migration TK-06/AK17 starts from, followed by the 
   const journal = JSON.parse(readFileSync(join(APP_DIR, 'migrations', 'meta', '_journal.json'), 'utf8'));
   const cut = journalUpTo(journal, '0013_phase6-cancel-source-version');
   assert.equal(journal.entries[cut.entries.length].tag, '0014_phase6-audit-personal-data');
+});
+
+test('the fresh settings are copied into the qa schema: the weekly schedule and the booking rules, nothing else', () => {
+  const statements = FRESH_SETTINGS_SQL.trim().split('\n');
+  assert.deepEqual(statements, [
+    'create table qa.fresh_weekly_schedule as table public.weekly_schedule;',
+    'create table qa.fresh_booking_rules as table public.booking_rules;',
+  ]);
 });
