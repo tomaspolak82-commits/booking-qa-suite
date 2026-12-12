@@ -8,6 +8,7 @@
     "check:stories": "node scripts/check-stories.mjs",
     "check:tc": "node scripts/check-test-cases.mjs",
     "check:done": "node scripts/check-batch-done.mjs",
+    "check:owner-guard": "node scripts/check-owner-guard.mjs",
     "approve": "node scripts/approve.mjs",
     "db:install": "node scripts/setup/pg-install.mjs",
     "db:setup": "node scripts/db-setup.mjs",
@@ -17,6 +18,7 @@
     "test:scripts": "node --test \"scripts/lib/*.test.mjs\""
   },
   "devDependencies": {
+    "@babel/parser": "8.1.7",
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.5",
     "@types/pg": "8.23.1",

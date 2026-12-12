@@ -1,5 +1,6 @@
 // Gate that closes a batch (plan, section 3). Run by Tomáš in his own terminal, never by an agent.
-// Parts: (1) judge files match the approved manifest, (2) lint and type check (tsc --noEmit) of test code,
+// Parts: (1) judge files match the approved manifest, (2) lint and type check (tsc --noEmit) of test code, and the
+//     TK-02/AK5 check of the app's module exports and server actions (lib/owner-guard.mjs),
 // (3) app_src clean at the pinned commit,
 // (4) the whole suite 3× with fixed settings, every listed test executed, nothing skipped, same inputs each time;
 //     every test passed all three runs, or ended "failed" in all three at the line an approved report in docs/bugs/
@@ -19,6 +20,8 @@ import { mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { runMutant } from './lib/mutant.mjs';
+import { formatOwnerGuard } from './lib/owner-guard-report.mjs';
+import { checkOwnerGuard } from './lib/owner-guard.mjs';
 import { appState, EXIT, inputsFingerprint, runSuite } from './lib/run-suite.mjs';
 import { strayConfigs, typeCheck } from './lib/typecheck.mjs';
 
@@ -62,6 +65,10 @@ for (const f of types.findings) fail(`${f.file}:${f.line} [${f.code}] ${f.text}`
 if (types.error) fail(`type check did not run: ${types.error}`);
 if (types.ok) console.log('  ✔ types check (tsc --noEmit, tsconfig.json)');
 for (const file of strayConfigs()) fail(`${file}: own TypeScript settings in test code; only the root tsconfig.json (a judge file) applies`);
+// TK-02/AK5: every module export classified, owner operations call requireOwner, server actions covered by HTTP tests.
+const ownerGuard = checkOwnerGuard();
+for (const line of formatOwnerGuard(ownerGuard)) console.log(line);
+if (!ownerGuard.ok) fail(`TK-02/AK5 check failed (${ownerGuard.error ?? `${ownerGuard.problems.length} problems`}); details: npm run check:owner-guard`);
 
 console.log('\n(3) app_src');
 const app = appState();
