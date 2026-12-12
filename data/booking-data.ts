@@ -67,6 +67,9 @@ export const ERROR_TEXT = {
   BOOKING_CLOSED: 'Na tento den už rezervaci přijmout nemůžeme. Vyberte prosím pozdější den.',
   TOO_FAR_AHEAD: 'Tak daleko dopředu zatím rezervace nepřijímáme. Vyberte prosím dřívější den.',
   OUTSIDE_HOURS: 'Tento čas je mimo pracovní dobu. Vyberte prosím jiný čas.',
+  // A time off the grid of starts, and a time that does not exist or repeats on a day of the clock change (cs.ts:445, 439). Label: kód.
+  NOT_ON_GRID: 'Tento čas nelze vybrat. Vyberte prosím čas z nabídky.',
+  TIME_NOT_OFFERED: 'Tento termín nelze vybrat. Zvolte prosím jiný den nebo čas.',
   // Any failure while saving (also a failed audit record): app_src/src/app/actions.ts:63-65, texts/cs.ts:450. Label: kód.
   UNEXPECTED: 'Něco se pokazilo. Zkuste to prosím znovu.',
 } as const;

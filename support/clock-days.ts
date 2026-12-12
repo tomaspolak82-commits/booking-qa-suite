@@ -48,6 +48,20 @@ export function nextClockChange(kind: 'spring' | 'autumn'): CalendarDay {
   throw new Error(`BLOKOVÁNO: no day of the clock change (${kind}) found after ${today.iso}`);
 }
 
+// The week of the batch US-04-mrizka-zacatku (docs/test-cases/US-04-mrizka-zacatku.md, "Den přechodu a kontrolní den"): Y is the
+// nearest future day of the clock change (nextClockChange), K the Sunday seven days before it (the same weekday, the same
+// schedule row, no clock change), and the server clock is to be set to 12:00 Prague time ten days before Y, so Y and K are both
+// in the offered days. Everything is verified; a day that does not check out is BLOKOVÁNO, never a silent replacement.
+export type ClockChangeWeek = { change: CalendarDay; control: CalendarDay; clockAt: Date };
+
+export function clockChangeWeek(kind: 'spring' | 'autumn'): ClockChangeWeek {
+  const change = nextClockChange(kind);
+  if (!isClockChangeDay(change)) throw new Error(`BLOKOVÁNO: ${change.iso} is not a day of the clock change by the offsets of Prague`);
+  const control = daysAfter(change, -7);
+  if (weekdayOf(control) !== 0 || isClockChangeDay(control)) throw new Error(`BLOKOVÁNO: the control day ${control.iso} is not a Sunday without a clock change`);
+  return { change, control, clockAt: pragueInstant(daysAfter(change, -10).iso, '12:00') };
+}
+
 // The first day from the day after tomorrow on with this weekday (0 = Sunday ... 6 = Saturday) that `isUsable` accepts.
 export function firstWeekdayFromDayAfterTomorrow(weekday: number, isUsable: (day: CalendarDay) => boolean = () => true): CalendarDay {
   const now = new Date();
