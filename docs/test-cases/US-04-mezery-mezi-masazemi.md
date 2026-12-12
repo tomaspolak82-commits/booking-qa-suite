@@ -356,3 +356,21 @@ Platí pro všechny test casy níže. Dávka navazuje na Společné zásady dáv
   8. Test počká na odpověď serverové akce na toto odeslání a načte z databáze rezervace podle jména klienta.
 - **Očekávaný výsledek:** Den D: jedna masáž je u klienta, takže platí pauza na přesun 0 a mezera 0 minut stačí: nabídne se právě 10:00, 10:30, 11:00, 11:30, 12:00, 12:30, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00 a odeslání na 10:00 projde (větší z obou pauz, 15, by ho odmítla). Den D2: obě masáže jsou u nás, platí pauza u nás 15, takže se 10:00 nenabídne (seznam právě 10:30 až 16:00, 12 časů) a odeslání na 10:00 neprojde.
 - **Důkaz:** seznam v kroku 3 se rovná očekávanému seznamu a obsahuje 10:00; po kroku 5 právě 1 řádek s jménem klienta: `status = 'pending'`, `location = 'studio'`, den D, začátek 10:00, konec 11:00; seznam v kroku 6 se rovná očekávanému seznamu a neobsahuje 10:00; po kroku 8 odpověď na toto odeslání se stavem `error` a kódem `SLOT_TAKEN`, prvek s rolí `alert` s celým textem, žádné potvrzení a žádný řádek s jménem klienta z kroku 7
+
+## TC-04-20: Masáž u nás před následující masáží u klienta potřebuje pauzu na přesun
+
+- **AK:** US-04/AK3
+- **Typ:** hraniční
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** služba A; pauza na přesun 30, pauza u nás 0; klient vybírá „U nás“. V den D cizí rezervace u klienta (`client_home`, platná adresa, `pending`) od 12:00 do 13:00. V den D2 cizí rezervace u nás (`studio`, `pending`) od 12:00 do 13:00 jako protějšek, který ukáže, že pauzu způsobuje místo následující rezervace. Smysl: pauza na přesun platí i před následující masáží u klienta, ne jen po návratu od něj.
+- **Kroky:**
+  1. Klient otevře úvodní stránku, zvolí „U nás“, službu A a den D a klikne na „Zobrazit volné časy“.
+  2. Test přečte seznam nabízených časů.
+  3. Test do skupiny časů doplní přepínač s hodnotou 11:00 a vybere ho, klient vyplní jméno a telefon a odešle formulář.
+  4. Test počká na odpověď serverové akce na toto odeslání a načte z databáze rezervace podle jména klienta.
+  5. Klient znovu načte nabídku pro „U nás“, službu A a den D (nové načtení), vybere 10:30, vyplní jméno a telefon a odešle formulář.
+  6. Test počká na odpověď serverové akce na toto odeslání a načte z databáze rezervace podle jména klienta.
+  7. Klient zvolí „U nás“, službu A a den D2 a klikne na „Zobrazit volné časy“.
+  8. Test přečte seznam nabízených časů.
+- **Očekávaný výsledek:** Den D: nabídne se právě 09:00, 09:30, 10:00, 10:30, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00 (11:00 až 13:00 se překrývá s masáží u klienta nebo před ní nenechá 30 minut). Podvržené 11:00 neprojde a nic se neuloží (AK3). Odeslání 10:30 projde. Den D2: obě masáže jsou u nás, pauza u nás je 0, takže se nabídne i 11:00; seznam je právě 09:00, 09:30, 10:00, 10:30, 11:00, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00.
+- **Důkaz:** seznam v kroku 2 se přesně rovná očekávanému seznamu a neobsahuje 11:00; po kroku 3 odpověď se stavem `error` a kódem `SLOT_TAKEN`, prvek s rolí `alert` s celým textem a žádné potvrzení; po kroku 4 žádný řádek s jménem klienta; po kroku 6 právě 1 řádek s jménem klienta: `status = 'pending'`, `location = 'studio'`, den D, začátek 10:30, konec 11:30 v pražském čase; seznam v kroku 8 se přesně rovná očekávanému seznamu a obsahuje 11:00

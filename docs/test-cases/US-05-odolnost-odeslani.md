@@ -315,3 +315,18 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   6. Test přečte stránku: hlášku o dni bez volného termínu a odkaz s telefonem majitelky.
 - **Očekávaný výsledek:** Klient bez JavaScriptu vidí kontaktní telefon majitelky hned po otevření stránky (AK23) a vidí ho i po volbě dne, ve kterém není volný čas, takže se může objednat telefonem.
 - **Důkaz:** po kroku 3 na stránce viditelný odkaz, jehož text se rovná telefonu z tabulky `contact` (dotaz v testu) a jehož cíl je `tel:` s tímto telefonem bez mezer; po kroku 6 na stránce text „V tento den není volný termín.“ z `data/` (kontrola, že den opravdu nemá volný čas) a stejný odkaz s telefonem
+
+## TC-05-44: Dva formuláře otevřené zvlášť uloží dvě rezervace, každou s údaji svého klienta
+
+- **AK:** US-05/AK18
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** aktivní služba připravená testem; první otevřený den od pozítří; dva klienti A a B, každý s jedinečným jménem, jedinečným telefonem a vlastní adresou v `x-forwarded-for`. Protějšek TC-05-36 a TC-05-37: opakované odeslání téhož formuláře se pozná podle `formToken` (`app_src/src/modules/bookings/api.ts:175-176`, `findByFormToken`), každý nově načtený formulář má dostat vlastní (`app_src/src/app/booking-section.tsx:95`). Kdyby dva různé formuláře nesly týž `formToken`, druhý klient by místo uložení dostal cizí uloženou rezervaci (pilot nezávislých mutantů 2026-12-12, `docs/decisions.md`).
+- **Kroky:**
+  1. Klient A otevře úvodní stránku, zvolí „U nás“, službu a připravený den a klikne na „Zobrazit volné časy“.
+  2. Klient B otevře úvodní stránku ve vlastní stránce prohlížeče, zvolí „U nás“, tutéž službu a tentýž den a klikne na „Zobrazit volné časy“.
+  3. Klient A vybere první nabízený čas, vyplní jméno a telefon a odešle formulář; test počká na výsledek odeslání.
+  4. Klient B vybere poslední nabízený čas, vyplní jméno a telefon a odešle formulář; test počká na výsledek odeslání.
+  5. Test se podívá do databáze na rezervace podle jmen a telefonů klientů A a B.
+- **Očekávaný výsledek:** Obě odeslání se uloží jako dvě samostatné rezervace (AK18 sjednocuje jen opakované odeslání téhož formuláře). Klient B vidí potvrzení své rezervace, ne rezervace klienta A.
+- **Důkaz:** po kroku 3 i po kroku 4 nadpis potvrzení viditelný a prvek s rolí `alert` ve stránce není; odpověď serverové akce na odeslání B nese jméno klienta B a jeho čas a nenese jméno klienta A; v tabulce `bookings` právě 1 řádek se jménem A (jeho telefon a čas) a právě 1 řádek se jménem B (jeho telefon a čas), dvě různá `id`
