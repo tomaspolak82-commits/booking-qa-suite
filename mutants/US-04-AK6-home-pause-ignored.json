@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK6-home-pause-ignored",
+  "ak": "US-04/AK6",
+  "tag": "@US-04/AK6",
+  "description": "The pause at the studio is never used (0 instead of the stored value), so two massages at the studio always follow without a gap. After a massage 09:00-10:00 at the studio 10:00 is offered with the pause 15. TC-04-10 must fail at the check of the offered times (line 29).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const pause = !sameDay ? 0 : atClient ? rules.travelPauseMinutes : rules.homePauseMinutes;",
+  "replace": "const pause = !sameDay ? 0 : atClient ? rules.travelPauseMinutes : 0;",
+  "expectFail": {
+    "file": "us-04/pause-at-studio.spec.ts",
+    "line": 29
+  }
+}

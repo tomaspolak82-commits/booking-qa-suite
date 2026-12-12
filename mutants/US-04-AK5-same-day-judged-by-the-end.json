@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK5-same-day-judged-by-the-end",
+  "ak": "US-04/AK5",
+  "tag": "@US-04/AK5",
+  "description": "Whether the neighbour lies on the same day is judged by the day of its end instead of its start. A booking that ends at 24:00 of day D then counts as a booking of day D+1 and the pause is demanded across midnight, so 00:00 of day D+1 is not offered. TC-04-15 must fail at the check of the offered times (line 72).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const sameDay = pragueDate(booking.startsAt) === date;",
+  "replace": "const sameDay = pragueDate(booking.endsAt) === date;",
+  "expectFail": {
+    "file": "us-04/first-and-last-massage.spec.ts",
+    "line": 72
+  }
+}

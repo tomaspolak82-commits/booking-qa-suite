@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK1-following-booking-touching-counted-as-overlap",
+  "ak": "US-04/AK1",
+  "tag": "@US-04/AK1",
+  "description": "The second half of the comparison of two time ranges is not strict (<= instead of <), so a new booking that ends exactly when the FOLLOWING booking starts counts as an overlap, also with the pause 0. Between 09:00-10:00 and 11:00-12:00 the time 10:00 is no longer offered. TC-04-02 must fail at the check of the offered times (line 79); TC-04-01, which has no following booking, still passes.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "a.startsAt.getTime() < b.endsAt.getTime() + gapMs && b.startsAt.getTime() < a.endsAt.getTime() + gapMs;",
+  "replace": "a.startsAt.getTime() < b.endsAt.getTime() + gapMs && b.startsAt.getTime() <= a.endsAt.getTime() + gapMs;",
+  "expectFail": {
+    "file": "us-04/no-gap-at-studio.spec.ts",
+    "line": 79
+  }
+}

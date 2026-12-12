@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK5-travel-time-before-opening",
+  "ak": "US-04/AK5",
+  "tag": "@US-04/AK5",
+  "description": "A massage at the client's home may not start before the opening plus the pause for the way (a lead for the journey before the first massage of the day). 09:00 is then not offered at the client. TC-04-09 must fail at the check of the 15 starts of an empty day (line 31).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (start < opens) breaks(\"OUTSIDE_HOURS\");",
+  "replace": "if (start < opens + (input.location === \"client_home\" ? rules.travelPauseMinutes : 0)) breaks(\"OUTSIDE_HOURS\");",
+  "expectFail": {
+    "file": "us-04/first-and-last-massage.spec.ts",
+    "line": 31
+  }
+}

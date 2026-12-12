@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK3-pause-for-the-way-only-when-both-at-client",
+  "ak": "US-04/AK3",
+  "tag": "@US-04/AK3",
+  "description": "The pause for the way is demanded only when BOTH massages are at the client (&& instead of ||). After a massage at the client a massage at the studio then needs no pause: the stale send for 10:00 in TC-04-06 is saved instead of refused. TC-04-06 must fail at the check that nothing of that client is stored (line 68).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const atClient = input.location === \"client_home\" || booking.location === \"client_home\";",
+  "replace": "const atClient = input.location === \"client_home\" && booking.location === \"client_home\";",
+  "expectFail": {
+    "file": "us-04/studio-after-client-home.spec.ts",
+    "line": 68
+  }
+}

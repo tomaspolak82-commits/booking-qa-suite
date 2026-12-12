@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK6-home-pause-rounded-down-to-interval",
+  "ak": "US-04/AK6",
+  "tag": "@US-04/AK6",
+  "description": "The pause at the studio is rounded down to a whole interval of the grid (15 minutes become 0). Two massages at the studio then follow without a gap: the stale send for 10:00 in TC-04-11 is saved instead of refused. TC-04-11 must fail at the check that nothing of that client is stored (line 64).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const pause = !sameDay ? 0 : atClient ? rules.travelPauseMinutes : rules.homePauseMinutes;",
+  "replace": "const pause = !sameDay ? 0 : atClient ? rules.travelPauseMinutes : Math.floor(rules.homePauseMinutes / rules.slotIntervalMinutes) * rules.slotIntervalMinutes;",
+  "expectFail": {
+    "file": "us-04/pause-at-studio.spec.ts",
+    "line": 64
+  }
+}

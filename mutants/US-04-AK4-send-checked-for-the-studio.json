@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK4-send-checked-for-the-studio",
+  "ak": "US-04/AK4",
+  "tag": "@US-04/AK4",
+  "description": "A send is checked as if it were for the studio, whatever place the form sent (the place is not passed on to the check). The offer is still right, but a send for the client's home after a massage at the studio gets no pause: the stale send for 10:00 in TC-04-08 is saved instead of refused. TC-04-08 must fail at the check that nothing of that client is stored (line 72).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now), time);",
+  "replace": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, \"studio\", now), time);",
+  "expectFail": {
+    "file": "us-04/client-home-after-studio.spec.ts",
+    "line": 72
+  }
+}

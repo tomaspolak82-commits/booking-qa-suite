@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK7-travel-pause-around-block-for-every-place",
+  "ak": "US-04/AK7",
+  "tag": "@US-04/AK7",
+  "description": "A block is compared with the pause for the way for every new booking, wherever it is (the block is treated like a booking). A massage at the client that ends at 12:00 before a block from 12:00 is then not offered, and TC-04-14 cannot even choose it. TC-04-14 must fail at the check that 11:00 is on offer (line 59).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (input.blocks.some((block) => overlaps(wanted, block, 0))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
+  "replace": "if (input.blocks.some((block) => overlaps(wanted, block, rules.travelPauseMinutes * MINUTE_MS))) findings.push({ code: \"SLOT_TAKEN\", breakable: false });",
+  "expectFail": {
+    "file": "us-04/block-without-pause.spec.ts",
+    "line": 59
+  }
+}

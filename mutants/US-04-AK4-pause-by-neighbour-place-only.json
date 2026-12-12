@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK4-pause-by-neighbour-place-only",
+  "ak": "US-04/AK4",
+  "tag": "@US-04/AK4",
+  "description": "The pause for the way is chosen only by the place of the neighbour and the place of the new booking is forgotten. A new massage at the client after a massage at the studio then needs no pause and 10:00 is offered. TC-04-07 must fail at the check of the offered times with the pause 30 (line 28).",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const atClient = input.location === \"client_home\" || booking.location === \"client_home\";",
+  "replace": "const atClient = booking.location === \"client_home\";",
+  "expectFail": {
+    "file": "us-04/client-home-after-studio.spec.ts",
+    "line": 28
+  }
+}
