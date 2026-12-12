@@ -58,10 +58,11 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** Majitelka je přihlášená. Nastavení zatím nikdo nezměnil.
 - **Kroky:**
-  1. Test přečte rozvrh a pravidla z databáze.
-  2. Majitelka otevře stránku nastavení.
-- **Očekávaný výsledek:** Pondělí až pátek je otevřeno od 9:00 do 17:00, sobota a neděle jsou zavřené. Masáž může začínat každých 30 minut. Pauza u nás je 0 minut, pauza na přesun 30 minut. Uzávěrka je den předem v 18:00. Nejdál se dá rezervovat 90 dní dopředu. Jeden telefon smí mít 2 rezervace. Stejné hodnoty ukazuje i stránka nastavení.
-- **Důkaz:** Databáze: rozvrh a pravidla mají tyto hodnoty. Pohled majitelky: pole na stránce nastavení ukazují totéž, u soboty a neděle je zaškrtnuté „Zavřeno“.
+  1. Test přečte kopii rozvrhu a pravidel, kterou příprava databáze uložila hned po migracích, ještě před spuštěním aplikace.
+  2. Test přečte aktuální rozvrh a pravidla z databáze.
+  3. Majitelka otevře stránku nastavení.
+- **Očekávaný výsledek:** V kopii čerstvé databáze je pondělí až pátek otevřeno od 9:00 do 17:00, sobota a neděle jsou zavřené. Masáž může začínat každých 30 minut. Pauza u nás je 0 minut, pauza na přesun 30 minut. Uzávěrka je den předem v 18:00. Nejdál se dá rezervovat 90 dní dopředu. Jeden telefon smí mít 2 rezervace (AK1). Aktuální rozvrh a pravidla mají stejné hodnoty a stejné hodnoty ukazuje i stránka nastavení.
+- **Důkaz:** Databáze: kopie čerstvé databáze má tyto hodnoty; aktuální rozvrh a pravidla také. Pohled majitelky: pole na stránce nastavení ukazují totéž, u soboty a neděle je zaškrtnuté „Zavřeno“.
 
 ## TC-15-02: Změna středy na 10:00–18:00 se hned projeví v nabídce klienta
 
@@ -300,7 +301,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 
 ### TC-15-01
 
-- Čte se sdílená databáze. Aplikace se po spuštění testů zakládá nad čerstvou databází (`docs/strategy.md`, oddíl 7), ale ostatní testy v ní mění a vracejí rozvrh a pravidla; test proto porovnává aktuální řádky s výchozími hodnotami z migrací (`0004_settings.sql`, `0011_phase5-phone-limit.sql`, sobota a neděle: `closed = true`, časy prázdné podle `0009`). Když se liší, je to pád testu; příčinou může být i cizí test, který po sobě nic nevrátil. Sada zatím nemá izolovanou čerstvou databázi (to by byla nová infrastruktura, rozhodnutí soudců), proto AK1 dokládá tato kontrola jen nepřímo.
+- Krok 1: příprava databáze uloží hned po migracích, před startem aplikace, kopii tabulek do `qa.fresh_weekly_schedule` a `qa.fresh_booking_rules` (`scripts/lib/test-db.mjs:246-249`, volání `:136`; údržba soudců 2026-12-12, commit 1712176; čte ji jen role vlastníka). Výchozí hodnoty zapisují migrace, aplikace při startu do nastavení nic nezapisuje; kopie před startem je proto stav, nad kterým se aplikace spouští. AK1 dokládá přímo tato kopie: ostatní testy ve sdílené databázi rozvrh a pravidla mění a vracejí, kopie zůstává. Výchozí hodnoty podle migrací: `0004_settings.sql`, `0011_phase5-phone-limit.sql`, sobota a neděle `closed = true` a časy prázdné podle `0009`. Když kopie chybí, je to `BLOKOVÁNO` (příprava databáze neproběhla podle soudců), ne pád.
+- Kroky 2 a 3 čtou sdílenou databázi a stránku: aktuální řádky se porovnají s kopií. Když se liší, je to pád testu; příčinou může být i cizí test, který po sobě nic nevrátil (hlásí se jako takový, AK1 tím není vyvrácené).
 - Stránka nastavení ukazuje zavřený den s prázdnými poli (`getOwnerSettings`, `settings/api.ts:102-113`). Vybranou hodnotu selectů číst přes `toHaveValue` (`30`, `18`).
 
 ### TC-15-02

@@ -174,18 +174,17 @@ Story: TK-05
 
 - **AK:** TK-05/AK8
 - **Typ:** pozitivní
-- **Vrstva:** ruční
-- **Předpoklady:** Aplikace běží jako samostatná kopie jen pro tuto kontrolu, s časovým pásmem serveru New York, a prohlížeč je také v pásmu New York. Kopie používá testovací databázi. Existuje služba na 60 minut a den Z, což je nejbližší čtvrtek v zimním období (listopad až únor), nejméně tři dny dopředu a nejvýš 90 dní dopředu; je otevřený 9:00–17:00 a nikdo na něj nemá rezervaci. Majitelka se může přihlásit.
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** Spolu se sadou běží druhý server aplikace v časovém pásmu New York: stejná aplikace, stejná testovací databáze, vlastní hodiny. Prohlížeč klienta i majitelky běží také v pásmu New York. Test vezme zimní den Z jako v TC-05-70 (čtvrtek tři dny před nejbližší budoucí poslední nedělí v březnu, čas druhého serveru nastavený na 12:00 deset dní před tou nedělí). Den Z je otevřený 9:00–17:00 a nikdo na něj nemá rezervaci. Existuje služba na 60 minut. Všechno v testu jde přes druhý server.
 - **Kroky:**
-  1. Technik spustí kopii aplikace s časovým pásmem serveru New York.
-  2. Technik otevře prohlížeč v pásmu New York a úvodní stránku kopie.
-  3. Klient vybere „U nás“, službu a den Z a klikne na „Zobrazit volné časy“.
-  4. Klient vybere čas 10:00, vyplní jméno a telefon a odešle rezervaci.
-  5. Majitelka se přihlásí a otevře přehled dne Z.
-  6. Majitelka otevře auditní log rezervace.
-  7. Technik přečte z databáze, kdy rezervace začíná ve světovém čase (UTC).
-- **Očekávaný výsledek:** Potvrzení pro klienta, přehled majitelky i auditní log ukazují čas 10:00 (v auditním logu v řádku „začátek“). Čas se neposune o rozdíl mezi New Yorkem a Prahou. V databázi začíná rezervace v 09:00 světového času téhož dne.
-- **Důkaz:** Záznam ruční kontroly: výpis pásma, ve kterém běží server, snímky tří obrazovek s časem a řádek rezervace v databázi.
+  1. Test ověří, že druhý server opravdu běží v pásmu New York a že prohlížeč také.
+  2. Klient otevře úvodní stránku druhého serveru, vybere „U nás“, službu a den Z a klikne na „Zobrazit volné časy“.
+  3. Klient vybere čas 10:00, vyplní jméno a telefon a odešle rezervaci.
+  4. Majitelka se na druhém serveru přihlásí a otevře přehled dne Z.
+  5. Majitelka otevře auditní log rezervace.
+  6. Test přečte z databáze, kdy rezervace začíná ve světovém čase (UTC).
+- **Očekávaný výsledek:** Potvrzení pro klienta ukazuje den Z a čas 10:00. V přehledu majitelky je řádek rezervace s časem 10:00–11:00. V auditním logu je u záznamu „Nová rezervace“ v řádku „začátek“ den Z a čas 10:00 (AK8). Žádný z těchto časů se neposune o hodiny rozdílu mezi New Yorkem a Prahou. V databázi začíná rezervace v 09:00 světového času.
+- **Důkaz:** Pásmo druhého serveru (krok 1) a pásmo prohlížeče. Potvrzení pro klienta, přehled majitelky a řádek v auditním logu. Řádek rezervace v databázi: začátek 09:00 UTC.
 
 ## Pro automatizaci
 
@@ -250,13 +249,15 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-05-70
 
-- `test.use({ timezoneId: 'America/New_York' })` přepíše výchozí `timezoneId: 'Europe/Prague'` z `playwright.config.ts:31`; `timezoneId` je volba kontextu prohlížeče a jde ji nastavit i přes `test.use` (dokumentace Playwrightu přes Context7, 2026-12-12). Důkaz pásma v kroku 1: `page.evaluate(() => new Date().getTimezoneOffset())` musí být 300 nebo 240 (New York v zimě nebo v létě), ne −60 nebo −120; bez toho test nic nedokazuje (pád přípravy, ne `BLOKOVÁNO`).
-- Server běží v UTC díky `TZ: 'UTC'` v `webServer.env` (`playwright.config.ts:56`, `docs/decisions.md`, 2026-12-12). Že to server opravdu dostal, je odvozeno ze stejné cesty jako `DATABASE_URL`, přímo pozorované není. Server v pásmu New York tento test nezkouší (TC-05-71).
+- `test.use({ timezoneId: 'America/New_York' })` přepíše výchozí `timezoneId: 'Europe/Prague'` z `playwright.config.ts:75`; `timezoneId` je volba kontextu prohlížeče a jde ji nastavit i přes `test.use` (dokumentace Playwrightu přes Context7, 2026-12-12). Důkaz pásma v kroku 1: `page.evaluate(() => new Date().getTimezoneOffset())` musí být 300 nebo 240 (New York v zimě nebo v létě), ne −60 nebo −120; bez toho test nic nedokazuje (pád přípravy, ne `BLOKOVÁNO`).
+- Server běží v UTC díky `TZ: 'UTC'` v `webServer.env` (`playwright.config.ts:93`, `docs/decisions.md`, 2026-12-12). Že to server opravdu dostal, je odvozeno ze stejné cesty jako `DATABASE_URL`, přímo pozorované není. Server v pásmu New York tento test nezkouší (TC-05-71).
 - Auditní log: `/sprava/audit?rezervace=<id rezervace>`, řádek `audit-row`, akce „Nová rezervace“, řádek změny `začátek: <formatDateTime>` (`audit-text.ts:24-26`, popisek `cs.ts:333`). Čas rezervace číst jen z řádku změn „začátek: …“ ve sloupci změn (`audit-row`); sloupec „Kdy“ je okamžik zápisu a test ho nečte (`audit-section.tsx:167`, `:173-178`). Ověřit ho stejně jako u potvrzení: den přes `czechDatePattern`, čas přes jediný `\d{2}:\d{2}` v tom řádku.
 - Prohlížeč testu je jeden kontext (klient i majitelka v něm po sobě); stačí, aby cookie majitelky vznikla až v kroku 4.
 - Pozn.: v kódu není žádný výpis času v prohlížeči, takže test v prohlížeči New York v dnešní aplikaci hlavně hlídá, aby se takový výpis nepřidal.
 
 ### TC-05-71
 
-- Ruční, protože sada nemá samostatnou instanci serveru s jiným pásmem než UTC. `playwright.config.ts` má jediný `webServer` a je soudce; databáze `booking_qa_test` a hesla vznikají jen během `npm test` (`docs/decisions.md`, Databáze bez uložených hesel), takže ručně spuštěná kopie k databázi nedosáhne bez zásahu do těchto skriptů. Návrh pro Tomáše: druhý `webServer` ve stejném běhu (jiný port, `TZ: 'America/New_York'`, vlastní port hodin), potom jde TC-05-71 převést na E2E jako TC-05-70 a stačí v něm změnit adresu (`baseURL`) a adresu hodin (`serverClockUrl`). Do rozhodnutí zůstává vrstva „ruční“ a test case nemá automatický test.
-- Záznam ruční kontroly: výpis `TZ` serveru a pásma prohlížeče, tři snímky obrazovek a řádek databáze (`starts_at at time zone 'UTC'`).
+- Druhý server přidala údržba soudců 2026-12-12 (commit 9b0e9d2; `docs/decisions.md`, oddíl „Doplněk soudců běhu hned po bráně“): druhý `next start` téhož buildu s `TZ=America/New_York` (`playwright.config.ts:94`), stejná databáze a hodnoty běhu, vlastní hodiny. Test jde postavit jako TC-05-70, jen s jinou adresou aplikace (volba `newYorkBaseURL`, `playwright.config.ts:81`) a jinou adresou hodin (volba `newYorkServerClockUrl`, `:82`). Volby jsou deklarované jen v konfiguraci (typ `RunJudgeOptions`); test je dostane až po deklaraci v `support/fixtures.ts` jako `['', { option: true, scope: 'worker' }]` (napíše builder).
+- Důkaz pásma serveru v kroku 1: GET na adresu hodin druhého serveru vrací i `timeZone` procesu; musí být `America/New_York` (bez toho test nic nedokazuje: pád přípravy, ne `BLOKOVÁNO`). Pásmo prohlížeče jako v TC-05-70 (`timezoneId: 'America/New_York'`, `getTimezoneOffset()` 300 nebo 240).
+- Hodiny nastavuje test jen na druhém serveru a po testu je vrátí. Jeho hodiny jsou oddělené od hodin hlavního serveru, takže test nepřepne čas ostatním testům. Ve čtvrtek Z je New York už na letním čase (od druhé neděle v březnu, UTC−4), Praha ještě na zimním (UTC+1); rozdíl pásem tak není „celé hodiny jako vždy“, ale to na očekávání nic nemění: aplikace má ukazovat pražský čas.
+- Přihlášení majitelky jde přes druhý server; cookie přihlášení platí pro hostitele bez ohledu na port, takže se test nesmí spoléhat na to, že přihlášení „není“ (začne s novým kontextem prohlížeče).

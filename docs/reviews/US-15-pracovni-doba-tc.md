@@ -13,5 +13,11 @@ Schvaluje Claude jako seniorní tester (Tomáš 2026-12-12), 2026-12-12.
   - TC-15-01 dokládá AK1 jen nepřímo (čerstvá databáze potřebuje soudce, zapsáno v `docs/decisions.md`)
 - **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; odložená AK mají důvod; `check:tc` formát bez výhrad.
 
-Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12/answer-gemini-us01-us14-us15.md
-Schváleno: 551e86f16f6ecc0bf6ac3b032d3ea3d83b63857ddb49c2b5c78eaa5cd8e301c2
+## Úprava po doplňku soudců běhu (2026-12-12)
+
+- **Změna:** příprava databáze ukládá kopii nastavení čerstvé databáze (commit 1712176), poznámka „TC-15-01 dokládá AK1 jen nepřímo“ výše tím padá. TC-15-01 čte kopii `qa.fresh_weekly_schedule` a `qa.fresh_booking_rules` (AK1 přímo), pak aktuální nastavení a stránku; chybějící kopie je `BLOKOVÁNO`.
+- **Druhý názor (kritik Sonnet):** nález 1 (rozpor „před spuštěním“ a „po spuštění“) opraven na „kopie čerstvé databáze“ s poznámkou, že aplikace při startu do nastavení nic nezapisuje.
+- **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; `check:tc` formát bez výhrad.
+
+Druhý názor: docs/reviews/tc-judges-addon-2026-12-12/critic-sonnet.md
+Schváleno: 663eaa2efba6b98ca96b2c4851ccef2db62f009316e2392bb8a435215a2f726d

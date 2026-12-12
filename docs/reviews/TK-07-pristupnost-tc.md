@@ -13,5 +13,11 @@ Schvaluje Claude jako seniorní tester (Tomáš 2026-12-12), 2026-12-12.
   - AK8, AK9 potřebují knihovnu `@axe-core/playwright` (úprava soudců, rozhodne Tomáš)
 - **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; odložená AK mají důvod; `check:tc` formát bez výhrad.
 
-Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12/answer-gemini-tk07-tk08.md
-Schváleno: 95466d36f10ff7dd587c75f3d20319dbb083ecbbf9cb83906fe2c1c4131d891a
+## Úprava po doplňku soudců běhu (2026-12-12)
+
+- **Změna:** sada má `@axe-core/playwright` (commit 157c621), poznámka „AK8, AK9 potřebují knihovnu“ výše tím padá. TC-07-61 až 65 chtějí plnou kontrolu axe-core se štítky `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` a prázdné `violations` místo pěti náhradních kontrol; AK8 a AK9 jsou tím pokryté celé. Oddíl Pro automatizaci: knihovna, co je porušení (nic se nevypíná, „incomplete“ není porušení, chyba `analyze()` je pád), výpis porušení.
+- **Druhý názor (kritik Sonnet):** štítky jsou pro WCAG 2.0 až 2.2 A a AA úplné (ověřeno v dokumentaci axe-core), stránky TC-07-63 odpovídají všem stránkám aplikace. Vědomě neřešeno: věta o „incomplete“ je ve dvou odstavcích.
+- **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; `check:tc` formát bez výhrad.
+
+Druhý názor: docs/reviews/tc-judges-addon-2026-12-12/critic-sonnet.md
+Schváleno: 1f9f916431c6761d6cfd1813ee073b899f6fd4ab4ea6b9806a02c74c1d330113

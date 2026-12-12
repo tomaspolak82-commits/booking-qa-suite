@@ -14,5 +14,11 @@ Schvaluje Claude jako seniorní tester (Tomáš 2026-12-12), 2026-12-12.
   - nález v aplikaci (nízká až střední, AK24): po vítězném smazání ukáže přidání poznámky „Vyberte prosím klienta z nabídky.“
 - **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; odložená AK mají důvod; `check:tc` formát bez výhrad.
 
-Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12/answer-gemini-us16-us17-us18.md
-Schváleno: a0832260ae5cf15da616916915df46abd9b4f00283916d9760ba9f0fa29787cd
+## Úprava po doplňku soudců běhu (2026-12-12)
+
+- **Změna:** poznámka k TC-17-63: přepnutí na roli `massage_runtime` je ověřené (commit 006c62d, kontrola v každém běhu), přímé přihlášení pod rolí aplikace testy mít nebudou, přepnutí dává stejnou kontrolu práv. Kroky a očekávání beze změny.
+- **Druhý názor (kritik Sonnet):** v pořádku. Vědomě neřešeno: poznámka míchá `set role` a `set local role` (fungují obě).
+- **Verdikt:** `check:tc` formát bez výhrad.
+
+Druhý názor: docs/reviews/tc-judges-addon-2026-12-12/critic-sonnet.md
+Schváleno: b094ca8782f0ea0ad09ed0e63102ac9b2e516f6caac2ef7bc4cbe32bd6ca24e0

@@ -32,7 +32,7 @@ Story: TK-07
 
 Žádné.
 
-## TC-07-61: Úvodní stránka klienta projde základními kontrolami přístupnosti
+## TC-07-61: Úvodní stránka klienta projde kontrolou přístupnosti axe-core
 
 - **AK:** TK-07/AK8
 - **Typ:** pozitivní
@@ -45,10 +45,10 @@ Story: TK-07
   4. Spustí se kontrola přístupnosti.
   5. Klient vybere místo „U vás doma“ a klikne na „Zobrazit volné časy“.
   6. Spustí se kontrola přístupnosti.
-- **Očekávaný výsledek:** Ve všech třech krocích základní kontroly (každé tlačítko, odkaz a pole má název, stránka má jazyk `cs`, název a jeden hlavní nadpis, obrázky mají `alt`, žádná dvě stejná `id`) nenajdou žádné porušení. V krocích 3 a 5 je vidět formulář s volnými časy. Úplná kontrola axe-core (WCAG 2.0, 2.1 a 2.2, úroveň A a AA) čeká na knihovnu. Do té doby tento test case AK8 nepokrývá celé.
-- **Důkaz:** Seznam porušení ze základních kontrol je v každém kroku prázdný. Test vypíše, které kontroly proběhly.
+- **Očekávaný výsledek:** Ve všech třech krocích kontrola axe-core s pravidly WCAG 2.0, 2.1 a 2.2, úroveň A a AA, nenajde žádné porušení (AK8). V krocích 3 a 5 je vidět formulář s volnými časy.
+- **Důkaz:** Seznam porušení (`violations`) z axe je v každém kroku prázdný. Test vypíše, s jakými pravidly (štítky) axe běžel a kolik pravidel prošlo.
 
-## TC-07-62: Potvrzení rezervace a stránka „Stránka nenalezena“ projdou základními kontrolami přístupnosti
+## TC-07-62: Potvrzení rezervace a stránka „Stránka nenalezena“ projdou kontrolou přístupnosti axe-core
 
 - **AK:** TK-07/AK8
 - **Typ:** pozitivní
@@ -60,10 +60,10 @@ Story: TK-07
   3. Spustí se kontrola přístupnosti.
   4. Klient otevře adresu, která neexistuje.
   5. Spustí se kontrola přístupnosti.
-- **Očekávaný výsledek:** V kroku 2 je vidět potvrzení, že rezervace čeká na potvrzení. V krocích 3 a 5 základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK8 nepokrývá celé.
-- **Důkaz:** Seznam porušení ze základních kontrol je v obou krocích prázdný. Databáze: rezervace s tímto jménem existuje (potvrzení v kroku 2 tedy bylo skutečné).
+- **Očekávaný výsledek:** V kroku 2 je vidět potvrzení, že rezervace čeká na potvrzení. V krocích 3 a 5 kontrola axe-core (jako v TC-07-61) nenajde žádné porušení (AK8).
+- **Důkaz:** Seznam porušení z axe je v obou krocích prázdný. Databáze: rezervace s tímto jménem existuje (potvrzení v kroku 2 tedy bylo skutečné).
 
-## TC-07-63: Všechny stránky správy projdou základními kontrolami přístupnosti
+## TC-07-63: Všechny stránky správy projdou kontrolou přístupnosti axe-core
 
 - **AK:** TK-07/AK8
 - **Typ:** pozitivní
@@ -78,10 +78,10 @@ Story: TK-07
   6. Spustí se kontrola přístupnosti.
   7. Majitelka otevře další stránky správy jednu po druhé: Zapsat rezervaci, detail rezervace, Blokace, Zrušit dny, Klienti, karta klienta, Audit, Služby, Nastavení.
   8. Na každé z nich se hned po otevření spustí kontrola přístupnosti.
-- **Očekávaný výsledek:** Na žádné stránce správy základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK8 nepokrývá celé.
-- **Důkaz:** Seznam porušení ze základních kontrol je u každé stránky prázdný. Test vypíše seznam projitých stránek, aby bylo vidět, že žádná nechybí.
+- **Očekávaný výsledek:** Na žádné stránce správy kontrola axe-core (jako v TC-07-61) nenajde žádné porušení (AK8).
+- **Důkaz:** Seznam porušení z axe je u každé stránky prázdný. Test vypíše seznam projitých stránek, aby bylo vidět, že žádná nechybí.
 
-## TC-07-64: Stránka klienta s chybovou hláškou projde základními kontrolami přístupnosti
+## TC-07-64: Stránka klienta s chybovou hláškou projde kontrolou přístupnosti axe-core
 
 - **AK:** TK-07/AK9
 - **Typ:** negativní
@@ -96,10 +96,10 @@ Story: TK-07
   6. Klient změní jméno na platné a telefon na „123“ a znovu odešle.
   7. Ukáže se nová chybová hláška o telefonu, jiná než v kroku 4.
   8. Spustí se kontrola přístupnosti.
-- **Očekávaný výsledek:** V krocích 4 a 7 je vidět chybová hláška. V krocích 5 a 8 základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Rezervace se neuloží. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK9 nepokrývá celé.
-- **Důkaz:** Seznam porušení ze základních kontrol je v obou krocích prázdný. Databáze: rezervace s těmito jmény neexistuje.
+- **Očekávaný výsledek:** V krocích 4 a 7 je vidět chybová hláška. V krocích 5 a 8 kontrola axe-core (jako v TC-07-61) nenajde žádné porušení (AK9). Rezervace se neuloží.
+- **Důkaz:** Seznam porušení z axe je v obou krocích prázdný. Databáze: rezervace s těmito jmény neexistuje.
 
-## TC-07-65: Stránky správy s chybovou hláškou projdou základními kontrolami přístupnosti
+## TC-07-65: Stránky správy s chybovou hláškou projdou kontrolou přístupnosti axe-core
 
 - **AK:** TK-07/AK9
 - **Typ:** negativní
@@ -113,8 +113,8 @@ Story: TK-07
   5. Majitelka u vlastní služby testu (podle jejího názvu) změní délku na 17 minut a klikne na „Uložit změny“.
   6. Ukáže se chybová hláška.
   7. Spustí se kontrola přístupnosti.
-- **Očekávaný výsledek:** V krocích 2 a 6 je vidět chybová hláška. V krocích 3 a 7 základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Služba se nezměnila. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK9 nepokrývá celé.
-- **Důkaz:** Seznam porušení ze základních kontrol je v obou krocích prázdný. Databáze: služba má původní délku.
+- **Očekávaný výsledek:** V krocích 2 a 6 je vidět chybová hláška. V krocích 3 a 7 kontrola axe-core (jako v TC-07-61) nenajde žádné porušení (AK9). Služba se nezměnila.
+- **Důkaz:** Seznam porušení z axe je v obou krocích prázdný. Databáze: služba má původní délku.
 
 ## TC-07-66: Běžný text má dost silný kontrast proti pozadí
 
@@ -369,9 +369,9 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### Knihovna axe (TC-07-61 až 65)
 
-- **Sada axe nemá.** `package.json` ji neobsahuje a je soudce. AK8 a AK9 výslovně chtějí axe-core (pravidla WCAG 2.0, 2.1 a 2.2, úroveň A a AA). Aplikace sama používá `@axe-core/playwright` s `new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()` (podle `app_src/docs/decisions.md`; `withTags` ověřeno v dokumentaci balíčku přes Context7). Knihovnu přidá údržba soudců (`docs/decisions.md`, ř. 293: `@axe-core/playwright`, verzi ověřit `npm view`).
-- **Pokrytí do přidání knihovny.** AK8 a AK9 se do přidání axe vedou jako pokryté jen zčásti a v přehledu pokrytí nejsou zelené (ani když test zezelená). Očekávané výsledky TC-07-61 až 65 proto netvrdí úplnou kontrolu WCAG: říkají jen to, co náhradní kontroly opravdu ověří. Kontrast, ARIA a ostatní pravidla WCAG ověří až axe.
-- **Bez knihovny.** Builder napíše jen kontroly, které jdou bez ní: každé tlačítko, odkaz a pole má přístupný název (role a název), stránka má jazyk `cs`, neprázdný název stránky a právě jeden hlavní nadpis `h1`, každý obrázek má atribut `alt`, žádné dvě stejná `id`. V hlášení výslovně napíše, že AK8 a AK9 jsou tím pokryty jen zčásti a kontrola axe čeká na knihovnu. Test tuto chybějící část nesmí tiše přeskočit ani nahradit; po přidání knihovny se doplní volání axe do téže pomocné funkce a očekávané výsledky se přepíšou na úplnou kontrolu podle AK.
+- **Knihovna.** Sada má `@axe-core/playwright` 4.14.1 (údržba soudců 2026-12-12, commit 157c621; `docs/decisions.md`, oddíl „Doplněk soudců běhu hned po bráně“). Kontrola: `new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()`, stejné štítky jako ve vlastních testech aplikace (`app_src/docs/decisions.md`; volání ověřené v dokumentaci přes Context7). Pomocnou funkci do `support/` napíše builder (soudce tam nepíše) a před psaním si API ověří přes Context7.
+- **Co je porušení.** Rozhoduje pole `violations` výsledku; prázdné = prošlo. Žádné pravidlo se nevypíná (`disableRules`, `exclude` ani úzký `include` ne): AK chce kontrolu celé stránky. Výsledky „incomplete“ nejsou porušení (AK mluví o porušeních), test je jen vypíše. Když `analyze()` skončí chybou, je to pád testu, ne prázdný seznam.
+- **Při porušení.** Test vypíše u každého porušení pravidlo (`id`), dopad (`impact`) a selektory prvků (`nodes[].target`), aby šlo poznat, jestli jde o chybu aplikace (report podle `docs/bugs/`), nebo o chybu testu.
 - **Po načtení widgetu.** Widget ALTCHA je vlastní prvek načítaný až v prohlížeči (`altcha-widget.tsx`, dynamický import). Kontrolu pustit po jeho zaregistrování (`customElements.whenDefined('altcha-widget')`), jinak se kontroluje jiná stránka, než jakou vidí klient. Výsledky „incomplete“ (např. kontrast přes fotku) nejsou porušení; AK mluví o porušeních.
 
 ### TC-07-61 až 63

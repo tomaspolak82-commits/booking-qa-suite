@@ -14,5 +14,12 @@ Schvaluje Claude jako seniorní tester (Tomáš 2026-12-12), 2026-12-12.
   - nález v aplikaci (nízká, domněnka): texty akcí auditu hlídá jen typ
 - **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; odložená AK mají důvod; `check:tc` formát bez výhrad.
 
-Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12/answer-gemini-tk03-tk05-tk06.md
-Schváleno: 67be560c8a873985c503c13bbf685811b18a843c0f46312ec6423d381ad5aacf
+## Úprava po doplňku soudců běhu (2026-12-12)
+
+- **Změna:** sada má vedlejší databázi a čtení chybového výstupu serveru (commit 9f03f07), poznámka „AK17, AK22, AK23 potřebují úpravu soudců“ výše tím padá pro AK17 a AK23. TC-06-82: poznámky ke službě `side-db` (`reset` na `0013_phase6-cancel-source-version`, `migrate`, `drop`, úklid, `BLOKOVÁNO` při chybějící službě) a pokyn změřit dobu a prodloužit limit testu (nález kritika 2). TC-06-87: skutečný řádek technického logu za běhu přes `/log` (vrstva API), `lost` ≠ 0 je `BLOKOVÁNO`. TC-06-86 zůstává kontrolou kódu.
+- **Druhý názor (kritik Sonnet):** adresy služby, úklid a tvar `/log` sedí. Vědomě neřešeno: formulace „řádky patří tomuto testu“ (ostatní řádky se podle polí neposuzují); nález údržby o výpisu Next.js s `params` zatím bez test casu (otevřený bod pro analytika TK-06 v `docs/decisions.md`).
+- **Poznámka pro Tomáše:** story TK-06/AK23 má štítek vrstvy „API, kód“; test case je teď „API“. Story mění jen Tomáš.
+- **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; `check:tc` formát bez výhrad.
+
+Druhý názor: docs/reviews/tc-judges-addon-2026-12-12/critic-sonnet.md
+Schváleno: 550a001d9a0b846b9dee45c27ab70c054bba5d741d80e18793b9a99fd33c5aa5
