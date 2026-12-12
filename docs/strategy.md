@@ -79,7 +79,7 @@ Lokátory jsou jen v page objectech v `pages/`. Postup a příklady: skill `loca
 ## 7. Data a izolace testů
 
 - Každý test si připraví vlastní data přes `support/` (např. `testServices.create` s jedinečným jménem z `uniqueName`) a po sobě je uklidí. Žádný test nespoléhá na data jiného testu ani na data, která náhodou jsou v databázi.
-- Databáze `booking_qa_test` vzniká při každém běhu znovu: `npm test`, oba běhy `npm run mutate` (s mutantem i čistý po vrácení), každý běh brány i `npm run db:setup` ukončí otevřená spojení, databázi smažou a založí prázdnou s vlastníkem `massage_app`, pak pustí migrace aplikace (s právy role `massage_runtime`), nastaví heslo majitelky a auditní trigger (`scripts/lib/test-db.mjs`). Smazat jde jen databáze přesně tohoto jména, ne jiná s příponou `_test`. Hesla rolí a majitelky jsou pro každý běh nová. Uvnitř jednoho běhu databázi sdílí všechny testy, proto platí úklid a vlastní data z bodu výš. Prodloužení běhu: asi 0,3 s (2026-12-11).
+- Databáze `booking_qa_test` vzniká při každém běhu znovu: `npm test`, každý běh brány i `npm run db:setup` ukončí otevřená spojení, databázi smažou a založí prázdnou s vlastníkem `massage_app`, pak pustí migrace aplikace (s právy role `massage_runtime`), nastaví heslo majitelky a auditní trigger (`scripts/lib/test-db.mjs`). Smazat jde jen databáze přesně tohoto jména, ne jiná s příponou `_test`. Hesla rolí a majitelky jsou pro každý běh nová. Uvnitř jednoho běhu databázi sdílí všechny testy, proto platí úklid a vlastní data z bodu výš. Prodloužení běhu: asi 0,3 s (2026-12-11).
 - Ověřuje se jen to, co test sám připravil a co plyne z kritéria. Čísla, která závisí na dalších datech (počet řádků v přehledu), se ověřují vůči vlastním datům testu, ne jako pevná hodnota.
 - Data a termíny se počítají relativně k dnešku v pásmu Europe/Prague. Opakované testovací hodnoty patří do `data/`, ne natvrdo do testů.
 - Klientské scénáře posílají vlastní adresu v hlavičce `x-forwarded-for`, aby je nezastavil limit 10 rezervací za hodinu; limit sám testuje samostatný test.
@@ -95,7 +95,7 @@ Lokátory jsou jen v page objectech v `pages/`. Postup a příklady: skill `loca
 - `retries: 0`. Stabilitu dokazují tři běhy po sobě (`npm test -- --tag <tag>` třikrát), ne opakování po selhání.
 - Žádné pevné čekání (`waitForTimeout`), žádné `skip`, `only`, `fixme`, `fail`, `expect.soft`, `catch` ani změna timeoutu nebo `retries` v testu. Hlídá to lint brány (`npm run gate`, úplný seznam v `scripts/lib/lint-tests.mjs`). Brána navíc kontroluje typy (`tsc --noEmit` nad `tsconfig.json`, který kryje `tests/`, `pages/`, `support/` a `data/`); vlastní `tsconfig` nebo `jsconfig` uvnitř testového kódu brána odmítne.
 - Každý test končí ověřením výsledku, ne jen průchodem kroky.
-- Každý nový test se musí vidět spadnout: mutant v `mutants/<id>.json` a `npm run mutate` (test spadne na očekávaném řádku, po vrácení aplikace zase projde). Důkaz platí pro konkrétní podobu testu; po změně testu se opakuje.
+- Že test něco ověřuje, dokládá nezávislé review (`test-reviewer`) proti test casu a AK; tři běhy po sobě dokládají stabilitu. Mutanti (záměrné chyby) se v tomto repu nedělají: mutační měření patří do samostatného repa booking-qa-evaluator, nezávisle na téhle sadě (Tomáš 2026-12-12, `docs/decisions.md`).
 
 ## 10. Když test padá
 
@@ -103,6 +103,6 @@ Rozhoduje příčina, ne snaha o zelenou:
 
 - **Prostředí** (`BLOKOVÁNO` ze spouštěcího skriptu, stránka hlásí chybu serveru a výstup `[WebServer]` ukazuje příčinu mimo aplikaci): nic neopravovat v testu, napsat `BLOKOVÁNO: důvod`.
 - **Test** (lokátor nesedí, test ověřuje dřív, než aplikace dokončí akci): opravit page object nebo čekání na stav, pak znovu 3 běhy.
-- **Aplikace** (chová se jinak, než říká kritérium): test se nemění. Chyba se popíše s důkazem (krok, očekávání podle AK, skutečnost, trace) a kategorii potvrdí Tomáš. Test se známou chybou smí v `check:done` i v bráně padat, jen když ve všech třech bězích skončil stavem `failed` na řádku, který u něj uvádí report v `docs/bugs/` (pole `Pád:`), a Tomáš report schválil přesně v této podobě a pro tuto verzi souboru testu; `check:done` u takového testu nežádá mutanta, dokud chyba trvá; obojí posuzuje stejná funkce (`runVerdicts` v `scripts/lib/batch.mjs`). Nestabilní test známá chyba neomlouvá.
+- **Aplikace** (chová se jinak, než říká kritérium): test se nemění. Chyba se popíše s důkazem (krok, očekávání podle AK, skutečnost, trace) a kategorii potvrdí Tomáš. Test se známou chybou smí v `check:done` i v bráně padat, jen když ve všech třech bězích skončil stavem `failed` na řádku, který u něj uvádí report v `docs/bugs/` (pole `Pád:`), a Tomáš report schválil přesně v této podobě a pro tuto verzi souboru testu; obojí posuzuje stejná funkce (`runVerdicts` v `scripts/lib/batch.mjs`). Nestabilní test známá chyba neomlouvá.
 
 Rozhodovací postup krok za krokem: skill `playwright-test-writer`.

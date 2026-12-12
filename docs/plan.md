@@ -147,14 +147,14 @@ Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí
 | 4 Hooky | ochrany z oddílu 5 včetně doplňků Fable a postup 3 s hookem Stop; brána znovu pouští mutanty změněných dávek; uzavření první story zopakované s ochranami | `docs/hooks-verification.md` má u každého hooku pět ověřených kroků a výsledek útoků z tabulky v rozboru Fable; přejmenovaný skript hooku skončí blokem; pokus skončit rozpracovanou triage bez skillu hook zastaví |
 | 5 Rozšíření | další story podle rizika, jedna dávka po druhé, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
 | 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
-| 7 Záměrné chyby | 3–5 mutantů na user story, `docs/mutations.md` se skóre | každý přeživší mutant má rozhodnutí: doplnit test, zpřísnit ověření, nebo neviditelný pro uživatele |
+| 7 Záměrné chyby | zrušeno v tomto repu (Tomáš 2026-12-12): mutační měření dělá jen booking-qa-evaluator, nezávisle na téhle sadě | — |
 | 8 Odevzdání | soukromé repo na GitHubu, lektor přidaný | push a založení jen na Tomášův pokyn |
 
 User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0). Automatizuje se pak po jedné story. První automatizovaná story (Tomáš 2026-12-10) je rezervace termínu klientem; nácvik ve fázi 3 jen na jejím jádru (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení; uložení doloží pohled majitelky nebo kontrola dat), zbytek ve fázi 5. Neautomatizovaná AK se v pokrytí vedou jako odložená.
 
 ## 8. Mimo rozsah této verze
 
-- Repo `booking-qa-evaluator` (slepé mutační měření přes Anthropic API a GitHub Actions) má vlastní plán po dokončení fáze 7.
+- Repo `booking-qa-evaluator` (slepé mutační měření přes Anthropic API a GitHub Actions) má vlastní plán po dokončení sady testů. Záměr (Tomáš 2026-12-12): testy této sady běží každý den automaticky a jednou za tři dny vloží Claude přes API do kopie aplikace náhodnou chybu; tahle sada o mutantech nic neví a nic se s ní nepropojuje kromě spuštění testů.
 - n8n, dashboard na GitHub Pages, AI soudce pro vyhodnocení, denní plánované běhy, CI tohoto repa.
 - Změny aplikace massage-booking (včetně doplnění `data-testid`): push na její `main` nasazuje do provozu. Chybějící lokátory se zapíšou jako nález pro vývoj.
 
@@ -163,7 +163,7 @@ User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0).
 | Riziko | Dopad | Opatření |
 |---|---|---|
 | Chování vyčtené z kódu se dostane do testu jako očekávané | test potvrdí, co aplikace dělá, ne co dělat má | kritérium z kódu jen tam, kde spec mlčí, se štítkem `kód`; při rozporu platí spec; zjevná vada jde jako nález; reviewer kontroluje, že každé očekávání má oporu v spec nebo ve štítku `kód` |
-| Aplikace už má vlastních 45 E2E testů a matici požadavků | nová sada by jen zdvojila práci | přínos se měří: mutanti ve fázi 7 se pustí i proti původním testům a výsledek se porovná |
+| Aplikace už má vlastních 45 E2E testů a matici požadavků | nová sada by jen zdvojila práci | přínos se měří v booking-qa-evaluator: jeho chyby se pustí i proti původním testům a výsledek se porovná |
 | Málo `data-testid` v aplikaci (21 výskytů ve 13 souborech) | lokátory podle role a popisku, ne podle test-id | strategie to přizná a zdůvodní; chybějící test-id jako nález |
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |
 | User stories od agentů domyslí pravidla nebo něco vynechají | chybný základ pro všechny testy | skript na pokrytí identifikátorů specifikace, nezávislý kontrolor, nastražené pravidlo, Tomášovo schválení |
