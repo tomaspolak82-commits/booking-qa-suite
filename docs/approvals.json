@@ -68,8 +68,8 @@
     "approvedAt": "2026-12-10T16:33:01.748Z"
   },
   "docs/user-stories/US-09-prehled-rezervaci.md": {
-    "sha256": "4d1faee1cb78d055e05f4cd4ab8e31de983602a361d14c77807121f6c0ed9f22",
-    "approvedAt": "2026-12-10T16:33:01.748Z"
+    "sha256": "bc6dd1c75d42d28101d8fc00fc44d13ddf94bc362a4676abefede9619434f47b",
+    "approvedAt": "2026-12-12T07:33:48.883Z"
   },
   "docs/user-stories/US-10-potvrzeni-zruseni-smazani.md": {
     "sha256": "ebb52ecad7f057dc08e7cd3538241598157670fcb3815e735e51d6533547f222",
@@ -153,5 +153,21 @@
   "docs/test-cases/US-04-mezery-mezi-masazemi.md": {
     "sha256": "53aa3635536cc568904195f3ac39ba70dad6f97dbc1f3c081ac5adf6a3e28e00",
     "approvedAt": "2026-12-12T05:42:38.064Z"
+  },
+  "docs/test-cases/US-04-mrizka-zacatku.md": {
+    "sha256": "fb9b55a7555218a0876af28b0a1dc11ba06d4042629b263e4138c9aebce4b149",
+    "approvedAt": "2026-12-12T07:33:39.067Z"
+  },
+  "docs/test-cases/US-06-limit-na-telefon.md": {
+    "sha256": "dd3899397eaa2cb1239201f1ba1ef9f21da0940f6d0761adc6878754ac00d88c",
+    "approvedAt": "2026-12-12T07:33:43.771Z"
+  },
+  "docs/test-cases/US-08-prihlaseni-majitelky.md": {
+    "sha256": "e400a21a995c1971f8b71ebad827491c96445f81999fb3c12739901f957a1bac",
+    "approvedAt": "2026-12-12T07:33:46.931Z"
+  },
+  "docs/test-cases/US-09-prehled-rezervaci.md": {
+    "sha256": "65dc1bac5ccadbecbdc9df98c7f3c127d38458ce7094e571f5fbcff3c4db052f",
+    "approvedAt": "2026-12-12T07:33:52.402Z"
   }
 }
