@@ -13,7 +13,6 @@
     "db:install": "node scripts/setup/pg-install.mjs",
     "db:setup": "node scripts/db-setup.mjs",
     "test": "node scripts/run-tests.mjs",
-    "mutate": "node scripts/mutate.mjs",
     "gate": "node scripts/gate.mjs",
     "test:scripts": "node --test \"scripts/lib/*.test.mjs\""
   },
