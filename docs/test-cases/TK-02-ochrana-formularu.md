@@ -47,7 +47,8 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Veřejné formuláře (rezervace, přihlášení).** Rezervace: kopie požadavku s novým `formToken` a čerstvým řešením ALTCHA spočítaným v Node (`support/altcha.ts`, `docs/decisions.md`, „ALTCHA v testech“), novým jedinečným jménem, telefonem a jiným volným časem; aplikace při odmítnutí Origin vrací dřív, než řešení ALTCHA spotřebuje (`app_src/src/app/actions.ts:39` je před `createBooking`), takže tentýž formulář s vlastním Origin pak projde (kontrolní větev). Přihlášení: kopie požadavku s polem `password` nahrazeným heslem z fixtury `ownerPassword` (`docs/test-cases/US-08-prihlaseni-majitelky.md`, „Heslo majitelky“); zachycení vzniká jedním odesláním špatného hesla v prohlížeči (jeden neúspěšný pokus z adresy testu, pod limitem 5). Obě kopie jdou s adresou testu v `x-forwarded-for`.
 - **Ozvěna vlastního vstupu a pomocníci (pro buildera).** Při odmítnutí akce správy vracejí odeslané hodnoty zpět (`admin-actions.ts:61-84`); test v odpovědi hledá jen hodnoty z databáze, které neposlal, a zakázaná pole (`fingerprint`, `noteCount`, `affected`, `kept`), jak je to v první dávce. Pomocníci kopie (izolovaný klient bez uložených cookie, změna a odebrání hlaviček `origin` a `cookie`, zachycení hlaviček odpovědi `set-cookie`, `x-action-redirect`, `location`, odeslání bez následování přesměrování, ověření typu a polí vzorové kopie u každé akce, katalog akcí) jsou popsaní v první dávce, „Co sada zatím nemá“, body (f) až (h).
 - **Co se nepočítá.** Schéma Origin (`https://127.0.0.1:<port>` místo `http://`) aplikace ani Next.js neodmítnou, protože porovnávají jen hostitele a port (`request-guard.ts:14`). Spec to nepředepisuje a kód je jasný; takový případ sada netestuje a vede ho jako poznámku (nález nízké závažnosti v hlášení analytika).
-- **Úklid a izolace.** Session, rezervace, služby, karty a blokace vytvořené testem se po něm smažou, i když padne. Session vzniklé přihlášením v kontrolní větvi test najde porovnáním řádků `sessions` před a po (běží jeden worker). Adresa v `x-forwarded-for` je jedinečná pro každý test (`support/fixtures.ts`), takže řádky `login_attempts` a `booking_submissions` jsou rozlišitelné podle adresy.
+- **Úklid a izolace.** Session, rezervace, služby, karty a blokace vytvořené testem se po něm smažou, i když padne. Session vzniklé přihlášením v kontrolní větvi test najde porovnáním řádků `sessions` před a po (běží jeden worker). Adresa v `x-forwarded-for` je jedinečná pro každý test (`support/fixtures.ts`), takže řádky `login_attempts` a `booking_submissions` jsou rozlišitelné podle adresy; vlastní řádky `login_attempts` testu se po něm smažou (celkový limit 20 neúspěšných pokusů za 15 minut je společný všem adresám, `app_src/src/modules/auth/domain/login-limit.ts:3-7`). Globální nastavení (rozvrh, pravidla, kontakt) se po každé kontrolní větvi vrátí a hromadné operace a blokace mají vlastní dny.
+- **Sdílený stav, otisky, `entity_id` a odpovědi s přesměrováním.** Platí první dávka, Společné zásady, body „Co je `entity_id`“ a „Kontrolní větve a sdílený stav“: otisk kontrolní kopie získá test oprávněným prvním odesláním na kontrolní záznam; ruční rezervace s varováním a volbou klienta má tři odeslání (zapisující je třetí); kontrolní kopie rozvrhu, pravidel a kontaktu nese jiné hodnoty a provádí se po porovnání odmítnuté kopie; kopie úpravy rezervace nese současná pole cíle kromě měněného; audit sdílených a vytvářecích akcí se porovnává počtem řádků, audit poznámek podle ID karty. Akce s přesměrováním vrací HTTP 200 s hlavičkou `x-action-redirect` (`<cesta>;<typ>`, porovnává se část před středníkem; 303 jen bez JavaScriptu).
 
 ## TC-02-81: Služby: přidání, úprava, vypnutí, zapnutí a smazání s cizím Origin nic nezmění, i když je cookie platná
 
@@ -62,7 +63,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   4. Test přečte řádky S1, S2 a služby „N“ a hledá v odpovědích jedinečné hodnoty S1 a S2.
   5. Kontrolní větev: tytéž kopie s vlastním Origin na kontrolní služby.
 - **Očekávaný výsledek:** Všech pět požadavků je odmítnuto (podoba A nebo B podle Společných zásad); S1 má původní název, popis, délku, cenu a zůstává aktivní, S2 zůstává vypnutá, služba „N“ nevznikla (AK10). Žádný auditní záznam.
-- **Důkaz:** pět odpovědí v podobě A (`"code":"FOREIGN_REQUEST"`) nebo B (HTTP 4xx/5xx bez `"status":"saved"`); databáze: S1 a S2 shodné s krokem 1, 0 řádků služby „N“, 0 řádků `audit_log` s `entity_id` S1 a S2; kontrolní větev: kontrolní služby se změnily (`"status":"saved"`)
+- **Důkaz:** pět odpovědí v podobě A (`"code":"FOREIGN_REQUEST"`) nebo B (HTTP 4xx/5xx bez `"status":"saved"`); databáze: S1 a S2 shodné s krokem 1, 0 řádků služby „N“, 0 řádků `audit_log` s `entity_id` S1 a S2 a stejný počet řádků `service.created` před a po; kontrolní větev: kontrolní služby se změnily (`"status":"saved"`)
 
 ## TC-02-82: Nastavení: uložení rozvrhu, pravidel a kontaktu s cizím Origin nic nezmění
 
@@ -100,11 +101,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Vrstva:** API, databáze
 - **Předpoklady:** platná session; cílová karta „K1“ (jedinečné jméno, telefon, adresa) s poznámkami „P1“ (úprava) a „P2“ (smazání), vzorové zachycení operací z prohlížeče na vzorových kartách, kontrolní karty. Akce: `updateClientAction` (`admin-actions.ts:320-332`), `addNoteAction` (:334-340), `updateNoteAction` (:342-353), `deleteNoteAction` (:355-361) a **ostatní operace kartotéky:** `assignClientAction` (:309-315, přiřazení karty k potvrzené rezervaci) a potvrzení s výběrem karty (`confirmFromDetailAction` :159-165 a `confirmAction`, pole `client`), které po úspěchu zakládají nebo přiřazují kartu; smazání klienta řeší TC-02-85 (všechny operace kartotéky M-6 jsou tedy v TC-02-84 a 85). AK12 říká „nic nevrátí a nic nezmění“.
 - **Kroky:**
-  1. Test přečte K1, P1, P2 včetně `version` a počet poznámek K1.
-  2. Test zachytí čtyři požadavky z prohlížeče.
+  1. Test přečte K1, P1, P2 včetně `version` a počet poznámek K1; zapíše potvrzenou rezervaci „A“ a čekající „C1“ a „C2“ (každá s jedinečným jménem a telefonem, bez karty) a přečte jejich `status`, `version`, `client_id`.
+  2. Test zachytí sedm požadavků z prohlížeče: čtyři operace karty a poznámek, přiřazení karty na vzorové potvrzené rezervaci a potvrzení s výběrem karty z detailu i z přehledu na vzorových čekajících rezervacích.
   3. Test pošle s platnou cookie a `Origin: https://evil.example`: úpravu K1 (nové jedinečné jméno a telefon), novou poznámku na K1, úpravu P1 (nový text), smazání P2, přiřazení K1 k potvrzené rezervaci „A“ a potvrzení čekající rezervace „C“ s výběrem K1 (z detailu i z přehledu, dvě rezervace C1 a C2). Při každé odpovědi test zapíše, která vrstva odmítla (Společné zásady).
   4. Test přečte K1, P1, P2 a počet poznámek K1 a hledá v odpovědích jedinečné hodnoty K1, P1 a P2 (jméno, telefon, adresu, texty).
-  5. Kontrolní větev: tytéž kopie s vlastním Origin na kontrolní karty.
+  5. Kontrolní větev: tytéž kopie s vlastním Origin na kontrolní karty a kontrolní rezervace (potvrzená pro přiřazení, dvě čekající pro potvrzení).
 - **Očekávaný výsledek:** Všech sedm požadavků je odmítnuto; K1, P1 a P2 jsou beze změny, nová poznámka nevznikla, A nemá přiřazeného klienta, C1 a C2 zůstaly čekající a nevznikla karta; v odpovědích není žádná hodnota z karty ani poznámek (AK12).
 - **Důkaz:** sedm odpovědí v podobě A nebo B (u `confirmAction` B nebo C), v těle 0 shod hodnot z K1, P1, P2 (kromě vlastního vstupu); databáze: K1, P1, P2, A, C1, C2 shodné s krokem 1 (včetně `version`, `client_id`), počet poznámek K1 a karet beze změny, 0 řádků `audit_log` s `entity_id` K1, A, C1, C2; kontrolní větev: kontrolní karty se změnily
 
@@ -113,10 +114,10 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** TK-02/AK12
 - **Typ:** hraniční
 - **Vrstva:** API, databáze
-- **Předpoklady:** platná session; cílová karta „K2“ bez rezervací s jedinečným jménem a dvěma poznámkami; vzorové zachycení smazání z prohlížeče (druhé odeslání s polem `confirm`) na vzorové kartě. Akce: `deleteClientAction` (`admin-actions.ts:366-378`). Kód: první odeslání bez `confirm` nic nemaže, ale vrací počet poznámek a otisk (`app_src/src/modules/clients/api.ts:207-208`); odeslání s otiskem karty a jejích poznámek v jejich verzích kartu i poznámky smaže. Otisk si test přečte z odpovědi prvního odeslání s vlastním Origin a platnou cookie na K2 (to ho nic nestojí, jen se ptá); nepoužívá se předvídání.
+- **Předpoklady:** platná session; cílová karta „K2“ bez rezervací s jedinečným jménem a dvěma poznámkami; vzorové zachycení smazání z prohlížeče (první odeslání bez `confirm` i druhé s polem `confirm`) na vzorové kartě. Akce: `deleteClientAction` (`admin-actions.ts:366-378`). Kód: první odeslání bez `confirm` nic nemaže, ale vrací počet poznámek a otisk (`app_src/src/modules/clients/api.ts:207-208`); odeslání s otiskem karty a jejích poznámek v jejich verzích kartu i poznámky smaže. Otisk si test přečte z odpovědi prvního odeslání s vlastním Origin a platnou cookie na K2 (to ho nic nestojí, jen se ptá); nepoužívá se předvídání.
 - **Kroky:**
   1. Test zapíše K2 a poznámky a přečte je.
-  2. Test pošle s platnou cookie a vlastním Origin první odeslání (bez `confirm`) a z odpovědi přečte otisk a `noteCount` (musí být neprázdné, jinak `BLOKOVÁNO`).
+  2. Test pošle kopii zachyceného prvního odeslání s platnou cookie a vlastním Origin (bez `confirm`) a z odpovědi přečte otisk a `noteCount` (musí být neprázdné, jinak `BLOKOVÁNO`).
   3. Test pošle s platnou cookie a `Origin: https://evil.example` první odeslání (bez `confirm`) a přečte odpověď.
   4. Test pošle s platnou cookie a `Origin: https://evil.example` odeslání s polem `confirm` = otisk z kroku 2.
   5. Test přečte K2 a její poznámky.
@@ -128,7 +129,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** TK-02/AK14
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** vlastní aktivní služba „S“; den D (první otevřený den od pozítří) s aspoň dvěma volnými časy; klient bez cookie majitelky; zachycení rezervace z prohlížeče (skutečný widget ALTCHA), která se uloží (vzorová rezervace „V“ s jedinečným jménem). Cílová rezervace „C“ nese jiné jedinečné jméno a telefon, druhý volný čas, nové `formToken` a čerstvé řešení ALTCHA z Node (Společné zásady). Akce: `createBookingAction` (`app_src/src/app/actions.ts:31-67`), odmítne `isFromThisSite` (:39) nebo dřív Next.js.
+- **Předpoklady:** vlastní aktivní služba „S“; den D (první otevřený den od pozítří) s aspoň dvěma navzájem se nepřekrývajícími volnými časy (délka služby a pauza se počítají; druhý čas nabídky původního dne by po uložení V ležel uvnitř V a kopie by narazila na `SLOT_TAKEN`, `app_src/src/modules/bookings/domain/availability.ts:117-124`); klient bez cookie majitelky; zachycení rezervace z prohlížeče (skutečný widget ALTCHA), která se uloží (vzorová rezervace „V“ s jedinečným jménem). Cílová rezervace „C“ nese jiné jedinečné jméno a telefon, čas, který zůstává volný i po uložení V (test ho přečte z nabídky po uložení V, jinak `BLOKOVÁNO`), nové `formToken` a čerstvé řešení ALTCHA z Node (Společné zásady). Akce: `createBookingAction` (`app_src/src/app/actions.ts:31-67`), odmítne `isFromThisSite` (:39) nebo dřív Next.js.
 - **Kroky:**
   1. Klient v prohlížeči odešle formulář na den D a první čas (vzorová rezervace V); test zachytí požadavek.
   2. Test přečte počet řádků `bookings` se jménem C a `booking_submissions` pro adresu testu.
@@ -143,10 +144,10 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** TK-02/AK14
 - **Typ:** hraniční
 - **Vrstva:** API, databáze
-- **Předpoklady:** jako TC-02-86 (stejná příprava). Hodnoty Origin: (a) `http://127.0.0.1:<port + 1>`, (b) `http://localhost:<port>`, (c) `http://127.0.0.1.evil.example:<port>`, (d) `https://evil.example:443`. Každá kopie má vlastní jedinečné jméno, telefon, `formToken` a čerstvé řešení ALTCHA (použité řešení by další kopii odmítlo z jiného důvodu).
+- **Předpoklady:** jako TC-02-86 (stejná příprava). Hodnoty Origin: (a) `http://127.0.0.1:<port + 1>`, (b) `http://localhost:<port>`, (c) `http://127.0.0.1.evil.example:<port>`, (d) `https://evil.example:443`. Každá kopie má vlastní jedinečné jméno, telefon, `formToken`, čerstvé řešení ALTCHA (použité řešení by další kopii odmítlo z jiného důvodu) a **vlastní čas**, který zůstává volný po V i po ostatních kopiích (časy se navzájem nepřekrývají, jinak by případné uložení jedné kopie shodilo další z jiného důvodu a kontrolní kopie (a) by narazila na V; nenajde-li test pět takových časů ve dni D, použije další otevřené dny, jinak `BLOKOVÁNO`).
 - **Kroky:**
   1. Test zachytí vzorovou rezervaci z prohlížeče jako v TC-02-86.
-  2. Pro každou hodnotu (a) až (d) pošle test kopii s novým jménem, telefonem, `formToken` a řešením a touto hlavičkou Origin.
+  2. Pro každou hodnotu (a) až (d) pošle test kopii s novým jménem, telefonem, `formToken`, řešením, vlastním volným časem a touto hlavičkou Origin.
   3. Po každé kopii test přečte `bookings` podle jejího jména.
 - **Očekávaný výsledek:** Žádná z kopií se neuloží (AK14); každá je odmítnuta stejným způsobem jako v TC-02-86.
 - **Důkaz:** čtyři odpovědi v podobě A nebo B; databáze: 0 řádků `bookings` s jmény čtyř kopií, `booking_submissions` pro adresu testu beze změny; kontrolní větev: kopie (a) znovu s vlastním Origin se uloží
@@ -230,11 +231,11 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** TK-02/AK18
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** platná session; vícefázové a potvrzovací akce ze Společných zásad s cíli, kde druhé odeslání **skutečně zapisuje**: `deleteBookingAction` (rezervace „R“), `deleteClientAction` (karta „K“ bez rezervací s poznámkami), `cancelRangeAction` (den s rezervacemi), `deleteRangeAction` (den se zrušenými rezervacemi), `saveScheduleAction` (nový rozvrh nechává rezervaci „O“ mimo hodiny, druhé odeslání s `confirm`), `addBlockAction` (blokace přes rezervaci „P“), `updateBookingAction` (úprava, která porušuje pravidlo, druhé odeslání s `confirm`), `createManualBookingAction` (varování a volba klienta, druhé odeslání s `confirm` a `clientChecked`). Otisk (`confirm`) pro každou z nich test přečte z odpovědi **oprávněného prvního odeslání** se správným Origin (jen se ptá a nic nemění); chybí-li, `BLOKOVÁNO`.
+- **Předpoklady:** platná session; vícefázové a potvrzovací akce ze Společných zásad s cíli, kde druhé odeslání **skutečně zapisuje**: `deleteBookingAction` (rezervace „R“), `deleteClientAction` (karta „K“ bez rezervací s poznámkami), `cancelRangeAction` (den s rezervacemi), `deleteRangeAction` (den se zrušenými rezervacemi), `saveScheduleAction` (nový rozvrh nechává rezervaci „O“ mimo hodiny, druhé odeslání s `confirm`), `addBlockAction` (blokace přes rezervaci „P“), `updateBookingAction` (úprava, která porušuje pravidlo, druhé odeslání s `confirm`), `createManualBookingAction` (varování a volba klienta, druhé odeslání s `confirm` a `clientChecked`). Otisk (`confirm`) pro každou z nich test přečte z odpovědi **oprávněného prvního odeslání** se správným Origin (jen se ptá a nic nemění); chybí-li, `BLOKOVÁNO`. U ruční rezervace jsou oprávněná odeslání dvě (první vrátí otisk varování, druhé s `confirm` vrátí `clients.checked`) a odmítá se třetí, zapisující s `confirm` i `clientChecked` (`app_src/src/modules/bookings/api.ts:457-466`). Otisk je svázaný s cílem, proto kopie na kontrolní záznam nese otisk získaný stejným oprávněným odesláním na kontrolní záznam; u `saveScheduleAction` (globální rozvrh) se kontrolní kopie provede po porovnání odmítnuté kopie a rozvrh se pak vrátí (Společné zásady první dávky, „Kontrolní větve a sdílený stav“).
 - **Kroky:**
   1. Test přečte dotčené řádky všech osmi cílů a počty řádků `audit_log` jejich `entity_id`.
-  2. Test získá otisky oprávněnými prvními odesláními.
-  3. Test pošle druhé, zapisující odeslání každé akce s platným otiskem, platnou cookie a hlavičkou `Origin: null`.
+  2. Test získá otisky oprávněnými prvními odesláními (u ruční rezervace i `checked` druhým oprávněným odesláním).
+  3. Test pošle zapisující odeslání každé akce (u ruční rezervace třetí) s platným otiskem, platnou cookie a hlavičkou `Origin: null`.
   4. Test přečte stejné záznamy.
   5. Kontrolní větev: tytéž kopie s vlastním Origin na kontrolní záznamy provedou účinek (smazání, zrušení, nový rozvrh, blokace, úprava, ruční rezervace s přesměrováním).
 - **Očekávaný výsledek:** Všech osm zapisujících odeslání je odmítnuto, i když mají platný otisk a platnou cookie, a nic se nezmění (AK18, AK12 pro kartu): R, K a její poznámky, rezervace pod blokací, rozvrh, upravená rezervace i dny jsou beze změny a ruční rezervace nevznikla.
@@ -262,8 +263,8 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** jako TC-02-93 (osm zapisujících druhých kroků a jejich cíle, otisky z oprávněných prvních odeslání), ale kopie bez hlavičky `origin`. Přípustné podoby jen A (akce se stavem) a C, tedy HTTP 200 (Společné zásady, chybějící Origin).
 - **Kroky:**
   1. Test přečte dotčené řádky osmi cílů a počty řádků `audit_log` jejich `entity_id`.
-  2. Test získá otisky oprávněnými prvními odesláními.
-  3. Test pošle druhé, zapisující odeslání každé akce s platným otiskem, platnou cookie a bez hlavičky `origin`.
+  2. Test získá otisky oprávněnými prvními odesláními (u ruční rezervace i `checked` druhým oprávněným odesláním, jako v TC-02-93).
+  3. Test pošle zapisující odeslání každé akce (u ruční rezervace třetí) s platným otiskem, platnou cookie a bez hlavičky `origin`.
   4. Test přečte stejné záznamy.
   5. Kontrolní větev: tytéž kopie s vlastním Origin na kontrolní záznamy provedou účinek.
 - **Očekávaný výsledek:** Všech osm zapisujících odeslání je odmítnuto a nic se nezmění (AK19, AK12 pro kartu), i když mají platný otisk a platnou cookie.
@@ -274,7 +275,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** TK-02/AK20
 - **Typ:** pozitivní
 - **Vrstva:** E2E, API, databáze
-- **Předpoklady:** vlastní aktivní služba „S“; den D (první otevřený den od pozítří) s aspoň dvěma volnými časy; jedinečná jména a telefony; adresa v `x-forwarded-for`. Kontrolní případ, že ochrana nebrání běžnému použití.
+- **Předpoklady:** vlastní aktivní služba „S“; den D (první otevřený den od pozítří) s aspoň dvěma navzájem se nepřekrývajícími volnými časy (kopie „B“ bere čas, který je volný po uložení „A“, jako v TC-02-86); jedinečná jména a telefony; adresa v `x-forwarded-for`. Kontrolní případ, že ochrana nebrání běžnému použití.
 - **Kroky:**
   1. Klient otevře úvodní stránku, zvolí „U nás“, službu „S“, den D a první čas, vyplní jméno „A“ a telefon a odešle formulář (skutečný widget ALTCHA); test zachytí požadavek.
   2. Test pošle kopii zachyceného požadavku (jméno „B“, jiný telefon, druhý čas, nové `formToken`, čerstvé řešení ALTCHA) s hlavičkou `Origin` rovnou původu adresy.
@@ -303,8 +304,8 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Vrstva:** API, databáze
 - **Předpoklady:** matice 25 akcí ze Společných zásad; pro každou akci vlastní cíl, platná session (pro odhlášení zvláštní), katalog zachycených akcí; Origin je původ adresy. Tento test case je kontrolní případ „ochrana nebrání běžnému použití“ pro všechny akce, nejen pro rezervaci, přihlášení a kontakt; kontrolní větve ostatních test casů se opírají o stejné očekávání.
 - **Kroky:**
-  1. Test připraví cíle všech akcí a přečte jejich dotčené řádky.
-  2. Smyčka přes 25 akcí: test pošle kopii se správným Origin (vícefázové akce dvakrát: první odeslání, pak druhé s otiskem z odpovědi) a přečte odpověď včetně hlaviček, bez následování přesměrování.
+  1. Test připraví cíle všech akcí a přečte jejich dotčené řádky a počty řádků auditu podle Společných zásad (u nově zakládaných služeb, blokací a ruční rezervace počet řádků `service.created`, `block.created`, `booking.created`); ID nové služby a blokace test po zápisu najde dotazem do databáze podle jedinečného názvu, resp. dne a času, protože odpověď `saved` ID nenese.
+  2. Smyčka přes 25 akcí: test pošle kopii se správným Origin (vícefázové akce dvakrát: první odeslání, pak druhé s otiskem z odpovědi; ruční rezervace s varováním a volbou klienta třikrát) a přečte odpověď včetně hlaviček, bez následování přesměrování.
   3. Test po každé akci přečte dotčený řádek a `audit_log` cíle.
 - **Očekávaný výsledek:** Každá akce provede účinek (AK20) a vrátí odpověď podle matice: `saved`, `confirm` u prvních odeslání mazání a hromadných operací, hlavička přesměrování u přihlášení, odhlášení, ruční rezervace, smazání rezervace a klienta, HTTP 200 bez stavu u potvrzení z přehledu.
 - **Důkaz:** pro každou akci vlastní odpověď podle matice a změněný dotčený řádek (nová, změněná nebo smazaná řádka, session vznikla nebo zanikla) a řádek `audit_log` s `entity_id` cíle tam, kde akce audit zapisuje (přihlášení a odhlášení audit nezapisují)
@@ -318,7 +319,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Kroky:**
   1. Test připraví cíle akcí a přečte dotčené řádky.
   2. Smyčka přes 25 akcí: test pošle kopii s `Origin: https://evil.example`, přečte stav HTTP, tělo a hlavičky a zapíše vrstvu (`framework` nebo `aplikace`).
-  3. Kontrolní větev: totožná kopie se správným Origin na kontrolní záznam vrátí HTTP 200 a účinek.
+  3. Kontrolní větev: totožná kopie se správným Origin na kontrolní záznam (u vícefázových akcí s otiskem získaným oprávněným prvním odesláním na tento kontrolní záznam) vrátí HTTP 200 a účinek; u akcí s přesměrováním HTTP 200 s hlavičkou `x-action-redirect`.
   4. Test po každé akci přečte dotčený řádek a `audit_log` cíle.
 - **Očekávaný výsledek:** Všech 25 odeslání je odmítnuto a nic se nezmění; žádná odpověď neobsahuje data z databáze. Odpověď 4xx/5xx se uzná jen proti kontrolní větvi téže akce.
 - **Důkaz:** pro každou akci vlastní odpověď, zapsaná vrstva a dotčený řádek před a po shodný, 0 řádků `audit_log` s `entity_id` cíle; `sessions`, `login_attempts`, `booking_submissions` adresy testu beze změny; kontrolní větev: platný protějšek provedl účinek podle matice
