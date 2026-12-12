@@ -249,5 +249,7 @@ export function runProblems(record) {
   if (s.missing.length > 0) problems.push(`not executed: ${s.missing.join(', ')}`);
   if (s.notExpectedToPass.length > 0) problems.push(`expected not to pass (test.fail or similar): ${s.notExpectedToPass.join(', ')}`);
   if (s.reportErrors.length > 0) problems.push(`errors outside tests: ${s.reportErrors.join('; ')}`);
+  // Records before 2026-12-12 have no `extra`; a run that executed tests it did not expect is not a clean proof.
+  if ((s.extra ?? []).length > 0) problems.push(`executed without being expected: ${s.extra.join(', ')}`);
   return problems;
 }

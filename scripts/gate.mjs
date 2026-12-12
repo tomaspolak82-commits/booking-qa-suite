@@ -9,6 +9,8 @@
 //     at their expected line (lib/gate-mutants.mjs). Without the clean run after each mutant: part 4 ran the clean app
 //     three times on the same inputs (lib/mutant.mjs, docs/decisions.md 2026-12-11: Rychlejší brána). Each mutant run
 //     must have the test inputs of part 4, and after the last mutant the inputs fingerprint must equal part 4's.
+//     Each mutant runs only the test that holds its expectFail, from the list run 1 of part 4 made, without trace and
+//     screenshots (lib/gate-runs.mjs; docs/decisions.md 2026-12-12: zrychlení brány, krok A).
 // Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
 // Exit codes: 0 passed, 1 failed, 3 BLOKOVÁNO (environment missing; parts 1–3 still reported).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -81,12 +83,15 @@ if (app.pinned && !app.dirty && appEnv.length === 0) console.log(`  ✔ clean at
 console.log(`\n(4) Whole suite ${RUNS}×`);
 let blocked = false;
 const records = [];
+let listed = null;
 if (failed) console.log('  - not run: parts 1–3 must pass first');
 else {
   const hashes = new Set();
   for (let i = 1; i <= RUNS; i++) {
     console.log(`  run ${i}/${RUNS}`);
-    const result = await runSuite({ label: `gate-${i}` });
+    // Run 1 lists the tests; runs 2 and 3 and part 5 reuse that list (same inputs fingerprint, checked below).
+    const result = await runSuite({ label: `gate-${i}`, ...(listed ? { gate: { listed } } : {}) });
+    if (i === 1) listed = result.listed;
     console.log(`  ${result.message}`);
     if (result.exit === EXIT.BLOCKED || result.exit === EXIT.REFUSED) {
       blocked = result.exit === EXIT.BLOCKED;
@@ -119,6 +124,7 @@ console.log('\n(5) Mutants of changed tests');
 const fingerprints = mutantFingerprints();
 if (failed || blocked) console.log('  - not run: parts 1–4 must pass first');
 else if (records.length !== RUNS) fail(`part 4 left ${records.length} run records, ${RUNS} needed for the mutants`);
+else if (!listed) fail('part 4 left no list of tests for the mutants');
 else {
   // Part 4 passed: three records with one inputs hash, all on the clean pinned app.
   const part4Hash = records[0].inputsHash;
@@ -129,7 +135,7 @@ else {
   console.log(`  ${due.length} due, ${unchanged} unchanged since the last passed gate; clean run ${gateRuns.join(', ')}`);
   for (const [i, file] of due.entries()) {
     console.log(`  mutant ${i + 1}/${due.length}: ${file}`);
-    const run = await runMutant(join(ROOT, file), { gateRuns });
+    const run = await runMutant(join(ROOT, file), { gateRuns, gateList: listed });
     console.log(`    ${run.message}`);
     for (const f of run.failures ?? []) console.log(`      failed: ${f.file}:${f.line} ${f.message ?? ''}`);
     if (run.resultFile) console.log(`      result: ${relative(ROOT, run.resultFile)}`);

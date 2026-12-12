@@ -82,6 +82,9 @@ test('only a non-empty list of part 4 run ids skips the clean run; anything else
   for (const gateRuns of [[], 'g-1', [''], [1], null]) {
     await assert.rejects(runMutant('mutants/none.json', { gateRuns }), TypeError, JSON.stringify(gateRuns));
   }
+  // The gate's list of part 4 and its run ids come together.
+  await assert.rejects(runMutant('mutants/none.json', { gateRuns: ['g-1'] }), TypeError);
+  await assert.rejects(runMutant('mutants/none.json', { gateList: [{ id: 'a' }] }), TypeError);
 });
 
 test('npm run mutate has no switch that skips the clean run', () => {
@@ -98,7 +101,7 @@ test('npm run mutate has no switch that skips the clean run', () => {
 
 test('the gate runs mutants in its own process through runMutant, with the part 4 runs', () => {
   const source = readFileSync(join(ROOT, 'scripts', 'gate.mjs'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  assert.match(source, /runMutant\(.*, \{ gateRuns \}\)/);
+  assert.match(source, /runMutant\(.*, \{ gateRuns, gateList: listed \}\)/);
   assert.match(source, /inputsFingerprint\(/, 'checks the inputs fingerprint after the mutants');
   assert.doesNotMatch(source, /mutate\.mjs/, 'no child process with its own clean run');
 });

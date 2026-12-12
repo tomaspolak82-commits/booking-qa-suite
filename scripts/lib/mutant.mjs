@@ -6,7 +6,9 @@
 // gate part 4, which ran the whole suite on the clean app three times with the same inputs (docs/decisions.md,
 // 2026-12-11: Rychlejší brána). mutate.mjs never passes them and takes no switches, so a manual run always has its
 // clean run. A result written without one says so: cleanRun = GATE_CLEAN_RUN, cleanPassed = null, which check:done
-// (lib/batch.mjs, mutationProof) does not accept as a proof.
+// (lib/batch.mjs, mutationProof) does not accept as a proof. In the gate the mutant run also has only the test that holds
+// expectFail, uses the list part 4 made and no trace or screenshots (docs/decisions.md, 2026-12-12: krok A); the result
+// names that test in onlyTest.
 //
 // Mutant file: { "id", "ak", "tag", "description", "file" (relative to app_src), "find", "replace",
 //                "expectFail": { "file" (relative to tests/), "line" } }
@@ -14,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, normalize, relative } from 'node:path';
 import { APP_DIR, ROOT } from './config.mjs';
+import { testAtLine } from './gate-runs.mjs';
 import { appState, EXIT, runSuite, TAG_PATTERN } from './run-suite.mjs';
 import { adminProblem } from './test-db.mjs';
 
@@ -62,7 +65,8 @@ export function judgeMutantRun(mutant, record) {
 }
 
 // The result file's content. clean: the clean run's runSuite result (manual run) or null (gate, gateRuns given).
-export function mutantResult({ mutant, verdict, failures, mutantRecord, clean, gateRuns, recordedAt }) {
+// onlyTest: the one test the gate ran ("tests/<file>:<declaration line>"), or undefined for a manual run of the tag.
+export function mutantResult({ mutant, verdict, failures, mutantRecord, clean, gateRuns, onlyTest, recordedAt }) {
   return {
     mutant,
     verdict,
@@ -71,6 +75,7 @@ export function mutantResult({ mutant, verdict, failures, mutantRecord, clean, g
     cleanRun: gateRuns ? GATE_CLEAN_RUN : (clean?.record?.runId ?? null),
     cleanPassed: gateRuns ? null : clean?.exit === EXIT.PASSED,
     ...(gateRuns ? { gateRuns } : {}),
+    ...(onlyTest ? { onlyTest } : {}),
     testInputsHash: mutantRecord?.inputsHash ?? null,
     recordedAt,
   };
@@ -85,12 +90,14 @@ export function mutantExit(result) {
 
 const validGateRuns = (gateRuns) => Array.isArray(gateRuns) && gateRuns.length > 0 && gateRuns.every((id) => typeof id === 'string' && id !== '');
 
-// Runs one mutant. options.gateRuns: run ids of gate part 4 (only the gate passes them; then no clean run).
+// Runs one mutant. options.gateRuns: run ids of gate part 4, options.gateList: the tests part 4 listed (only the gate
+// passes them; then no clean run, only the test holding expectFail runs, without trace and screenshots, lib/gate-runs.mjs).
 // Returns { exit, message, verdict?, failures?, result?, resultFile?, testInputs? } and never exits the process, except
 // on Ctrl+C/SIGTERM while the mutant is applied (file restored first, exit 130).
 // testInputs: the test input fingerprints of the mutant run (record.inputs), or null when there is no record.
-export async function runMutant(mutantPath, { gateRuns } = {}) {
+export async function runMutant(mutantPath, { gateRuns, gateList } = {}) {
   if (gateRuns !== undefined && !validGateRuns(gateRuns)) throw new TypeError('gateRuns must be the non-empty list of gate part 4 run ids');
+  if ((gateRuns === undefined) !== (gateList === undefined)) throw new TypeError('gateRuns and gateList come together, from gate part 4');
 
   let mutant;
   try {
@@ -117,6 +124,13 @@ export async function runMutant(mutantPath, { gateRuns } = {}) {
   }
   const occurrences = original.split(mutant.find).length - 1;
   if (occurrences !== 1) return { exit: EXIT.REFUSED, message: `x "find" occurs ${occurrences}× in ${mutant.file}, it must occur exactly once` };
+  // Gate: only the test that holds expectFail (the verdict judges only that place; part 4 ran the whole suite clean).
+  let gate;
+  if (gateList) {
+    const { test, problem: selectProblem } = testAtLine(gateList, mutant.expectFail, mutant.tag);
+    if (selectProblem) return { exit: EXIT.FAILED, message: `x ${mutant.id}: ${selectProblem}` };
+    gate = { listed: gateList, only: [test], lean: true };
+  }
 
   const restore = () => spawnSync('git', ['-C', APP_DIR, 'checkout', '--', target.replaceAll('\\', '/')], { encoding: 'utf8' });
   const onSignal = () => {
@@ -130,7 +144,7 @@ export async function runMutant(mutantPath, { gateRuns } = {}) {
   try {
     writeFileSync(targetPath, original.replace(mutant.find, mutant.replace));
     console.log(`- mutant ${mutant.id} applied to ${mutant.file}`);
-    mutated = await runSuite({ tag: mutant.tag, allowDirtyApp: true, label: `mutant-${mutant.id}` });
+    mutated = await runSuite({ tag: mutant.tag, allowDirtyApp: true, label: `mutant-${mutant.id}`, gate });
   } finally {
     restore();
     process.off('SIGINT', onSignal);
@@ -150,7 +164,8 @@ export async function runMutant(mutantPath, { gateRuns } = {}) {
     clean = await runSuite({ tag: mutant.tag, label: `after-${mutant.id}` });
   }
 
-  const result = mutantResult({ mutant, verdict, failures, mutantRecord: mutated.record, clean, gateRuns, recordedAt: new Date().toISOString() });
+  const onlyTest = gate ? `tests/${gate.only[0].file}:${gate.only[0].line}` : undefined;
+  const result = mutantResult({ mutant, verdict, failures, mutantRecord: mutated.record, clean, gateRuns, onlyTest, recordedAt: new Date().toISOString() });
   mkdirSync(RESULTS_DIR, { recursive: true });
   const resultFile = join(RESULTS_DIR, `${mutant.id}-${result.recordedAt.replace(/[:.]/g, '-')}.json`);
   writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
