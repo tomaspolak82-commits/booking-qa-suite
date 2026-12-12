@@ -85,13 +85,13 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **AK:** US-09/AK2
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny D0 12:00; přihlášená majitelka. Vlastní čekající rezervace L v D(+1) 10:00 až 11:00 (test otevře denní pohled D(+1), takže L je v zobrazeném dni) a M v D(+9) 10:00 až 11:00 (mimo zobrazený den). Jméno a telefon L ani M nesdílí žádná karta klienta (jedinečné hodnoty), takže výběr klienta při potvrzení je předvolený na „Nový klient“ (`app_src/src/app/sprava/client-select.tsx:30`; výběr klienta jako takový patří do US-16).
+- **Předpoklady:** hodiny D0 12:00; přihlášená majitelka. Vlastní čekající rezervace L v D(+9) 10:00 až 11:00 (test otevře denní pohled D(+9), takže L je v zobrazeném dni) a M v D(+1) 10:00 až 11:00 (mimo zobrazený den). M má dřívější termín, takže je v liště před L (lišta řadí podle začátku, `app_src/src/modules/bookings/db/repository.ts:165-171`, `listPending`): tlačítko „Potvrdit“ u L tak není první v liště a potvrzení kliknuté rezervace nejde zaměnit s potvrzením první rezervace lišty. Jméno a telefon L ani M nesdílí žádná karta klienta (jedinečné hodnoty), takže výběr klienta při potvrzení je předvolený na „Nový klient“ (`app_src/src/app/sprava/client-select.tsx:30`; výběr klienta jako takový patří do US-16).
 - **Kroky:**
-  1. Majitelka otevře `/sprava?pohled=den&den=<D(+1)>`; test vyhodnotí odpověď a ověří L v liště, L ve dni a M v liště.
+  1. Majitelka otevře `/sprava?pohled=den&den=<D(+9)>`; test vyhodnotí odpověď a ověří, že lišta má z vlastních rezervací M a za ní L a že L je ve dni.
   2. Test začne čekat na odpověď akce a majitelka klikne v liště na „Potvrdit“ u L; test vyhodnotí odpověď (HTTP 200).
   3. Test počká na obnovenou stránku (L zmizí z lišty) a zjistí L a M v liště a L ve dni.
-- **Očekávaný výsledek:** L zmizí z lišty (AK2). M v liště zůstane s tlačítkem „Potvrdit“. Ve dni D(+1) je L pořád vidět, teď se stavem „potvrzená“ a bez tlačítka „Potvrdit“.
-- **Důkaz:** pohled majitelky (lišta před a po, řádek dne); odpověď akce 200; databáze: L má stav `confirmed`, M stav `pending`; úklid i při pádu: nejdřív rezervace L a M, potom karta klienta, kterou potvrzení založilo (cizí klíč `bookings.client_id` → `clients`, `ON DELETE NO ACTION`, `app_src/migrations/0017_phase7-clients.sql:38`; karta s rezervací nejde smazat)
+- **Očekávaný výsledek:** L zmizí z lišty (AK2). M v liště zůstane s tlačítkem „Potvrdit“. Ve dni D(+9) je L pořád vidět, teď se stavem „potvrzená“ a bez tlačítka „Potvrdit“.
+- **Důkaz:** pohled majitelky (lišta před v pořadí M, L a po, řádek dne); odpověď akce 200; databáze: L má stav `confirmed`, M stav `pending`; úklid i při pádu: nejdřív rezervace L a M, potom karta klienta, kterou potvrzení založilo (cizí klíč `bookings.client_id` → `clients`, `ON DELETE NO ACTION`, `app_src/migrations/0017_phase7-clients.sql:38`; karta s rezervací nejde smazat)
 
 ## TC-09-05: Bez čekajících rezervací ukáže lišta větu
 

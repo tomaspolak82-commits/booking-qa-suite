@@ -194,7 +194,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Kroky:**
   1. Klient otevře úvodní stránku, zvolí „U nás“, svou službu a den D a vybere první nabízený čas „T“.
   2. Klient vyplní jméno a první zápis čísla P a odešle formulář; test zachytí odpověď.
-  3. Klient otevře novou nabídku, vybere týž čas T a zopakuje krok 2 s každým dalším ze zbývajících zápisů (vždy nové jedinečné jméno).
+  3. Klient otevře novou nabídku, vybere týž čas T a zopakuje krok 2 s každým dalším ze zbývajících zápisů (vždy nové jedinečné jméno). Novou nabídku smí test otevřít přímo adresou `/?misto=studio&sluzba=<id služby>&den=<D>` (místo, služba a den jdou v adrese, `app_src/src/app/booking-section.tsx:22-29`), aby se devět odeslání vešlo do časového limitu testu.
   4. Test se podívá do databáze na rezervace podle jmen z kroků 2 a 3.
   5. Klient otevře novou nabídku, vybere týž čas T, vyplní jméno a telefon Q a odešle formulář; test zachytí odpověď.
   6. Test se podívá do databáze na rezervace podle jména z kroku 5.
@@ -338,7 +338,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
 - **Předpoklady:** limit 2, den D, hodiny serveru dnešek 12:00; v databázi žádná rezervace s telefonem P. Majitelka je přihlášená heslem běhu (`ownerPassword`). Doplňuje TC-06-13, kde je `source = 'owner'` připraveno přímo v databázi: tady se ověří, že skutečný ruční zápis majitelky `source = 'owner'` nastaví. Zápis jako takový zkouší US-12; zde je jen cesta k řádkům. Volný čas třetího pokusu se dokládá způsobem (a).
 - **Kroky:**
   1. Majitelka otevře „Zapsat rezervaci“, vyplní svou službu, místo „u nás“, den D, čas `09:00`, jméno 1 a telefon P a klikne na „Zapsat rezervaci“; test zachytí odpověď akce (stav `saved`, ne upozornění ani chyba).
-  2. Majitelka zapíše stejným formulářem druhou rezervaci: čas `10:00` dne D, jméno 2, telefon P; test zachytí odpověď.
+  2. Majitelka zapíše stejným formulářem druhou rezervaci: čas `10:00` dne D, jméno 2, telefon P. Kartotéka už má po kroku 1 klienta s telefonem P, takže první odeslání nic neuloží a vrátí výběr klienta (server `needs_client`, odpověď akce stav `confirm`; `app_src/src/modules/bookings/api.ts:462-466`, `admin-actions.ts:223-226`). Majitelka zvolí „Nový klient“ (kartotéka tu není předmětem testu) a odešle znovu; test zachytí obě odpovědi.
   3. Test se podívá do databáze na rezervace s telefonem P (čte `source`).
   4. Klient otevře úvodní stránku, zvolí „U nás“, svou službu a den D, vybere první nabízený čas, vyplní jméno 3 a telefon P a odešle formulář; test zachytí odpověď.
   5. Klient otevře novou nabídku, vybere první nabízený čas, vyplní jméno 4 a telefon P a odešle formulář; test zachytí odpověď.
@@ -347,7 +347,7 @@ Platí pro všechny test casy níže, aby se neopakovaly v každém z nich.
   8. Klient otevře novou nabídku, vybere týž čas T3, vyplní jméno 6 a telefon Q a odešle formulář; test zachytí odpověď.
   9. Test se podívá do databáze na rezervace podle jména 6.
 - **Očekávaný výsledek:** Rezervace zapsané majitelkou se do limitu nepočítají (AK6), takže klient přes web rezervuje dvakrát a třetí rezervace neprojde. Čas T3 je volný, takže ho jiný telefon obsadí.
-- **Důkaz:** odpovědi po kroku 1 a 2 `saved`; po kroku 3 právě dva řádky s telefonem P, oba `source = 'owner'`, `confirmed`, jména 1 a 2; odpovědi po kroku 4 a 5 `saved`, po kroku 6 `error` s kódem `PHONE_LIMIT`, `alert` s celým textem hlášky; po kroku 7 s telefonem P dva řádky `owner`, dva `web` (jména 3 a 4) a žádný řádek se jménem 5 pod žádným telefonem; po kroku 8 odpověď `saved` a po kroku 9 řádek se jménem 6, telefon Q, `pending`, čas T3
+- **Důkaz:** odpověď po kroku 1 `saved`; v kroku 2 první odpověď stav `confirm` bez přesměrování na uloženou rezervaci a viditelný výběr klienta, druhá odpověď `saved`; po kroku 3 právě dva řádky s telefonem P, oba `source = 'owner'`, `confirmed`, jména 1 a 2; odpovědi po kroku 4 a 5 `saved`, po kroku 6 `error` s kódem `PHONE_LIMIT`, `alert` s celým textem hlášky; po kroku 7 s telefonem P dva řádky `owner`, dva `web` (jména 3 a 4) a žádný řádek se jménem 5 pod žádným telefonem; po kroku 8 odpověď `saved` a po kroku 9 řádek se jménem 6, telefon Q, `pending`, čas T3
 
 ## TC-06-19: Dvě potvrzené rezervace na telefon vyčerpají limit
 
