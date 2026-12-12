@@ -1,0 +1,13 @@
+{
+  "id": "US-04-AK7-send-treats-block-as-booking-at-client",
+  "ak": "US-04/AK7",
+  "tag": "@US-04/AK7",
+  "description": "Only the send is wrong: createBooking passes the owner's blocks to the check as bookings at the client, so a massage at the client needs the pause for the way before a block. The offer (bookingOptions, another call of dayInput) is untouched and still shows 11:00 and 13:00. The send for 11:00 next to the block from 12:00 is refused as SLOT_TAKEN, so TC-04-14 must fail at the check that the send was saved (line 62, expectSaved waits for the confirmation).",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const start = checkStart(await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now), time);",
+  "replace": "const dayForSend = await dayInput(tx, settings.data, date, service.data.durationMinutes, location, now);\n    const start = checkStart({ ...dayForSend, bookings: [...dayForSend.bookings, ...dayForSend.blocks.map((block) => ({ ...block, location: \"client_home\" as Location }))] }, time);",
+  "expectFail": {
+    "file": "us-04/block-without-pause.spec.ts",
+    "line": 62
+  }
+}

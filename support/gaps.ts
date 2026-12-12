@@ -82,9 +82,12 @@ export async function prepareRoundTheClockDays(
   for (const day of [first, second]) {
     if (isClockChangeDay(day)) throw new Error(`BLOKOVÁNO: ${day.iso} is a day of the clock change, the test case needs days without it`);
   }
-  await settings.useRules({ slotIntervalMinutes: 30, cutoffHour: 18, maxDaysAhead: 90, travelPauseMinutes: 30, homePauseMinutes: 0, ...rules });
-  for (const day of [first, second]) await settings.setWeekday(day.iso, { closed: false, opensAt: '00:00', closesAt: '24:00' });
-  // 23:00 and 00:00 are starts of the grid that begins at the opening (00:00)
-  requireOnGrid('00:00', '23:00', 30);
-  requireOnGrid('00:00', '00:00', 30);
+  const applied = { slotIntervalMinutes: 30, cutoffHour: 18, maxDaysAhead: 90, travelPauseMinutes: 30, homePauseMinutes: 0, ...rules };
+  const opensAt = '00:00';
+  await settings.useRules(applied);
+  for (const day of [first, second]) await settings.setWeekday(day.iso, { closed: false, opensAt, closesAt: '24:00' });
+  // 23:00 and 00:00 are starts of the grid that begins at the opening: checked against the values just applied (the
+  // opening and the interval of the rules, which the caller may have overridden), not against literals
+  requireOnGrid(opensAt, '23:00', applied.slotIntervalMinutes);
+  requireOnGrid(opensAt, '00:00', applied.slotIntervalMinutes);
 }
