@@ -29,7 +29,7 @@ Tomáš 2026-12-12: cílem celku je ukázkový, opravdu funkční výrobek pro m
 
 **Náklady (ověřeno 2026-12-12, docs.github.com Actions billing):** GitHub Free má pro soukromé repo zahrnuto 12 USD měsíčně, při 0,006 USD za minutu Linuxu asi 2 000 minut (přepočet). Spotřebu jednoho běhu změří krok B; denní běhy v kroku D jen tehdy, když se vejdou. n8n běží na už placeném serveru.
 
-**Z druhého názoru Neonu neplatí:** `retries: 2` (schovalo by nestabilitu), veřejné repo kvůli minutám (kurz chce soukromé odevzdání; rozhodne Tomáš podle naměřené spotřeby), zmrazení testů do konce tenkého řezu (testy se píšou lokálně a CI je neblokuje), zjednodušení brány teď (je součást kurzu, po odstranění mutantů klesne na tři běhy celé sady).
+**Z druhého názoru Neonu neplatí:** `retries: 2` (schovalo by nestabilitu), veřejné repo kvůli minutám (kurz chce soukromé odevzdání; rozhodne Tomáš podle naměřené spotřeby), zmrazení testů do konce tenkého řezu (testy se píšou lokálně a CI je neblokuje), zjednodušení brány teď (je součást kurzu, po odstranění mutantů klesne na tři běhy celé sady; Tomáš 2026-12-12 dál schválil bránu 1× denně s jednou celou sadou a 10× novými testy, `docs/decisions.md` „Cílová čára…“).
 
 **Rizika kroku B:** klíč pro čtení soukromého repa massage-booking je tajný údaj (před vytvořením vysvětlit a čekat na Tomášovo OK); úprava `scripts/lib/test-db.mjs` a nový workflow jsou změny soudců; ALTCHA na slabším runneru může testy zpomalit (měří B2).
 
