@@ -128,8 +128,8 @@
     "approvedAt": "2026-12-11T10:44:23.990Z"
   },
   "docs/test-cases/US-05-odolnost-odeslani.md": {
-    "sha256": "a0056f1181a092c2bbaed3e81d501a1da1aec7c5ec9065b94fed04cc25f2f469",
-    "approvedAt": "2026-12-11T12:38:10.441Z"
+    "sha256": "61375b468e76f34f75fc034bfe0c619752fb62a76bf04669c515c7967ef1a2a6",
+    "approvedAt": "2026-12-12T10:08:09.213Z"
   },
   "docs/bugs/BUG-001-booking-section-hidden-without-javascript.md": {
     "sha256": "fcdde87437898c97f4bf72523c515084545ca8387e56169b4869efe086606d51",
@@ -151,8 +151,8 @@
     "approvedAt": "2026-12-12T08:11:32.957Z"
   },
   "docs/test-cases/US-04-mezery-mezi-masazemi.md": {
-    "sha256": "53aa3635536cc568904195f3ac39ba70dad6f97dbc1f3c081ac5adf6a3e28e00",
-    "approvedAt": "2026-12-12T05:42:38.064Z"
+    "sha256": "e37b024f363e7595ddfd1d3c1686c199be036ea9115afafbd50001b1f5fcb713",
+    "approvedAt": "2026-12-12T10:07:53.261Z"
   },
   "docs/test-cases/US-04-mrizka-zacatku.md": {
     "sha256": "fb9b55a7555218a0876af28b0a1dc11ba06d4042629b263e4138c9aebce4b149",
