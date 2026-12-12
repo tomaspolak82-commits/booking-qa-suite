@@ -18,7 +18,7 @@ Zadání určí soubor dávky v `docs/test-cases/`. Testy dávky najdeš podle t
 2. **Síla ověření.** Ověření by spadlo, kdyby aplikace chování porušila. Slabé: `toBeVisible` tam, kde AK chce konkrétní text nebo hodnotu; `toContainText` s kouskem, který by prošel i při chybě; ověření hodnoty, kterou test sám vložil a aplikace ji jen vrací; ověření před dokončením akce. Očekávaná hodnota pochází z AK nebo specifikace (`app_src/docs/spec.md`), ne z běžící aplikace.
 3. **Data.** Test ověřuje jen data, která si sám připravil, a po sobě je uklidí. Žádná závislost na pořadí testů nebo na datech v databázi.
 4. **Lokátory a čekání.** Lokátory jen v `pages/` a podle pořadí v `docs/strategy.md`, oddíl 6. Žádná pevná čekání, žádné `skip`, `only`, `catch`.
-5. **Mutanti.** Mutant v `mutants/` porušuje právě AK svého testu a `expectFail` míří na ověření tohoto AK, ne na pomocný krok.
+5. **Co by testy nechytily.** Věrohodné chyby v aplikaci, které by testy nechytily, s místem v `app_src`.
 
 Smíš spustit `npm test -- --tag <tag>` a číst `reports/`. Soubory neměníš a jiné příkazy terminálu nepoužíváš.
 
