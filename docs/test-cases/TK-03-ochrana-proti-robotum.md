@@ -20,7 +20,7 @@ Story: TK-03
 
 ## Odloženo
 
-Žádné. Všech 13 kritérií je v Rozsahu. Co dávka `docs/test-cases/US-05-odolnost-odeslani.md` už ověřuje, tady neopakuji. Že se ověření vyřeší samo a formulář ukazuje „Ověřujeme…“, ověřují TC-05-29 až TC-05-31; TC-03-73 se na to nevrací, kontroluje jen to, co tam není: žádný obrázek, hádanka ani rámeček. Že se tentýž formulář odeslaný znovu vrátí jako uložená rezervace i s použitým nebo prošlým ověřením, ověřují TC-05-34 a TC-05-35; v nich je i krátká kontrola, že nový formulář s použitým nebo prošlým ověřením se odmítne, ale TC-03-63, TC-03-64, TC-03-66 a TC-03-67 kontrolují odmítnutí důkladně a z jiných stran. Opakované odeslání téhož formuláře i souběžné (TC-05-36, TC-05-37) sem nepatří; tady se zkouší jen různé formuláře se stejným ověřením. Limit rezervací na jeden telefon je ve story US-06; v TC-03-70 se použije jen jako jedna z příčin odmítnutí, která se do limitu adresy nepočítá.
+Žádné. Všech 13 kritérií je v Rozsahu. Co dávka `docs/test-cases/US-05-odolnost-odeslani.md` už ověřuje, tady neopakuji. Že se ověření vyřeší samo a formulář ukazuje „Ověřujeme…“, ověřují TC-05-29 až TC-05-31; TC-03-73 se na to nevrací, kontroluje jen to, co tam není: žádná hádanka, obrázek k vybrání ani rámeček. Že se tentýž formulář odeslaný znovu vrátí jako uložená rezervace i s použitým nebo prošlým ověřením, ověřují TC-05-34 a TC-05-35; v nich je i krátká kontrola, že nový formulář s použitým nebo prošlým ověřením se odmítne, ale TC-03-63, TC-03-64, TC-03-66 a TC-03-67 kontrolují odmítnutí důkladně a z jiných stran. Opakované odeslání téhož formuláře i souběžné (TC-05-36, TC-05-37) sem nepatří; tady se zkouší jen různé formuláře se stejným ověřením. Limit rezervací na jeden telefon je ve story US-06; v TC-03-70 se použije jen jako jedna z příčin odmítnutí, která se do limitu adresy nepočítá.
 
 ## Otázky pro zadavatele
 
@@ -173,7 +173,7 @@ Story: TK-03
   6. Klient vybere volný čas, vyplní jedenácté jméno a telefon a klikne na „Odeslat rezervaci“.
   7. Test přečte chybovou hlášku na stránce.
   8. Test se podívá do databáze na rezervaci s jedenáctým jménem a na záznamy o uložení z adresy klienta.
-- **Očekávaný výsledek:** Prvních deset rezervací se uloží. Jedenácté odeslání se odmítne a rezervace se neuloží. Klient uvidí hlášku, že z jeho připojení přišlo příliš mnoho rezervací, a v ní telefon majitelky, na který může zavolat.
+- **Očekávaný výsledek:** Prvních deset rezervací se uloží. Jedenácté odeslání se odmítne a rezervace se neuloží. Klient uvidí hlášku o limitu rezervací z jednoho připojení a v téže hlášce větu „Pokud si nevíte rady, zavolejte nám“ s telefonem majitelky.
 - **Důkaz:** Databáze: po kroku 4 deset rezervací a deset záznamů o uložení z adresy klienta, po kroku 8 žádná rezervace s jedenáctým jménem a stále deset záznamů. Pohled klienta: chybová hláška o příliš mnoha rezervacích a odkaz na zavolání, jehož text je telefon majitelky z databáze.
 
 ## TC-03-69: Po hodině od první uložené rezervace odeslání z adresy zase projde
@@ -196,7 +196,7 @@ Story: TK-03
   11. Test pošle dvanáctý formulář.
   12. Test se podívá do databáze na rezervace ze všech dvanácti jmen.
 - **Očekávaný výsledek:** V 10:59 je od první rezervace méně než hodina, a proto se jedenácté odeslání odmítne. V 11:01 je první rezervace starší než hodina a už se nepočítá, takže jedenácté odeslání projde. Dvanácté odeslání se pak zase odmítne, protože v poslední hodině je uloženo deset rezervací.
-- **Důkaz:** Odpovědi serveru: krok 8 odmítnutí kvůli limitu, krok 10 uložení, krok 11 odmítnutí kvůli limitu. Databáze: v kroku 12 jedenáct uložených rezervací (deset z kroků 4 a 6 a jedenáctá z kroku 10), žádná z kroků 8 a 11.
+- **Důkaz:** Odpovědi serveru: krok 8 odmítnutí kvůli limitu, krok 10 uložení, krok 11 odmítnutí kvůli limitu. Databáze: v kroku 12 jedenáct uložených rezervací (deset z kroků 4 a 6, jedenáctá z kroku 10). Rezervace s jménem z kroku 11 tam není. Odmítnutý pokus z kroku 8 nezanechal nic, jedenácté jméno je v databázi jednou.
 
 ## TC-03-70: Odmítnutá odeslání se do limitu adresy nepočítají
 
@@ -251,7 +251,7 @@ Story: TK-03
 - **Očekávaný výsledek:** Jedenácté odeslání z adresy A se odmítne (kontrola, že limit platí). Dvanácté odeslání z adresy B projde a rezervace se uloží.
 - **Důkaz:** Odpovědi serveru: krok 4 odmítnutí kvůli limitu, krok 5 uložení. Databáze: jedenáct uložených rezervací (deset z adresy A, jedna z adresy B), žádná z kroku 4. Záznamy o uložení: deset pro adresu A, jeden pro adresu B.
 
-## TC-03-73: Klient při rezervaci nevidí žádnou hádanku, obrázek ani „nejsem robot“
+## TC-03-73: Klient při rezervaci nevidí žádnou hádanku ani „nejsem robot“ a nic nevybírá z obrázků
 
 - **AK:** TK-03/AK13
 - **Typ:** pozitivní
@@ -260,10 +260,11 @@ Story: TK-03
 - **Kroky:**
   1. Klient na úvodní stránce vybere místo „U nás“, službu a den a klikne na „Zobrazit volné časy“.
   2. Test projde formulář rezervace a vypíše všechno, co klient může kliknout nebo vyplnit.
-  3. Test zkontroluje, že na stránce není žádný obrázek ani rámeček s cizím obsahem.
-  4. Člověk (ruční kontrola) se na formulář podívá, vyplní ho a odešle jedním kliknutím.
-- **Očekávaný výsledek:** Ve formuláři je jen výběr času, jméno, telefon, poznámka a tlačítko „Odeslat rezervaci“. Žádná hádanka, žádné obrázky k vybrání a žádné pole „nejsem robot“. Člověk při ruční kontrole žádnou takovou věc nepotkal a rezervaci odeslal jedním kliknutím.
-- **Důkaz:** Seznam prvků formuláře a stránky z kroků 2 a 3. Zápis ruční kontroly: co člověk viděl a že neměl nic navíc řešit.
+  3. Test zkontroluje, že uvnitř formuláře rezervace není žádný obrázek, rámeček s cizím obsahem ani zaškrtávací pole a že na stránce není žádný obrázek, který by šel kliknout nebo vybrat. Fotografie služby a obrázek v záhlaví do kontroly nepatří.
+  4. Test klikne na „Odeslat rezervaci“, odpověď serveru zadrží a znovu vypíše prvky formuláře a stránky. Přibyla jen věta „Ověřujeme…“, žádná hádanka, obrázek ani pole k zaškrtnutí.
+  5. Člověk (ruční kontrola) se na formulář podívá, vyplní ho a odešle jedním kliknutím.
+- **Očekávaný výsledek:** Ve formuláři je jen výběr času, jméno, telefon, poznámka a tlačítko „Odeslat rezervaci“. Žádná hádanka, žádné obrázky k vybrání a žádné pole „nejsem robot“. Ani během ověření se neobjeví nic, co by klient musel řešit. Člověk při ruční kontrole žádnou takovou věc nepotkal a rezervaci odeslal jedním kliknutím.
+- **Důkaz:** Seznam prvků formuláře a stránky z kroků 2 až 4. Zápis ruční kontroly: co člověk viděl a že neměl nic navíc řešit.
 
 ## Pro automatizaci
 
@@ -277,7 +278,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 - **Kódy odmítnutí.** Špatné, chybějící nebo prošlé ověření: `BOT_CHECK_FAILED` (`app_src/src/texts/cs.ts:435`). Už použité: `BOT_CHECK_USED` (436). Limit adresy: `IP_LIMIT` (437). Dále `SLOT_TAKEN`, `PHONE_LIMIT`, `INVALID_PHONE`. Texty hlášek brát z `data/` (zdroj `cs.ts`, štítek `kód`: specifikace znění nepředepisuje).
 - **Data.** Služba „U nás“ s délkou 30 minut a pauzou u nás 0 (`useRules`), den D = první otevřený den od pozítří (`firstOpenDayFromDayAfterTomorrow`) s pracovní dobou 08:00 až 20:00 (`setWeekday`), tedy 24 začátků po 30 minutách, které se nepřekrývají. Před zápisem `requireEmptyDays`. Každé odeslání má vlastní jméno (`newClient`, registrace `testBookings.track` před odesláním) a jedinečný telefon (`uniquePhone`). Limit na telefon je ve výchozím stavu 2 (`app_src/migrations/0011_phase5-phone-limit.sql`); test ho čte z tabulky `booking_rules` a při jiné hodnotě je `BLOKOVÁNO`. Časy se přidělují od 08:00 po 30 minutách.
 - **Adresa klienta.** Fixtura `extraHTTPHeaders` dává každému testu vlastní `x-forwarded-for`; kopie z Node posílají tutéž (`CapturedSubmission.of`). Server bere první hodnotu (`app_src/src/app/request-guard.ts:22-25`). Druhá adresa pro TC-03-72: `secondClientAddress()` (`support/second-client.ts`).
-- **Řízení času.** Jen TC-03-63 a TC-03-69. Hodiny serveru se nastavují absolutně (`serverClock.set(instant)`, čas pak běží dál; fixtura po testu vrátí skutečný čas). Čas se píše v pražském čase (`pragueInstant`). Každé ověření se vyžádá až po nastavení hodin, od kterých se má měřit jeho platnost, protože hodiny působí i na ověření (výzva má `expiresAt` v sekundách, 10 minut od vydání, `domain/rules.ts:5`). Okno limitu adresy je 60 minut od času uložení a řádek starší než okno se nepočítá (`db/repository.ts:18-24`, `gt(savedAt, since)`).
+- **Řízení času.** Jen TC-03-63 a TC-03-69. Hodiny serveru se nastavují absolutně (`serverClock.set(instant)`, čas pak běží dál; fixtura po testu vrátí skutečný čas). Čas se píše v pražském čase (`pragueInstant`). Každé ověření se vyžádá až po nastavení hodin, od kterých se má měřit jeho platnost, protože hodiny působí i na ověření (výzva má `expiresAt` v sekundách, 10 minut od vydání, `domain/rules.ts:5`). Okno limitu adresy je 60 minut od času uložení a řádek starší než okno se nepočítá (`db/repository.ts:18-24`, `gt(savedAt, since)`). Přesná hranice 10:00 u platnosti ověření a 60:00 u okna limitu se vědomě nezkouší, protože ji AK ani specifikace neurčují (`domain/rules.ts:15`, `db/repository.ts:22`); zkouší se 9 a 11 minut, 59 a 61 minut.
 - **Souběh (TC-03-65, TC-03-71).** Postup z `docs/test-cases/TK-04-integrita-dat-a-soubezna-odeslani.md`, Společné zásady („Vynucení překryvu“, „Důkaz souběhu“, „Limit čekání“, „Úklid při pádu“): test si vezme zámek `pg_advisory_xact_lock(4210001)`, odešle kopie najednou, počká v `pg_locks` na aspoň dvě čekající žádosti (limit 5 s) a zámek uvolní. Aplikace má jen dvě spojení do databáze, takže zbylé požadavky čekají na spojení; souběh je doložen pro dvě transakce, ostatní se řadí za ně. Pořadí vyřízení se nepředpokládá. Všechna řešení se spočítají před odesláním.
 - **Úklid a ověřování.** Tabulky `booking_submissions` a `altcha_used_challenges` se po jiných testech neuklízejí; test hledá jen své řádky: záznamy o uložení podle adresy testu (`client_key`), použitá ověření podle `nonce` z rozbalených výzev, auditní řádky podle `entity_id` uložených rezervací. Počty se porovnávají jako rozdíl proti stavu těsně před krokem, ne jako absolutní hodnota. Své řádky test po sobě smaže jako vlastník, jak to dělá TK-04. Rezervace uklidí fixtura `testBookings`.
 - **Uložení dokazuje databáze** (tabulka `bookings` podle jedinečných jmen), ne odpověď serveru.
@@ -353,6 +354,6 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-03-73
 
-- E2E: ve formuláři `getByRole('form', { name: … })` (`booking-form.tsx:60`) výčet interaktivních prvků a vstupů: přepínače času, jméno, telefon, poznámka, tlačítko „Odeslat rezervaci“ (u místa „U vás doma“ i adresa; tady se zkouší „U nás“). Na stránce žádný `img`, `svg`, `canvas`, `iframe`, žádné zaškrtávací pole ani vstup, který není ve výčtu. Doplňuje TC-05-29 (ta zkoumá jen zaškrtávací pole a odeslání jedním kliknutím), s ním se neopakuje.
+- E2E: ve formuláři `getByRole('form', { name: … })` (`booking-form.tsx:60`) výčet interaktivních prvků a vstupů: přepínače času, jméno, telefon, poznámka, tlačítko „Odeslat rezervaci“ (u místa „U vás doma“ i adresa; tady se zkouší „U nás“). Uvnitř formuláře žádný `img`, `svg`, `canvas`, `iframe`, žádné zaškrtávací pole ani vstup, který není ve výčtu. Na stránce mimo formulář jsou obrázky legitimně (záhlaví `page.tsx:15`, fotografie služby `booking-section.tsx:39`); nesmí mezi nimi být nic klikatelného ani vybíratelného. Krok 4 (po kliknutí, se zadrženou odpovědí jako TC-05-30) výčet zopakuje. Doplňuje TC-05-29 (ta zkoumá jen zaškrtávací pole a odeslání jedním kliknutím), s ním se neopakuje.
 - Widget je prvek `altcha-widget` s `display="invisible"` (`altcha-widget.tsx:25`); co přesně vykreslí ve stránce, kód neukazuje. Výčet prvků tedy ověří při prvním běhu, a když widget přidá viditelný prvek, je to nález proti AK13, ne chyba testu.
-- Ruční část: člověk formulář vyplní a odešle jednou; zápis jeho kontroly se uloží k výsledkům běhu. Kroky 2 a 3 jsou automatizovaný E2E test; ruční je jen krok 4.
+- Ruční část: člověk formulář vyplní a odešle jednou; zápis jeho kontroly se uloží k výsledkům běhu. Kroky 2 až 4 jsou automatizovaný E2E test; ruční je jen krok 5.

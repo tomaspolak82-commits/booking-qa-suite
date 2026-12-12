@@ -80,8 +80,8 @@ Story: TK-06
   3. Test zapíše cizí rezervaci na stejný den a čas a zapamatuje si poslední záznam v auditu.
   4. Klient vyplní jméno a telefon, klikne na „Odeslat rezervaci“ a počká na výsledek.
   5. Test se podívá do databáze na rezervace a na nové záznamy v auditu.
-- **Očekávaný výsledek:** Klient dostane hlášku, že čas už je obsazený. Jeho rezervace se neuloží a v auditu nepřibyde žádný záznam, ani jiného druhu.
-- **Důkaz:** Databáze: žádná rezervace s jménem klienta; po kroku 3 nepřibyl v auditu ani jeden záznam. Pohled klienta: hláška o obsazeném čase.
+- **Očekávaný výsledek:** Klient dostane hlášku „Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.“ Jeho rezervace se neuloží a v auditu nepřibyde žádný záznam, ani jiného druhu.
+- **Důkaz:** Databáze: žádná rezervace s jménem klienta; po kroku 3 nepřibyl v auditu ani jeden záznam. Pohled klienta: hláška „Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.“
 
 ## TC-06-64: Služba s neplatnou cenou se neuloží a do auditu nepřibude nic
 
@@ -94,8 +94,8 @@ Story: TK-06
   2. Majitelka otevře správu služeb a u služby změní cenu na 20 001 Kč.
   3. Majitelka klikne na „Uložit změny“.
   4. Test se podívá do databáze na službu a na nové záznamy v auditu.
-- **Očekávaný výsledek:** Ukáže se chybová hláška, že hodnota je mimo povolený rozsah. Služba zůstane beze změny a v auditu nepřibude žádný záznam.
-- **Důkaz:** Databáze: cena služby je pořád 800 a ostatní hodnoty jsou původní; po kroku 1 nepřibyl v auditu ani jeden záznam. Pohled majitelky: hláška o chybě.
+- **Očekávaný výsledek:** Ukáže se chybová hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ Služba zůstane beze změny a v auditu nepřibude žádný záznam.
+- **Důkaz:** Databáze: cena služby je pořád 800 a ostatní hodnoty jsou původní; od snímku z kroku 1 nepřibyl v auditu ani jeden záznam. Pohled majitelky: hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“
 
 ## TC-06-65: Rezervace projde potvrzením, úpravou, zrušením i smazáním a žádný záznam neobsahuje osobní údaje
 
@@ -273,8 +273,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Čísla test casů j
 - **Selhání zápisu auditu.** Mechanismus je v `docs/decisions.md` (Vyvolání chyby zápisu auditu). `TestAuditFailure.arm` umí zatím jen začátek jména klienta; spouštěč v databázi umí i `entity_id` (`scripts/lib/test-db.mjs:139-163`), builder doplní variantu podle `entity_id` a podle akce. `entity_id` je id služby (`service.updated`), `booking_rules` (`rules.updated`), `contact` (`contact.updated`) a číslo dne v týdnu 1 až 7 (`schedule.updated`, středa je `3`). Zásah pravidla se dokládá nezávisle jako v TC-10-13: test v transakci, kterou vždy vrátí zpět, vloží do auditu záznam s danou akcí a `entity_id` a čeká chybu spouštěče „qa: forced audit_log failure“. Když chyba nepřijde, je výsledek `BLOKOVÁNO: pravidlo selhání auditu nezabralo`. Po potvrzeném zásahu je jakákoli změna proti stavu „před“ pád testu, ne `BLOKOVÁNO`. Pravidlo se maže i při pádu.
 - **Majitelka, klient, čas.** Přihlášení majitelky a fixtura `testOwner` podle `docs/test-cases/US-08-prihlaseni-majitelky.md`. Klient je druhý kontext prohlížeče s vlastní hlavičkou `x-forwarded-for` (fixtura `extraHTTPHeaders`) a skutečným widgetem ALTCHA. Hodiny serveru se nenastavují (den D je první otevřený den od pozítří, čas nehraje roli). Před odesláním registrovat jméno klienta k úklidu (`newClient`, `testBookings.track`). Před zápisem ověřit, že den D nemá cizí nezrušené rezervace a blokace (`requireEmptyDays`).
 - **Texty z `data/`.** Zdroj `app_src/src/texts/cs.ts`, štítek `kód` (specifikace znění nepředepisuje): „Uloženo.“ (`texts.services.saved`, prvek s rolí `status`), chyba kontroly hodnot `INVALID_INPUT` (`adminErrors`, řádek 378), obecná chyba majitelky `UNEXPECTED` (řádek 387), obsazený čas pro klienta `SLOT_TAKEN` (řádek 440). Chyby majitelky jsou prvek s rolí `alert`.
-- **Lokátory majitelky.** Služby: oblast každé služby je `data-testid="managed-service"` s `aria-label` rovným názvu, tlačítka „Uložit změny“, „Vypnout“, „Znovu zapnout“, „Smazat“ jsou ve všech oblastech stejná, vždy zúžit na oblast služby (viz `docs/test-cases/US-14-sprava-sluzeb.md`). Nastavení: tři formuláře `/sprava/nastaveni` s nadpisy „Pracovní doba“, „Pravidla rezervací“ a „Kontakt pro klienty“ a stejným tlačítkem „Uložit“; zúžit podle formuláře. Den v pracovní době je skupina `fieldset` s legendou „Středa“ a polí „Od“ a „Do“ (`schedule-form.tsx`). Čísla se píší bez mezer (`1000`).
-- **Každé odeslání dokládá databáze**, ne jen hláška. Po akci majitelky počkat na výsledek (`status` nebo `alert`), ne na čas.
+- **Lokátory majitelky.** Služby: oblast každé služby je `data-testid="managed-service"` s `aria-label` rovným názvu, přístupný název tlačítek „Vypnout“, „Znovu zapnout“ a „Smazat“ nese název služby („Vypnout: <název>“), „Uložit změny“ ho nemá, proto vždy zúžit na oblast služby (viz `docs/test-cases/US-14-sprava-sluzeb.md`). Nastavení: tři formuláře `/sprava/nastaveni` s nadpisy „Pracovní doba“, „Pravidla rezervací“ a „Kontakt pro klienty“ a stejným tlačítkem „Uložit“; zúžit podle formuláře. Den v pracovní době je skupina `fieldset` s legendou „Středa“ a polí „Od“ a „Do“ (`schedule-form.tsx`). Čísla se píší bez mezer (`1000`).
+- **Každé odeslání dokládá databáze**, ne jen hláška. Před každým kliknutím na odeslání test zachytí odpověď serverové akce (vzor `submitAndWaitForReply` v `pages/booking-page.ts`) a hlášku i databázi čte až po ní, ne na čas. Platí hlavně tam, kde se tentýž formulář odesílá podruhé (TC-06-66 krok 3, TC-06-74 krok 5): formuláře používají `useActionState`, takže hláška z minulého odeslání ve stránce zůstává.
 
 ### TC-06-61
 

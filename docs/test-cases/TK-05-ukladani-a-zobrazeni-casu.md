@@ -167,7 +167,7 @@ Story: TK-05
   4. Majitelka se přihlásí a otevře přehled dne Z.
   5. Majitelka otevře auditní log rezervace.
   6. Test přečte z databáze, kdy rezervace začíná ve světovém čase (UTC).
-- **Očekávaný výsledek:** Potvrzení pro klienta ukazuje den Z a čas 10:00. V přehledu majitelky je řádek rezervace s časem 10:00–11:00. V auditním logu je záznam „Nová rezervace“ se začátkem v 10:00 téhož dne. Žádný z těchto časů se neposune o hodiny rozdílu mezi New Yorkem a Prahou. V databázi začíná rezervace v 09:00 světového času.
+- **Očekávaný výsledek:** Potvrzení pro klienta ukazuje den Z a čas 10:00. V přehledu majitelky je řádek rezervace s časem 10:00–11:00. V auditním logu je u záznamu „Nová rezervace“ v řádku „začátek“ den Z a čas 10:00. Žádný z těchto časů se neposune o hodiny rozdílu mezi New Yorkem a Prahou. V databázi začíná rezervace v 09:00 světového času.
 - **Důkaz:** Prohlížeč v pásmu New York (krok 1). Potvrzení pro klienta, přehled majitelky a řádek v auditním logu. Řádek rezervace v databázi: začátek 09:00 UTC.
 
 ## TC-05-71: Při serveru v pásmu New York se čas pořád ukáže pražský
@@ -175,7 +175,7 @@ Story: TK-05
 - **AK:** TK-05/AK8
 - **Typ:** pozitivní
 - **Vrstva:** ruční
-- **Předpoklady:** Aplikace běží jako samostatná kopie jen pro tuto kontrolu, s časovým pásmem serveru New York, a prohlížeč je také v pásmu New York. Kopie používá testovací databázi. Existuje služba na 60 minut a den Z, který je otevřený 9:00–17:00, bez rezervací. Majitelka se může přihlásit.
+- **Předpoklady:** Aplikace běží jako samostatná kopie jen pro tuto kontrolu, s časovým pásmem serveru New York, a prohlížeč je také v pásmu New York. Kopie používá testovací databázi. Existuje služba na 60 minut a den Z, což je nejbližší čtvrtek v zimním období (listopad až únor), nejméně tři dny dopředu a nejvýš 90 dní dopředu; je otevřený 9:00–17:00 a nikdo na něj nemá rezervaci. Majitelka se může přihlásit.
 - **Kroky:**
   1. Technik spustí kopii aplikace s časovým pásmem serveru New York.
   2. Technik otevře prohlížeč v pásmu New York a úvodní stránku kopie.
@@ -184,7 +184,7 @@ Story: TK-05
   5. Majitelka se přihlásí a otevře přehled dne Z.
   6. Majitelka otevře auditní log rezervace.
   7. Technik přečte z databáze, kdy rezervace začíná ve světovém čase (UTC).
-- **Očekávaný výsledek:** Potvrzení pro klienta, přehled majitelky i auditní log ukazují čas 10:00. Čas se neposune o rozdíl mezi New Yorkem a Prahou. V databázi je začátek ve správném světovém čase podle období dne Z (zimní 09:00, letní 08:00).
+- **Očekávaný výsledek:** Potvrzení pro klienta, přehled majitelky i auditní log ukazují čas 10:00 (v auditním logu v řádku „začátek“). Čas se neposune o rozdíl mezi New Yorkem a Prahou. V databázi začíná rezervace v 09:00 světového času téhož dne.
 - **Důkaz:** Záznam ruční kontroly: výpis pásma, ve kterém běží server, snímky tří obrazovek s časem a řádek rezervace v databázi.
 
 ## Pro automatizaci
@@ -199,7 +199,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 - **Příprava dnů a pravidel.** `prepareDays` (`support/clock-days.ts`): `requireEmptyDays`, výchozí pravidla, rozvrh dne 9:00–17:00. U TC-05-64 a 65 se přidá den s `closed: false` (neděle je ve výchozím rozvrhu zavřená). U TC-05-62 se rozvrh dne zapíše jako 00:00–24:00 přes `setWeekday` (PostgreSQL u typu `time` bere 24:00:00, viz `docs/test-cases/US-04-mrizka-zacatku.md`); fixtura `testSettings` ho po testu vrátí. Cizí data na použitých dnech znamenají `BLOKOVÁNO` (pravidlo z `requireEmptyDays`).
 - **Klient.** Služba `testServices.create` (60 minut, jedinečný název), jméno `uniqueName` a telefon `uniquePhone`, jméno se zaregistruje (`testBookings.track`) před odesláním. Postup jako v TC-04-29 (`docs/test-cases/US-04-mrizka-zacatku.md`): `BookingOffer`, `BookingPage.submitAndWaitForReply`; test čeká na odpověď serverové akce tohoto odeslání (HTTP 200) a na potvrzení. Ověření proti robotům řeší skutečný widget.
 - **Potvrzení klienta.** `data-testid="confirmation"`, dvojice „Termín“ ve výpisu (`booking-form.tsx:36-45`). Text vzniká ve `formatDateTime` (`app_src/src/app/format.ts:2-16`): den týdne, datum, čas. Přesný tvar zápisu specifikace nepředepisuje a nebyl spuštěním ověřen (mezery, pořadí částí), proto test celý text neporovnává: den ověří `czechDatePattern(day)` (`support/dates.ts`) a čas regulárním výrazem na jediný výskyt `\d{2}:\d{2}`, který se musí rovnat očekávanému (10:00, u TC-05-62 00:30). Tím test pozná i posun o hodinu.
-- **Přehled majitelky.** `/sprava?pohled=den&den=<RRRR-MM-DD>`, řádek `booking-row` podle jedinečného jména; začíná `HH:MM–HH:MM` s půlčárkou (`admin-section.tsx:121`). Přihlášení jako v US-08 (`docs/test-cases/US-08-prihlaseni-majitelky.md`, fixtura `testOwner`, heslo z fixtury `ownerPassword`); `testOwner` zatím v `support/` není, staví ji dávka US-08. Cizí řádky v přehledu test ignoruje.
+- **Přehled majitelky.** `/sprava?pohled=den&den=<RRRR-MM-DD>`, řádek `booking-row` podle jedinečného jména; začíná `HH:MM–HH:MM` s půlčárkou (`admin-section.tsx:121`). Přihlášení jako v US-08 (`docs/test-cases/US-08-prihlaseni-majitelky.md`, fixtura `testOwner`, heslo z fixtury `ownerPassword`). Cizí řádky v přehledu test ignoruje.
 - **Detail.** `/sprava/rezervace/<id>`, `data-testid="booking-detail"`, hodnota u „Termín“ je `formatDateTime`–`formatTime` (`detail-section.tsx:43`); `id` z databáze podle jména (`TestBookings.findByCustomerName`).
 - **Databáze.** Očekávané hodnoty jsou z kritéria (zima 09:00, léto 08:00 světového času, `docs/user-stories/TK-05-ukladani-a-zobrazeni-casu.md`), ne z aplikace. Čtení `to_char(starts_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI')`: s výslovným pásmem nezávisí na pásmu spojení (PostgreSQL ukládá `timestamptz` ve světovém čase a `AT TIME ZONE` převádí; ověřeno v dokumentaci PostgreSQL přes Context7, 2026-12-12). `findByCustomerName` vrací jen pražský den a čas, čtení ve světovém čase přidá builder do `support/bookings.ts` (nebo použije `instantsOf`, milisekundy od roku 1970, a převede je v testu).
 - **Úklid.** Rezervace podle jména (`testBookings`), služby, rozvrh, hodiny serveru a přihlášení majitelky vrací fixtury i při pádu. Záznamy v auditním logu se neuklízejí (stejně jako v jiných dávkách).
@@ -252,7 +252,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - `test.use({ timezoneId: 'America/New_York' })` přepíše výchozí `timezoneId: 'Europe/Prague'` z `playwright.config.ts:31`; `timezoneId` je volba kontextu prohlížeče a jde ji nastavit i přes `test.use` (dokumentace Playwrightu přes Context7, 2026-12-12). Důkaz pásma v kroku 1: `page.evaluate(() => new Date().getTimezoneOffset())` musí být 300 nebo 240 (New York v zimě nebo v létě), ne −60 nebo −120; bez toho test nic nedokazuje (pád přípravy, ne `BLOKOVÁNO`).
 - Server běží v UTC díky `TZ: 'UTC'` v `webServer.env` (`playwright.config.ts:56`, `docs/decisions.md`, 2026-12-12). Že to server opravdu dostal, je odvozeno ze stejné cesty jako `DATABASE_URL`, přímo pozorované není. Server v pásmu New York tento test nezkouší (TC-05-71).
-- Auditní log: `/sprava/audit?rezervace=<id rezervace>`, řádek `audit-row`, akce „Nová rezervace“, řádek změny `začátek: <formatDateTime>` (`audit-text.ts:24-26`, popisek `cs.ts:333`). Čas v řádku ověřit stejně jako u potvrzení (den přes `czechDatePattern`, čas přes jediný `\d{2}:\d{2}`).
+- Auditní log: `/sprava/audit?rezervace=<id rezervace>`, řádek `audit-row`, akce „Nová rezervace“, řádek změny `začátek: <formatDateTime>` (`audit-text.ts:24-26`, popisek `cs.ts:333`). Čas rezervace číst jen z řádku změn „začátek: …“ ve sloupci změn (`audit-row`); sloupec „Kdy“ je okamžik zápisu a test ho nečte (`audit-section.tsx:167`, `:173-178`). Ověřit ho stejně jako u potvrzení: den přes `czechDatePattern`, čas přes jediný `\d{2}:\d{2}` v tom řádku.
 - Prohlížeč testu je jeden kontext (klient i majitelka v něm po sobě); stačí, aby cookie majitelky vznikla až v kroku 4.
 - Pozn.: v kódu není žádný výpis času v prohlížeči, takže test v prohlížeči New York v dnešní aplikaci hlavně hlídá, aby se takový výpis nepřidal.
 

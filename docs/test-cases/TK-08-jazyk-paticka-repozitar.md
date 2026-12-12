@@ -146,7 +146,7 @@ Story: TK-08
   1. Klient otevře úvodní stránku a test si přečte nadpisy, popisky, tlačítka a hlášky.
   2. Klient vybere místo „U nás“, zobrazí volné časy a test si přečte to samé včetně formuláře.
   3. Klient vybere místo „U vás doma“, zobrazí volné časy a test si přečte to samé včetně pole adresy a jeho nápovědy.
-  4. Klient odešle formulář s telefonem „123“ a test přečte text hlášky (role alert).
+  4. Klient vyplní platné jedinečné jméno a telefon „123“, odešle formulář a test přečte text hlášky (role alert).
   5. Klient odešle formulář se jménem z mezer a platným telefonem a test přečte text hlášky (role alert).
   6. Klient odešle platnou rezervaci a test přečte nadpisy, popisky a hlášku potvrzení.
   7. Klient otevře adresu, která neexistuje, a test přečte nadpisy a text stránky „nenalezeno“.
@@ -195,7 +195,7 @@ Story: TK-08
 - **Předpoklady:** Neautomatizuje se, vede se zvlášť jako záznam kontroly. Důvod: kritérium se týká obsahu repozitáře, ne chování aplikace. Žádný zkušební soubor se nezakládá.
 - **Kroky:**
   1. Čtenář vypíše všechny soubory sledované v repozitáři aplikace.
-  2. Čtenář mezi nimi hledá soubory s lokálními hodnotami (názvy začínající `.env`, končící `.local`, klíče a certifikáty).
+  2. Čtenář mezi nimi hledá názvy začínající `.env` (kromě `.env.example`), končící `.local`, `.pem`, `.key`, `.p12`, `.pfx`, nebo s názvem `id_rsa`, `credentials` či `secrets`. Pokud je mezi sledovanými soubory `.env.example`, jeho obsah zkontroluje Tomáš sám ve svém terminálu (soudci `.env*` nečtou); záznam uvede jen „obsah zkontroloval Tomáš, bez skutečných hodnot“.
   3. Čtenář se Gitu zeptá, jestli by sledoval cestu s názvem `.env.local`. Soubor s tímto názvem přitom nemusí existovat.
 - **Očekávaný výsledek:** Mezi sledovanými soubory žádný takový není. Případný vzorový soubor `.env.example` smí být jen tehdy, když neobsahuje žádné skutečné hodnoty. Git cestu `.env.local` ignoruje.
 - **Důkaz:** Záznam kontroly: výpis sledovaných souborů bez nálezů a odpověď Gitu, že cesta je ignorovaná (a podle kterého pravidla).
@@ -209,7 +209,7 @@ Story: TK-08
 - **Kroky:**
   1. Čtenář otevře jediný soubor se styly aplikace a najde blok vlastního tématu.
   2. Čtenář ověří, že blok na začátku vypíná všechny výchozí barvy.
-  3. Čtenář projde barvy, které blok dál definuje, a ověří, že všechny mají vlastní názvy.
+  3. Čtenář projde barvy, které blok dál definuje, a ověří, že každá barva v bloku má vlastní hodnotu zapsanou přímo v bloku, ne odkaz na výchozí paletu (název může připomínat Tailwind, např. `rose`).
   4. Čtenář ověří, že písmo je z tématu: blok tématu definuje písmo (`--font-sans`) a v kódu aplikace je jediné nastavení rodiny písma, které ho používá. Žádná jiná rodina písma tam není.
   5. Čtenář ověří, že aplikace nemá žádný druhý soubor se styly ani nastavení Tailwindu, které by paletu zase zapnulo.
 - **Očekávaný výsledek:** Téma vypíná výchozí paletu a obsahuje jen vlastní barvy. Písmo je z tématu. Nic paletu znovu nezapíná.
@@ -223,7 +223,7 @@ Story: TK-08
 - **Předpoklady:** Neautomatizuje se, vede se zvlášť jako záznam kontroly. Kontrola hlídá jen barvy (odpověď na Q1).
 - **Kroky:**
   1. Čtenář prohledá kód aplikace a hledá třídy výchozích barev, např. `bg-blue-500`, `text-gray-700`, `border-red-300`, i s bílou a černou (`bg-white`, `text-black`).
-  2. Čtenář prohledá kód a hledá barvy zapsané přímo (např. `#fff`, `style=`, hodnoty v hranatých závorkách).
+  2. Čtenář prohledá kód a hledá barvy zapsané přímo (např. `#fff`, `rgb(`, `style=`, hodnoty v hranatých závorkách) všude mimo blok `@theme` v souboru se styly. Uvnitř bloku `@theme` hex hodnoty být mají, tam je definice tématu.
   3. Čtenář zkusí totéž hledání s vlastní barvou z tématu (např. `bg-berry`), aby ověřil, že hledání funguje.
 - **Očekávaný výsledek:** Hledání výchozích barev nenajde nic. Hledání vlastní barvy ji najde, takže hledání nefunguje naprázdno. Všechny barvy v kódu jsou z tématu.
 - **Důkaz:** Záznam kontroly: použité hledání, počet nálezů u výchozích barev (0) a u vlastní barvy (aspoň 1).
@@ -238,7 +238,7 @@ Oddíl je pro buildera a pro toho, kdo vede záznamy kontrol kódu. Test casy na
 - **Lokátor patičky.** Prvek `<footer>` přímo v `<body>` má ARIA roli `contentinfo`: `getByRole('contentinfo')`. Kontrola: přesně jeden, viditelný, `toHaveText` s přesným textem. Text patičky brát z `data/` (zdroj spec R-19 a `cs.ts:6`, štítek `kód` u přesného znění: spec ho cituje, ale pomlčka je dlouhá „–“, ne „-“). Test nesmí zapsat znění z `cs.ts` dynamicky, má ho mít jako konstantu z `data/`, jinak by změna znění neodhalila nic.
 - **Pohled klienta a majitelky.** Klient je kontext bez přihlášení. Majitelka se přihlašuje jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `ownerPassword`, úklid relace). Hlavička `x-forwarded-for` s vlastní adresou jako ve strategii, oddíl 7.
 - **Data.** Služby, rezervace přes `testServices.create` a `testBookings.insertOccupying`, den D je první otevřený den od pozítří (`requireEmptyDays`), jedinečná jména přes `uniqueName`. Hodiny serveru se nenastavují. Klient s kartou: `support/clients.ts` nemá pomocníka, který by kartu založil v databázi; builder doplní jednoduché vložení řádku klienta a jeho úklid (po rezervacích, před službami), nebo klienta založí potvrzením rezervace jako v US-10.
-- **Čekání.** Na stav (patička, nadpis, odpověď serveru), ne na čas. Texty číst až po vykreslení hlavního obsahu stránky, aby nebyl vidět jen „Načítáme…“ (úvodní stránka a správa mají `Suspense` s textem `texts.app.loading`, `page.tsx:22`, `sprava/page.tsx:10`).
+- **Čekání.** Na stav (patička, nadpis, odpověď serveru), ne na čas. Texty číst až po vykreslení hlavního obsahu stránky, aby nebyl vidět jen „Načítáme…“ (úvodní stránka a správa mají `Suspense` s textem „Načítám…“ (`texts.app.loading`), `page.tsx:22`, `sprava/page.tsx:10`).
 
 ### TC-08-61 až TC-08-63
 
@@ -267,13 +267,13 @@ Oddíl je pro buildera a pro toho, kdo vede záznamy kontrol kódu. Test casy na
 
 ### TC-08-71 až TC-08-72
 
-- TC-08-71: verze je podle `app_src/README.md:15` `8.30.1`. Nastavení automatického ověření při nahrání je ve složce `app_src/.github/`, kterou analyst nesmí číst (`docs/decisions.md`, „Agenti neopisují“); kontrolu kroku 2 dělá hlavní relace nebo Tomáš. Příkazy: `gitleaks version`, `gitleaks git --redact <složka aplikace>` (včetně historie) a `gitleaks dir --redact <zkušební složka>`; podle dokumentace (Context7, gitleaks): příkazy `git` a `dir` existují, návratový kód 0 = bez nálezu, 1 = nález nebo chyba. `--redact` skryje nalezenou hodnotu ve výpisu; do záznamu nepatří žádná skutečná hodnota. Vymyšlený klíč do zkušební složky: řetězec tvaru, který pravidla gitleaks poznají (např. klíč AWS s vymyšlenou hodnotou), složka v dočasném adresáři, po kontrole smazat. Složku nikdy nezakládat uvnitř repozitáře.
+- TC-08-71: verze je podle `app_src/README.md:15` `8.30.1`. Nastavení automatického ověření při nahrání je ve složce `app_src/.github/`, kterou analyst nesmí číst (`docs/decisions.md`, „Agenti neopisují“); kontrolu kroku 2 dělá hlavní relace nebo Tomáš. Příkazy: `gitleaks version`, `gitleaks git --redact <složka aplikace>` (včetně historie) a `gitleaks dir --redact <zkušební složka>`; podle dokumentace (Context7, gitleaks): příkazy `git` a `dir` existují, návratový kód 0 = bez nálezu, 1 = nález nebo chyba. `--redact` skryje nalezenou hodnotu ve výpisu; do záznamu nepatří žádná skutečná hodnota. Vymyšlený klíč do zkušební složky: řetězec tvaru, který pravidla gitleaks poznají (např. klíč AWS s vymyšlenou hodnotou), vymyšlená hodnota nemá obsahovat slovo EXAMPLE; ověřit, že skenování zkušební složky skončí s kódem 1; složka v dočasném adresáři, po kontrole smazat. Složku nikdy nezakládat uvnitř repozitáře.
 - Pozor na výjimky: `.gitleaksignore` v kořeni sady (`docs/decisions.md`, „Výjimka v kontrole tajných údajů“) patří repozitáři sady, ne aplikaci. U aplikace se má ověřit, že žádný `.gitleaksignore` ani `.gitleaks.toml` nevyjímá nálezy; jinak „nic nenajde“ nic neříká.
 - TC-08-72: příkaz `git -C app_src ls-files` (čtecí příkaz, subagenti ho smí: `docs/decisions.md`, Fáze 4, hooky) a `git -C app_src check-ignore -v .env.local`. `app_src/.gitignore` ignoruje `.env*` kromě `.env.example` (řádky 37-39). Žádný soubor se nezakládá: `git check-ignore` se ptá jen na cestu a soubor nemusí existovat (kontrola podle pravidel `.gitignore`), takže se nic nemaže a v repozitáři nic nezůstane. Hook `protect-secrets` zakazuje i zmínku tohoto názvu v příkazu, proto tento krok dělá hlavní relace nebo Tomáš ve svém terminálu; v záznamu se nic z obsahu souborů neuvádí.
 
 ### TC-08-73 a TC-08-74
 
 - Téma: `app_src/src/app/globals.css:6-35`, řádek `--color-*: initial;` (řádek 7 bloku `@theme`) vypíná výchozí barvy. Dokumentace Tailwindu podle `app_src/docs/decisions.md:57` (Context7, 2026-11-10): `--color-*: initial` vypne všechny výchozí barvy a nechá jen ty z `@theme`; neověřeno znovu v této dávce. Jediný soubor se styly: `app_src/docs/architecture.md:92`. Soubor `postcss` ani `tailwind.config` aplikace nemá (kromě `next.config.ts:9-16`, který jen připojuje zavaděč `@tailwindcss/turbopack`).
-- TC-08-74: hledání v `app_src/src` (ne v `tests/`), tvar třídy `(bg|text|border|ring|fill|stroke|from|to|via|outline|divide|shadow|accent|caret|decoration)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black)(-\d{2,3})?`. Stav dnes: hledání žádnou takovou třídu nenašlo (ověřeno při psaní této dávky čtením kódu; vlastní barvy `berry`, `night`, `pending`… patří do tématu). Pozor na slovo `rose`: je to i vlastní barva (`--color-rose`, `globals.css:17`) a zároveň název výchozí barvy Tailwindu, takže třída `bg-rose` je vlastní a třída `bg-rose-500` výchozí; hledání musí rozlišit podle čísla a podle toho, zda je název v tématu. Barvy bez tříd: nalezeno jen v `modules/audit/db/schema.ts:37-38` (regulární výrazy, ne barvy).
+- TC-08-74: hledání barev zapsaných přímo vynechává blok `@theme` v `globals.css` (řádky 8-29 mají hex hodnoty z definice tématu). Hledání v `app_src/src` (ne v `tests/`), tvar třídy `(bg|text|border|ring|fill|stroke|from|to|via|outline|divide|shadow|accent|caret|decoration)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black)(-\d{2,3})?`. Stav dnes: hledání žádnou takovou třídu nenašlo (ověřeno při psaní této dávky čtením kódu; vlastní barvy `berry`, `night`, `pending`… patří do tématu). Pozor na slovo `rose`: je to i vlastní barva (`--color-rose`, `globals.css:17`) a zároveň název výchozí barvy Tailwindu, takže třída `bg-rose` je vlastní a třída `bg-rose-500` výchozí; hledání musí rozlišit podle čísla a podle toho, zda je název v tématu. Barvy bez tříd: nalezeno jen v `modules/audit/db/schema.ts:37-38` (regulární výrazy, ne barvy).
 - TC-08-73, písmo (krok 4): AK7 říká „jen barvy, písma a mezery z vlastního tématu“ a odpověď na Q1 vynechává jen tloušťky písma a zaoblení, ne rodinu písma. Proto je písmo v kroku 4 a věta „Písmo je z tématu“ v očekávaném výsledku zůstává. Stav dnes (ověřeno čtením kódu): `globals.css:32` definuje `--font-sans` v `@theme`, `globals.css:52` je jediný výskyt `font-family` v `app_src/src` a používá `var(--font-sans)`; třídy `font-sans`, `font-serif`, `font-mono` ani `font-[` v kódu nejsou.
 - Mezery a písma (Q1): pokud zadavatel řekne „i mezery“, kontrola musí hledat třídy mimo tematickou stupnici (`px-4`, `py-3`, `font-semibold`, `rounded-full`, `sm:` …) a dnes by padla; pak je potřeba rozhodnout o změně aplikace, ne o změně testu.

@@ -94,9 +94,10 @@ Story: US-16
   1. Majitelka otevře detail rezervace R.
   2. Test vypne kontrolu prohlížeče u formuláře potvrzení.
   3. Majitelka klikne na „Potvrdit“, aniž by klienta vybrala.
-  4. Test pošle stejné potvrzení se jménem klienta, který neexistuje.
-- **Očekávaný výsledek:** Po kroku 3 se ukáže hláška „Vyberte prosím klienta z nabídky.“ a nic se neuloží. Po kroku 4 server potvrzení také odmítne. Rezervace zůstane čekající, bez klienta, bez nové karty.
-- **Důkaz:** Databáze: po obou krocích stav čekající, verze beze změny, `client_id` prázdné, žádná nová karta, žádný záznam auditu o potvrzení. Odpověď serveru: odmítnutí. Pohled majitelky: hláška u kroku 3.
+  4. Test pošle stejné potvrzení s číslem klienta, který neexistuje.
+  5. Majitelka znovu otevře detail rezervace R, v nabídce vybere klienta M a klikne na „Potvrdit“.
+- **Očekávaný výsledek:** Po kroku 3 se ukáže hláška „Vyberte prosím klienta z nabídky.“ a nic se neuloží. Po kroku 4 server potvrzení odmítne stejnou hláškou „Vyberte prosím klienta z nabídky.“ a rezervace zůstane čekající, bez klienta, bez nové karty. Po kroku 5 je rezervace potvrzená a patří klientovi M, nová karta nevznikne.
+- **Důkaz:** Databáze: po krocích 3 a 4 stav čekající, verze beze změny, `client_id` prázdné, žádná nová karta, žádný záznam auditu o potvrzení; po kroku 5 stav potvrzená, `client_id` klienta M, žádná nová karta, karta M beze změny, zápis auditu o potvrzení nese číslo klienta M. Odpověď serveru: odmítnutí s kódem `CLIENT_NOT_FOUND`. Pohled majitelky: hláška u kroku 3, v detailu klient M po kroku 5.
 
 ## TC-16-06: Když selže zápis auditu, neuloží se ani potvrzení, ani nová karta
 
@@ -109,7 +110,7 @@ Story: US-16
   2. Majitelka klikne na „Potvrdit“.
   3. Test odstraní příčinu selhání.
   4. Majitelka klikne na „Potvrdit“ ještě jednou.
-- **Očekávaný výsledek:** Po kroku 2 se ukáže obecná chybová hláška a rezervace zůstane čekající. Nevznikne žádná karta klienta a žádný záznam auditu. Po kroku 4 se potvrzení povede, vznikne jedna karta a rezervace jí patří.
+- **Očekávaný výsledek:** Po kroku 2 se ukáže hláška „Něco se pokazilo. Zkuste to prosím znovu.“ a rezervace zůstane čekající. Nevznikne žádná karta klienta a žádný záznam auditu. Po kroku 4 se potvrzení povede, vznikne jedna karta a rezervace jí patří.
 - **Důkaz:** Databáze: po kroku 2 stav čekající, verze beze změny, `client_id` prázdné, žádná karta s údaji R, počet záznamů auditu o vzniku karty stejný jako před krokem 2, žádný záznam o potvrzení R; po kroku 4 stav potvrzená, jedna karta, jeden záznam o potvrzení a jeden o vzniku karty.
 
 ## TC-16-07: Opakované potvrzení s jinou volbou nezaloží druhou kartu a nic nezmění
@@ -144,13 +145,13 @@ Story: US-16
 - **AK:** US-16/AK6
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. V kartotéce je klient C s telefonem P. Klient (návštěvník webu) odešle v druhém okně rezervaci s jiným jménem a tímto telefonem P.
+- **Předpoklady:** Majitelka je přihlášená. V kartotéce je klient C s telefonem P (uloženým ve tvaru „777 123 456“). Klient (návštěvník webu) odešle v druhém okně rezervaci s jiným jménem a týmž telefonem P, ale zapsaným jinak („+420 777 123 456“).
 - **Kroky:**
-  1. Klient odešle rezervaci s telefonem P.
+  1. Klient odešle rezervaci s telefonem P zapsaným jinak než u karty C.
   2. Majitelka otevře přehled rezervací a najde novou rezervaci v liště.
   3. Majitelka se podívá na nabídku „Klient“ u této rezervace.
   4. Majitelka klikne na „Potvrdit“, aniž by klienta vybrala.
-- **Očekávaný výsledek:** Rezervace je čekající a nepatří žádnému klientovi. V nabídce je klient C mezi shodami, ale není vybraný. Po kroku 4 se rezervace nepotvrdí, zůstane bez klienta. Klient C nemá žádnou rezervaci.
+- **Očekávaný výsledek:** Rezervace je čekající a nepatří žádnému klientovi. V nabídce je klient C mezi shodami (telefon se pozná i při jiném zápisu), ale není vybraný. Po kroku 4 se rezervace nepotvrdí, zůstane bez klienta. Klient C nemá žádnou rezervaci.
 - **Důkaz:** Databáze: po kroku 1 a po kroku 4 řádek rezervace s prázdným `client_id` a stavem čekající; klient C beze změny a bez rezervace.
 
 ## TC-16-10: Úprava karty klienta nezmění jméno, telefon a adresu v rezervaci
@@ -196,7 +197,7 @@ Story: US-16
   3. Majitelka klikne na „Zapsat rezervaci“, aniž by nabídku „Klient“ měnila.
   4. Majitelka se podívá na formulář a nabídku „Klient“.
   5. Majitelka v nabídce vybere klienta M a klikne na „Zapsat rezervaci“.
-- **Očekávaný výsledek:** Po kroku 3 se rezervace neuloží. Formulář zůstane s vyplněnými hodnotami a ukáže výzvu, že v kartotéce je klient se stejným telefonem nebo jménem. V kroku 4 je klient M mezi shodami a nikdo není vybraný. Po kroku 5 se rezervace uloží jako potvrzená a patří klientovi M. Nová karta nevznikne.
+- **Očekávaný výsledek:** Po kroku 3 se rezervace neuloží. Formulář zůstane s vyplněnými hodnotami a ukáže výzvu „V kartotéce je klient se stejným telefonem nebo jménem. Vyberte, ke komu rezervace patří.“ V kroku 4 je klient M mezi shodami a nikdo není vybraný. Po kroku 5 se rezervace uloží jako potvrzená a patří klientovi M. Nová karta nevznikne.
 - **Důkaz:** Databáze: po kroku 3 žádný řádek rezervace s tímto jménem a žádná nová karta; po kroku 5 řádek rezervace s `client_id` klienta M, žádná nová karta. Pohled majitelky: výzva a vyplněný formulář po kroku 3.
 
 ## TC-16-13: Po nabídce shody stačí vědomě zvolit „Nový klient“ a rezervace se uloží
@@ -204,7 +205,7 @@ Story: US-16
 - **AK:** US-16/AK9
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Jako v TC-16-12. Klient M má jméno stejné jako zapisovaná rezervace a jiný telefon.
+- **Předpoklady:** Majitelka je přihlášená. V kartotéce je klient M se stejným jménem, jaké bude mít zapisovaná rezervace, a jiným telefonem. Den D je první otevřený den od pozítří.
 - **Kroky:**
   1. Majitelka vyplní formulář „Zapsat rezervaci“ a klikne na „Zapsat rezervaci“.
   2. Majitelka v nabídce „Klient“ vybere „Nový klient“.
@@ -238,7 +239,7 @@ Story: US-16
   3. Majitelka v nabídce vybere klienta F a klikne na „Uložit klienta“.
   4. Majitelka klikne na „Uložit klienta“ ještě jednou, bez změny výběru.
   5. Majitelka otevře historii rezervace v auditu.
-- **Očekávaný výsledek:** V kroku 1 detail ukazuje „zatím nepřiřazen“. Po kroku 2 patří rezervace klientovi E a ukáže se „Uloženo.“. Po kroku 3 patří klientovi F. Krok 4 nic nezmění. Audit ukáže dvě změny klienta, první z „nikdo“ na E, druhou z E na F. Čísla verzí se zvedla jen při krocích 2 a 3.
+- **Očekávaný výsledek:** V kroku 1 detail ukazuje „zatím nepřiřazen“. Po kroku 2 patří rezervace klientovi E a ukáže se „Uloženo.“. Po kroku 3 patří klientovi F. Po kroku 4 se také ukáže „Uloženo.“, ale nic se nezmění: ani klient, ani verze, ani audit. Historie rezervace v auditu ukáže dva záznamy „Rezervace přiřazena klientovi“, první z „nikdo“ na E, druhý z E na F. Čísla verzí se zvedla jen při krocích 2 a 3.
 - **Důkaz:** Databáze: po kroku 2 `client_id` klienta E, po kroku 3 klienta F, po kroku 4 beze změny verze; dva záznamy auditu o přiřazení klienta, první bez původního klienta a s novým E, druhý s původním E a novým F; karty E a F beze změny. Pohled majitelky: údaj o klientovi v detailu a historie v auditu.
 
 ## TC-16-16: Volba „Nový klient“ v detailu potvrzené rezervace založí kartu z údajů rezervace
@@ -264,7 +265,7 @@ Story: US-16
   1. Majitelka otevře detail rezervace R.
   2. Majitelka se podívá, jestli je v detailu tlačítko „Uložit klienta“.
   3. Test pošle kopii odeslání s číslem rezervace R a klientem E.
-- **Očekávaný výsledek:** V detailu je jen potvrzení rezervace a tlačítko „Uložit klienta“ tam není. Server požadavek odmítne s hláškou, že klienta jde změnit jen u potvrzené rezervace. Rezervace zůstane čekající a bez klienta.
+- **Očekávaný výsledek:** V detailu čekající rezervace je klient jen součástí potvrzení (nabídka a tlačítko „Potvrdit“). Tlačítko „Uložit klienta“ tam není. Server požadavek odmítne s hláškou, že klienta jde změnit jen u potvrzené rezervace. Rezervace zůstane čekající a bez klienta.
 - **Důkaz:** Odpověď serveru: odmítnutí. Databáze: stav čekající, verze beze změny, `client_id` prázdné, žádný záznam auditu o přiřazení klienta. Pohled majitelky: v detailu není tlačítko „Uložit klienta“.
 
 ## TC-16-18: V detailu zrušené rezervace nejde klienta přiřadit ani změnit
@@ -372,10 +373,11 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Dávka navazuje na `
 
 - Krok 2: vypnout kontrolu prohlížeče pro formulář (`noValidate`), pak kliknout; formulář pošle prázdné pole `client`, server vrátí `CLIENT_NOT_FOUND` (`api.ts:636-637`, `ClientChoice` v `modules/clients/contracts.ts:8`); hláška `alert` zůstane viditelná, formulář detailu čekající rezervace po chybě zůstává.
 - Krok 4: kopie požadavku s polem `client` nastaveným na platné, ale neexistující `uuid` (`ClientChoice` ho přijme, `clientExists` ne → `CLIENT_NOT_FOUND`, `api.ts:653-654`). Žádná karta klienta nevznikne.
+- Krok 5: potvrzení z detailu s vybraným klientem M (volba podle popisku `<jméno> · <telefon>`), stejná cesta `confirmFromDetailAction` jako v krocích 3 a 4. Kroky 3 a 4 zůstávají beze změny stavu, takže R je v kroku 5 pořád čekající; formulář po chybě drží volbu (`detail-forms.tsx:42-43`), test proto nabídku znovu nastaví na M.
 
 ### TC-16-06
 
-- Pravidlo selhání: akce `booking.confirmed`, `entity_id` = `id` R (stejný mechanismus jako TC-10-13: `docs/decisions.md`, Vyvolání chyby zápisu auditu). Zápis auditu `client.created` se nechat selhat nedá: `entity_id` nové karty test dopředu nezná a pravidlo bez `entity_id` a bez začátku jména by tabulka `qa.audit_fail_rules` odmítla. Test proto dokazuje „všechno nebo nic“ na poslední části transakce (karta už je v transakci vložená, rezervace přepsaná, audit selže); selhání první části se nezkouší (viz nálezy v předání).
+- Pravidlo selhání: akce `booking.confirmed`, `entity_id` = `id` R (stejný mechanismus jako TC-10-13: `docs/decisions.md`, Vyvolání chyby zápisu auditu). Zápis auditu `client.created` se nechat selhat nedá: `entity_id` nové karty test dopředu nezná a pravidlo bez `entity_id` a bez začátku jména by tabulka `qa.audit_fail_rules` odmítla. Test proto dokazuje „všechno nebo nic“ na poslední části transakce (karta už je v transakci vložená, rezervace přepsaná, audit selže); selhání první části se nezkouší (tedy AK4 je ověřené jen pro poslední část transakce).
 - Kód: potvrzení vloží kartu (`createClient`), přepíše rezervaci (`confirmPending`) a teprve pak zapíše audit (`api.ts:647-665`), chyba se vrátí jako `UNEXPECTED` (`admin-actions.ts:77-82`, štítek `kód`: AK říká jen „neuloží se nic“). Počet záznamů `client.created` se před a po kroku 2 porovnává jako rozdíl, ne absolutně.
 - Úklid: pravidlo se odstraní i při pádu (krok 3); karta po kroku 4 se uklidí jako v TC-16-03.
 
@@ -391,6 +393,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Dávka navazuje na `
 
 ### TC-16-09
 
+- Telefon: klient C má uložený tvar `NNN NNN NNN`; rezervace se odešle s telefonem zapsaným jako `+420 NNN NNN NNN`. Aplikace ho uloží v jednom tvaru (`normalizePhone`, `modules/bookings/domain/phone.ts:4-7`: z číslic vezme posledních devět a seskupí je po třech, ověřeno čtením kódu; stejně dopadne i `NNNNNNNNN`), a proto shoda s kartou C platí. Samotné `normalizePhone` na `NNNNNNNNN` test nepouští, kdyby se jeho výsledek lišil, je to nález.
 - Klientská cesta (skutečný widget ALTCHA, jako US-05) odešle rezervaci „u nás“ s jedinečným jménem, telefonem P a vlastní adresou v `x-forwarded-for`. Rezervace se najde podle jedinečného jména. Kontrola, že se při odeslání nic nepřiřadilo, je v databázi (`client_id` null), ne ve formuláři klienta.
 - Krok 4 je potvrzení z lišty bez výběru: prohlížeč ho zastaví (pole `required`, viz TC-16-04). Test tedy dokazuje „bez volby zůstane bez klienta“ tím, že po zastaveném odeslání zůstane `client_id` null a stav čekající. Odmítnutí serverem je v TC-16-05.
 - Úklid: rezervace podle jména, klient C podle telefonu, `booking_submissions` a `altcha_used_challenges` podle US-05.

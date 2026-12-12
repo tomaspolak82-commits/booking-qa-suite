@@ -72,10 +72,10 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
 - **Předpoklady:** Majitelka je přihlášená. Pauza u nás je 15 minut a pauza na přesun 15 minut.
 - **Kroky:**
   1. Majitelka v pravidlech zadá pauzu u nás 61 a klikne na „Uložit“ u pravidel.
-  2. Majitelka zadá pauzu u nás −1 a klikne na „Uložit“ u pravidel.
+  2. Majitelka zadá pauzu u nás −1 (znaménko minus) a klikne na „Uložit“ u pravidel.
   3. Majitelka vrátí pauzu u nás na 15, zadá pauzu na přesun 61 a klikne na „Uložit“ u pravidel.
-  4. Majitelka zadá pauzu na přesun −1 a klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Obě pauzy mají pořád 15 minut.
+  4. Majitelka zadá pauzu na přesun −1 (znaménko minus) a klikne na „Uložit“ u pravidel.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Obě pauzy mají pořád 15 minut.
 - **Důkaz:** Databáze: po každém kroku jsou obě pauzy 15. Pohled majitelky: hláška o chybě.
 
 ## TC-15-43: Databáze odmítne pauzy 61 a −1 zapsané mimo aplikaci
@@ -119,7 +119,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   1. Majitelka otevře nastavení.
   2. Test přidá do nabídky „Masáž může začínat každých“ volbu 25 minut, protože formulář ji sám nenabízí.
   3. Majitelka vybere 25 minut a klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Ukáže se chybová hláška a nic se neuloží. Interval zůstane 30 minut.
+- **Očekávaný výsledek:** Ukáže se hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Interval zůstane 30 minut.
 - **Důkaz:** Databáze: interval je pořád 30. Pohled majitelky: hláška o chybě.
 
 ## TC-15-46: Databáze odmítne interval, který není povolený
@@ -161,7 +161,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   3. Majitelka vybere tuto volbu a klikne na „Uložit“ u pravidel.
   4. Test přidá do nabídky uzávěrky volbu −1.
   5. Majitelka vybere tuto volbu a klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Po kroku 3 i po kroku 5 se ukáže chybová hláška a nic se neuloží. Uzávěrka zůstane v 18:00.
+- **Očekávaný výsledek:** Po kroku 3 i po kroku 5 se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Uzávěrka zůstane v 18:00.
 - **Důkaz:** Databáze: hodina uzávěrky je po každém kroku 18. Pohled majitelky: hláška o chybě.
 
 ## TC-15-49: Databáze odmítne uzávěrku v hodině 24 a −1
@@ -189,8 +189,8 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   3. Majitelka vybere tuto volbu a klikne na „Uložit“ u pravidel.
   4. Test zapíše do databáze mimo aplikaci uzávěrku v hodině 12 (kontrola, že zápis jinak funguje).
   5. Test zapíše do databáze mimo aplikaci uzávěrku „12:30“.
-- **Očekávaný výsledek:** Po kroku 3 se ukáže chybová hláška a nic se neuloží. Krok 4 projde. Krok 5 databáze odmítne chybou, že hodnota není celé číslo (kód `22P02`). Uzávěrka zůstane v 18:00 po kroku 3 a v 12:00 po krocích 4 a 5.
-- **Důkaz:** Databáze: po kroku 3 je hodina uzávěrky 18, po kroku 4 je 12, po kroku 5 je pořád 12 a krok 5 skončil chybou s kódem `22P02`. Pohled majitelky: hláška o chybě po kroku 3.
+- **Očekávaný výsledek:** Po kroku 3 se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Krok 4 projde. Krok 5 databáze odmítne chybou, protože „12:30“ není celé číslo. Uzávěrka zůstane v 18:00 po kroku 3 a v 12:00 po krocích 4 a 5.
+- **Důkaz:** Databáze: po kroku 3 je hodina uzávěrky 18, po kroku 4 je 12, po kroku 5 je pořád 12 a krok 5 skončil chybou (číselný zápis, kód `22P02`). Pohled majitelky: hláška o chybě po kroku 3.
 
 ## TC-15-51: Nejzazší termín 1 a 365 dní se uloží
 
@@ -215,7 +215,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   1. Majitelka otevře nastavení.
   2. Majitelka zadá „Nejdál dopředu“ 0 a klikne na „Uložit“ u pravidel.
   3. Majitelka zadá „Nejdál dopředu“ 366 a klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Nejzazší termín zůstane 90 dní.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Nejzazší termín zůstane 90 dní.
 - **Důkaz:** Databáze: po každém kroku je nejzazší termín 90. Pohled majitelky: hláška o chybě.
 
 ## TC-15-53: Databáze odmítne nejzazší termín 0 a 366 dní
@@ -254,7 +254,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   1. Majitelka otevře nastavení.
   2. Majitelka zadá limit rezervací na telefon 0 a klikne na „Uložit“ u pravidel.
   3. Majitelka zadá limit rezervací na telefon 11 a klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Limit zůstane 2.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Limit zůstane 2.
 - **Důkaz:** Databáze: po každém kroku je limit 2. Pohled majitelky: hláška o chybě.
 
 ## TC-15-56: Databáze odmítne limit rezervací na telefon 0 a 11
@@ -275,7 +275,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
 - **AK:** US-15/AK27
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Kontaktní telefon je nastavený na číslo, které si test vymyslí. Existuje zapnutá služba. Den D je první otevřený den od pozítří, bez cizích rezervací.
+- **Předpoklady:** Majitelka je přihlášená. Kontaktní telefon je nastavený na číslo, které si test vymyslí. Pravidla rezervací jsou výchozí. Telefon klienta si test vymyslí a nemá žádnou jinou rezervaci. Existuje zapnutá služba. Den D je první otevřený den od pozítří, bez cizích rezervací.
 - **Kroky:**
   1. Majitelka otevře nastavení a do kontaktního telefonu napíše „+420 777 123 456“.
   2. Majitelka klikne na „Uložit“ u kontaktu.
@@ -304,13 +304,13 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
 - **AK:** US-15/AK28
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Kontaktní telefon je „+420 111 222 333“. Existuje zapnutá služba. Den D je první otevřený den od pozítří, bez cizích rezervací.
+- **Předpoklady:** Majitelka je přihlášená. Kontaktní telefon je „+420 111 222 333“. Pravidla rezervací jsou výchozí. Telefon klienta si test vymyslí a nemá žádnou jinou rezervaci. Existuje zapnutá služba. Den D je první otevřený den od pozítří, bez cizích rezervací.
 - **Kroky:**
   1. Majitelka otevře nastavení a do kontaktního telefonu napíše „77712345“ (osm číslic).
   2. Majitelka klikne na „Uložit“ u kontaktu.
   3. Klient otevře úvodní stránku, vybere „U nás“, službu a den D a klikne na „Zobrazit volné časy“.
   4. Klient vybere první čas, vyplní jméno a platný telefon a klikne na „Odeslat rezervaci“.
-- **Očekávaný výsledek:** Po kroku 2 se ukáže chybová hláška a telefon se neuloží. V kroku 4 se ukáže potvrzení rezervace a v něm telefon „+420 111 222 333“.
+- **Očekávaný výsledek:** Po kroku 2 se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a telefon se neuloží. V kroku 4 se ukáže potvrzení rezervace a v něm telefon „+420 111 222 333“.
 - **Důkaz:** Databáze: kontaktní telefon je pořád „+420 111 222 333“. Pohled majitelky: hláška o chybě. Pohled klienta: obrazovka potvrzení s původním číslem.
 
 ## TC-15-60: Telefon s písmeny a další neplatné zápisy se neuloží
@@ -327,7 +327,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   5. Majitelka zadá „0777123456“ (první číslice nula) a klikne na „Uložit“ u kontaktu.
   6. Majitelka zadá „+421777123456“ a klikne na „Uložit“ u kontaktu.
   7. Majitelka zadá „00420777123456“ a klikne na „Uložit“ u kontaktu.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Kontaktní telefon zůstane „+420 111 222 333“.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Kontaktní telefon zůstane „+420 111 222 333“.
 - **Důkaz:** Databáze: po každém kroku je kontaktní telefon „+420 111 222 333“. Pohled majitelky: hláška o chybě.
 
 ## TC-15-61: Uzávěrka v 18:00 ukáže větu s příkladem
@@ -341,7 +341,7 @@ Story US-15 je rozdělená do tří dávek. Tady jsou meze hodnot pravidel (pauz
   2. Majitelka vybere uzávěrku 18:00 (ještě neukládá).
   3. Majitelka klikne na „Uložit“ u pravidel.
   4. Majitelka znovu otevře stránku nastavení.
-- **Očekávaný výsledek:** V kroku 1 je pod uzávěrkou věta pro 12:00. V kroku 2 se věta hned změní na „Rezervaci na středu lze poslat nejpozději v úterý do 18:00“. Po kroku 3 se ukáže „Uloženo.“. V kroku 4 je uzávěrka 18:00 a věta je stejná.
+- **Očekávaný výsledek:** V kroku 1 je pod uzávěrkou věta „Rezervaci na středu lze poslat nejpozději v úterý do 12:00“. V kroku 2 se věta hned změní na „Rezervaci na středu lze poslat nejpozději v úterý do 18:00“. Po kroku 3 se ukáže „Uloženo.“. V kroku 4 je uzávěrka 18:00 a věta je stejná.
 - **Důkaz:** Pohled majitelky: věta pod uzávěrkou v krocích 2 a 4. Databáze: po kroku 3 je hodina uzávěrky 18.
 
 ## TC-15-62: Uzávěrka o půlnoci ukáže větu s pondělím do 24:00
@@ -367,7 +367,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 - **Pole pravidel.** `#travelPauseMinutes` („Pauza na přesun ke klientovi (0–60 minut)“), `#homePauseMinutes` („Pauza mezi masážemi u nás (0–60 minut)“), `#slotIntervalMinutes` (select „Masáž může začínat každých“, volby `10`, `15`, `20`, `30`, `60`, popisek „N minut“), `#cutoffHour` (select „Uzávěrka: rezervace nejpozději den předem do“, volby „0:00“ až „23:00“), `#maxDaysAhead` („Nejdál dopředu (1–365 dní)“), `#maxBookingsPerPhone` („Nejvýš budoucích rezervací přes web na jeden telefon (1–10)“); `rules-form.tsx`, texty `cs.ts:272-285`. Tlačítko „Uložit“ patří do formuláře „Pravidla rezervací“, nebo „Kontakt pro klienty“ (zúžit na formulář). Čtyři pole jsou textová (`inputMode="numeric"`, `required`), dvě jsou selecty.
 - **Co server odmítne.** `RulesInput` (`modules/settings/contracts.ts:49-56`): hodnota musí být 1 až 6 číslic (`wholeNumber`), proto „−1“ a „12:30“ padnou už na tvaru, ne na rozsahu; potom rozsah 0–60, interval jen z `[10, 15, 20, 30, 60]`, hodina 0–23, termín 1–365, limit 1–10. Odpověď je `INVALID_INPUT` (`cs.ts:378`), nic se nezapíše (`settings/api.ts:167-187`). Stejné rozsahy má databáze (`booking_rules_pauses_range`, `_interval_allowed`, `_cutoff_hour`, `_max_days_range`, `_phone_limit_range`, `schema.ts:46-53`, migrace `0006`, `0011`).
 - **Přidání volby do selectu (TC-15-45, 48, 50).** Select nabízí jen platné volby, takže test přidá `<option>` do DOM (`page.evaluate`: nový `option` s hodnotou `25`, `24`, `-1`, `12:30`) a vybere ji (`selectOption`). Před odesláním ověřit `toHaveValue` s přidanou hodnotou, jinak by test odeslal původní volbu. Důkaz, že test prověřuje server: hodnota dorazila na server (chybová hláška `alert` + databáze beze změny). Select se po chybě znovu vytvoří (`key`, `rules-form.tsx:45, 58`), lokátor proto držet přes `getByLabel`, ne přes uložený prvek.
-- **Zápis do databáze (TC-15-43, 46, 49, 50 kroky 4 a 5, 53, 56).** Jako majitel testovací databáze (`db`): `update booking_rules set travel_pause_minutes = $1 where id = 1` (podobně `home_pause_minutes`, `slot_interval_minutes`, `cutoff_hour`, `max_days_ahead`, `max_bookings_per_phone`). Odmítnutí kontrolou je chyba `23514`. Hodnota „12:30“ se pošle jako text parametru: sloupec `cutoff_hour` je `smallint`, text „12:30“ není celé číslo a databáze ho odmítne chybou `22P02` (neplatný zápis čísla). Desetinné číslo (např. `12.5`) test nepoužívá: jeho chování u typu `smallint` není ověřené (a AK mluví o „12:30“). Kontrolní zápis platné hodnoty v kroku 1 má dokázat, že zápis neselhává z jiné příčiny (oprávnění, název sloupce). Po každém odmítnutém zápisu řádek znovu přečíst. `booking_rules` má jediný řádek (`id = 1`); původní stav vrací `testSettings` (rozšířený o `maxBookingsPerPhone`, viz Společné v první dávce), a protože testy poběží za sebou v jednom workeru, souběh se nehlídá.
+- **Zápis do databáze (TC-15-43, 46, 49, 50 kroky 4 a 5, 53, 56).** Jako majitel testovací databáze (`db`): `update booking_rules set travel_pause_minutes = $1 where id = 1` (podobně `home_pause_minutes`, `slot_interval_minutes`, `cutoff_hour`, `max_days_ahead`, `max_bookings_per_phone`). Odmítnutí kontrolou je chyba `23514`. Hodnota „12:30“ se pošle jako text parametru: sloupec `cutoff_hour` je `smallint`, text „12:30“ není celé číslo a databáze ho odmítne chybou `22P02` (neplatný zápis čísla). Desetinné číslo (např. `12.5`) test nepoužívá: jeho chování u typu `smallint` není ověřené (a AK mluví o „12:30“). Kontrolní zápis platné hodnoty v kroku 1 má dokázat, že zápis neselhává z jiné příčiny (oprávnění, název sloupce). Po každém odmítnutém zápisu řádek znovu přečíst. `booking_rules` má jediný řádek (`id = 1`); původní stav vrací `testSettings` (rozšířený o `maxBookingsPerPhone`, viz Společné v první dávce), a protože testy poběží za sebou v jednom workeru, souběh se nehlídá. Rozšíření `testSettings`: viz „Rozšíření testSettings“ ve Společném.
+- **Rozšíření testSettings.** `TestSettings` (`support/settings.ts`) dnes limit na telefon nezná (`RuleValues` ř. 8-14, `DEFAULT_RULES` ř. 18-24, `readRules` ř. 98, `writeRules` ř. 113). Rozšířit o `maxBookingsPerPhone` v `RuleValues`, v `DEFAULT_RULES` (hodnota 2), v `readRules` a `writeRules`, aby `restore()` vrátil limit i při pádu. Do té doby je TC-15-54 až 56 `BLOKOVÁNO`, jinak by limit 1 nebo 10 rozbil testy US-06.
 - **Příprava výchozích hodnot.** `testSettings.useRules({...})` před otevřením stránky; zapamatuje původní stav, ten se vrátí i při pádu.
 - **Čekání.** Po „Uložit“ čekat na `status` „Uloženo.“ nebo `alert` ve formuláři pravidel (nebo kontaktu), ne na čas; databáze se čte až potom. Formuláře jsou `useActionState` (`rules-form.tsx:22`, `contact-form.tsx`), takže hláška `status` nebo `alert` (`form-message.tsx`) z minulého odeslání zůstává ve stránce, dokud nedojde nová odpověď. Proto před každým kliknutím na „Uložit“ nejdřív zachytit odpověď serverové akce (POST stránky; vzor `submitAndWaitForReply` v `pages/booking-page.ts:230-237`, čekání na odpověď se připraví před kliknutím) a teprve po ní číst hlášku a databázi. Hláška z předchozího kroku není výsledek. Platí pro každé odeslání v testu, zvlášť u testů s několika uloženími za sebou (TC-15-41, 42, 44, 47, 48, 51, 52, 54, 55, 58, 60).
 
@@ -425,7 +426,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 
 ### TC-15-54
 
-- Limit `1` a `10`. Preset limit 2 přes rozšířený `useRules` (`maxBookingsPerPhone`, výchozí 2 podle migrace `0011`). Testy US-06 spoléhají na limit 2 a vrací ho stejnou cestou.
+- Limit `1` a `10`. Preset limit 2 přes rozšířený `useRules` (`maxBookingsPerPhone`, výchozí 2 podle migrace `0011`; rozšíření viz „Rozšíření testSettings“ ve Společném). Testy US-06 spoléhají na limit 2 a vrací ho stejnou cestou.
 
 ### TC-15-55
 

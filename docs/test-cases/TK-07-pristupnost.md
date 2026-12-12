@@ -94,7 +94,7 @@ Story: TK-07
   4. Ukáže se chybová hláška.
   5. Spustí se kontrola přístupnosti.
   6. Klient změní jméno na platné a telefon na „123“ a znovu odešle.
-  7. Ukáže se jiná chybová hláška, o telefonu.
+  7. Ukáže se nová chybová hláška o telefonu, jiná než v kroku 4.
   8. Spustí se kontrola přístupnosti.
 - **Očekávaný výsledek:** V krocích 4 a 7 je vidět chybová hláška. V krocích 5 a 8 základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Rezervace se neuloží. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK9 nepokrývá celé.
 - **Důkaz:** Seznam porušení ze základních kontrol je v obou krocích prázdný. Databáze: rezervace s těmito jmény neexistuje.
@@ -110,7 +110,7 @@ Story: TK-07
   2. Ukáže se chybová hláška.
   3. Spustí se kontrola přístupnosti.
   4. Majitelka se přihlásí správným heslem a otevře správu služeb.
-  5. Majitelka u služby změní délku na 17 minut a klikne na „Uložit změny“.
+  5. Majitelka u vlastní služby testu (podle jejího názvu) změní délku na 17 minut a klikne na „Uložit změny“.
   6. Ukáže se chybová hláška.
   7. Spustí se kontrola přístupnosti.
 - **Očekávaný výsledek:** V krocích 2 a 6 je vidět chybová hláška. V krocích 3 a 7 základní kontroly (jako v TC-07-61) nenajdou žádné porušení. Služba se nezměnila. Úplná kontrola axe-core čeká na knihovnu; do té doby tento test case AK9 nepokrývá celé.
@@ -124,8 +124,8 @@ Story: TK-07
 - **Předpoklady:** Majitelka zatím není přihlášená. Test si připraví vlastní zapnutou službu a vlastní volný den D (první otevřený den od pozítří bez cizích rezervací). Na den D jsou tři rezervace testu: čekající, potvrzená a zrušená. Zbývají volné časy.
 - **Kroky:**
   1. Klient otevře úvodní stránku s formulářem (místo „U nás“ je vybrané).
-  2. Test změří kontrast každého viditelného běžného textu proti jeho pozadí.
-  3. Klient odešle formulář s chybným telefonem, aby se ukázala chybová hláška.
+  2. Test změří kontrast každého viditelného běžného textu proti jeho pozadí, kromě nadpisu a podtitulu v tmavém pásu (ty řeší TC-07-93).
+  3. Klient vybere první čas, napíše platné jméno a telefon „123“ a odešle formulář; ukáže se chybová hláška.
   4. Test změří kontrast textu v hlášce.
   5. Klient otevře adresu, která neexistuje, a test změří kontrast každého viditelného běžného textu.
   6. Někdo bez přihlášení otevře správu. Ukáže se přihlášení a test změří kontrast každého viditelného běžného textu.
@@ -133,7 +133,7 @@ Story: TK-07
   8. Test změří kontrast každého viditelného běžného textu, včetně štítků stavu rezervací.
   9. Majitelka otevře Audit, správu služeb a nastavení.
   10. Na každé z těch stránek test změří kontrast každého viditelného běžného textu.
-- **Očekávaný výsledek:** Každý běžný text má proti svému pozadí kontrast aspoň 4,5 : 1.
+- **Očekávaný výsledek:** Každý běžný text (mimo nadpis a podtitul v tmavém pásu, které řeší TC-07-93) má proti svému pozadí kontrast aspoň 4,5 : 1.
 - **Důkaz:** Měření v prohlížeči: seznam změřených textů s poměry, po stránkách (úvodní stránka, chybová hláška, „nenalezeno“, přihlášení, přehled dne D, Audit, Služby, Nastavení). Žádný není pod 4,5 : 1.
 
 ## TC-07-67: Velký text, hranice polí a obrys při fokusu mají dost silný kontrast
@@ -160,14 +160,14 @@ Story: TK-07
 - **Předpoklady:** Test si připraví vlastní zapnutou službu a dva vlastní volné dny: den D (první otevřený den od pozítří bez cizích rezervací) a den D2 (další otevřený den po něm). Oba mají volné časy. Test si vymyslí jméno a telefon klienta.
 - **Kroky:**
   1. Klient otevře úvodní stránku (adresa nabízí jeho službu a den D). Dál nepoužije myš.
-  2. Klient klávesou Tab dojde k volbě místa a šipkou vybere „U nás“.
-  3. Klient klávesou Tab dojde na výběr dne a šipkou dolů změní den z D na D2.
+  2. Klient klávesou Tab dojde ke skupině voleb místa, na první volbě „U nás“ stiskne mezerník. Šipky tam slouží jen k přechodu mezi volbami.
+  3. Klient klávesou Tab přejde výběr služby (nic nemění) a dojde na výběr dne, šipkou dolů změní den z D na D2.
   4. Klient klávesou Tab dojde na „Zobrazit volné časy“ a stiskne Enter.
   5. Klient klávesou Tab dojde ke skupině časů a mezerníkem vybere první z nabízených časů.
   6. Klient klávesou Tab dojde do pole jména a napíše jméno.
   7. Klient klávesou Tab dojde do pole telefonu a napíše telefon.
   8. Klient klávesami Shift+Tab se vrátí do pole jména a jméno změní na jiné.
-  9. Klient klávesou Tab dojde na „Odeslat rezervaci“ a stiskne Enter.
+  9. Klient klávesou Tab přejde pole poznámky a dojde na „Odeslat rezervaci“, stiskne Enter.
 - **Očekávaný výsledek:** Ukáže se potvrzení, že rezervace čeká na potvrzení. Rezervace má poslední zadané jméno, den D2, vybraný čas a místo „U nás“.
 - **Důkaz:** Databáze: jedna rezervace s tímto jménem, telefonem, dnem D2, časem a místem, ve stavu čeká na potvrzení. Žádná rezervace s prvním jménem a žádná na den D.
 
@@ -224,12 +224,12 @@ Story: TK-07
 - **Kroky:**
   1. Test zvětší základní text stránek na dvojnásobek.
   2. Klient otevře úvodní stránku s formulářem na šířce 1280 px.
-  3. Test zkontroluje, že se nic neztratilo ani nepřekrylo, a že stránka nejde posunout do strany.
-  4. Klient odešle formulář s chybným telefonem, aby se ukázala chybová hláška.
+  3. Test zkontroluje, že se nic neztratilo ani nepřekrylo. Zapíše si, jestli se stránka dá posunout do strany (jen do záznamu).
+  4. Klient vybere první čas, napíše platné jméno a telefon „123“ a odešle formulář; ukáže se chybová hláška.
   5. Test zkontroluje to samé.
-  6. Test zopakuje kroky 2 až 5 na šířce 360 px. Tam kontroluje jen, že se nic neztratilo ani nepřekrylo; posun stránky do strany se tam nehlídá.
-- **Očekávaný výsledek:** Na obou šířkách není žádný text oříznutý a žádné dva texty se nepřekrývají. Chybová hláška je celá vidět. Na šířce 1280 px není vodorovný posuvník stránky.
-- **Důkaz:** Měření v prohlížeči: žádný prvek s textem nepřetéká přes okraj rámečku, který ho skrývá, a rámečky textů se nekříží. Na šířce 1280 px se stránka nedá posunout do strany.
+  6. Test zopakuje kroky 2 až 5 na šířce 360 px. Tam se posun stránky do strany nezapisuje.
+- **Očekávaný výsledek:** Na obou šířkách není žádný text oříznutý a žádné dva texty se nepřekrývají. Chybová hláška je celá vidět.
+- **Důkaz:** Měření v prohlížeči: žádný prvek s textem nepřetéká přes okraj rámečku, který ho skrývá, a rámečky textů se nekříží. Do záznamu se vypíše, jestli se stránka na šířce 1280 px dá posunout do strany (informace, test na tom nepadá).
 
 ## TC-07-73: Stránky správy zůstanou čitelné při textu zvětšeném na 200 %
 
@@ -240,10 +240,10 @@ Story: TK-07
 - **Kroky:**
   1. Test zvětší základní text stránek na dvojnásobek.
   2. Majitelka otevře přehled dne D na šířce 1280 px.
-  3. Test zkontroluje, že se nic neztratilo ani nepřekrylo, a že stránka nejde posunout do strany.
+  3. Test zkontroluje, že se nic neztratilo ani nepřekrylo. Zapíše si, jestli se stránka dá posunout do strany (jen do záznamu).
   4. Majitelka postupně otevře Zapsat rezervaci, Služby, Nastavení a Audit a po každé stránce test zkontroluje to samé.
-  5. Test zopakuje kroky 2 až 4 na šířce 360 px. Tam kontroluje jen, že se nic neztratilo ani nepřekrylo; posun stránky do strany se tam nehlídá.
-- **Očekávaný výsledek:** Na obou šířkách není žádný text oříznutý a žádné dva texty se nepřekrývají. Na šířce 1280 px není vodorovný posuvník stránky (výpis auditu se smí posouvat jen uvnitř svého rámečku).
+  5. Test zopakuje kroky 2 až 4 na šířce 360 px. Tam se posun stránky do strany nezapisuje.
+- **Očekávaný výsledek:** Na obou šířkách není žádný text oříznutý a žádné dva texty se nepřekrývají.
 - **Důkaz:** Měření v prohlížeči jako u TC-07-72.
 
 ## TC-07-74: Člověk při textu zvětšeném na 200 % nic neztratí ani nepřekryje
@@ -282,7 +282,7 @@ Story: TK-07
 - **Vrstva:** E2E
 - **Předpoklady:** Test si připraví vlastní zapnutou službu a vlastní volný den D (první otevřený den od pozítří bez cizích rezervací) s volnými časy. Klient vybírá tuto službu a tento den. Majitelka zatím není přihlášená.
 - **Kroky:**
-  1. Klient vyplní formulář s telefonem „123“ a odešle ho.
+  1. Klient vybere první čas, napíše platné jméno a telefon „123“ a odešle formulář.
   2. Test přečte chybovou hlášku.
   3. Někdo otevře správu a zadá špatné heslo.
   4. Test přečte chybovou hlášku.
@@ -345,7 +345,7 @@ Story: TK-07
   2. Test přečte hlášku.
   3. Klient odešle rezervaci se jménem z mezer.
   4. Test přečte hlášku.
-  5. Majitelka u služby změní délku na 17 minut a klikne na „Uložit změny“.
+  5. Majitelka u vlastní služby testu (podle jejího názvu) změní délku na 17 minut a klikne na „Uložit změny“.
   6. Test přečte hlášku.
   7. Majitelka ve zrušení dnů zadá poslední den dřív než první a odešle.
   8. Test přečte hlášku.
@@ -382,6 +382,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-07-64 a 65
 
+- **Zastaralá hláška.** Formulář klienta používá `useActionState` (`booking-form.tsx:56-65`), takže hláška z minulého odeslání zůstává ve stránce, dokud nepřijde nová odpověď. Před každým odesláním test zachytí odpověď serverové akce a hlášku čte až po ní (vzor `submitAndWaitForReply` v `pages/booking-page.ts`). Platí i pro TC-07-80.
 - Prázdné jméno zastaví prohlížeč už před odesláním (`required`, `booking-form.tsx:85`), proto test píše jméno z mezer: projde prohlížečem a server ho odmítne s chybou `INVALID_INPUT` (`cs.ts:430`). Telefon „123“ vyvolá `INVALID_PHONE` (`cs.ts:432`). Zdroj textů pro ověření „hláška je vidět“: `data/`, štítek `kód`.
 - Chyba je prvek s rolí `alert` (`booking-form.tsx:62`, `login-form.tsx:16`, `form-message.tsx:7`).
 - TC-07-64, databáze: rezervace s oběma jmény z testu v databázi není.
@@ -414,7 +415,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - **Proč ruční vrstva.** Že se „nic neztratí a nic se nepřekryje“, je do značné míry úsudek o tom, co vidí člověk (oříznutí písmen, nečitelné překrytí). Automatický test umí změřit okraje a posuvník, ne vždy to, co je skutečně čitelné.
 - **Zvětšení textu.** Playwright nemá volbu „jen text na 200 %“ (v dokumentaci jsem ji nenašel; neověřeno). Test proto nastaví základní písmo stránky na dvojnásobek (`html { font-size: 225% }` místo 112,5 %, tedy 36 px místo 18 px) přidaným stylem před měřením. Aplikace počítá vše v `rem`, takže se zvětší text i prvky; to je totéž, co dělá nastavení „velikost písma“ v prohlížeči. Zvětšení celé stránky (Ctrl a +) by zúžilo okno a zkoušelo by jiné pravidlo (zalamování), proto ho zkouší ruční TC-07-74.
-- **Měření.** (a) `document.documentElement.scrollWidth <= window.innerWidth`, jen na šířce 1280 px; (b) prvek, jehož `overflow` je `hidden` nebo `clip` a jehož `scrollWidth`/`scrollHeight` je větší než viditelná část, a který obsahuje text, je chyba; (c) rámečky (`getBoundingClientRect`) textových prvků, které nejsou jeden v druhém, se nesmí protínat. Výpis auditu se smí posouvat uvnitř oblasti „Audit“ (`audit-section.tsx:154`, `overflow-x-auto`); posuvník stránky ne.
+- **Styl zvětšení.** Přidat ho přes `page.addInitScript` (nebo `context.addInitScript`), aby přežil každé načtení stránky, i navigaci z kroku 2 a znovu otevřené stránky při opakování na 360 px.
+- **Měření.** (a) `document.documentElement.scrollWidth <= window.innerWidth`, jen na šířce 1280 px, jen pro záznam (AK13 posuvník nežádá, test na tom nepadá); (b) prvek, jehož `overflow` je `hidden` nebo `clip` a jehož `scrollWidth`/`scrollHeight` je větší než viditelná část, a který obsahuje text, je chyba; (c) rámečky (`getBoundingClientRect`) textových prvků, které nejsou jeden v druhém, se nesmí protínat. Výpis auditu se smí posouvat uvnitř oblasti „Audit“ (`audit-section.tsx:154`, `overflow-x-auto`); posuvník stránky ne.
 - **Šířka 360 px (AK13).** Vodorovný posuvník stránky se tam nevyžaduje: při běžném písmu ho hlídá AK1 (druhá dávka, TC-07-81 až 85), při písmu zvětšeném na 200 % AK13 nic takového neříká. Na 360 px test měří jen (b) a (c), tedy že se text neztratí a nepřekrývá. Změřenou šířku obsahu může vypsat pro informaci, ale nesmí na ní test padat. Rámečky obrázků a ozdob se z (c) vynechají.
 - TC-07-73: dlouhé jméno bez mezer (asi 60 znaků) v čekající rezervaci ukáže, jestli se text zalomí (`overflow-wrap`, `globals.css:55`).
 

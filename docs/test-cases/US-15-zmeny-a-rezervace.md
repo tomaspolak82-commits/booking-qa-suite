@@ -61,7 +61,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
   1. Klient otevře úvodní stránku, vybere „U nás“, službu a den D a klikne na „Zobrazit volné časy“.
   2. Majitelka otevře nastavení, vybere interval 15 minut a klikne na „Uložit“ u pravidel.
   3. Klient znovu otevře úvodní stránku, vybere „U nás“, službu a den D a klikne na „Zobrazit volné časy“.
-- **Očekávaný výsledek:** V kroku 1 klient vidí 9:00, 9:30, 10:00 a dál po půlhodinách, čas 9:15 nevidí. Po kroku 2 se ukáže „Uloženo.“. V kroku 3 klient vidí 9:00, 9:15, 9:30, 9:45 a dál po čtvrthodinách.
+- **Očekávaný výsledek:** V kroku 1 klient vidí 09:00, 09:30, 10:00 a dál po půlhodinách, čas 09:15 nevidí. Po kroku 2 se ukáže „Uloženo.“. V kroku 3 klient vidí 09:00, 09:15, 09:30, 09:45 a dál po čtvrthodinách.
 - **Důkaz:** Databáze: interval je 15. Pohled klienta: seznam časů v krocích 1 a 3.
 
 ## TC-15-72: Po změně uzávěrky na 12:00 projde odeslání na zítřek v 11:59
@@ -120,8 +120,8 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
   1. Majitelka otevře nastavení, zadá „Nejdál dopředu“ 30 a klikne na „Uložit“ u pravidel.
   2. Klient odešle rezervaci na den P (kontrola, že 30. den prochází).
   3. Test pošle serveru stejnou rezervaci, ale na den Q (31. den), s jiným jménem a telefonem.
-- **Očekávaný výsledek:** Rezervace na den P projde. Rezervaci na den Q server odmítne jako příliš vzdálenou a nic se neuloží.
-- **Důkaz:** Odpověď serveru na krok 3: chyba „příliš daleko dopředu“. Databáze: rezervace na den P je uložená, žádná rezervace s jménem z kroku 3.
+- **Očekávaný výsledek:** Rezervace na den P projde. Rezervaci na den Q server odmítne s hláškou „Tak daleko dopředu zatím rezervace nepřijímáme.“ a nic se neuloží.
+- **Důkaz:** Odpověď serveru na krok 3: chyba „Tak daleko dopředu zatím rezervace nepřijímáme.“. Databáze: rezervace na den P je uložená, žádná rezervace s jménem z kroku 3.
 
 ## TC-15-76: Snížený limit na telefon platí pro další odeslání, i když klient formulář otevřel dřív
 
@@ -135,7 +135,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
   3. Klient klikne na „Odeslat rezervaci“.
   4. Majitelka vrátí limit na 2 a klikne na „Uložit“ u pravidel.
   5. Klient znovu otevře úvodní stránku, vybere „U nás“, službu a den D, vybere čas 11:00 a odešle rezervaci se stejným telefonem P a jiným jménem.
-- **Očekávaný výsledek:** Po kroku 3 odeslání neprojde: klient dostane hlášku o limitu rezervací na telefon a nic se neuloží. Po kroku 5 rezervace projde, protože limit je zase 2.
+- **Očekávaný výsledek:** Po kroku 3 odeslání neprojde: klient dostane hlášku „Přes web už na toto číslo další termín rezervovat nejde.“ s telefonem majitelky a nic se neuloží. Po kroku 5 rezervace projde, protože limit je zase 2.
 - **Důkaz:** Po kroku 3 hláška s chybou a v databázi nepřibyla žádná rezervace s jménem klienta. Po kroku 5 databáze: nová rezervace tohoto klienta s telefonem P na den D v 11:00 ve stavu čekající.
 
 ## TC-15-77: Zvýšený limit na telefon platí pro další odeslání
@@ -158,7 +158,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** Majitelka je přihlášená. Limit na telefon je 2.
 - **Kroky:**
-  1. Test si zapamatuje, kolik je v databázi záznamů auditu o změně pravidel.
+  1. Test si zapamatuje, který záznam auditu je nejnovější.
   2. Majitelka otevře nastavení, zadá limit rezervací na telefon 5 a klikne na „Uložit“ u pravidel.
   3. Majitelka otevře auditní log.
 - **Očekávaný výsledek:** Po kroku 2 přibyl právě jeden záznam o změně pravidel rezervací. Zapisuje, že limit na telefon se změnil z 2 na 5, a žádnou jinou hodnotu pravidel. V kroku 3 majitelka vidí nejnovější záznam „Změněna pravidla rezervací“ s řádkem „rezervací na telefon: 2 → 5“.
@@ -174,7 +174,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
   1. Test si zapamatuje obě rezervace telefonu P (čas, službu, stav).
   2. Majitelka otevře nastavení, zadá limit rezervací na telefon 1 a klikne na „Uložit“ u pravidel.
   3. Klient otevře úvodní stránku, vybere „U nás“, službu a den D, vybere čas 13:00, vyplní jméno a telefon P a klikne na „Odeslat rezervaci“.
-- **Očekávaný výsledek:** Po kroku 2 se ukáže „Uloženo.“ a žádné upozornění; obě rezervace zůstanou. Po kroku 3 odeslání neprojde: klient dostane hlášku o limitu a nic se neuloží.
+- **Očekávaný výsledek:** Po kroku 2 se ukáže „Uloženo.“; obě rezervace zůstanou. Po kroku 3 odeslání neprojde: klient dostane hlášku „Přes web už na toto číslo další termín rezervovat nejde.“ s telefonem majitelky a nic se neuloží.
 - **Důkaz:** Databáze: obě rezervace telefonu P mají po kroku 2 i po kroku 3 stejný čas, službu a stav jako v kroku 1, žádná nepřibyla. Pohled klienta: hláška o limitu.
 
 ## TC-15-80: Změna pracovní doby dne nezmění existující rezervace
@@ -351,6 +351,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 
 ### TC-15-75
 
+- Hodiny aplikace test nastaví na dnešek 12:00 pražského času jako v TC-15-74 (dny P a Q nesmí záviset na půlnoci).
 - Vrstva API: postup B z US-03. Rezervace na den P v kroku 2 se odešle v prohlížeči, zachytí se její požadavek a v kopii se vymění `date`, `time`, `formToken`, `altcha`, jméno a telefon (každá kopie vlastní). Očekávaný kód odmítnutí je `TOO_FAR_AHEAD` (`availability.ts:57`, „Tak daleko dopředu zatím rezervace nepřijímáme…“, `cs.ts:442`, štítek `kód`); jiný kód je pád testu. Nesmí se odmítnout z jiné příčiny: čas 09:00 den Q je otevřený a volný (kontrolní větev: rezervace na den P v kroku 2 prošla).
 
 ### TC-15-76

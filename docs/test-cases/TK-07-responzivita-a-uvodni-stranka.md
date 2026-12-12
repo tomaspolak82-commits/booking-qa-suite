@@ -55,7 +55,7 @@ Story: TK-07
 - **AK:** TK-07/AK1
 - **Typ:** pozitivní
 - **Vrstva:** E2E
-- **Předpoklady:** Okno je široké 360 px. Majitelka zatím není přihlášená. Je čekající rezervace na den D (první otevřený den od pozítří), klient s kartou a aspoň jeden záznam v auditu.
+- **Předpoklady:** Okno je široké 360 px. Majitelka zatím není přihlášená. Test si připraví vlastní čekající rezervaci na den D (první otevřený den od pozítří), vlastního klienta s kartou a vlastní záznam v auditu.
 - **Kroky:**
   1. Někdo bez přihlášení otevře správu. Ukáže se přihlášení.
   2. Test zkontroluje, jestli jde stránka posunout do strany.
@@ -81,15 +81,15 @@ Story: TK-07
   4. Majitelka otevře Audit na šířce 700 px a znovu najde záznam své rezervace.
   5. Test zkontroluje, jestli jde stránka posunout do strany.
   6. Test zkontroluje, jestli se výpis posouvá uvnitř svého rámečku.
-- **Očekávaný výsledek:** Na šířce 360 px stránka nejde posunout do strany a údaje záznamu vlastní rezervace jsou vidět. Na šířce 700 px stránka také nejde posunout do strany. Je-li výpis širší než okno, posouvá se jen uvnitř svého rámečku.
-- **Důkaz:** Měření v prohlížeči: stránka je v obou krocích stejně široká jako okno. Řádek vlastní rezervace obsahuje její jméno a údaje změny. Rámeček výpisu má vlastní posuv, když je jeho obsah širší.
+- **Očekávaný výsledek:** Na šířce 360 px stránka nejde posunout do strany a údaje záznamu vlastní rezervace jsou vidět. Na šířce 700 px stránka také nejde posunout do strany. Výpis je na šířce 700 px širší než okno a posouvá se uvnitř rámečku „Audit“.
+- **Důkaz:** Měření v prohlížeči: stránka je v obou krocích stejně široká jako okno. Řádek vlastní rezervace obsahuje její jméno a údaje změny. Rámeček výpisu má na 700 px vlastní posuv (jeho obsah je širší než rámeček).
 
 ## TC-07-84: Dlouhé jméno bez mezer nerozšíří stránku na šířce 360 px
 
 - **AK:** TK-07/AK1
 - **Typ:** hraniční
 - **Vrstva:** E2E
-- **Předpoklady:** Okno je široké 360 px. Majitelka je přihlášená. Na den D (první otevřený den od pozítří) je čekající rezervace, jejíž jméno má 100 znaků bez mezer a poznámka 500 znaků bez mezer. Test k té rezervaci zapsal do auditu záznam, v jehož změně je to jméno (rezervace vložená přímo do databáze sama záznam v auditu mít nemusí).
+- **Předpoklady:** Okno je široké 360 px. Majitelka je přihlášená. Na den D (první otevřený den od pozítří) je čekající rezervace, jejíž jméno má 100 znaků bez mezer a poznámka 500 znaků bez mezer. Test rezervaci založí tak, aby k ní vznikl záznam auditu „Nová rezervace“ (např. ji odešle jako klient formulářem). Jméno klienta se do změny záznamu neukládá; v řádku auditu je jako odkaz za názvem akce.
 - **Kroky:**
   1. Majitelka otevře přehled dne D.
   2. Test zkontroluje, jestli jde stránka posunout do strany.
@@ -97,7 +97,7 @@ Story: TK-07
   4. Test zkontroluje to samé.
   5. Majitelka otevře Audit s filtrem na ID té rezervace.
   6. Test zkontroluje to samé.
-- **Očekávaný výsledek:** Žádná z těch stránek se nedá posunout do strany. Jméno se zalomí a je vidět celé.
+- **Očekávaný výsledek:** Žádná z těch stránek se nedá posunout do strany. Jméno se zalomí a je vidět celé, v řádku auditu jako odkaz.
 - **Důkaz:** Měření v prohlížeči: šířka stránky není větší než okno a celý text jména je v textu stránky.
 
 ## TC-07-85: Potvrzení rezervace a chybové hlášky na šířce 360 px nemají vodorovný posuvník
@@ -109,13 +109,13 @@ Story: TK-07
 - **Kroky:**
   1. Klient vybere místo „U nás“ a klikne na „Zobrazit volné časy“.
   2. Klient vybere čas, napíše platné jméno a telefon „123“ a odešle formulář.
-  3. Ukáže se chybová hláška.
+  3. Ukáže se hláška „Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.“
   4. Test zkontroluje, jestli jde stránka posunout do strany.
   5. Klient opraví telefon a odešle formulář.
   6. Ukáže se potvrzení.
   7. Test zkontroluje to samé.
   8. Majitelka otevře správu služeb, u služby změní délku na 17 minut a klikne na „Uložit změny“.
-  9. Ukáže se chybová hláška.
+  9. Ukáže se hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“
   10. Test zkontroluje to samé.
 - **Očekávaný výsledek:** V krocích 4, 7 a 10 se stránka nedá posunout do strany. Hlášky a potvrzení jsou celé vidět.
 - **Důkaz:** Měření v prohlížeči: šířka stránky není větší než okno. Databáze: rezervace z kroku 5 existuje, služba z kroku 8 má původní délku.
@@ -143,7 +143,7 @@ Story: TK-07
 - **AK:** TK-07/AK2
 - **Typ:** pozitivní
 - **Vrstva:** E2E
-- **Předpoklady:** Okno je široké 360 px. Majitelka zatím není přihlášená. Je čekající rezervace na den D (první otevřený den od pozítří), klient s kartou a aspoň jeden záznam v auditu.
+- **Předpoklady:** Okno je široké 360 px. Majitelka zatím není přihlášená. Test si připraví vlastní čekající rezervaci na den D (první otevřený den od pozítří), vlastního klienta s kartou a vlastní záznam v auditu.
 - **Kroky:**
   1. Někdo bez přihlášení otevře správu. Ukáže se přihlášení.
   2. Test změří všechny viditelné ovládací prvky.
@@ -165,12 +165,12 @@ Story: TK-07
 - **Kroky:**
   1. Test nastaví šířku okna na 360 px.
   2. Klient otevře úvodní stránku.
-  3. Klient vybere službu, místo „U nás“ a klikne na „Zobrazit volné časy“.
+  3. Klient vybere službu, den D, místo „U nás“ a klikne na „Zobrazit volné časy“.
   4. Klient vybere první volný čas, vyplní první jméno a první telefon a klikne na „Odeslat rezervaci“.
   5. Ukáže se potvrzení.
   6. Test nastaví šířku okna na 1280 px.
   7. Klient znovu otevře úvodní stránku.
-  8. Klient vybere službu, místo „U nás“ a klikne na „Zobrazit volné časy“.
+  8. Klient vybere službu, den D, místo „U nás“ a klikne na „Zobrazit volné časy“.
   9. Klient vybere jiný volný čas, vyplní druhé jméno a druhý telefon a klikne na „Odeslat rezervaci“.
   10. Ukáže se potvrzení.
 - **Očekávaný výsledek:** Rezervace se dokončí na obou šířkách. V krocích 5 a 10 je vidět potvrzení se zadaným jménem a vybraným časem.
@@ -181,7 +181,7 @@ Story: TK-07
 - **AK:** TK-07/AK4
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Na den D (první otevřený den od pozítří) jsou dvě čekající rezervace A a B s různými jmény a časy.
+- **Předpoklady:** Majitelka je přihlášená. Test si připraví vlastní volný den D (první otevřený den od pozítří bez cizích rezervací) a na něm dvě vlastní čekající rezervace A a B s různými jmény a časy.
 - **Kroky:**
   1. Test nastaví šířku okna na 360 px.
   2. Majitelka otevře přehled dne D.
@@ -197,7 +197,7 @@ Story: TK-07
 - **AK:** TK-07/AK5
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Na den D (první otevřený den od pozítří) jsou dvě rezervace A a B s různými jmény a telefony, v časech, které splňují pravidla rezervací.
+- **Předpoklady:** Majitelka je přihlášená. Test si připraví vlastní volný den D (první otevřený den od pozítří bez cizích rezervací) a na něm dvě vlastní rezervace A a B s různými jmény a telefony, v časech, které splňují pravidla rezervací.
 - **Kroky:**
   1. Test nastaví šířku okna na 360 px.
   2. Majitelka otevře detail rezervace A.
@@ -295,10 +295,10 @@ Story: TK-07
 - **AK:** TK-07/AK19
 - **Typ:** negativní
 - **Vrstva:** E2E
-- **Předpoklady:** Prohlížeč začíná bez uložených souborů. Je zapnutá aspoň jedna služba.
+- **Předpoklady:** Okno je široké 1280 px a vysoké 720 px. Prohlížeč začíná bez uložených souborů. Je zapnutá aspoň jedna služba.
 - **Kroky:**
   1. Test začne zaznamenávat všechny požadavky, které stránka pošle.
-  2. Klient otevře úvodní stránku a počká, až se načtou fotky.
+  2. Klient otevře úvodní stránku a počká, až jsou obě fotky vidět (fotku služby případně přiveze do okna).
   3. Test projde zaznamenané požadavky na obrázky.
 - **Očekávaný výsledek:** Načetly se obě fotky (pás a služba). Každá přišla z adresy aplikace. Žádná fotka nepřišla z cizího serveru.
 - **Důkaz:** Seznam adres požadavků na obrázky: aspoň dvě fotky, všechny na stejné adrese jako aplikace. Adresy fotek v kódu stránky také míří na aplikaci.
@@ -326,6 +326,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - **Kód aplikace a adresy stránek.** Jako v první dávce, `docs/test-cases/TK-07-pristupnost.md`, oddíl Pro automatizaci, Společné; platí tam i pravidlo pro přihlášení, data, lokátory a čekání. Vzhled je v `app_src/src/app/globals.css`, úvodní stránka `page.tsx` a `booking-section.tsx`.
 - **Okno.** Výchozí je 1280 × 720. Šířku 360 nastavit v testu přes `page.setViewportSize`; změnu šířky pak následuje nové načtení stránky (`goto`), aby se nezkoumal stav z jiné šířky. Na výšce okna nezáleží (např. 800).
+- **Čekání na odpověď serverové akce.** Formuláře klienta i správy používají `useActionState`, takže hláška z minulého odeslání (chyba, „Uloženo.“) zůstává ve stránce do nové odpovědi. Před každým kliknutím na odeslání (TC-07-85, 88 až 92) test zachytí odpověď serverové akce (vzor `submitAndWaitForReply` v `pages/booking-page.ts`) a hlášku, posuvník i databázi čte až po ní.
+- **Místo „U vás doma“.** Popisek volby je „U vás doma (přijedeme za vámi)“ (`app_src/src/texts/cs.ts:27`); volit podle začátku názvu, ne přesnou shodou.
 - **Vodorovný posuvník (TC-07-81 až 85).** Měřit `document.documentElement.scrollWidth <= window.innerWidth` (a stejně `document.body.scrollWidth`). Test vypíše šířku obsahu u každé stránky.
 - **Stejné pomocníky jako jiné dávky.** Potvrzení, úprava, ruční zápis a karta klienta mají své lokátory v dávkách US-10, US-12, US-09 (`docs/test-cases/US-10-potvrzeni-a-zruseni.md`, `docs/test-cases/US-12-uprava-existujici-rezervace.md`, `docs/test-cases/US-12-rucni-zapis-nove-rezervace.md`, `docs/test-cases/US-09-prehled-rezervaci.md`). TK-07 jen mění šířku okna, ne rozsah chování; tyto dávky ověřují pravidla a hranice.
 - **Zápis karty klienta a záznamu auditu.** `support/clients.ts` umí jen jedinečné jméno a telefon. Zápis karty do databáze (tabulka klientů, sloupce ověřit v migracích aplikace `app_src/migrations/`) je nový pomocník. Karta jde vyrobit i potvrzením rezervace s volbou „nový klient“. Záznam auditu jde vyrobit akcí majitelky (např. potvrzením rezervace).
@@ -336,7 +338,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 - TC-07-82: stejný seznam stránek a příprava dat jako v TC-07-63. Na šířce 360 px se přehled dne a seznamy rozvrhují pod sebe; kontrola je jen posuvník stránky.
 - TC-07-83: na šířce 360 px se výpis mění v karty (`globals.css:313-345`, `@media (width < 40rem)`, v prohlížeči 640 px), takže rámeček se zde nepoužije; AK to připouští („smí se posouvat jen v rámečku“). Aby šla zkoušet i funkce rámečku, je šířka 700 px navíc: tam je výpis tabulka s minimální šířkou (`audit-section.tsx:155`, `sm:min-w-176`, asi 44 rem) širší než okno, takže se má posouvat rámeček `role="region"` s názvem „Audit“ (`audit-section.tsx:154`, `overflow-x-auto`, `tabIndex=0`), ne stránka. Šířka 700 px není v AK; AK mluví jen o 360 px. Rámeček se pozná podle role `region` a názvu; test porovná `scrollWidth` a `clientWidth` rámečku.
   - **Vlastní záznam.** Výpis auditu se stránkuje po 50 záznamech, nejnovější první (`app_src/src/modules/audit/contracts.ts:42`, `AUDIT_PAGE_SIZE`), a auditní log se nemaže nikdy, takže záznamů při běhu přibývá a „všechny záznamy“ nejsou ověřitelné. Test proto ověřuje jen svůj záznam: vyrobí si rezervaci, majitelka ji potvrdí (záznam auditu vznikne akcí, jak je ve Společném) a Audit otevře s filtrem na tuto rezervaci (`/sprava/audit?rezervace=<id>`; filtr `rezervace` čte `audit-section.tsx:81`, políčko `audit-section.tsx:143`). Údaje záznamu: řádek `data-testid="audit-row"` s odkazem se jménem rezervace (`audit-section.tsx:38`) a řádky změny; číst z textu řádku, ne počítat řádky výpisu.
-- TC-07-84: jméno o 100 znacích bez mezer (limit pole `maxLength=100`), poznámka 500 znaků. Přenos dlouhého slova řeší `overflow-wrap: break-word` na `body` (`globals.css:55`); u prvků ve flexu nebo mřížce to nemusí stačit, proto TC. Ověřit, že celé jméno je v textu stránky (`toContainText`) a že stránka není širší než okno.
+- TC-07-84: záznam auditu „Nová rezervace“ vzniká při odeslání rezervace klientem (`app_src/src/modules/bookings/api.ts:203-209`); změna (`after`) obsahuje jen stav, službu, začátek a místo, jméno klienta v ní není („No personal data of the client“, ř. 208). Jméno je v řádku auditu jen jako odkaz za názvem akce (`audit-section.tsx:38`). Rezervaci proto vyrobit odesláním formuláře klientem (jméno o 100 znacích bez mezer je limit pole `maxLength=100`, poznámka 500 znaků se zadá ve formuláři), ne vložením do databáze. Přenos dlouhého slova řeší `overflow-wrap: break-word` na `body` (`globals.css:55`); u prvků ve flexu nebo mřížce to nemusí stačit, proto TC. Ověřit, že celé jméno je v textu stránky (`toContainText`) a že stránka není širší než okno.
 - TC-07-85: chyba telefonu „123“ je `INVALID_PHONE`; délka služby 17 je `INVALID_INPUT` správy (viz první dávka, TC-07-64 a 65). Služba, na které se délka mění, je vlastní služba testu (ne první z nabídky). Rezervaci a službu po testu uklidit jako dosud.
 
 ### TC-07-86 a 87

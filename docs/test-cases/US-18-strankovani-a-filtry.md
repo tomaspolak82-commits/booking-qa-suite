@@ -90,12 +90,12 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
 - **AK:** US-18/AK13
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Test zapsal před minutou čtyři záznamy: dva „služba vypnuta“, jeden „služba znovu zapnuta“ a jeden „služba upravena“. Každý se pozná podle jedinečného textu změny.
+- **Předpoklady:** Majitelka je přihlášená. Test zapsal před minutou čtyři záznamy jedné služby s jedinečným ID: dva „služba vypnuta“, jeden „služba znovu zapnuta“ a jeden „služba upravena“. Každý se pozná podle jedinečného textu změny.
 - **Kroky:**
-  1. Majitelka otevře stránku Audit.
+  1. Majitelka otevře stránku Audit a do pole „ID rezervace“ napíše to ID.
   2. Majitelka v nabídce „Typ záznamu“ vybere „Služba vypnuta“.
   3. Majitelka klikne na „Zobrazit“.
-- **Očekávaný výsledek:** Všechny řádky ve výpisu mají ve sloupci Co „Služba vypnuta“. Oba záznamy z testu jsou na první stránce. Záznamy „znovu zapnuta“ a „upravena“ z testu tam nejsou.
+- **Očekávaný výsledek:** Ve výpisu jsou právě dva záznamy a oba mají ve sloupci Co „Služba vypnuta“. Záznamy „znovu zapnuta“ a „upravena“ z testu tam nejsou.
 - **Důkaz:** Pohled majitelky: sloupec Co u všech řádků a přítomnost obou vypnutí. Databáze: čtyři zapsané řádky s jejich typy.
 
 ## TC-18-56: Odkaz z detailu rezervace ukáže historii jen této rezervace
@@ -103,7 +103,7 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
 - **AK:** US-18/AK14
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existují dvě rezervace A a B s jedinečnými jmény klientů. K A test zapsal čtyři záznamy (nová, potvrzena, upravena, zrušena), k B jeden záznam (nová).
+- **Předpoklady:** Majitelka je přihlášená. Existují dvě rezervace A a B s jedinečnými jmény klientů. K A test zapsal čtyři záznamy (nová, potvrzena, upravena, zrušena), každý o minutu novější než předchozí, k B jeden záznam (nová).
 - **Kroky:**
   1. Majitelka otevře detail rezervace A.
   2. Majitelka klikne na odkaz „Historie rezervace v auditu“.
@@ -120,7 +120,7 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
   1. Majitelka otevře stránku Audit, do pole „ID rezervace“ napíše to ID a klikne na „Zobrazit“. Test si zapíše pořadí pěti čísel.
   2. Majitelka stránku znovu načte. Test si zapíše pořadí.
   3. Majitelka stránku Audit otevře znovu od začátku, vyplní stejný filtr a klikne na „Zobrazit“. Test si zapíše pořadí.
-- **Očekávaný výsledek:** Ve všech třech případech je všech pět záznamů a jejich pořadí je stejné.
+- **Očekávaný výsledek:** Ve všech třech případech je všech pět záznamů a jejich pořadí je stejné. Důkaz stálosti pořadí při listování je TC-18-58.
 - **Důkaz:** Pohled majitelky: tři zapsaná pořadí jsou shodná. Databáze: pět řádků se stejným časem.
 
 ## TC-18-58: Při listování záznamy se stejným časem žádný nechybí a žádný se neopakuje
@@ -192,7 +192,7 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
 - **AK:** US-18/AK20
 - **Typ:** negativní
 - **Vrstva:** E2E
-- **Předpoklady:** Majitelka je přihlášená. V logu jsou nějaké záznamy.
+- **Předpoklady:** Majitelka je přihlášená. Test zapsal jeden vlastní záznam.
 - **Kroky:**
   1. Majitelka otevře stránku Audit s chybným datem „Od“ v adrese (například `od=neni-datum`).
   2. Majitelka otevře stránku Audit s neexistujícím datem „Do“ v adrese (například 31. února).
@@ -200,7 +200,7 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
   4. Majitelka otevře stránku Audit s chybným číslem strany v adrese (například `strana=abc`).
   5. Majitelka otevře stránku Audit s neplatným typem záznamu v adrese (například `typ=neplatny`).
   6. Majitelka otevře stránku Audit bez filtru.
-- **Očekávaný výsledek:** V krocích 1 až 5 stránka odpoví normálně (ne chybovou stránkou serveru), ukáže nadpis, filtr a hlášku o chybném filtru. Seznam záznamů ani stránkování se neukáže. V kroku 6 se výpis ukáže normálně a hláška tam není.
+- **Očekávaný výsledek:** V krocích 1 až 5 stránka odpoví normálně (ne chybovou stránkou serveru), ukáže nadpis, filtr a hlášku o chybném filtru. Seznam záznamů ani stránkování se neukáže. V kroku 6 se ukáže nadpis, filtr a tabulka s aspoň jedním řádkem, hláška o chybném filtru tam není. Vlastní záznam na první stránce se neověřuje, cizí záznamy můžou být novější.
 - **Důkaz:** Pohled majitelky: hláška, nadpis a filtr v každém kroku, žádná tabulka záznamů; kód odpovědi serveru není chybový.
 
 ## Pro automatizaci
@@ -233,8 +233,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci (m�
 
 ### TC-18-55
 
-- Typ „Služba vypnuta“ je `service.deactivated`, „Služba znovu zapnuta“ je `service.activated`, „Služba upravena“ je `service.updated`. Řádky mají `entity_id` jako jedinečný UUID a `before`/`after` s jedinečným textem (např. `name`), podle kterého je test pozná. Aktér `owner`. Čas `now() - 1 minuta`. Řádky stejného typu z jiných testů (např. z testů správy služeb) můžou být novější i starší: výpis ukáže 50 nejnovějších a řádky tohoto testu nemusí být první. Test proto své dva řádky „vypnuta“ najde podle jedinečného textu změny a ověří, že jsou na první stránce; řádky „znovu zapnuta“ a „upravena“ z testu na stránce nesmí být. Pořadí vůči cizím řádkům se nekontroluje.
-- Kontrola „všechny řádky mají typ“: sloupec Co každého řádku na stránce, i cizího, začíná textem typu (u řádku s `service.*` následuje název služby v závorce).
+- Typ „Služba vypnuta“ je `service.deactivated`, „Služba znovu zapnuta“ je `service.activated`, „Služba upravena“ je `service.updated`. Řádky mají `entity_id` jako jedinečný UUID a `before`/`after` s jedinečným textem (např. `name`), podle kterého je test pozná. Aktér `owner`. Čas `now() - 1 minuta`. Všechny čtyři řádky mají stejné `entity_id`. Test ho zadá do pole „ID rezervace“ a zároveň vybere typ: pole filtruje `entity_id` u jakéhokoli typu záznamu a kombinuje se s typem (`repository.ts:19-20`, podmínky se spojují přes `and`). Výsledek tak nezávisí na cizích řádcích stejného typu z jiných testů. Test najde své dva řádky „vypnuta“ podle jedinečného textu změny; řádky „znovu zapnuta“ a „upravena“ ve výpisu nesmí být.
+- Kontrola „všechny řádky mají typ“: sloupec Co každého řádku na stránce začíná textem typu (u řádku s `service.*` následuje název služby v závorce).
 
 ### TC-18-56
 

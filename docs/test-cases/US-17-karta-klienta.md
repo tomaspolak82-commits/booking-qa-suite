@@ -121,7 +121,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   4. Majitelka napíše telefon s předvolbou `+421` (`+421 777 123 456`) a klikne na „Uložit kontakty“.
   5. Majitelka napíše telefon, který začíná nulou (`077 123 456`), a klikne na „Uložit kontakty“.
   6. Majitelka napíše telefon s písmeny (`777 12a 456`) a klikne na „Uložit kontakty“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška o telefonu a nic se neuloží. Klient má pořád telefon 602 111 222.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Telefon napište jako 9 číslic, například 777 123 456, případně s +420 na začátku.“ a nic se neuloží. Klient má pořád telefon 602 111 222.
 - **Důkaz:** Databáze: po každém kroku je telefon „602 111 222“. Pohled majitelky: chybová hláška.
 
 ## TC-17-07: Jméno o 100 znacích se uloží
@@ -147,7 +147,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře kartu klienta.
   2. Majitelka změní jméno na text o 101 znacích.
   3. Majitelka klikne na „Uložit kontakty“.
-- **Očekávaný výsledek:** Ukáže se chybová hláška a nic se neuloží. Klient má pořád původní jméno.
+- **Očekávaný výsledek:** Ukáže se hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ a nic se neuloží. Klient má pořád původní jméno.
 - **Důkaz:** Databáze: jméno klienta je beze změny. Pohled majitelky: hláška o chybě.
 
 ## TC-17-09: Adresa o 5 a o 200 znacích se uloží
@@ -173,7 +173,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře kartu klienta.
   2. Majitelka změní adresu na text o 4 znacích a klikne na „Uložit kontakty“.
   3. Majitelka změní adresu na text o 201 znacích a klikne na „Uložit kontakty“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Klient má pořád adresu „Stará 12, Praha“.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Adresa má 5 až 200 znaků. Když ji nechcete, nechte pole prázdné.“ a nic se neuloží. Klient má pořád adresu „Stará 12, Praha“.
 - **Důkaz:** Databáze: po každém kroku je adresa „Stará 12, Praha“. Pohled majitelky: hláška o chybě.
 
 ## TC-17-11: Adresa s mezerami na okrajích a adresa jen z mezer se neuloží
@@ -186,7 +186,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře kartu klienta.
   2. Majitelka napíše do adresy `  abcd  ` (dvě mezery, čtyři písmena, dvě mezery) a klikne na „Uložit kontakty“.
   3. Majitelka napíše do adresy samé mezery a klikne na „Uložit kontakty“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Klient má pořád adresu „Stará 12, Praha“.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška „Adresa má 5 až 200 znaků. Když ji nechcete, nechte pole prázdné.“ a nic se neuloží. Klient má pořád adresu „Stará 12, Praha“.
 - **Důkaz:** Databáze: po každém kroku je adresa „Stará 12, Praha“. Pohled majitelky: hláška o chybě.
 
 ## TC-17-12: Majitelka vymaže adresu a adresa se odstraní
@@ -259,12 +259,12 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 ### Společné
 
 - **Místa v kódu.** Seznam `/sprava/klienti` (`app_src/src/app/sprava/klienti/clients-section.tsx`), karta `/sprava/klienti/<id>` (`[id]/card-section.tsx`, formuláře `[id]/card-forms.tsx`). Akce `updateClientAction` (`app_src/src/app/sprava/admin-actions.ts:320`), logika `app_src/src/modules/clients/api.ts:86-113`, pravidla hodnot `modules/clients/contracts.ts:35-46`, databázová omezení `modules/clients/db/schema.ts:21-27` (`clients_name_text`, `clients_phone_format`, `clients_address_text`). Historie `clientBookings` (`modules/bookings/api.ts:918`, řazení `listByClient` v `modules/bookings/db/repository.ts:276`), štítek `clientsWithBookings` (`api.ts:931`).
-- **Lokátory.** Seznam je `data-testid="client-list"`, řádek je `li`, jméno je odkaz. Karta: `data-testid="client-heading"` (jméno a telefon nahoře), `data-testid="client-history"` (historie, položky `li`, odkaz „Otevřít detail“ má přístupný název s termínem). Formulář kontaktů je oblast „Kontakty“ s poli podle popisků „Jméno“, „Telefon“, „Adresa“ (id `client-name`, `client-phone`, `client-address`) a tlačítkem „Uložit kontakty“. Nabídka správy a odkaz „Klienti“ přes `AdminNav`; page object `AdminNav` je případně nový (builder určí).
-- **Texty.** „Uloženo.“ má role `status` (`texts.services.saved`, `cs.ts:244`); chyby role `alert`: `INVALID_INPUT` (`cs.ts:378`, jméno), `INVALID_PHONE` (`cs.ts:399`), `INVALID_CLIENT_ADDRESS` (`cs.ts:410`), `CLIENT_STALE` (`cs.ts:411`). Znění brát z `data/` (zdroj `cs.ts`, štítek `kód`: specifikace znění nepředepisuje). „bez rezervací“ je `texts.admin.clients.withoutBookings` (`cs.ts:217`, spec M-6/AK9 text předepisuje). Úvodní věta seznamu `texts.admin.clients.intro` (`cs.ts:202`).
+- **Lokátory.** Seznam je `data-testid="client-list"`, řádek je `li`, jméno je odkaz. Karta: `data-testid="client-heading"` (jméno a telefon nahoře), `data-testid="client-history"` (historie, položky `li`, odkaz „Detail“ má přístupný název „Detail: <termín>“). Formulář kontaktů je oblast „Kontakty“ s poli podle popisků „Jméno“, „Telefon“, „Adresa“ (id `client-name`, `client-phone`, `client-address`) a tlačítkem „Uložit kontakty“. Nabídka správy a odkaz „Klienti“ přes `AdminNav`; page object `AdminNav` je případně nový (builder určí).
+- **Texty.** „Uloženo.“ má role `status` (`texts.services.saved`, `cs.ts:245`); chyby role `alert`: `INVALID_INPUT` (`cs.ts:378`, jméno), `INVALID_PHONE` (`cs.ts:399`), `INVALID_CLIENT_ADDRESS` (`cs.ts:410`), `CLIENT_STALE` (`cs.ts:411`). Znění brát z `data/` (zdroj `cs.ts`, štítek `kód`: specifikace znění nepředepisuje). „bez rezervací“ je `texts.admin.clients.withoutBookings` (`cs.ts:217`, spec M-6/AK9 text předepisuje). Úvodní věta seznamu `texts.admin.clients.intro` (`cs.ts:202`).
 - **Data.** Karty klientů v databázi zakládá nový pomocník v `support/` (např. `testClients.create`; stávající `support/clients.ts` je jen o jménu a telefonu klienta rezervace, ne o kartě). Tabulka `clients` (`name`, `phone`, `address`, `version`), jediné cesty, jak klient vznikne v aplikaci, patří US-16; zde je klient příprava, ne zkoušené chování. Jména přes `uniqueName`; telefon ve tvaru `NNN NNN NNN` (omezení `clients_phone_format`), počáteční číslice 1 až 9. Rezervace s klientem: `bookings.client_id`; stávající `insertOccupying` sloupec `client_id` nezapisuje, builder ho doplní nebo přidá pomocníka (stavy `pending`, `confirmed`, `cancelled`; u zrušené `cancelled_by = 'owner'`). Služba pro rezervace `testServices.create`.
 - **Úklid.** Nejdřív rezervace, potom poznámky, nakonec klienti (cizí klíče `bookings_client_id_clients_id_fk` a `client_notes_client_id_clients_id_fk`, `migrations/0017`). Klienty vytvořené testem registrovat pro úklid před prvním zápisem. Záznamy `audit_log` se nemažou (viz `support/audit.ts`).
 - **Přihlášení.** Majitelka se přihlašuje jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `ownerPassword`, úklid relace).
-- **Čekání.** Po kliknutí čekat na `status` nebo `alert`. Po úspěšném uložení se formulář vykreslí znovu (`key={client.version}` v `card-forms.tsx:23`), proto pole číst a přepisovat až po objevení hlášky a vždy znovu najít. Po chybě formulář ukáže odeslané hodnoty (`state.values`), kromě `CLIENT_STALE`, kdy ukáže aktuální kartu; před dalším krokem pole znovu přepsat (`fill`), ne spoléhat na zbytek z minulého kroku.
+- **Čekání.** Před každým kliknutím test zachytí odpověď serverové akce (vzor `submitAndWaitForReply` v `pages/booking-page.ts`) a hlášku i databázi čte až po ní. Hláška z minulého kroku ve stránce zůstává (`useActionState`), proto na ni nečekat. Po úspěšném uložení se formulář vykreslí znovu (`key={client.version}` v `card-forms.tsx:23`), proto pole číst a přepisovat až po došlé odpovědi serveru a vždy znovu najít. Po chybě formulář ukáže odeslané hodnoty (`state.values`), kromě `CLIENT_STALE`, kdy ukáže aktuální kartu; před dalším krokem pole znovu přepsat (`fill`), ne spoléhat na zbytek z minulého kroku.
 - **Každé odeslání dokládá databáze** (tabulka `clients`: `name`, `phone`, `address`, `version`), ne jen hláška.
 - **Pasti polí.** Jméno má `required` a `maxLength=100`, adresa `maxLength=200`, telefon `required` a bez dalšího omezení (`card-forms.tsx:29-37`). Aby test dokázal i kontrolu serveru, u textů o 101 a 201 znacích odebrat `maxlength` z prvku před vyplněním a ověřit v poli plnou délku (`toHaveValue`), a u prázdného jména vypnout kontrolu prohlížeče (`noValidate` na formuláři). Zvolit jen běžná písmena: server počítá délku znaků jinak než databáze (Zod bere jednotky UTF-16, databáze `char_length` znaky), takže znak mimo základní rovinu, např. emoji, se počítá dvakrát.
 
@@ -274,11 +274,11 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-17-02
 
-- 60 klientů se vkládá jedním příkazem. Kód stránkování nemá (`clientList` vrací všechny řádky); test ověřuje počet řádků s předponou, nepřítomnost pole `searchbox` a odkazů „Starší“ a „Novější“ (stejný tvar jako u auditu, `texts.audit.older`).
+- 60 klientů se vkládá jedním příkazem. Kód stránkování nemá (`clientList` vrací všechny řádky); test ověřuje počet řádků s předponou, nepřítomnost pole `searchbox` a odkazů „Starší záznamy“ a „Novější záznamy“ (stejný tvar jako u auditu, `texts.audit.older`).
 
 ### TC-17-03
 
-- Nepřítomnost se dokládá kontrolou, že na stránce není žádné tlačítko ani pole, které by ve formuláři zakládalo klienta (seznam žádný formulář nemá, `clients-section.tsx`). Počet řádků v `clients` před a po porovnat jen pro klienty s předponou testu.
+- Nepřítomnost se dokládá kontrolou, že na stránce není žádné tlačítko ani pole, které by ve formuláři zakládalo klienta (seznam žádný formulář nemá, `clients-section.tsx`). Porovnat počet všech řádků v `clients` před otevřením a po otevření obou stránek (testy běží po jednom, jiný zápis do `clients` v té době neprobíhá).
 
 ### TC-17-04
 

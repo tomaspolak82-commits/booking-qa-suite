@@ -68,7 +68,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **AK:** US-15/AK2
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba na 60 minut. Den S je první středa od pozítří, otevřená od 9:00 do 17:00, bez cizích rezervací.
+- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba na 60 minut. Den S je první středa od pozítří, otevřená od 9:00 do 17:00, bez cizích rezervací. V databázi není žádná nezrušená rezervace, která ještě neskončila a ležela by mimo novou pracovní dobu; jinak BLOKOVÁNO.
 - **Kroky:**
   1. Klient otevře úvodní stránku, vybere „U nás“, službu a den S a klikne na „Zobrazit volné časy“.
   2. Majitelka otevře nastavení a u středy změní „Od“ na 10:00 a „Do“ na 18:00.
@@ -82,7 +82,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **AK:** US-15/AK3
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba. Den S je první otevřený den od pozítří, bez cizích rezervací.
+- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba. Den S je první otevřený den od pozítří, bez cizích rezervací. V databázi není žádná nezrušená rezervace, která ještě neskončila a ležela by mimo novou pracovní dobu; jinak BLOKOVÁNO.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu, na který připadá den S, zaškrtne „Zavřeno“.
   2. Majitelka klikne na „Uložit“ u pracovní doby.
@@ -95,7 +95,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **AK:** US-15/AK4
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba. Den S je první otevřený den od pozítří a jeho den v týdnu má pracovní dobu 9:00–17:00.
+- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba. Den S je první otevřený den od pozítří a jeho den v týdnu má pracovní dobu 9:00–17:00. V databázi není žádná nezrušená rezervace, která ještě neskončila a ležela by mimo novou pracovní dobu; jinak BLOKOVÁNO.
 - **Kroky:**
   1. Majitelka otevře nastavení, u dne v týdnu dne S zaškrtne „Zavřeno“ a klikne na „Uložit“ u pracovní doby.
   2. Klient otevře úvodní stránku, vybere „U nás“, službu a den S a klikne na „Zobrazit volné časy“.
@@ -117,7 +117,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
   2. Majitelka u pátku nechá „Od“ 9:00 a políčko „Do“ vymaže.
   3. Majitelka u pondělí změní „Od“ na 10:00.
   4. Majitelka klikne na „Uložit“ u pracovní doby.
-- **Očekávaný výsledek:** Rozvrh se neuloží, ani pondělní změna. Nahoře se ukáže chybová hláška. U pátku (a jen u něj) se ukáže hláška „Pátek: vyplňte čas od a do, nebo zaškrtněte Zavřeno.“.
+- **Očekávaný výsledek:** Rozvrh se neuloží, ani pondělní změna. Nahoře se ukáže „Pracovní doba se neuložila. Opravte prosím dny označené níže.“ U pátku (a jen u něj) se ukáže hláška „Pátek: vyplňte čas od a do, nebo zaškrtněte Zavřeno.“.
 - **Důkaz:** Databáze: všech sedm dnů má stejné hodnoty jako před krokem 4. Pohled majitelky: hláška u pátku, u ostatních dnů žádná.
 
 ## TC-15-06: Konec před začátkem a stejný začátek i konec se neuloží
@@ -129,7 +129,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **Kroky:**
   1. Majitelka u středy zadá „Od“ 17:00 a „Do“ 09:00 a klikne na „Uložit“ u pracovní doby.
   2. Majitelka u středy zadá „Od“ 09:00 a „Do“ 09:00 a klikne na „Uložit“ u pracovní doby.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Středa má pořád 9:00–17:00.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží a u středy se ukáže „Středa: pracovní doba musí začínat dřív, než končí.“ Středa má pořád 9:00–17:00.
 - **Důkaz:** Databáze: po každém kroku má středa původní hodnoty. Pohled majitelky: hláška u středy.
 
 ## TC-15-07: Nejkratší pracovní doba 5 minut se uloží
@@ -137,7 +137,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **AK:** US-15/AK6, US-15/AK7
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Středa má pracovní dobu 9:00–17:00.
+- **Předpoklady:** Majitelka je přihlášená. Středa má pracovní dobu 9:00–17:00. V databázi není žádná nezrušená rezervace, která ještě neskončila a ležela by mimo novou pracovní dobu; jinak BLOKOVÁNO.
 - **Kroky:**
   1. Majitelka u středy zadá „Od“ 09:00 a „Do“ 09:05 a klikne na „Uložit“ u pracovní doby.
   2. Majitelka u středy zadá „Od“ 09:05 a „Do“ 17:05 a klikne na „Uložit“ u pracovní doby.
@@ -153,7 +153,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **Kroky:**
   1. Majitelka u středy zadá „Od“ 09:03 a „Do“ 17:00 a klikne na „Uložit“ u pracovní doby.
   2. Majitelka u středy zadá „Od“ 09:00 a „Do“ 17:02 a klikne na „Uložit“ u pracovní doby.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Středa má pořád 9:00–17:00.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží a u středy se ukáže „Středa: čas pište jako 09:00, po 5 minutách, nejpozději 24:00.“ Středa má pořád 9:00–17:00.
 - **Důkaz:** Databáze: po každém kroku má středa původní hodnoty. Pohled majitelky: hláška u středy.
 
 ## TC-15-09: Čas se sekundami se neuloží
@@ -166,7 +166,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
   1. Test odstraní z políček „Od“ a „Do“ u středy omezení délky, aby šlo napsat i delší čas.
   2. Majitelka u středy zadá „Od“ 09:00:30 a „Do“ 17:00 a klikne na „Uložit“ u pracovní doby.
   3. Majitelka u středy zadá „Od“ 09:00 a „Do“ 17:00:30 a klikne na „Uložit“ u pracovní doby.
-- **Očekávaný výsledek:** Po každém z kroků 2 a 3 se ukáže chybová hláška a nic se neuloží. Středa má pořád 9:00–17:00.
+- **Očekávaný výsledek:** Po každém z kroků 2 a 3 se nic neuloží a u středy se ukáže „Středa: čas pište jako 09:00, po 5 minutách, nejpozději 24:00.“ Středa má pořád 9:00–17:00.
 - **Důkaz:** Databáze: po každém kroku má středa původní hodnoty. Pohled majitelky: hláška u středy; v poli zůstal celý zadaný čas se sekundami.
 
 ## TC-15-10: Hláška u chybného dne řekne, co je špatně
@@ -247,7 +247,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
   2. Majitelka v pravidlech zadá pauzu u nás 10, pauzu na přesun ke klientovi 20, vybere interval 15 minut a uzávěrku 12:00.
   3. Majitelka zadá „Nejdál dopředu“ 400 a limit rezervací na telefon 5.
   4. Majitelka klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Pravidla se neuložila (400 dní je moc). Ukáže se chybová hláška. Formulář ukazuje to, co majitelka odeslala: pauza u nás 10, pauza na přesun 20, interval 15 minut, uzávěrka 12:00, nejdál 400, limit 5. Původní hodnoty se ve formuláři nevrátí.
+- **Očekávaný výsledek:** Pravidla se neuložila (400 dní je moc). Ukáže se „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ Formulář ukazuje to, co majitelka odeslala: pauza u nás 10, pauza na přesun 20, interval 15 minut, uzávěrka 12:00, nejdál 400, limit 5. Původní hodnoty se ve formuláři nevrátí.
 - **Důkaz:** Pohled majitelky: hodnoty všech šesti polí po chybě. Databáze: pravidla mají pořád výchozí hodnoty (včetně pauzy na přesun 30).
 
 ## TC-15-16: Po chybě v kontaktu formulář ukáže odeslaný telefon, ne původní
@@ -260,7 +260,7 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
   1. Majitelka otevře nastavení.
   2. Majitelka do kontaktního telefonu napíše „abc“.
   3. Majitelka klikne na „Uložit“ u kontaktu.
-- **Očekávaný výsledek:** Telefon se neuloží a ukáže se chybová hláška. V políčku zůstane „abc“, původní číslo se nevrátí.
+- **Očekávaný výsledek:** Telefon se neuloží a ukáže se „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ V políčku zůstane „abc“, původní číslo se nevrátí.
 - **Důkaz:** Pohled majitelky: hodnota v poli po chybě. Databáze: kontaktní telefon je beze změny.
 
 ## TC-15-17: Chybný rozvrh ve více dnech ukáže hlášku u každého chybného dne
@@ -289,6 +289,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 - **Lokátory.** Každý formulář je oblast s rolí `form` a názvem podle nadpisu („Pracovní doba“, „Pravidla rezervací“, „Kontakt pro klienty“, `aria-labelledby`). Tlačítko „Uložit“ je ve všech třech, proto vždy zúžit na formulář. Den je `fieldset` s legendou (Pondělí až Neděle); v něm zaškrtávátko „Zavřeno“ (`name="closed-N"`) a pole „Od“ (`#opensAt-N`) a „Do“ (`#closesAt-N`), N = ISO den v týdnu, pondělí 1 až neděle 7. Hláška u dne je `data-testid="day-error"` uvnitř fieldsetu dne. Úspěch je prvek s rolí `status` s textem „Uloženo.“ (společný text `texts.services.saved`, `cs.ts:245`, komponenta `form-message.tsx`), chyba prvek s rolí `alert`. Seznam dotčených rezervací je `data-testid="affected"` (role `alert`); tlačítko „Přesto uložit“ je jen po upozornění.
 - **Texty.** Znění hlášek se bere z `data/` (zdroj `app_src/src/texts/cs.ts`, štítek `kód`: specifikace znění nepředepisuje): celková chyba `adminErrors.SCHEDULE_DAYS` (`cs.ts:379`), chyby u dne `settings.dayErrors` (`cs.ts:267-271`), obecná chyba `adminErrors.INVALID_INPUT` (`cs.ts:378`). Jediné znění, které předepisuje AK, je „Pátek: vyplňte čas od a do, nebo zaškrtněte Zavřeno.“ (AK9) a věta „V tento den není volný termín“ (AK3, v kódu s tečkou, `cs.ts:25`).
 - **Přihlášení** jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `ownerPassword`, úklid relace).
+- **Upozornění na rezervace mimo novou dobu (AK33).** Uložení rozvrhu bere v úvahu všechny nezrušené rezervace, které ještě neskončily, v celé databázi (`bookings/api.ts:561`). Před prvním uložením v TC-15-02, 03, 04 a 07 test dotazem ověří, že žádná taková rezervace mimo novou dobu není; jinak skončí BLOKOVÁNO. Uložení přes „Přesto uložit“ tyto testy nepoužívají.
+- **Znění hlášek u neplatných dnů** spec nepředepisuje (štítek `kód`), kromě věty z AK9. Test je bere z `data/` (`cs.ts:267-271`, `:378-379`).
 - **Data a úklid.** Testy mění skutečné tabulky `weekly_schedule`, `booking_rules` a `contact`, které sdílí celý běh. Původní stav se musí zapamatovat před prvním uložením přes formulář, ne až po něm, aby ho fixtura vrátila i při pádu. `support/settings.ts` na to potřebuje: (1) zapamatovat řádek dne bez zápisu (dnes to umí jen `setWeekday`, který zároveň zapisuje); (2) `setWeekday` s dnem bez časů (zavřená sobota má `opens_at` a `closes_at` prázdné, typ `StoredWeekday` už `null` snese, parametr metody ne); (3) sloupec `max_bookings_per_phone` v `RuleValues` a `DEFAULT_RULES` (výchozí 2, migrace `0011`; používá ho i US-06). Kontakt se zapamatuje voláním `testContact.set(testContact.current())`. Zápisy přes formulář vytvoří řádky v `audit_log` (`schedule.updated`, `rules.updated`, `contact.updated`), které se po testech nemažou (`support/audit.ts`); testy je nevyhodnocují (to dělá TK-06) a porovnávají jen rozdíl.
 - **Den a den v týdnu.** Rozvrh platí pro den v týdnu, ne pro datum. Dny z test casů (den S, první středa od pozítří) se počítají v pražském čase (`support/dates.ts`: `firstOpenDayFromDayAfterTomorrow`, `dayFromToday`; „první středa od pozítří“ je nová malá funkce). Na dnech testu a jejich sousedech nesmí být cizí rezervace a blokace (`requireEmptyDays`). Rozvrh celý odesílá formulář, tedy vždy všech sedm dnů; ostatní dny zůstanou, jak je stránka ukázala.
 - **Časy píše test jako `09:00`** (dvě číslice hodiny). Zápis `9:00` aplikace odmítne jako špatný formát (`domain/schedule.ts:8`), ačkoli AK píše „9:00“; formulář radí „09:00“ (`cs.ts:257`). Specifikace zápis nepředepisuje, rozdíl je jen nález nízké závažnosti, test ho nezkouší.
@@ -336,7 +338,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 
 ### TC-15-09
 
-- Pole „Od“ a „Do“ mají `maxLength=5` (`schedule-form.tsx:51, 60`). `09:00:30` má 8 znaků, proto test před vyplněním odstraní atribut `maxlength` z prvku (jako v `US-14-sprava-sluzeb.md`, TC-14-08) a před odesláním ověří `toHaveValue` s celým textem; jinak by se odeslal zkrácený čas `09:00` a test by prokázal něco jiného. Na serveru je limit 20 znaků (`contracts.ts:42`), regulární výraz sekundy odmítne.
+- Pole „Od“ a „Do“ mají `maxLength=5` (`schedule-form.tsx:51, 61`). `09:00:30` má 8 znaků, proto test před vyplněním odstraní atribut `maxlength` z prvku (jako v `US-14-sprava-sluzeb.md`, TC-14-08) a před odesláním ověří `toHaveValue` s celým textem; jinak by se odeslal zkrácený čas `09:00` a test by prokázal něco jiného. Na serveru je limit 20 znaků (`contracts.ts:42`), regulární výraz sekundy odmítne.
 - Použít `09:00:30`, ne `9:00:30` z AK: u druhého by příčinou odmítnutí byla i chybějící nula.
 
 ### TC-15-10

@@ -43,7 +43,7 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
 - **Kroky:**
   1. Majitelka otevře stránku Audit z nabídky správy.
   2. Test na první stránce výpisu najde své tři řádky a přečte je.
-- **Očekávaný výsledek:** Výpis má sloupce Kdy, Kdo, Co a Změna. Všechny tři řádky z testu jsou na první stránce. Jejich vzájemné pořadí je od nejnovějšího: změna pravidel, potvrzení, nová rezervace (mezi nimi mohou být řádky jiných testů, na tom nezáleží). U každého řádku je čas, kdo změnu udělal (klient, nebo majitelka), co se stalo a co bylo před změnou a po ní.
+- **Očekávaný výsledek:** Výpis má sloupce Kdy, Kdo, Co a Změna. Všechny tři řádky z testu jsou na první stránce. Jejich vzájemné pořadí je od nejnovějšího: změna pravidel, potvrzení, nová rezervace (mezi nimi mohou být řádky jiných testů, na tom nezáleží). U každého řádku je čas, kdo změnu udělal (klient, nebo majitelka) a co se stalo. U změny pravidel je vidět hodnota před a po, u nové rezervace jen její údaje (po) a u potvrzení změna stavu.
 - **Důkaz:** Pohled majitelky: nalezené tři řádky na první stránce, jejich vzájemné pořadí a obsah. Databáze: tři zapsané řádky se zadanými časy a aktéry.
 
 ## TC-18-02: Každý typ záznamu je ve výpisu česky, ne kódem
@@ -67,7 +67,7 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
 - **Vrstva:** E2E, databáze
 - **Předpoklady:** Majitelka je přihlášená. Existuje čekající rezervace R „u nás“ na první otevřený den od pozítří s jedinečným jménem a telefonem. V kartotéce není nikdo se stejným jménem ani telefonem, takže je v přehledu předvybraný „Nový klient“. Ve výpisu o R zatím nic není.
 - **Kroky:**
-  1. Majitelka otevře přehled rezervací a u R klikne na „Potvrdit“, aniž by nabídku „Klient“ měnila.
+  1. Majitelka otevře přehled rezervací a ve liště čekajících rezervací u R klikne na „Potvrdit“, aniž by nabídku „Klient“ měnila.
   2. Majitelka otevře detail R.
   3. Majitelka klikne na „Historie rezervace v auditu“.
 - **Očekávaný výsledek:** Ve výpisu je jeden nový záznam o R. Ve sloupci Co je „Rezervace potvrzena“, ve sloupci Kdo „majitelka“ a ve sloupci Změna je řádek „stav: čeká na potvrzení → potvrzená“. Ve sloupci Změna může být i další řádek o klientovi (potvrzení založilo novou kartu klienta), ten se nekontroluje.
@@ -113,7 +113,7 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
   3. Majitelka v detailu R změní jméno, adresu a poznámku.
   4. Majitelka klikne na „Uložit změny“.
   5. Majitelka klikne na „Historie rezervace v auditu“.
-- **Očekávaný výsledek:** Ve výpisu jsou dva záznamy o úpravě rezervace. Starší jmenuje jen telefon. Novější jmenuje jméno, adresu a poznámku, ale ne telefon. Ve sloupci Změna není žádná stará ani nová hodnota (ani jméno, ani telefon, ani adresa, ani poznámka). Telefon, adresa ani poznámka se nikde ve výpisu neobjeví.
+- **Očekávaný výsledek:** Ve výpisu jsou dva záznamy o úpravě rezervace. Starší jmenuje jen telefon. Novější jmenuje jméno, adresu a poznámku, ale ne telefon. Ve sloupci Změna není žádná stará ani nová hodnota (žádná hodnota jména, telefonu, adresy ani poznámky). Nové ani staré hodnoty telefonu, adresy a poznámky se nikde na stránce výpisu neobjeví (názvy polí ve sloupci Změna tam být mají).
 - **Důkaz:** Pohled majitelky: sloupec Změna u obou řádků. Databáze: dva zapsané záznamy o úpravě a v žádném nejsou staré ani nové hodnoty osobních údajů, jen názvy změněných polí.
 
 ## TC-18-07: Ve výpisu je u rezervace jméno klienta z té rezervace
@@ -171,6 +171,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné pro
 ### TC-18-03
 
 - R je čekající, „u nás“, zapsaná přes `insertOccupying` s jedinečným jménem a telefonem (`uniquePhone()`), bez shody v kartotéce. Nabídka klienta v přehledu má proto předvybraný „Nový klient“ (`client-select.tsx:30`) a potvrzení z přehledu kartu založí: `confirmBooking` vloží kartu (`createClient`, `modules/bookings/api.ts:648-651`) a zapíše `booking.confirmed` s `after` `{"status":"confirmed","clientId":"<id karty>"}` (`api.ts:659-665`). Karta (podle jedinečného telefonu), její řádek `client.created` (`entity_id` = id karty) a řádek `booking.confirmed` se po testu uklidí vždy.
+- Potvrdit se klikne ve liště čekajících rezervací (nezávisí na zobrazeném týdnu), řádek podle jedinečného jména; v denním pohledu je totéž tlačítko se stejným názvem podruhé.
 - Kontrola řádku: jeden řádek s textem „Rezervace potvrzena“ (příklad z AK), v buňce Kdo „majitelka“. Buňka Změna **obsahuje** řádek „stav: čeká na potvrzení → potvrzená“ (znění stavů je podle AK3; popisky `stav` a šipka jsou z `cs.ts`, štítek `kód`); nekontroluje se, že je to jediný řádek, protože `after.clientId` přidá řádek „klient: <jméno nové karty>“ (`audit-text.ts:54-72`, popisek `clientId` = „klient“ v `cs.ts:357`).
 
 ### TC-18-04

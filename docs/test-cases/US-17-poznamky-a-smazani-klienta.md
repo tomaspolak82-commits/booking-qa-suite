@@ -92,20 +92,20 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   2. Majitelka napíše poznámku o 2 001 znacích a klikne na „Přidat poznámku“.
   3. Majitelka napíše do poznámky jen mezery a klikne na „Přidat poznámku“.
   4. Majitelka nechá poznámku úplně prázdnou. Test vypne kontrolu prohlížeče u formuláře a majitelka klikne na „Přidat poznámku“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 2, 3 a 4 se ukáže chybová hláška aplikace, že některá hodnota chybí nebo je mimo povolený rozsah. Klient pořád nemá žádnou poznámku.
-- **Důkaz:** Databáze: klient nemá žádnou poznámku po každém kroku. Pohled majitelky: hláška aplikace (`INVALID_INPUT`) v krocích 2, 3 a 4.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 2, 3 a 4 se ukáže hláška „Některá hodnota je mimo povolený rozsah nebo chybí. Zkontrolujte prosím vyplněná pole.“ Klient pořád nemá žádnou poznámku.
+- **Důkaz:** Databáze: klient nemá žádnou poznámku po každém kroku. Pohled majitelky: tato hláška aplikace v krocích 2, 3 a 4.
 
 ## TC-17-55: Poznámka se uloží ke klientovi, ne k rezervaci
 
 - **AK:** US-17/AK15
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Je připraven klient, který má jednu potvrzenou rezervaci.
+- **Předpoklady:** Majitelka je přihlášená. Je připraven klient, který má jednu potvrzenou rezervaci. Rezervace nemá vlastní poznámku.
 - **Kroky:**
   1. Majitelka otevře kartu klienta.
-  2. Majitelka napíše poznámku a klikne na „Přidat poznámku“.
+  2. Majitelka napíše poznámku s jedinečným textem a klikne na „Přidat poznámku“.
   3. Majitelka otevře detail rezervace klienta.
-- **Očekávaný výsledek:** Po kroku 2 je poznámka na kartě v části „Poznámky“. Historie rezervací na kartě se nezměnila. V detailu rezervace není žádná poznámka k masáži a rezervace zůstala stejná.
+- **Očekávaný výsledek:** Po kroku 2 je poznámka na kartě v části „Poznámky“. Historie rezervací na kartě se nezměnila. Text poznámky z karty se v detailu rezervace nikde nevyskytuje a rezervace zůstala stejná.
 - **Důkaz:** Databáze: poznámka patří klientovi a v tabulce poznámek není žádný sloupec, který by ji spojil s rezervací. Řádek rezervace je beze změny (stav, verze).
 
 ## TC-17-56: Majitelka poznámku upraví a změna se projeví na kartě
@@ -187,8 +187,8 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře kartu klienta v prvním okně a klikne na „Smazat klienta“. Ukáže se otázka.
   2. Majitelka otevře tutéž kartu ve druhém okně, změní jméno klienta a klikne na „Uložit kontakty“.
   3. Majitelka se vrátí do prvního okna a klikne na „Smazat natrvalo“.
-- **Očekávaný výsledek:** V kroku 3 se nic nesmaže. V prvním okně se znovu ukáže otázka s počtem poznámek 1 a tlačítko „Smazat natrvalo“. Klient existuje s novým jménem a poznámka je na místě.
-- **Důkaz:** Databáze: klient s novým jménem a jeho poznámka existují, v auditu není žádný záznam `client.deleted` pro tohoto klienta. Pohled majitelky: otázka je v prvním okně znovu.
+- **Očekávaný výsledek:** V kroku 3 se nic nesmaže. V prvním okně se znovu ukáže otázka s počtem poznámek 1 a tlačítko „Smazat natrvalo“, tentokrát s jiným otiskem než po kroku 1 (stará otázka tam byla už předtím, nová se pozná podle odpovědi serveru). Klient existuje s novým jménem a poznámka je na místě.
+- **Důkaz:** Databáze: klient s novým jménem a jeho poznámka existují, v auditu není žádný záznam o smazání klienta pro tohoto klienta. Odpověď serveru na krok 3: otázka s novým otiskem. Pohled majitelky: otázka je v prvním okně znovu.
 
 ## TC-17-62: Když se poznámka změní mezi otázkou a potvrzením, nic se nesmaže a otázka se ukáže znovu
 
@@ -200,36 +200,36 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře kartu klienta v prvním okně a klikne na „Smazat klienta“. Ukáže se otázka.
   2. Majitelka otevře tutéž kartu ve druhém okně, změní text poznámky a klikne na „Uložit poznámku“.
   3. Majitelka se vrátí do prvního okna a klikne na „Smazat natrvalo“.
-- **Očekávaný výsledek:** V kroku 3 se nic nesmaže. V prvním okně se znovu ukáže otázka a tlačítko „Smazat natrvalo“. Klient existuje a poznámka má nový text.
-- **Důkaz:** Databáze: klient a poznámka s novým textem existují, v auditu není žádný záznam `client.deleted` pro tohoto klienta.
+- **Očekávaný výsledek:** V kroku 3 se nic nesmaže. V prvním okně se znovu ukáže otázka a tlačítko „Smazat natrvalo“, tentokrát s jiným otiskem než po kroku 1. Klient existuje a poznámka má nový text.
+- **Důkaz:** Databáze: klient a poznámka s novým textem existují, v auditu není žádný záznam o smazání klienta pro tohoto klienta. Odpověď serveru na krok 3: otázka s novým otiskem.
 
 ## TC-17-63: Klienta s potvrzenou rezervací nejde smazat
 
 - **AK:** US-17/AK20
 - **Typ:** negativní
 - **Vrstva:** E2E, API, databáze
-- **Předpoklady:** Majitelka je přihlášená. Je připraven klient s jednou potvrzenou rezervací a bez poznámek. Test má kopii odeslání formuláře „Smazat klienta“ z karty jiného, pomocného klienta bez rezervace, které se v prohlížeči neodeslalo.
+- **Předpoklady:** Majitelka je přihlášená. Je připraven klient s jednou potvrzenou rezervací a bez poznámek. Test má zachycené odeslání formuláře „Smazat klienta“ z karty jiného, pomocného klienta bez rezervace (v prohlížeči se nedokončilo) a umí ho poslat serveru znovu.
 - **Kroky:**
   1. Majitelka otevře kartu klienta.
   2. Test se pod účtem aplikace v databázi pokusí klienta smazat.
-  3. Test pošle serveru kopii odeslání smazání s číslem klienta, bez potvrzení.
-  4. Test pošle kopii znovu, s potvrzením (otiskem) z odpovědi na krok 3.
-- **Očekávaný výsledek:** V kroku 1 na kartě není tlačítko „Smazat klienta“. V kroku 2 databáze smazání odmítne chybou, že na klienta odkazuje rezervace. V kroku 3 server nic nesmaže a vrátí otázku s počtem poznámek 0 a otiskem. V kroku 4 server smazání odmítne hláškou, že klient má přiřazenou rezervaci a smazat ho nejde. Klient i rezervace zůstanou.
-- **Důkaz:** Databáze: pokus v kroku 2 skončil chybou porušení vazby na rezervaci; po krocích 2 až 4 klient i rezervace existují beze změny a v auditu není žádný záznam `client.deleted` pro tohoto klienta. Odpověď serveru: otázka v kroku 3, odmítnutí s hláškou o přiřazené rezervaci v kroku 4. Pohled majitelky: karta bez tlačítka pro smazání.
+  3. Test pošle serveru zachycené odeslání smazání s číslem klienta, bez potvrzení.
+  4. Test pošle odeslání znovu, s potvrzením z odpovědi na krok 3.
+- **Očekávaný výsledek:** V kroku 1 na kartě není tlačítko „Smazat klienta“. V kroku 2 databáze smazání odmítne chybou, že na klienta odkazuje rezervace. V kroku 3 server nic nesmaže a vrátí otázku s počtem poznámek 0 a otiskem. V kroku 4 server smazání odmítne hláškou „Klient má přiřazenou rezervaci, proto ho smazat nejde. Smazat jde jen klienta bez rezervací.“ Klient i rezervace zůstanou.
+- **Důkaz:** Databáze: pokus v kroku 2 databáze odmítla, protože na klienta odkazuje rezervace; po krocích 2 až 4 klient i rezervace existují beze změny a v auditu není žádný záznam `client.deleted` pro tohoto klienta. Odpověď serveru: otázka v kroku 3, odmítnutí s hláškou o přiřazené rezervaci v kroku 4. Pohled majitelky: karta bez tlačítka pro smazání.
 
 ## TC-17-64: Klienta jen se zrušenou rezervací taky nejde smazat
 
 - **AK:** US-17/AK20
 - **Typ:** hraniční
 - **Vrstva:** E2E, API, databáze
-- **Předpoklady:** Majitelka je přihlášená. Je připraven klient bez poznámek, který má jedinou rezervaci, a ta je zrušená. Test má kopii odeslání formuláře „Smazat klienta“ z karty jiného, pomocného klienta bez rezervace, které se v prohlížeči neodeslalo.
+- **Předpoklady:** Majitelka je přihlášená. Je připraven klient bez poznámek, který má jedinou rezervaci, a ta je zrušená. Test má zachycené odeslání formuláře „Smazat klienta“ z karty jiného, pomocného klienta bez rezervace (v prohlížeči se nedokončilo) a umí ho poslat serveru znovu.
 - **Kroky:**
   1. Majitelka otevře kartu klienta.
   2. Test se pod účtem aplikace v databázi pokusí klienta smazat.
-  3. Test pošle serveru kopii odeslání smazání s číslem klienta, bez potvrzení.
-  4. Test pošle kopii znovu, s potvrzením (otiskem) z odpovědi na krok 3.
-- **Očekávaný výsledek:** V kroku 1 na kartě není tlačítko „Smazat klienta“. V kroku 2 databáze smazání odmítne chybou, že na klienta odkazuje rezervace. V kroku 3 server nic nesmaže a vrátí otázku s počtem poznámek 0 a otiskem. V kroku 4 server smazání odmítne hláškou, že klient má přiřazenou rezervaci a smazat ho nejde. Klient i zrušená rezervace zůstanou.
-- **Důkaz:** Databáze: pokus v kroku 2 skončil chybou porušení vazby; po krocích 2 až 4 klient i zrušená rezervace existují beze změny a v auditu není žádný záznam `client.deleted` pro tohoto klienta. Odpověď serveru: otázka v kroku 3, odmítnutí s hláškou o přiřazené rezervaci v kroku 4. Pohled majitelky: karta bez tlačítka pro smazání.
+  3. Test pošle serveru zachycené odeslání smazání s číslem klienta, bez potvrzení.
+  4. Test pošle odeslání znovu, s potvrzením z odpovědi na krok 3.
+- **Očekávaný výsledek:** V kroku 1 na kartě není tlačítko „Smazat klienta“. V kroku 2 databáze smazání odmítne chybou, že na klienta odkazuje rezervace. V kroku 3 server nic nesmaže a vrátí otázku s počtem poznámek 0 a otiskem. V kroku 4 server smazání odmítne hláškou „Klient má přiřazenou rezervaci, proto ho smazat nejde. Smazat jde jen klienta bez rezervací.“ Klient i zrušená rezervace zůstanou.
+- **Důkaz:** Databáze: pokus v kroku 2 databáze odmítla, protože na klienta odkazuje rezervace; po krocích 2 až 4 klient i zrušená rezervace existují beze změny a v auditu není žádný záznam `client.deleted` pro tohoto klienta. Odpověď serveru: otázka v kroku 3, odmítnutí s hláškou o přiřazené rezervaci v kroku 4. Pohled majitelky: karta bez tlačítka pro smazání.
 
 ## TC-17-65: Smazání klienta a přiřazení rezervace současně: vyhraje jedno, druhé dá srozumitelnou hlášku
 
@@ -248,7 +248,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   8. Majitelka v detailu rezervace R2 vybere klienta K2 a uloží.
   9. Majitelka klikne na „Smazat natrvalo“.
   10. Test operace pustí.
-- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace zůstala bez klienta, přičemž přiřazení ukázalo hlášku, že klienta je potřeba vybrat z nabídky. Nebo klient existuje se svou poznámkou a rezervace je k němu přiřazená, přičemž smazání ukázalo hlášku, že klient má přiřazenou rezervaci a smazat ho nejde. Žádná hláška neříká „Něco se pokazilo“.
+- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace zůstala bez klienta, přičemž přiřazení ukázalo hlášku „Vyberte prosím klienta z nabídky.“ Nebo klient existuje se svou poznámkou a rezervace je k němu přiřazená, přičemž smazání ukázalo hlášku „Klient má přiřazenou rezervaci, proto ho smazat nejde. Smazat jde jen klienta bez rezervací.“ Žádná hláška neříká „Něco se pokazilo“.
 - **Důkaz:** Databáze po obou částech: buď K a jeho poznámka tam nejsou a R nemá klienta, nebo K a jeho poznámka tam jsou a R patří K; žádná jiná kombinace. Pohled majitelky: hláška odpovídá tomu, který konec nastal.
 
 ## TC-17-66: Smazání klienta a potvrzení rezervace současně: vyhraje jedno, druhé dá srozumitelnou hlášku
@@ -268,7 +268,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   8. Majitelka v detailu čekající rezervace R2 zvolí potvrzení s klientem K2.
   9. Majitelka klikne na „Smazat natrvalo“.
   10. Test operace pustí.
-- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace je pořád čekající, přičemž potvrzení ukázalo hlášku, že klienta je potřeba vybrat z nabídky. Nebo klient existuje se svou poznámkou a rezervace je potvrzená a patří klientovi, přičemž smazání ukázalo hlášku, že klient má přiřazenou rezervaci. Žádná hláška neříká „Něco se pokazilo“.
+- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace je pořád čekající, přičemž potvrzení ukázalo hlášku „Vyberte prosím klienta z nabídky.“ Nebo klient existuje se svou poznámkou a rezervace je potvrzená a patří klientovi, přičemž smazání ukázalo hlášku „Klient má přiřazenou rezervaci, proto ho smazat nejde. Smazat jde jen klienta bez rezervací.“ Žádná hláška neříká „Něco se pokazilo“.
 - **Důkaz:** Databáze po obou částech: buď K tam není a R je `pending` bez klienta, nebo K a jeho poznámka tam jsou a R je `confirmed` a patří K; žádná jiná kombinace. Pohled majitelky: hláška odpovídá tomu, který konec nastal.
 
 ## TC-17-67: Smazání klienta a ruční zápis rezervace současně: vyhraje jedno, druhé dá srozumitelnou hlášku
@@ -276,7 +276,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
 - **AK:** US-17/AK23
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Jsou připraveni dva klienti bez rezervace (K1 a K2), každý s jednou poznámkou. Je připravena aktivní služba a otevřený den od pozítří. Test umí zdržet obě operace na řádku klienta. Které z obou operací vyhraje, AK nepředepisuje a test to předem neurčuje.
+- **Předpoklady:** Majitelka je přihlášená. Jsou připraveni dva klienti bez rezervace (K1 a K2), každý s jednou poznámkou. Je připravena aktivní služba, která trvá 60 minut, a otevřený den od pozítří. Každý zápis je v místě „U nás“, má jedinečné jméno zákazníka a platný telefon. Test umí zdržet obě operace na řádku klienta. Které z obou operací vyhraje, AK nepředepisuje a test to předem neurčuje.
 - **Kroky:**
   1. Majitelka otevře kartu klienta K1 a klikne na „Smazat klienta“. Ukáže se otázka.
   2. Test zdrží operace na řádku klienta K1.
@@ -288,7 +288,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   8. Majitelka v ručním zápisu vyplní rezervaci na 12:00 s klientem K2 a odešle ji.
   9. Majitelka klikne na „Smazat natrvalo“.
   10. Test operace pustí.
-- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace se neuložila, přičemž zápis ukázal hlášku, že klienta je potřeba vybrat z nabídky. Nebo klient existuje se svou poznámkou a rezervace je uložená a patří klientovi, přičemž smazání ukázalo hlášku, že klient má přiřazenou rezervaci. Žádná hláška neříká „Něco se pokazilo“.
+- **Očekávaný výsledek:** Po kroku 5 a po kroku 10 skončí souběh jedním z dvou přípustných konců, jiný konec není. Buď klient neexistuje a rezervace se neuložila, přičemž zápis ukázal hlášku „Vyberte prosím klienta z nabídky.“ Nebo klient existuje se svou poznámkou a rezervace je uložená a patří klientovi, přičemž smazání ukázalo hlášku „Klient má přiřazenou rezervaci, proto ho smazat nejde. Smazat jde jen klienta bez rezervací.“ Žádná hláška neříká „Něco se pokazilo“.
 - **Důkaz:** Databáze po obou částech: buď K tam není a rezervace s jeho jménem v zápisu (10:00, resp. 12:00) neexistuje, nebo K a jeho poznámka tam jsou a rezervace patří K; žádná jiná kombinace. Pohled majitelky: hláška odpovídá tomu, který konec nastal.
 
 ## TC-17-68: Smazání klienta a nová poznámka současně: vyhraje jedno, druhé dá srozumitelnou hlášku
@@ -323,7 +323,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   3. Test zruší přípravu selhání auditu.
   4. Majitelka klikne na „Smazat klienta“. Ukáže se otázka.
   5. Majitelka klikne na „Smazat natrvalo“.
-- **Očekávaný výsledek:** Po kroku 2 se ukáže chybová hláška a klient i obě poznámky zůstanou na kartě. Po kroku 5 se klient i poznámky smažou a stránka přejde na seznam klientů.
+- **Očekávaný výsledek:** Po kroku 2 se ukáže hláška „Něco se pokazilo. Zkuste to prosím znovu.“ a klient i obě poznámky zůstanou na kartě. Po kroku 5 se klient i poznámky smažou a stránka přejde na seznam klientů.
 - **Důkaz:** Databáze: po kroku 2 klient a obě poznámky existují a není žádný záznam `client.deleted` pro tohoto klienta. Po kroku 5 tam nejsou a je jeden záznam `client.deleted`.
 
 ## TC-17-70: Ve výpisu auditu je u záznamů smazaného klienta napsáno „smazaný klient“
@@ -366,7 +366,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 - **Data.** Klienty, poznámky a rezervace s `client_id` zapisuje nový pomocník v `support/` (stávající `support/clients.ts` je jen o jménu a telefonu klienta rezervace). Poznámky: `client_notes` (`client_id`, `note_date`, `text`, `version`, `created_at`). Text poznámky bez mezer na krajích (omezení `client_notes_text`). Rezervace přes `insertOccupying` s doplněným `client_id`; stavy a `cancelled_by` jako u US-14 (`docs/test-cases/US-14-sprava-sluzeb.md`, TC-14-14). Den D pro ruční zápis: `firstOpenDayFromDayAfterTomorrow`, před zápisem `requireEmptyDays`.
 - **Úklid.** Rezervace, potom poznámky, potom klienti (cizí klíče, `migrations/0017`). Klienti i poznámky vytvořené přes formulář se v úklidu hledají podle `client_id` a podle jedinečného jména, registrovat před odesláním. Záznamy `audit_log` se nemažou (`support/audit.ts`): všechno porovnávat vůči stavu před akcí a podle `entity_id` klienta.
 - **Přihlášení.** Majitelka se přihlašuje jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `ownerPassword`).
-- **Čekání.** Po kliknutí čekat na `status` nebo `alert`, ne na čas. Po úspěšném uložení se formulář vykreslí znovu (`key={note.version}` v `card-forms.tsx:82`), po smazání klienta přesměrování na `/sprava/klienti` (`admin-actions.ts:376`; serverová akce s `redirect()` vrací při volání z prohlížeče cíl v hlavičce `x-action-redirect`, `docs/decisions.md`, 2026-12-12). Čekat na adresu `/sprava/klienti`.
+- **Čekání.** Po kliknutí čekat na `status` nebo `alert`, ne na čas. Hláška z minulého odeslání ve stránce zůstává (`form-message.tsx:6-7`; formulář nové poznámky se po uložení jen vyprázdní), proto test před každým kliknutím zachytí odpověď serverové akce a hlášku i databázi čte až po ní (vzor `submitAndWaitForReply` v `pages/booking-page.ts`, `docs/decisions.md`, 2026-12-12). Platí pro všechny test casy s víc odesláními za sebou (TC-17-53, 54, 61, 62, 69). Po úspěšném uložení se formulář vykreslí znovu (`key={note.version}` v `card-forms.tsx:82`), po smazání klienta přesměrování na `/sprava/klienti` (`admin-actions.ts:376`; serverová akce s `redirect()` vrací při volání z prohlížeče cíl v hlavičce `x-action-redirect`, `docs/decisions.md`, 2026-12-12). Čekat na adresu `/sprava/klienti`.
 - **Pasti polí.** Poznámka má `required` a `maxLength=2000` (`card-forms.tsx:63`). U 2 001 znaků odebrat `maxlength` z prvku před vyplněním a ověřit `toHaveValue`; u prázdné poznámky vypnout kontrolu prohlížeče (`noValidate`). Poznámky o 2 000 a 2 001 znacích psát jedním řádkem: prohlížeč při odeslání mění zalomení na dva znaky a výsledná délka by se lišila. Zvolit jen běžná písmena (server počítá délku znaků jinak než databáze: Zod bere jednotky UTF-16, databáze `char_length` znaky, takže znak mimo základní rovinu, např. emoji, se počítá dvakrát).
 
 ### TC-17-51
@@ -383,7 +383,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-17-54
 
-- 2 001 znaků: odebrat `maxlength`, server odmítne `NoteInput` (`contracts.ts:51`), `INVALID_INPUT` (`api.ts:125`). Jen mezery: projdou `required`, server po ořezání vidí prázdný text (`.trim().min(1)`), stejná chyba. Prázdné pole by zastavil prohlížeč (`required`), proto test v kroku 4 vypne kontrolu prohlížeče (`noValidate` na formuláři) a očekává hlášku aplikace `INVALID_INPUT` v prvku s rolí `alert` (vzor TC-16-05). Po každém kroku v databázi `count(*)` poznámek klienta rovno 0. Důvod, proč nesmí odmítnout až databáze (`client_notes_text`): v tom případě by hláška byla `UNEXPECTED`; test čeká `INVALID_INPUT`.
+- 2 001 znaků: odebrat `maxlength`, server odmítne `NoteInput` (`contracts.ts:51`), `INVALID_INPUT` (`api.ts:125`). Jen mezery: projdou `required`, server po ořezání vidí prázdný text (`.trim().min(1)`), stejná chyba. Prázdné pole by zastavil prohlížeč (`required`), proto test v kroku 4 vypne kontrolu prohlížeče (`noValidate` na formuláři) a očekává hlášku aplikace `INVALID_INPUT` v prvku s rolí `alert` (vzor TC-16-05). Kroky 2, 3 a 4 dají třikrát stejnou hlášku, proto se počká na odpověď serveru na každé odeslání zvlášť, ne na hlášku ve stránce (viz Čekání). Po každém kroku v databázi `count(*)` poznámek klienta rovno 0. Důvod, proč nesmí odmítnout až databáze (`client_notes_text`): v tom případě by hláška byla `UNEXPECTED`; test čeká `INVALID_INPUT`.
 
 ### TC-17-55
 

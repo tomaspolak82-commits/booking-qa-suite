@@ -78,7 +78,7 @@ Story: TK-06
   2. U každé akce se najde její český text pro výpis.
   3. Ověří se, že žádná akce nemá text prázdný ani jen svůj kód.
   4. Ověří se, že kontrola selže, když se k seznamu přidá nová akce bez textu.
-- **Očekávaný výsledek:** Každá akce má neprázdný český text. Nová akce bez textu kontrolu shodí.
+- **Očekávaný výsledek:** Každá akce má neprázdný český text. Nová akce bez textu kontrolu shodí. Dnes chybějící text hlídá jen překladač typů; prázdný text nebo text shodný s kódem akce nic nezachytí, to je případný nález v aplikaci.
 - **Důkaz:** Seznam akcí a jejich textů ze zdrojového kódu; u kroku 4 výsledek kontroly nad seznamem s nastraženou akcí bez textu.
 
 ## TC-06-84: Tabulka auditu má index podle data a index podle typu
@@ -98,7 +98,7 @@ Story: TK-06
 - **AK:** TK-06/AK21
 - **Typ:** hraniční
 - **Vrstva:** kód
-- **Předpoklady:** Žádné. Kontroluje se kód aplikace.
+- **Předpoklady:** Žádné. Kontroluje se kód aplikace. Počet řádků z databáze se za běhu neměří, proto se ověřuje v kódu; viditelnou hranici 50 a 51 záznamů zkouší US-18.
 - **Kroky:**
   1. Najde se, kolik záznamů se ukazuje na jedné stránce výpisu.
   2. Najde se, kolik řádků žádá o první stránku dotaz do databáze.
@@ -116,7 +116,7 @@ Story: TK-06
   1. Do technického logu se zapíše tato chyba.
   2. Zachytí se řádek, který by šel do logu.
   3. Řádek se přečte jako text a rozdělí se na pole.
-- **Očekávaný výsledek:** Řádek obsahuje jen povolená pole: kód události, operaci a náhodné ID. Žádná z pěti nastražených hodnot v něm není, ani částí.
+- **Očekávaný výsledek:** Řádek obsahuje jen povolená pole: kód události, operaci a náhodné ID. Žádná z pěti nastražených hodnot v něm není, ani částí. Aplikace dnes zapisuje navíc pole `level` a `dbCode`; test na tom spadne a vede se jako odchylka aplikace od specifikace, o které rozhodne Tomáš (viz Pro automatizaci).
 - **Důkaz:** Řádek technického logu jako text a seznam jeho polí; porovnání s pěti nastraženými hodnotami.
 
 ## TC-06-87: Neočekávaná chyba serveru zanechá v technickém logu záznam jen s povolenými poli
@@ -130,9 +130,9 @@ Story: TK-06
   2. Test odešle serveru platnou rezervaci klienta.
   3. Test přečte odpověď serveru.
   4. Test selhání odstraní.
-  5. V kódu se ověří, kam taková chyba jde a jaký řádek se zapíše do technického logu.
-- **Očekávaný výsledek:** Server odpoví obecnou chybou a nic neuloží. Odpověď neobsahuje zprávu databáze. V technickém logu vznikne jediný záznam o této chybě a obsahuje jen povolená pole: kód události, operaci a náhodné ID.
-- **Důkaz:** Odpověď serveru (obecná chyba bez zprávy databáze); v kódu místo, kde se chyba zachytí, a funkce, která zapíše řádek technického logu.
+  5. Mimo běh se v kódu ověří, kam taková chyba jde a jaký řádek se zapíše do technického logu.
+- **Očekávaný výsledek:** Server odpoví chybou s kódem `UNEXPECTED` (v prohlížeči by klient viděl „Něco se pokazilo. Zkuste to prosím znovu.“) a nic neuloží. Odpověď neobsahuje zprávu databáze. V technickém logu vznikne jediný záznam o této chybě a obsahuje jen povolená pole: kód události, operaci a náhodné ID. Aplikace dnes zapisuje navíc pole `level` a `dbCode`; test na tom spadne a vede se jako odchylka aplikace od specifikace, o které rozhodne Tomáš (viz Pro automatizaci).
+- **Důkaz:** Odpověď serveru (obecná chyba bez zprávy databáze); řádek logu se za běhu nevidí, proto v kódu místo, kde se chyba zachytí, a funkce, která zapíše řádek technického logu.
 
 ## Pro automatizaci
 
@@ -192,6 +192,6 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Čísla test casů j
 
 - Jak vznikne neočekávaná chyba: stejně jako v TC-05-32 pravidlo selhání zápisu auditu (`booking.created`, začátek jména klienta; mechanismus `docs/decisions.md`, Vyvolání chyby zápisu auditu) s nezávislým důkazem zásahu (Společné zásady první dávky, bod Selhání zápisu auditu) a `BLOKOVÁNO`, když zásah nezabere. Akce zachytí výjimku, zapíše ji přes `logError("OPERATION_FAILED", "bookings.create", error)` a klientovi vrátí `UNEXPECTED` (`app_src/src/app/actions.ts:63-65`).
 - Odeslání bez prohlížeče: zachycený požadavek serverové akce a jeho kopie s vlastním jménem, telefonem, `formToken` a řešením ALTCHA spočítaným v Node (`support/replay.ts`, `support/altcha.ts`, jak v TK-04 a US-05, Společné zásady). Odpověď HTTP 200 s `"status":"error"` a `"code":"UNEXPECTED"` (kód, štítek `kód`); v těle není text `qa: forced audit_log failure` ani `booking.created` (zpráva databáze). Tělo ozvěnou vrací i odeslané hodnoty klienta (`values`), proto se jméno a telefon klienta v odpovědi nehledají.
-- Rezervace není v databázi (podle jména) a řádek `audit_log` pro ni není (jako TC-05-32).
+- Rezervace není v databázi (podle jména) a řádek `audit_log` pro ni není (jako TC-05-32). Pravidlo selhání auditu se smaže i při pádu testu (jedinečný začátek jména).
 - **Co test za běhu neověří:** řádek technického logu. Aplikace ho píše na chybový výstup serveru (`console.error`) a `playwright.config.ts` ho posílá do výstupu Playwrightu (`webServer.stderr: 'pipe'`), takže ho test nevidí. Očekávaný řádek podle kódu: `{"level":"error","event":"OPERATION_FAILED","operation":"bookings.create","dbCode":"P0001","id":"<uuid>"}` (`P0001` je výchozí kód výjimky vyvolané spouštěčem). Obsahuje navíc `level` a `dbCode` (odchylka jako u TC-06-86).
 - **Návrh pro soudce** (rozhodne Tomáš): `scripts/app-clock/preload.mjs` běží uvnitř procesu aplikace a už má malý server na vlastním portu. Mohl by zachytávat `console.error` a nabídnout poslední řádky; TC-06-86 i TC-06-87 by se pak daly ověřit za běhu na skutečném řádku. Bez toho zůstává druhá polovina TC-06-87 kontrolou kódu. Preload jsem nespouštěl, jen jsem ho přečetl.
