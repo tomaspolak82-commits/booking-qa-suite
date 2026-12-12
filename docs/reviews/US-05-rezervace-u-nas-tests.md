@@ -4,7 +4,7 @@ Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-10 nad test
 
 Opravy nálezů 1, 2, 3, 5 a 10 udělal `test-builder`. Hlavní relace je zkontrolovala čtením rozdílu v testech a v souborech mutantů: každý nový mutant nechává databázi platnou a `expectFail` míří na ověření AK. Reviewer opravenou podobu znovu nekontroloval. Tři běhy a 14 mutantů na opravené podobě ověřil `npm run check:done`.
 
-Otisk vstupů: f693aa58904fd8ad6a770dc43dd4b37fd86ceb92d68de4c6b72d40e3b4b82f82
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -20,3 +20,14 @@ Otisk vstupů: f693aa58904fd8ad6a770dc43dd4b37fd86ceb92d68de4c6b72d40e3b4b82f82
 | 8 | Úklid maže jen `bookings`, v `audit_log` a `booking_submissions` záznamy zůstávají. | nízká | vědomě neřešeno pro tuto dávku; řešit před testy auditního logu (US-18) |
 | 9 | Volný den se odvozuje z výchozího rozvrhu, ne z databáze. | nízká | vědomě neřešeno: změna rozvrhu vede k viditelnému pádu, ne k falešné zelené |
 | 10 | AK15 nemá vlastního mutanta. | nízká | opraveno: mutant měnící hlášku o přijetí |
+
+## Review 2026-12-12 (rozdíl od d6d72fd, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `d6d72fd..c46480c`. Spec soubory dávky se nezměnily; změnily se jen pomocníci a page objecty (rozdělení `booking-page.ts` beze změny lokátorů a textů, `TZ: 'UTC'` serveru). Žádné ověření AK nezmizelo ani nezesláblo; zmizel jen důkaz z mutantů. Opravy 1, 2, 3, 5 a 10 předchozího review platí. Opravy nálezů 1 a 2 udělal `test-builder`, hlavní relace je zkontrolovala čtením rozdílu; tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | TC-05-01 krok 3: kontrola „potvrzení není vidět“ běžela hned po kliknutí a mohla projít na staré stránce. | nízká | opraveno: čekání na výměnu dokumentu před kontrolou |
+| 2 | TC-05-05 neporovnával uložený telefon s potvrzením. | nízká | opraveno: `customerPhone` v kontrole databáze |
+| 3 | TC-05-03, 04: chybějící pole `address` v požadavku vede k pádu, ne k `BLOKOVÁNO` (dřívější nález 4). | nízká | vědomě neřešeno (beze změny) |
+| 4 | Žádný test nepošle u „U nás“ prázdné pole `address` (dřívější nález 7). | nízká | mezera v test casu (beze změny) |

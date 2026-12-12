@@ -58,6 +58,18 @@ Výpočet níže: služba 60 minut, rozvrh 9:00–17:00, mřížka 30 minut, pau
 - mutanty US-04: 20 z 21 „killed at the expected line“ s čistým během (`reports/mutations/US-04-*-2026-12-12T09-*`), `US-04-AK7-send-treats-block-as-booking-at-client` „killed elsewhere“ (nález 3);
 - TC-04-20 (nález 1) čeká na Tomášovo schválení, pak test a mutant.
 
-Otisk vstupů: 5d4b913b50344daa44f9f4aa36e04a3ebad52260fd14e4a41a363252f46cf7c5
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 Zbývá brána (`npm run gate`), tu pouští Tomáš.
+
+## Review 2026-12-12 (rozdíl od 3518206, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `3518206..c46480c`. Přibyl TC-04-20 (`studio-before-client-home.spec.ts`), kroky i ověření sedí na test case. Žádný z 13 dřívějších testů dávky se nezměnil; v nich se odstraněním mutantů nic neztratilo. Opravy 1, 2 a 8 předchozího review platí. Opravu komentáře (nález 5) udělal `test-builder`. Tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | AK7 (TC-04-13, 14) se zkouší jen s pauzou u nás 0 a novou masáží u klienta; chyba „kolem blokace se počítá pauza u nás“ projde. | střední | vědomě neřešeno teď: mezera v test casu, ne v testu; nový TC změní schválený soubor, doplní se po změně schvalování v údržbě soudců (zapsáno v `docs/decisions.md`) |
+| 2 | Počet nezrušených rezervací dne v TC-04-01 a 02 se ověřuje jen nepřímo. | nízká | vědomě neřešeno: falešnou zelenou pro AK1 nezpůsobí |
+| 3 | TC-04-15, 16: u cizí rezervace se po odeslání znovu nečte `status` a `location`. | nízká | vědomě neřešeno: přepis cizí rezervace při odeslání je málo věrohodný |
+| 4 | TC-04-05, 10, 13, 20 čtou zpět hodnotu, kterou test sám zapsal. | nízká | vědomě neřešeno: předepisuje to test case, nic neubírá |
+| 5 | Hlavička `data/offer-times.ts` tvrdila, že soubor patří jen dávce US-02 (z review mřížky). | nízká | opraveno |

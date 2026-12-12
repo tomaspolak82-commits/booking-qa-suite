@@ -1,5 +1,7 @@
 # Review testů: US-04 mřížka začátků
 
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
+
 Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-12 nad testy TC-04-21 až TC-04-39 (`tests/us-04/grid-*.spec.ts`, `clock-change-grid.spec.ts`, `clock-change-missing-times.spec.ts`, `pages/booking-grid.ts`, `support/grid.ts`; později commit 453ef65). Reviewer nic nespouštěl ani neměnil. Mutanty neposuzoval: tato sada je podle rozhodnutí Tomáše z 2026-12-12 nemá, proto byl hlavním důkazem rozbor věrohodných chyb aplikace, které testy chytí nebo nechytí. Jeho text zůstal jen v konverzaci, tento soubor ho shrnuje.
 
 Reviewer potvrdil: všech 19 TC má test se svým tagem; seznamy časů se porovnávají celé (`toEqual`) a jsou napsané z pravidla, ne opsané z aplikace; každé odeslání kontroluje HTTP 200, odmítnutí celý text hlášky, kód v odpovědi a prázdnou databázi, přijetí řádek v pražském čase a délku z okamžiků. Vysoký nález nenašel.
@@ -23,3 +25,13 @@ Podle `critic.md`: vysoký nález není, opravují se tři s nejlepším poměre
 ## Po opravách
 
 2026-12-12 (hlavní relace): opravy v commitu, `tsc --noEmit` exit 0; tři běhy `@US-04` 39/39 (`reports/runs/2026-12-12T10-32-35-614Z-_US-04`, `…10-34-33-202Z…`, `…10-36-30-923Z…`), `@US-03` 23/23 (`…10-38-28-408Z-_US-03`, sdílené `support/dates.ts` a `support/clock-days.ts`). Oddíl Uzavření s `check:done` přibude po údržbě soudců, která z `check:done` odstraní požadavek na mutanty (`docs/plan.md` oddíl 0, krok A).
+
+## Review 2026-12-12 (po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext). Rozdíl `e496311..c46480c` obsahuje jen `playwright.config.ts` (odstraněn `gateLean`), proto prošel celou dávku proti test casům. Všech 19 TC má test se svým tagem; seznamy časů se porovnávají celé, odmítnutí mají kód, celý text hlášky, databázi a kontrolní větev, přijetí databázi a skutečnou délku. V testech nezbyl odkaz na mutanty a nic neubylo. Opravy 1 až 3 předchozího review platí. Tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | Hlavička `data/offer-times.ts` tvrdila, že soubor patří jen dávce US-02. | nízká | opraveno (`test-builder`) |
+| 3 | Lint `check:done` [no-assertion]: TC-04-23, 25, 33 a 34 měly ověření jen v `pages/booking-grid.ts`, ne v těle testu (zjistil `check:done`, ne reviewer). | nízká | opraveno v 26776d6 (`test-builder`): přímé ověření uloženého začátku z řádku, který vrací `sendAccepted`; hlavní relace zkontrolovala rozdíl |
+| 2 | Seznam `['00:00','00:30','01:00']` v TC-04-37 je v testu, ne v `data/offer-times.ts`, kam ho řadí Společné zásady. | nízká | vědomě neřešeno: hodnota plyne z pravidla, na ověření nemá vliv |

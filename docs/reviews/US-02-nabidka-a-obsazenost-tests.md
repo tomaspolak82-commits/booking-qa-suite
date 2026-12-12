@@ -18,7 +18,7 @@ Opravy jsou hotové 2026-12-11. Testy, page object a mutanty změnil `test-build
 
 Opravenou podobu reviewer znovu nekontroluje.
 
-Otisk vstupů: 542c8d6f1f8faf0c649002fe3b9a2f7320fb9bddf4e8924b0e1f4f96aa5c85d0
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -33,3 +33,13 @@ Otisk vstupů: 542c8d6f1f8faf0c649002fe3b9a2f7320fb9bddf4e8924b0e1f4f96aa5c85d0
 | 7 | `showOffer` čeká na nový dokument přes `html:not([data-qa-offer])`. Je to značka, kterou dává test, ne funkční atribut aplikace, a `locator-rules` takový případ nepopisují. | nízká | vědomě neřešeno: řešení čeká na stav, ne na čas, a když navigace neproběhne, test spadne. Je to stejný druh výjimky jako `data-qa-reply` v `pages/booking-page.ts`. |
 
 Co je podle reviewera v pořádku: `addTimeOption` odpovídá zásadě „Podvržený čas“. Testy rozliší odmítnutí aplikací (`SLOT_TAKEN`) od pojistky databáze (obecná hláška `UNEXPECTED`), protože kontrolují celou větu hlášky. Blokace, `booking_rules` i rezervace se uklízejí i při pádu testu.
+
+## Review 2026-12-12 (rozdíl od 782589b, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `782589b..c46480c` v `tests`, `pages`, `support`, `data` a `playwright.config.ts`. Spec soubory dávky se nezměnily; změnily se jen sdílené soubory (přidané metody, `TZ: 'UTC'` serveru, kontrola dat časové zóny). Po odstranění mutantů žádné ověření AK nezmizelo ani nezesláblo (v testech `expectFail` nebyl); zmizel jen doplňkový důkaz, že řádky spadnou na mutantu. Opravy předchozího review 1, 2 a 5 platí. Opravu nálezu 1 udělal `test-builder`, hlavní relace ji zkontrolovala čtením rozdílu; tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | Odmítnutí v TC-02-03, 05, 07, 10, 12 se kontrolovalo jen `toContainText(SLOT_TAKEN)`; chyba v části hlášky za větou (výzva, telefon) by prošla. | nízká | opraveno: celý text přes `errorAlertText('SLOT_TAKEN', …)` jako v dávce 2 |
+| 2 | Nálezy 3 a 4 předchozího review dokládala „killed at the expected line“ mutantů, kteří jsou odstranění. | nízká | vědomě neřešeno: mutanti v této sadě nejsou (Tomáš 2026-12-12); ověření ve spec souborech je beze změny |
+| 3 | Větev `BLOKOVÁNO` v `support/empty-days.ts:36-38` (cizí data v dnech testu) se nikdy neviděla spustit. | nízká | vědomě neřešeno: selhání vede k falešnému pádu, ne k falešné zelené |

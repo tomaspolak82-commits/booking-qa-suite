@@ -32,6 +32,15 @@ Podle `critic.md`: vysoký nález 1 je změna soudce (`playwright.config.ts`), p
 - všech 29 mutantů US-03 „killed at the expected line“ s čistým během (`reports/mutations/US-03-*-2026-12-12T09-*`);
 - celá sada se serverem v `TZ=UTC` (okno údržby soudců): US-03 bez pádu.
 
-Otisk vstupů: 5d4b913b50344daa44f9f4aa36e04a3ebad52260fd14e4a41a363252f46cf7c5
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 Zbývá brána (`npm run gate`), tu pouští Tomáš.
+
+## Review 2026-12-12 (rozdíl od 3518206, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `3518206..c46480c`. Žádný spec soubor `tests/us-03/` se nezměnil; sdílené soubory (`support/clock-days.ts`, `support/dates.ts`, `pages/booking-page.ts`, `data/`) jen přibraly funkce pro US-04 a hlášení chybějících dat časové zóny. V testech US-03 `expectFail` nebyl, žádné ověření nezmizelo. Opravy 1, 2, 3 a 9 předchozího review platí. Všech 23 automatizovaných TC má test se svým tagem. Tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | Test case (`docs/test-cases/US-03-lhuty-pro-rezervaci.md:30`) chce `BLOKOVÁNO`, když nejde ověřit den přechodu času; `support/clock-days.ts:45` od 729ed83 hlásí obyčejnou chybu (`BLOKOVÁNO` jen při chybějících datech zóny, rozhodnuto v review US-04). | nízká | vědomě neřešeno: platí novější rozhodnutí; text schváleného test casu se opraví při nejbližší úpravě schvalování (údržba soudců), aby se neztratilo schválení |
+| 2 | Odstraněním mutantů zmizel nezávislý důkaz síly ověření (TC-03-15 krok 6, TC-03-18 krok 4); testy se od posledního měření (023cc12) nezměnily. | nízká | vědomě neřešeno: mutanti v této sadě nejsou (Tomáš 2026-12-12) |

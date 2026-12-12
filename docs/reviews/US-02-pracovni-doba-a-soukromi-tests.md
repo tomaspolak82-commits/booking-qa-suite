@@ -14,7 +14,7 @@ Opravy jsou hotové 2026-12-11. Testy, page object, pomocné funkce, data a muta
 
 Opravenou podobu reviewer znovu nekontroluje.
 
-Otisk vstupů: fe461396d19c8b13fdab7383a20bcbbdc55f2d564f1191e1d655a23c67b75a66
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -39,3 +39,12 @@ Otisk vstupů: fe461396d19c8b13fdab7383a20bcbbdc55f2d564f1191e1d655a23c67b75a66
 - `npm run check:done -- docs/test-cases/US-02-pracovni-doba-a-soukromi.md`: DONE.
 
 Zbývá brána (`npm run gate`), tu pouští Tomáš.
+
+## Review 2026-12-12 (rozdíl od af7dd35, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `af7dd35..c46480c`. Spec soubory dávky ani jejich hlavní pomocníci se nezměnili; sdílené soubory jen přibraly metody, server běží v `TZ: 'UTC'`. Žádné ověření AK9 až AK16 po odstranění mutantů nezmizelo ani nezesláblo. Opravy 1 až 4 předchozího review platí. Opravu nálezu 1 udělal `test-builder`, hlavní relace ji zkontrolovala čtením rozdílu; tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | TC-02-43: po uložení se v odpovědi neověřoval telefon klienta, který chce důkaz (dřívější nález 7). | nízká | opraveno: `savedMarkers` s telefonem klienta |
+| 2 | Hledání v datech stránky (TC-02-41, 44, 45) nechytí skrytý příznak obsazenosti na úrovni dne (např. v seznamu dnů). | nízká | vědomě neřešeno: test case to nežádá; námět na doplnění test casu, únik v aplikaci není doložený |

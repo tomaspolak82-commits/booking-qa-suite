@@ -6,7 +6,7 @@ Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-11 nad test
 
 Opravy hotové 2026-12-11: testy změnil `test-builder`, hlavní relace zkontrolovala rozdíl, `tsc` bez chyb, tři běhy celé sady 50/52 (`reports/runs/2026-12-11T13-50-34-670Z-all`, `…13-52-12-458Z-all`, `…13-53-50-292Z-all`; padají jen TC-05-40 a 43 na BUG-001), všech 18 mutantů dávky „killed at the expected line“ s čistým během, poslední úzký běh `@US-05/AK17` 2/2. Reviewer opravenou podobu znovu nekontroluje.
 
-Otisk vstupů: 32ae0ff0c5c38a72757012b0de528848b65a2fbf5033aebfac0d71cb3fe60253
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -20,3 +20,16 @@ Otisk vstupů: 32ae0ff0c5c38a72757012b0de528848b65a2fbf5033aebfac0d71cb3fe60253
 | 6 | BUG-001: důkaz z běhu se starším otiskem vstupů, „F-3“ jako zdroj slibu, který ve spec není, „není na stránce“ místo „není vidět“, chyběla zmínka o neověřené druhé části TC-05-43. | nízká | oprava znění; důkaz ukazuje na konečné běhy po opravách |
 
 Reviewer potvrdil: `asReadFromBrowser` v `support/replay.ts` nemůže pustit falešnou odpověď (windows-1252 přiřazuje každému bajtu jiný znak, shoda nastane jen při bajtech značky v UTF-8; ověření AK čtou kopie z Node); pojistka `BLOKOVÁNO` v TC-05-43 jako zpráva `expect` je v testu správně (exit 3 je vyhrazený pro prostředí před testy), problém je až v soudci (nález 1); TC-05-33 platí (kontrola ALTCHA na `api.ts:163` před transakcí, zápis, započtení a audit v jedné transakci). Bez výhrad: TC-05-28, 29, 30, 31, 38, 39, 41, 42 a TC-05-33.
+
+## Review 2026-12-12 (rozdíl od ebdb0b1, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `ebdb0b1..c46480c`. Spec soubory dávky se nezměnily, přibyl TC-05-44 (`booking-two-forms.spec.ts`); logika rozděleného `pages/booking-page.ts` je přenesená beze změny. Opravy 2, 4 a 6 předchozího review platí, řádky pádů v BUG-001 sedí (37 a 101). Opravy nálezů 2 a 3 udělal `test-builder`, hlavní relace je zkontrolovala čtením rozdílu; tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | TC-05-37: důkaz, že souběh chrání zámek, stál na mutantovi bez zámku; `Promise.all` nezaručí překryv na serveru. | střední | vědomě neřešeno: `form_token` je v databázi `unique` (`schema.ts:30`), takže chybějící zámek při překryvu skončí chybou a test spadne; bez překryvu je výsledek správně. Měření síly patří do booking-qa-evaluator (mutanti tu nejsou, Tomáš 2026-12-12) |
+| 2 | TC-05-44: v odpovědi na odeslání B se neověřoval termín B. | nízká | opraveno |
+| 3 | TC-05-34, 35, 37, 38, 39: hodnoty pro porovnání odpovědi se braly z potvrzení na stránce, ne z uložené rezervace (dřívější nález 5). | nízká | opraveno: porovnání s řádkem v `bookings` |
+| 4 | TC-05-36: kontrola, že po potvrzení nepřišlo druhé odeslání, je snímek bez čekání na ustálení. | nízká | vědomě neřešeno: čekání „aby nic nepřišlo“ by bylo čekání na čas |
+| 5 | Test casy TC-05-37 a TC-05-44 odkazují na mutanty, kteří jsou odstranění. | nízká | vědomě neřešeno teď: text schváleného souboru se opraví po změně schvalování v údržbě soudců |
+| 6 | TC-05-40 a 43 padají na BUG-001, zbytek jejich ověření se nikdy nespustil. | nízká | čeká na opravu aplikace; pak plné nové běhy |

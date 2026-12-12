@@ -8,7 +8,7 @@ Opravy nálezů 1, 2 a 5 dělá `test-builder` po schválení; hlavní relace je
 
 Opravy hotové 2026-12-11: nález 1 (`ERROR_TEXT.INVALID_PHONE`, ověření textu v TC-05-14 a 15, noví mutanti `US-05-AK6-leading-zero-accepted`, `-letters-accepted`, `-eight-digits-accepted`, každý zabitý na řádku s textem hlášky, v serverovém logu `dbCode 23514`), nález 2 (mutant `US-05-AK3-slot-taken-reported-as-time-not-offered` znovu zabitý na řádku se `SLOT_TAKEN`), nález 5 (`NAME_LENGTH_MAX` a `NAME_LENGTH_MAX + 1` v TC-05-24). Hlavní relace zkontrolovala rozdíl, `tsc` bez chyb, tři běhy `@US-05` 30/30.
 
-Otisk vstupů: a2b91ba5db7ff68717b53cd1c3494c5fa2f93b4c6b37693bc2556d7373c9c779
+Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -21,3 +21,13 @@ Otisk vstupů: a2b91ba5db7ff68717b53cd1c3494c5fa2f93b4c6b37693bc2556d7373c9c779
 | 5 | TC-05-24: délky 100 a 101 napsané v testu (`textOfLength(100, …)`) místo `NAME_LENGTH_MAX` z `data/`. | nízká | oprava: builder použije hodnoty z `data/` |
 
 Reviewer potvrdil: `submitAndWaitForReply()` nečte výsledek předchozího pokusu (značka se vrací před každým kliknutím, přechod přes „Odesílám…“) a `watchSubmissions()` počítá (kontrolní platné odeslání v TC-05-20). Bez výhrad: TC-05-10, 11, 13, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27.
+
+## Review 2026-12-12 (rozdíl od 659393d, po odstranění mutantů)
+
+Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `659393d..c46480c`. Spec soubory dávky se nezměnily; rozdělení `pages/booking-page.ts` jen deleguje na nové page objecty se stejnou logikou. Ověření, která dřív zabíjela mutanty (texty `INVALID_PHONE`, `INVALID_ADDRESS`, `INVALID_INPUT`, `SLOT_TAKEN`, počítadla, kód 23514), v testech zůstala. Opravy 1, 2 a 5 předchozího review platí. Opravu nálezu 1 udělal `test-builder`, hlavní relace ji zkontrolovala čtením rozdílu; tři běhy ověřil `npm run check:done`.
+
+| # | Nález | Závažnost | Řešení |
+|---|---|---|---|
+| 1 | TC-05-16 ověřoval jen odkaz s telefonem majitelky, ne že hláška je o telefonu. | nízká | opraveno: celý text `INVALID_PHONE` |
+| 2 | TC-05-11 neověřuje druh hlášky. | nízká | vědomě neřešeno: AK3 druh nežádá, totéž kryje TC-05-14 |
+| 3 | Hranice délky po ořezání mezer (jméno, adresa) se nezkouší. | nízká | vědomě neřešeno: nad rámec AK a test casů; námět na doplnění |
