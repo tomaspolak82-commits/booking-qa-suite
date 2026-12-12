@@ -27,9 +27,9 @@ export function reportProblems(text) {
   return problems;
 }
 
-// Failing tests of a run record on the clean app, as "file › title". A run on a mutated app fails on purpose.
+// Failing tests of a run record, as "file › title".
 export function failingTests(record) {
-  if (!record || record.app?.dirty) return [];
+  if (!record) return [];
   return (record.tests ?? []).filter((t) => t.status !== 'passed' && t.status !== 'skipped').map((t) => `${t.file} › ${t.title}`);
 }
 

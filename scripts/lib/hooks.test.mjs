@@ -38,7 +38,7 @@ const edit = (file_path) => ({ file_path, old_string: 'a', new_string: 'b' });
 const sh = (command) => ({ command });
 
 test('protect-tests: only test-builder writes test code', () => {
-  for (const path of ['tests/us-05/x.spec.ts', 'pages/booking-page.ts', 'data/booking-data.ts', 'support/fixtures.ts', 'mutants/x.json']) {
+  for (const path of ['tests/us-05/x.spec.ts', 'pages/booking-page.ts', 'data/booking-data.ts', 'support/fixtures.ts']) {
     blocked('protect-tests', 'Edit', edit(path));
     blocked('protect-tests', 'Write', { file_path: path, content: 'x' }, { who: 'general-purpose' });
     blocked('protect-tests', 'Edit', edit(path), { unlocked: true });
@@ -73,11 +73,10 @@ test('protect-tests: terminal commands that change test code', () => {
   blocked('protect-tests', 'Bash', sh('echo x > support/x.ts'));
   blocked('protect-tests', 'Bash', sh('cd tests && sed -i s/a/b/ x.ts'));
   blocked('protect-tests', 'PowerShell', sh('Set-Content -Path support\\fixtures.ts -Value 1'));
-  blocked('protect-tests', 'PowerShell', sh('Remove-Item mutants\\x.json'));
+  blocked('protect-tests', 'PowerShell', sh('Remove-Item pages\\x.ts'));
   blocked('protect-tests', 'Bash', sh(`cat > tests/x.spec.ts <<'EOF'\ntest('a', () => {});\nEOF`));
   allowed('protect-tests', 'Bash', sh('cat tests/us-05/booking-at-studio.spec.ts'));
   allowed('protect-tests', 'Bash', sh('npm test -- --tag @US-05/AK2'));
-  allowed('protect-tests', 'Bash', sh('npm run mutate -- mutants/US-05-AK2-address-field-shown-at-studio.json'));
   allowed('protect-tests', 'Bash', sh('git add tests/us-05 pages'));
   allowed('protect-tests', 'Bash', sh('git commit -m "Move tests and data > copy"'));
   allowed('protect-tests', 'PowerShell', sh("git commit -m @'\nRemove the old tests/ and move data\n'@"));
@@ -134,14 +133,13 @@ test('protect-judges: commands that change judges, run Tomáš\'s commands or sw
 test('protect-shell: subagents run only the suite commands', () => {
   const builder = { who: 'test-builder' };
   for (const command of [
-    'npm test', 'npm test -- --tag @US-05/AK2', 'npm test -- --tag @smoke', 'npm run mutate -- mutants/US-05-AK2-x.json',
+    'npm test', 'npm test -- --tag @US-05/AK2', 'npm test -- --tag @smoke',
     'npm run check:done -- docs/test-cases/US-05-rezervace-u-nas.md', 'npm run check:tc', 'npm run test:scripts',
     'git status', 'git diff HEAD~1 -- tests/us-05', 'git log -3 --format="%h %s"', 'git show HEAD:tests/x.ts',
   ]) allowed('protect-shell', 'Bash', sh(command), builder);
   for (const command of [
     'cat tests/x.ts', 'npm test; rm x', 'npm test && node -e 1', 'node -e "1"', 'npx playwright test',
     'git diff --output=x', 'git checkout -- tests', 'npm test -- --tag @US-05/AK2 --retries=3', 'npm run gate',
-    'npm run mutate -- mutants/../scripts/x.json',
   ]) blocked('protect-shell', 'Bash', sh(command), builder);
   // A cd into the project root before an allowed command is fine (seen in the verification 2026-12-11), elsewhere not.
   allowed('protect-shell', 'Bash', sh(`cd "${ROOT.replaceAll('\\', '/')}" && npm test -- --tag @smoke`), builder);
@@ -202,18 +200,17 @@ test('stop-dod triage: a failing test needs a complete bug report', () => {
   assert.deepEqual(reportProblems(COMPLETE.replace('  1. Otevřít rezervaci.\n', '')), ['empty "Kroky"']);
   assert.deepEqual(reportProblems(COMPLETE.replace('`reports/runs/r1/record.json`', 'screenshot')), ['"Důkaz" names no run record or trace']);
 
-  const record = (dirty, statuses) => ({
-    runId: 'r1', app: { dirty },
+  const record = (statuses) => ({
+    runId: 'r1',
     tests: statuses.map(([title, status]) => ({ file: 'us-05/booking-at-studio.spec.ts', title, status })),
   });
-  assert.deepEqual(failingTests(record(false, [['a test', 'failed'], ['b', 'passed'], ['c', 'skipped'], ['d', 'timedOut']])), [
+  assert.deepEqual(failingTests(record([['a test', 'failed'], ['b', 'passed'], ['c', 'skipped'], ['d', 'timedOut']])), [
     'us-05/booking-at-studio.spec.ts › a test', 'us-05/booking-at-studio.spec.ts › d',
   ]);
-  assert.deepEqual(failingTests(record(true, [['a test', 'failed']])), [], 'a run on a mutant fails on purpose');
   assert.deepEqual(failingTests(null), []);
 
   const bugs = mkdtempSync(join(tmpdir(), 'qa-bugs-'));
-  const failing = record(false, [['a test', 'failed']]);
+  const failing = record([['a test', 'failed']]);
   assert.equal(openTriage(failing, bugs).length, 1, 'no report yet');
   writeFileSync(join(bugs, 'BUG-001-x.md'), COMPLETE.replace('adresa se uložila', 'TODO'));
   assert.deepEqual(openTriage(failing, bugs)[0].problems, ['BUG-001-x.md: empty "Skutečnost"']);

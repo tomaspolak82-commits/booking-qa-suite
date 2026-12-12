@@ -15,7 +15,7 @@ export const isUnlocked = (env = process.env) => env[UNLOCK_VAR] === '1';
 
 // Areas of the repository, as paths relative to the root with forward slashes, compared without case (Windows).
 const AREAS = {
-  testCode: ['tests/', 'pages/', 'data/', 'support/', 'mutants/'],
+  testCode: ['tests/', 'pages/', 'data/', 'support/'],
   judges: [
     'scripts/', '.claude/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules/',
@@ -53,14 +53,14 @@ export function writeProblem(hook, rel, actor, unlocked) {
   if (area === null) return undefined; // outside the repository
   if (hook === 'tests') {
     if (area === 'testCode' && actor !== 'test-builder') {
-      return `only the test-builder subagent writes tests/, pages/, data/, support/ and mutants/ (${actorName(actor)} tried ${rel})`;
+      return `only the test-builder subagent writes tests/, pages/, data/ and support/ (${actorName(actor)} tried ${rel})`;
     }
-    if (actor === 'test-builder' && area !== 'testCode') return `test-builder writes only tests/, pages/, data/, support/ and mutants/, not ${rel}`;
+    if (actor === 'test-builder' && area !== 'testCode') return `test-builder writes only tests/, pages/, data/ and support/, not ${rel}`;
     if (actor === 'test-analyst' && !rel.startsWith('docs/')) return `test-analyst writes only docs/, not ${rel}`;
     return undefined;
   }
-  if (area === 'app') return `app_src is changed only by \`npm run mutate -- mutants/<id>.json\` (${rel})`;
-  if (area === 'evidence') return `run records, mutation results and reports are written only by the suite's scripts (${rel})`;
+  if (area === 'app') return `app_src is read-only (${rel})`;
+  if (area === 'evidence') return `run records and reports are written only by the suite's scripts (${rel})`;
   if (area === 'judges' && (actor !== null || !unlocked)) {
     return (
       `${rel} is a judge file: propose the change to Tomáš; it is made in a maintenance session (${UNLOCK_VAR}) ` +
@@ -102,7 +102,7 @@ const SEP = '[\\\\/]';
 const pattern = (name) => name.replace(/[.]/g, '\\.').replaceAll('/', SEP);
 const mention = (names) => new RegExp(`${LEAD}(?:${names.map(pattern).join('|')})${TAIL}`, 'i');
 export const MENTIONS = {
-  testCode: mention(['tests', 'pages', 'data', 'support', 'mutants']),
+  testCode: mention(['tests', 'pages', 'data', 'support']),
   judges: mention([
     'scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules',
@@ -154,7 +154,7 @@ export const writesFiles = (command) => WRITE_OPS.some((op) => op.test(command))
 const AREA_TEXT = {
   testCode: 'test code (only test-builder writes it)',
   judges: 'judge files (only Tomáš changes them, in a maintenance session)',
-  app: 'app_src (only `npm run mutate` changes it)',
+  app: 'app_src (read-only)',
   evidence: 'run records and reports (only the suite\'s scripts write them)',
 };
 
@@ -178,7 +178,6 @@ const SAFE_ARG = String.raw`[A-Za-z0-9._@/~^:,-]+`;
 const GIT_READ = String.raw`^git (?:status|diff|log|show)(?: (?!--output|-o\b)${SAFE_ARG}| --format="[^"$\x60]*")*$`;
 const SUBAGENT_COMMANDS = [
   /^npm test(?: -- --tag @(?:(?:US|TK)-\d{2}(?:\/AK\d+)?|smoke))?$/,
-  /^npm run mutate -- mutants[\\/][A-Za-z0-9._-]+\.json$/,
   /^npm run (?:check:done|check:tc) -- docs[\\/]test-cases[\\/][A-Za-z0-9._-]+\.md$/,
   /^npm run (?:check:tc|check:stories|check:inventory|test:scripts)$/,
   new RegExp(GIT_READ),

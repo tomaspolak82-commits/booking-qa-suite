@@ -1,6 +1,6 @@
 // Stop hook stop-dod (plan, section 5 and procedure 3): when the last test run has a failing test, the agent may not
 // finish until a complete bug report in docs/bugs/ lists that test, whether or not it used a skill. The hook reads the
-// run record only; it never runs tests. A run on a mutated app (npm run mutate) fails on purpose and is ignored.
+// run record only; it never runs tests.
 // Loop guard: when Claude already continues because of this hook (stop_hook_active), it may stop, and Tomáš sees a
 // warning instead. onFailure has no effect on Stop hooks, so a crash here lets the agent stop (documented limitation).
 import { existsSync, readFileSync } from 'node:fs';
