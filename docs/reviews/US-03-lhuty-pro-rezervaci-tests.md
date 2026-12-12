@@ -7,19 +7,19 @@ Hlavní relace ověřila předpoklady nálezů 1, 3 a 4:
 - `tests/us-03/cutoff.spec.ts:20, 55, 91` připravuje jen zítřek (a den D), dnešek ne; commit i běhy jsou ze soboty 12. 12. (nález 3 platí);
 - `reports/mutations/US-03-AK5-sunday-sending-refused-*`: první verze „zavřená neděle zavře pondělí“ skončila „killed elsewhere“, druhá je přepsaná na „od 17:30“ (nález 4 platí).
 
-Podle `critic.md`: vysoký nález 1 je změna soudce (`playwright.config.ts`), proto jde Tomášovi do okna s odemčenými soudci. Z ostatních se opravují tři s nejlepším poměrem přínosu a ceny (3, 4, 5). Nálezy 2 a 9 mění schválený test case a rozhoduje o nich Tomáš.
+Podle `critic.md`: vysoký nález 1 je změna soudce (`playwright.config.ts`), proto jde Tomášovi do okna s odemčenými soudci. Z ostatních se opravují tři s nejlepším poměrem přínosu a ceny (3, 4, 5). Nálezy 2 a 9 změnily schválený test case; Tomáš doplnění odsouhlasil a schválil.
 
 ## Nálezy a jak se s nimi naložilo
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
 | 1 | AK9: server běží v pásmu počítače (Praha), takže chyba, která počítá den v místním čase serveru místo v Praze, projde všemi testy. Mutanti AK9 používají UTC (`toISOString`), místní čas nepokrývají. | vysoká | čeká na Tomáše: návrh pouštět server v testech s `TZ=UTC` (změna `playwright.config.ts`, soudce). Zařadit do zadání pro okno s odemčenými soudci. |
-| 2 | AK8, AK10: nabídka dnů kolem přechodu času se netestuje, jen kontrola při odeslání. Chyba „dny po 24 hodinách“ v `availability.ts:47-50` by na jaře nabídla den 91 a na podzim zdvojila den. | střední | čeká na Tomáše: doplnit do TC-03-15 a TC-03-16 krok E2E, který při hodinách X 23:30 a X 00:30 přečte nabídku dnů (90 hodnot, poslední den 90, bez duplicit). Mění schválený test case. |
+| 2 | AK8, AK10: nabídka dnů kolem přechodu času se netestuje, jen kontrola při odeslání. Chyba „dny po 24 hodinách“ v `availability.ts:47-50` by na jaře nabídla den 91 a na podzim zdvojila den. | střední | test case doplněný (Tomáš souhlasil a schválil, commity ecd645e a 7f4d8f1): nové TC-03-21 (jaro, X 23:30) a TC-03-22 (podzim, X 00:30) čtou nabídku dnů v prohlížeči; TC-03-15 a 16 zůstaly beze změny. Testy napíše builder v opravách. |
 | 3 | AK1, AK5, AK6, AK7: den odeslání nemá v TC-03-01 až 03 nastavenou pracovní dobu, neděle je v testech vždy zavřená. V sobotu se uzávěrka na otevřeném dni neověřila. | střední | k opravě (test-builder): připravit dnešek jako otevřený den (`{ day: today }`) v TC-03-01 až 03; pro AK5 zvážit otevřenou neděli, pokud to test case dovolí. |
 | 4 | Mutanti: `expectFail` u části mutantů míří na pomocný krok; `US-03-AK5-sunday-sending-refused` byl přepsán, aby obešel předpoklad; „spills“ a „also-closes“ jsou logicky totožní. | střední | k opravě (test-builder): nový mutant s původní věrohodnou chybou „zavřená neděle zavře pondělí“ a s poctivým `expectFail` na řádku, kde test padá; duplicitu nahradit chybou z nálezu 5. Mutanty s přesunutým `expectFail` (`…AK5-cutoff-spills…`, `…AK7-winter-time…`) maže Tomáš. |
 | 5 | Mutanti AK6 a AK7 „quarter-hour-early“ a „half-hour-early“ s přechodem času nesouvisí. | nízká | k opravě (test-builder): mutant „uzávěrka = půlnoc + 18 h“ (`availability.ts:56`), který se projeví jen ve dnech přechodu. |
 | 6 | AK8: krok 6 TC-03-15 (den 91 v 00:00) nemá mutant. | nízká | vědomě neřešeno: krok je ověřený, chybí jen důkaz mutantem; mutant by vyžadoval změnu tvaru volání v aplikaci. |
 | 7 | Hlídač minuty (50 s) nemůže zasáhnout, timeout testu je 30 s. | nízká | vědomě neřešeno: riziko nestability kolem 17:59/18:00 je podle revieweru nulové. |
 | 8 | Potvrzení se ověřuje přes `toBeVisible`, ne jeho text. | nízká | vědomě neřešeno: uložení kryje kontrola databáze, text potvrzení ověřuje US-07. |
-| 9 | Lhůty se ověřují jen pro místo „U nás“. | nízká | čeká na Tomáše: rozšíření test casu o „U vás doma“. |
+| 9 | Lhůty se ověřují jen pro místo „U nás“. | nízká | test case doplněný (schváleno v 7f4d8f1): nový TC-03-23 ověřuje lhůty pro „U vás doma“. Test napíše builder v opravách. |
 | 10 | Krok (1) postupu B hlásí `BLOKOVÁNO` i tam, kde jde o chybu aplikace (uloženo na jiný den nebo čas). | nízká | vědomě neřešeno: test case to výslovně povoluje. |
