@@ -77,7 +77,7 @@ Story: US-14
   1. Majitelka u služby změní délku na 10 a klikne na „Uložit změny“.
   2. Majitelka změní délku na 245 a klikne na „Uložit změny“.
   3. Majitelka změní délku na 17 a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Služba má pořád 60 minut.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška, že některá hodnota je mimo povolený rozsah nebo chybí, a nic se neuloží. Služba má pořád 60 minut.
 - **Důkaz:** Databáze: po každém kroku má služba délku 60. Pohled majitelky: hláška o chybě.
 
 ## TC-14-05: Cena 0 a 20 000 Kč se uloží
@@ -102,7 +102,7 @@ Story: US-14
   1. Majitelka u služby změní cenu na −1 a klikne na „Uložit změny“.
   2. Majitelka změní cenu na 20 001 a klikne na „Uložit změny“.
   3. Majitelka ve formuláři „Nová služba“ vyplní název, popis, délku 60 minut a cenu 20 001 a klikne na „Přidat službu“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Služba z kroků 1 a 2 má pořád cenu 800 Kč. V kroku 3 nová služba nevznikne.
+- **Očekávaný výsledek:** Po každém kroku se ukáže hláška, že některá hodnota je mimo povolený rozsah nebo chybí, a nic se neuloží. Služba z kroků 1 a 2 má pořád cenu 800 Kč. V kroku 3 nová služba nevznikne.
 - **Důkaz:** Databáze: po krocích 1 a 2 je cena 800, po kroku 3 tam služba s názvem z kroku 3 není. Pohled majitelky: hláška o chybě po každém kroku.
 
 ## TC-14-07: Název o 80 znacích a o jednom znaku se uloží
@@ -127,7 +127,7 @@ Story: US-14
   1. Majitelka změní název služby na text o 81 znacích a klikne na „Uložit změny“.
   2. Majitelka změní název na samé mezery a klikne na „Uložit změny“.
   3. Test vypne kontrolu formuláře v prohlížeči, majitelka název úplně smaže a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže chybová hláška od aplikace; v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní název.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže hláška, že některá hodnota je mimo povolený rozsah nebo chybí (od aplikace); v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní název.
 - **Důkaz:** Databáze: po každém kroku je název beze změny. Pohled majitelky: hláška o chybě v krocích 1, 2 a 3 (v kroku 3 od aplikace).
 
 ## TC-14-09: Popis o 500 znacích a o jednom znaku se uloží
@@ -152,7 +152,7 @@ Story: US-14
   1. Majitelka změní popis služby na text o 501 znacích a klikne na „Uložit změny“.
   2. Majitelka změní popis na samé mezery a klikne na „Uložit změny“.
   3. Test vypne kontrolu formuláře v prohlížeči, majitelka popis úplně smaže a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže chybová hláška od aplikace; v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní popis.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže hláška, že některá hodnota je mimo povolený rozsah nebo chybí (od aplikace); v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní popis.
 - **Důkaz:** Databáze: po každém kroku je popis beze změny. Pohled majitelky: hláška o chybě v krocích 1, 2 a 3 (v kroku 3 od aplikace).
 
 ## TC-14-11: Majitelka službu vypne, klient ji nevidí a rezervace zůstane
@@ -165,9 +165,9 @@ Story: US-14
   1. Klient otevře úvodní stránku.
   2. Majitelka otevře správu služeb a u služby S klikne na „Vypnout“.
   3. Klient znovu otevře úvodní stránku.
-  4. Majitelka otevře přehled rezervací a najde rezervaci R.
-- **Očekávaný výsledek:** V kroku 1 klient službu S vidí. Po kroku 2 je služba S ve správě označená jako vypnutá. V kroku 3 ji klient nevidí na úvodní stránce ani ve výběru služby. V kroku 4 rezervace R v přehledu je a ukazuje službu S.
-- **Důkaz:** Databáze: služba S je vypnutá a rezervace R existuje, má stejný stav a pořád patří ke službě S. Pohled klienta: služba S není v nabídce. Pohled majitelky: rezervace R je v přehledu.
+  4. Majitelka otevře detail rezervace R.
+- **Očekávaný výsledek:** V kroku 1 klient službu S vidí. Po kroku 2 je služba S ve správě označená jako vypnutá. V kroku 3 ji klient nevidí na úvodní stránce ani ve výběru služby. V kroku 4 detail rezervace R ukazuje službu S.
+- **Důkaz:** Databáze: služba S je vypnutá a rezervace R existuje, má stejný stav a pořád patří ke službě S. Pohled klienta: služba S není v nabídce. Pohled majitelky: detail rezervace R se službou S.
 
 ## TC-14-12: Majitelka vypnutou službu znovu zapne a klient ji zase uvidí
 
@@ -228,7 +228,7 @@ Story: US-14
   1. Majitelka otevře správu služeb.
   2. Majitelka ve formuláři „Nová služba“ vyplní název, popis, délku 17 minut a cenu 900 Kč.
   3. Majitelka klikne na „Přidat službu“.
-- **Očekávaný výsledek:** Ukáže se chybová hláška. Ve formuláři zůstane všechno, co majitelka zadala: název, popis, délka 17 a cena 900. Formulář není vyprázdněný. Nová služba se nevytvoří.
+- **Očekávaný výsledek:** Ukáže se hláška, že některá hodnota je mimo povolený rozsah nebo chybí. Ve formuláři zůstane všechno, co majitelka zadala: název, popis, délka 17 a cena 900. Formulář není vyprázdněný. Nová služba se nevytvoří.
 - **Důkaz:** Pohled majitelky: hláška a čtyři zadané hodnoty ve formuláři. Databáze: služba s tímto názvem tam není.
 
 ## TC-14-17: Úprava s chybnou délkou se neuloží a formulář ukáže zadané hodnoty, ne původní
@@ -241,7 +241,7 @@ Story: US-14
   1. Majitelka otevře správu služeb.
   2. Majitelka u služby S změní název, popis a cenu na 950 Kč a délku na 17 minut.
   3. Majitelka klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Ukáže se chybová hláška. Ve formuláři služby S zůstanou nově zadaný název, popis, cena 950 a délka 17. Původní hodnoty (60 minut, 800 Kč, původní název a popis) se ve formuláři nevrátí. Služba S se nezměnila.
+- **Očekávaný výsledek:** Ukáže se hláška, že některá hodnota je mimo povolený rozsah nebo chybí. Ve formuláři služby S zůstanou nově zadaný název, popis, cena 950 a délka 17. Původní hodnoty (60 minut, 800 Kč, původní název a popis) se ve formuláři nevrátí. Služba S se nezměnila.
 - **Důkaz:** Pohled majitelky: hláška a nově zadané hodnoty ve formuláři. Databáze: služba S má pořád původní hodnoty.
 
 ## Pro automatizaci
@@ -263,7 +263,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 ### TC-14-01
 
 - Hodnoty: jedinečný název (např. `uniqueName('Nova sluzba')`), neprázdný popis, 60, 900. Databáze se hledá podle jedinečného názvu, očekává se právě jeden řádek s `active = true`.
-- Nová služba se v seznamu majitelky objeví podle `revalidatePath('/sprava/sluzby')` (`admin-actions.ts:85`) bez ruční obnovy; kdyby ne, je to nález.
+- Nová služba se v seznamu majitelky objeví podle `revalidatePath('/sprava/sluzby')` (`admin-actions.ts:86`) bez ruční obnovy; kdyby ne, je to nález.
 
 ### TC-14-02
 
@@ -314,7 +314,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 ### TC-14-11
 
 - Rezervaci R zapsat `insertOccupying` (pending, „u nás“, 10:00 až 11:00 podle délky služby). Důkaz „zůstala“: stejné `id`, `status` a `service_id` před a po vypnutí.
-- V přehledu majitelky se rezervace hledá podle jedinečného jména klienta (`data-testid` řádku rezervace; viz `docs/test-cases/US-09-prehled-rezervaci.md`).
+- Detail rezervace je `/sprava/rezervace/<id>` s `data-testid="booking-detail"` a názvem služby (`app_src/src/app/sprava/rezervace/[id]/detail-section.tsx:40-46`); nezávisí na týdnu zobrazeném v přehledu.
 - Klient nevidí službu: žádná karta `service` s názvem a žádná volba ve výběru „Služba“. Pozor: když zapnutá služba v nabídce zbude jen výchozí, výběr se nemění; hledat vždy podle jedinečného názvu.
 - Server: `setServiceActive` jen přepíše `active` (`api.ts:83-102`).
 
@@ -335,7 +335,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-14-15
 
-- Služba bez rezervací, zapnutá. Po smazání se oblast služby ze seznamu odstraní díky `revalidatePath` (`admin-actions.ts:85`); čekat na zmizení oblasti (`toHaveCount(0)`), pak znovu načíst stránku.
+- Služba bez rezervací, zapnutá. Po smazání se oblast služby ze seznamu odstraní díky `revalidatePath` (`admin-actions.ts:86`); čekat na zmizení oblasti (`toHaveCount(0)`), pak znovu načíst stránku.
 - Důkaz v databázi: dotaz podle `id` vrátí 0 řádků. Úklid služby v `TestServices` smazání takového řádku snese (`delete ... where id = any(...)` nic nenajde).
 
 ### TC-14-16

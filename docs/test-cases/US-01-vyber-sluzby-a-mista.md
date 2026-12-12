@@ -61,11 +61,11 @@ Story: US-01
   1. Klient otevře úvodní stránku a vidí u služby 60 minut a 800 Kč.
   2. Klient vybere „U nás“, službu a den D a klikne na „Zobrazit volné časy“.
   3. Klient vybere čas 09:00 a vyplní jméno a telefon.
-  4. Test změní službu na 90 minut a 1 000 Kč (stejný název).
+  4. Test změní službu na 90 minut a 1000 Kč (stejný název).
   5. Klient odešle formulář.
   6. Majitelka otevře detail té rezervace.
-- **Očekávaný výsledek:** Rezervace se uloží s délkou 90 minut a cenou 1 000 Kč, tedy s hodnotami služby v době odeslání, ne s těmi, které klient viděl na stránce. Rezervace končí v 10:30. Detail majitelky ukazuje 90 minut a 1 000 Kč.
-- **Důkaz:** Databáze: uložená délka 90, cena 1000, konec 10:30. Pohled majitelky: detail rezervace s 90 minutami a 1 000 Kč.
+- **Očekávaný výsledek:** Rezervace se uloží s délkou 90 minut a cenou 1000 Kč, tedy s hodnotami služby v době odeslání, ne s těmi, které klient viděl na stránce. Rezervace končí v 10:30. Detail majitelky ukazuje 90 minut a 1 000 Kč.
+- **Důkaz:** Databáze: uložená délka 90, cena 1000, konec 10:30. Pohled majitelky: detail rezervace s 90 minutami a „1000 Kč“ (aplikace píše cenu bez mezery v tisících).
 
 ## TC-01-04: Vypnutá služba se klientovi nenabízí, ostatní ano
 
@@ -85,13 +85,13 @@ Story: US-01
 - **AK:** US-01/AK4
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Existuje aktivní služba S. Den D je první otevřený den od pozítří a je prázdný. U služby S je na den D čekající rezervace R na 09:00.
+- **Předpoklady:** Existuje aktivní služba S. Den D je první otevřený den od pozítří. U služby S je na den D čekající rezervace R na 09:00, jiná rezervace ani blokace tam není.
 - **Kroky:**
   1. Klient otevře úvodní stránku, vybere „U nás“, službu S a den D a klikne na „Zobrazit volné časy“.
   2. Klient vybere čas 11:00 a vyplní jméno a telefon.
   3. Test službu S vypne.
   4. Klient odešle formulář.
-- **Očekávaný výsledek:** Odeslání neprojde. Klient dostane hlášku, že službu už nenabízíme. Nová rezervace se neuloží. Rezervace R zůstane beze změny.
+- **Očekávaný výsledek:** Odeslání neprojde. Klient dostane hlášku „Tuto službu už nenabízíme.“ Nová rezervace se neuloží. Rezervace R zůstane beze změny.
 - **Důkaz:** Databáze: žádný řádek rezervace s jménem klienta z tohoto odeslání. Rezervace R má stejný stav, službu a čas jako před krokem 3. Služba S je dál vypnutá. Pohled klienta: hláška o chybě, potvrzení se neukáže.
 
 ## TC-01-06: Nabídka místa má právě dvě volby
@@ -136,7 +136,7 @@ Story: US-01
   7. Klient odešle formulář.
   8. Klient znovu načte nabídku, vybere čas 09:00 a vyplní jméno a telefon.
   9. Klient odešle formulář bez zásahu.
-- **Očekávaný výsledek:** Odeslání v krocích 4 a 7 neprojde. Klient dostane hlášku, ať vybere, kde masáž proběhne, a nic se neuloží. Odeslání v kroku 9 projde. Důvodem odmítnutí tedy bylo jen místo.
+- **Očekávaný výsledek:** Odeslání v krocích 4 a 7 neprojde. Klient dostane hlášku „Vyberte prosím, kde masáž proběhne: u nás, nebo u vás.“ a nic se neuloží. Odeslání v kroku 9 projde. Důvodem odmítnutí tedy bylo jen místo.
 - **Důkaz:** Databáze: po krocích 4 a 7 žádný řádek rezervace s jménem klienta z toho odeslání. Po kroku 9 právě jeden řádek s místem „u nás“ a stavem „čeká na potvrzení“. Pohled klienta: hláška v krocích 4 a 7.
 
 ## TC-01-09: Rezervace s místem „U vás doma“ se uloží s místem „u klienta“
@@ -181,7 +181,7 @@ Story: US-01
   5. Klient odešle formulář.
   6. Klient znovu načte nabídku pro „U nás“, vybere 10:00 a vyplní jméno a telefon.
   7. Klient odešle formulář bez zásahu.
-- **Očekávaný výsledek:** V kroku 2 se 10:00 pro „U nás“ nabízí. Odeslání v kroku 5 neprojde: po masáži u nás 9:00–10:00 by u klienta chybělo 30 minut na přesun. Klient dostane hlášku, že čas už není volný, a nic se neuloží. Odeslání v kroku 7 projde a uloží se na 10:00 u nás. Důvodem odmítnutí tedy bylo jen místo.
+- **Očekávaný výsledek:** V kroku 2 se 10:00 pro „U nás“ nabízí. Odeslání v kroku 5 neprojde: po masáži u nás 9:00–10:00 by u klienta chybělo 30 minut na přesun. Klient dostane hlášku „Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.“ a nic se neuloží. Odeslání v kroku 7 projde a uloží se na 10:00 u nás. Důvodem odmítnutí tedy bylo jen místo.
 - **Důkaz:** Databáze: po kroku 5 žádný řádek rezervace s jménem klienta z toho odeslání. Po kroku 7 právě jeden řádek: den D, začátek 10:00, místo „u nás“, stav „čeká na potvrzení“. Pohled klienta: hláška v kroku 5, potvrzení v kroku 7.
 
 ## TC-01-12: Neznámá nebo vypnutá služba v adrese nahradí první nabízená služba
