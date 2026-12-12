@@ -1,0 +1,177 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cov { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .cov-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+  .cov-lead { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-lg); }
+  .cov-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+  .cov-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .cov-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+  .cov-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+  .cov-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+  .cov-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .cov-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+  .cov-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .cov-chart { position: relative; min-height: 520px; }
+  .cov-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .cov-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .cov-tablewrap { overflow-x: auto; }
+  .cov-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .cov-table th, .cov-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+  .cov-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .cov-section { margin-bottom: var(--cds-gap-xl); }
+</style>
+
+<div class="cov">
+  <h1 class="cov-title" id="title">Pokrytí testů rezervačního systému</h1>
+  <p class="cov-lead" id="lead">Uzavřeno je <b data-draw="leadDone" data-source="souhrn" data-field="pct_uzavreno" data-row="0">—</b> % akceptačních kritérií, napsané testy má dalších <b data-draw="leadTests" data-source="souhrn" data-field="testy" data-row="0">—</b> a <b data-draw="leadNone" data-source="souhrn" data-field="pct_bez_davky" data-row="0">—</b> % ještě nemá test casy.</p>
+
+  <div class="cov-tiles">
+    <div class="cov-card" id="tile-total" data-embeddable>
+      <p class="cov-label">Akceptační kritéria celkem</p>
+      <p class="cov-big" data-draw="total" data-source="souhrn" data-field="celkem" data-row="0">—</p>
+      <p class="cov-sub">18 user stories a 8 technických kritérií</p>
+    </div>
+    <div class="cov-card" id="tile-done" data-embeddable>
+      <p class="cov-label">Uzavřeno (dávka prošla kontrolou)</p>
+      <p class="cov-big"><span data-draw="done" data-source="souhrn" data-field="uzavreno" data-row="0">—</span></p>
+      <p class="cov-sub">kritérií s hotovými a zkontrolovanými testy</p>
+    </div>
+    <div class="cov-card" id="tile-tests" data-embeddable>
+      <p class="cov-label">Testy napsané, dávka neuzavřená</p>
+      <p class="cov-big" data-draw="tests" data-source="souhrn" data-field="testy" data-row="0">—</p>
+      <p class="cov-sub">čekají na tři běhy a review</p>
+    </div>
+    <div class="cov-card" id="tile-none" data-embeddable>
+      <p class="cov-label">Bez test casů</p>
+      <p class="cov-big" data-draw="none" data-source="souhrn" data-field="bez_davky" data-row="0">—</p>
+      <p class="cov-sub">kritérií, ke kterým dávka ještě není</p>
+    </div>
+  </div>
+
+  <div class="cov-card cov-section" id="chart-items" data-embeddable>
+    <h2 class="cov-h2">Kde je která user story</h2>
+    <ul class="cov-legend">
+      <li><span class="cov-sw" data-sw="0"></span>Uzavřeno</li>
+      <li><span class="cov-sw" data-sw="1"></span>Testy napsané</li>
+      <li><span class="cov-sw" data-sw="2"></span>Test casy schválené</li>
+      <li><span class="cov-sw" data-sw="3"></span>Test casy v konceptu</li>
+      <li><span class="cov-sw" data-sw="4"></span>Bez dávky</li>
+      <li><span class="cov-sw" data-sw="5"></span>Odloženo</li>
+    </ul>
+    <div class="cov-chart" data-draw="stack" data-source="polozky"></div>
+  </div>
+
+  <div class="cov-card cov-section" id="table-batches" data-embeddable>
+    <h2 class="cov-h2">Dávky test casů</h2>
+    <div class="cov-tablewrap">
+      <table class="cov-table" data-source="davky" data-row-key="davka">
+        <thead><tr>
+          <th data-field="davka">Dávka</th>
+          <th data-field="test_casy">Test casy</th>
+          <th data-field="schvalena">Schválená</th>
+          <th data-field="s_testem">S testem</th>
+          <th data-field="automatizovane">Automatizovaných</th>
+          <th data-field="uzavrena">Uzavřená</th>
+        </tr></thead>
+        <tbody data-draw="batches"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.covStages = [
+    { key: 'uzavreno', label: 'Uzavřeno', color: 'var(--color-ok)' },
+    { key: 'testy', label: 'Testy napsané', color: dash.colors[0] },
+    { key: 'schvaleno', label: 'Test casy schválené', color: dash.colors[1] },
+    { key: 'koncept', label: 'Test casy v konceptu', color: dash.colors[2] },
+    { key: 'bez_davky', label: 'Bez dávky', color: 'var(--cds-chart-muted)' },
+    { key: 'odlozeno', label: 'Odloženo', color: 'var(--color-warn)' },
+  ];
+  document.querySelectorAll('[data-sw]').forEach((el) => { el.style.background = window.covStages[+el.dataset.sw].color; });
+
+  dash.calc('souhrn', {
+    title: 'Souhrn pokrytí',
+    description: 'Součty stupňů přes všechny user stories a technická kritéria.',
+    inputs: ['polozky'],
+    fn: (polozky) => {
+      const sum = (k) => polozky.reduce((n, r) => n + Number(r[k]), 0);
+      const celkem = sum('ak');
+      const pct = (n) => (celkem ? Math.round((100 * n) / celkem) : 0);
+      return [{ celkem, uzavreno: sum('uzavreno'), testy: sum('testy'), schvaleno: sum('schvaleno'), koncept: sum('koncept'), bez_davky: sum('bez_davky'), pct_uzavreno: pct(sum('uzavreno')), pct_bez_davky: pct(sum('bez_davky')) }];
+    },
+  });
+
+  const covNum = (field) => (el) => {
+    const s = dash.data('souhrn');
+    el.textContent = s.status === 'ok' && s.data[0] ? String(s.data[0][field]) : '—';
+  };
+  dash.draw('leadDone', covNum('pct_uzavreno'));
+  dash.draw('leadTests', covNum('testy'));
+  dash.draw('leadNone', covNum('pct_bez_davky'));
+  dash.draw('total', covNum('celkem'));
+  dash.draw('done', covNum('uzavreno'));
+  dash.draw('tests', covNum('testy'));
+  dash.draw('none', covNum('bez_davky'));
+</script>
+
+<script>
+  dash.draw('stack', (el) => {
+    const d = dash.data('polozky');
+    if (d.status !== 'ok') {
+      el.textContent = d.status === 'error' ? 'Data se nepodařilo načíst.' : '—';
+      return;
+    }
+    el.replaceChildren();
+    const rows = d.data.map((r) => ({ ...r, ak: Number(r.ak) }));
+    const stages = window.covStages;
+    const width = el.clientWidth || 600;
+    const rowH = 18;
+    const margin = { top: 4, right: 36, bottom: 24, left: 52 };
+    const height = margin.top + margin.bottom + rows.length * (rowH + 4);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.ak) || 1]).range([margin.left, width - margin.right]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.polozka)).range([margin.top, height - margin.bottom]).padding(0.2);
+    const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img')
+      .attr('aria-label', 'Počet akceptačních kritérií každé user story a technického kritéria podle stupně: uzavřeno, testy napsané, test casy schválené, v konceptu, bez dávky, odloženo.');
+    svg.append('g').attr('transform', `translate(0,${height - margin.bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(width / 90))).tickSizeOuter(0))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', margin.left - 6).attr('y', (r) => y(r.polozka) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.polozka);
+    const tip = d3.select(el).append('div').attr('class', 'cov-tip').style('display', 'none');
+    rows.forEach((r) => {
+      let acc = 0;
+      stages.forEach((s) => {
+        const v = Number(r[s.key]);
+        if (!v) return;
+        svg.append('rect').attr('x', x(acc)).attr('y', y(r.polozka)).attr('width', Math.max(0, x(acc + v) - x(acc))).attr('height', y.bandwidth()).style('fill', s.color)
+          .on('pointermove', (ev) => {
+            const [px, py] = d3.pointer(ev, el);
+            tip.style('display', null).text(`${r.polozka}: ${s.label} ${v} z ${r.ak}`);
+            const tw = tip.node().offsetWidth;
+            tip.style('left', `${Math.min(px + 12, width - tw - 4)}px`).style('top', `${py - 30}px`);
+          })
+          .on('pointerleave', () => tip.style('display', 'none'));
+        acc += v;
+      });
+      svg.append('text').attr('x', x(r.ak) + 4).attr('y', y(r.polozka) + y.bandwidth() / 2).attr('dy', '0.35em').text(r.ak);
+    });
+  });
+
+  dash.draw('batches', (tbody) => {
+    const d = dash.data('davky');
+    tbody.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'error') {
+        const tr = tbody.insertRow();
+        const td = tr.insertCell();
+        td.colSpan = 6;
+        td.textContent = 'Data se nepodařilo načíst.';
+      }
+      return;
+    }
+    d.data.forEach((r) => {
+      const tr = tbody.insertRow();
+      ['davka', 'test_casy', 'schvalena', 's_testem', 'automatizovane', 'uzavrena'].forEach((k) => { tr.insertCell().textContent = String(r[k]); });
+    });
+  });
+</script>

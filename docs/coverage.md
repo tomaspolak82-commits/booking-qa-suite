@@ -1,19 +1,19 @@
-# Přehled pokrytí (12. 12. 2026 12:23:47)
+# Přehled pokrytí (12. 12. 2026 12:44:10)
 
-Kritéria (AK) celkem: 414. Uzavřeno: 0 (0 %). Testy napsané, dávka neuzavřená: 67 (16 %). Test casy schválené, bez testů: 26. Test casy v konceptu: 127. Bez dávky: 194 (47 %). Odloženo: 0.
-Test casy: 450 (automatizovaných 445, z nich s testem 137). Poslední běh celé sady (2026-12-12T11-07-40-830Z-gate-3): 147 testů, prošlo 145.
+Kritéria (AK) celkem: 414. Uzavřeno: 0 (0 %). Testy napsané, dávka neuzavřená: 67 (16 %). Test casy schválené, bez testů: 26. Test casy v konceptu: 314. Bez dávky: 0 (0 %). Odloženo: 7.
+Test casy: 713 (automatizovaných 696, z nich s testem 137). Poslední běh celé sady (2026-12-12T11-07-40-830Z-gate-3): 147 testů, prošlo 145.
 
 | Položka | AK | Uzavřeno | Testy | Schváleno | Koncept | Bez dávky | Odloženo | Test casy |
 |---|---|---|---|---|---|---|---|---|
 | TK-01 | 14 | 0 | 0 | 0 | 14 | 0 | 0 | 28 |
 | TK-02 | 20 | 0 | 0 | 0 | 20 | 0 | 0 | 39 |
-| TK-03 | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 |
+| TK-03 | 13 | 0 | 0 | 0 | 13 | 0 | 0 | 13 |
 | TK-04 | 10 | 0 | 0 | 0 | 10 | 0 | 0 | 19 |
-| TK-05 | 8 | 0 | 0 | 0 | 0 | 8 | 0 | 0 |
-| TK-06 | 23 | 0 | 0 | 0 | 0 | 23 | 0 | 0 |
-| TK-07 | 20 | 0 | 0 | 0 | 0 | 20 | 0 | 0 |
-| TK-08 | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
-| US-01 | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 |
+| TK-05 | 8 | 0 | 0 | 0 | 8 | 0 | 0 | 11 |
+| TK-06 | 23 | 0 | 0 | 0 | 17 | 0 | 6 | 22 |
+| TK-07 | 20 | 0 | 0 | 0 | 20 | 0 | 0 | 37 |
+| TK-08 | 7 | 0 | 0 | 0 | 7 | 0 | 0 | 14 |
+| US-01 | 13 | 0 | 0 | 0 | 12 | 0 | 1 | 14 |
 | US-02 | 16 | 0 | 16 | 0 | 0 | 0 | 0 | 32 |
 | US-03 | 10 | 0 | 10 | 0 | 0 | 0 | 0 | 23 |
 | US-04 | 12 | 0 | 12 | 0 | 0 | 0 | 0 | 39 |
@@ -26,11 +26,11 @@ Test casy: 450 (automatizovaných 445, z nich s testem 137). Poslední běh cel�
 | US-11 | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 44 |
 | US-12 | 35 | 0 | 0 | 0 | 35 | 0 | 0 | 57 |
 | US-13 | 14 | 0 | 0 | 0 | 14 | 0 | 0 | 29 |
-| US-14 | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 |
-| US-15 | 35 | 0 | 0 | 0 | 0 | 35 | 0 | 0 |
-| US-16 | 14 | 0 | 0 | 0 | 0 | 14 | 0 | 0 |
-| US-17 | 28 | 0 | 0 | 0 | 0 | 28 | 0 | 0 |
-| US-18 | 20 | 0 | 0 | 0 | 0 | 20 | 0 | 0 |
+| US-14 | 13 | 0 | 0 | 0 | 13 | 0 | 0 | 17 |
+| US-15 | 35 | 0 | 0 | 0 | 35 | 0 | 0 | 58 |
+| US-16 | 14 | 0 | 0 | 0 | 14 | 0 | 0 | 20 |
+| US-17 | 28 | 0 | 0 | 0 | 28 | 0 | 0 | 36 |
+| US-18 | 20 | 0 | 0 | 0 | 20 | 0 | 0 | 21 |
 
 | Dávka | Test casy | Schválená | Automatizované s testem | Uzavřená (check:done) |
 |---|---|---|---|---|
@@ -38,7 +38,15 @@ Test casy: 450 (automatizovaných 445, z nich s testem 137). Poslední běh cel�
 | TK-01-ochrana-prihlaseni | 14 | ne | 0/13 | – |
 | TK-02-ochrana-formularu | 19 | ne | 0/19 | – |
 | TK-02-opravneni-spravy | 20 | ne | 0/19 | – |
+| TK-03-ochrana-proti-robotum | 13 | ne | 0/13 | – |
 | TK-04-integrita-dat-a-soubezna-odeslani | 19 | ne | 0/18 | – |
+| TK-05-ukladani-a-zobrazeni-casu | 11 | ne | 0/10 | – |
+| TK-06-uloziste-auditu-a-technicky-log | 7 | ne | 0/4 | – |
+| TK-06-zapis-a-obsah-auditu | 15 | ne | 0/15 | – |
+| TK-07-pristupnost | 20 | ne | 0/18 | – |
+| TK-07-responzivita-a-uvodni-stranka | 17 | ne | 0/16 | – |
+| TK-08-jazyk-paticka-repozitar | 14 | ne | 0/9 | – |
+| US-01-vyber-sluzby-a-mista | 14 | ne | 0/14 | – |
 | US-02-nabidka-a-obsazenost | 13 | ano | 13/13 | ne |
 | US-02-pracovni-doba-a-soukromi | 19 | ano | 19/19 | ne |
 | US-03-lhuty-pro-rezervaci | 23 | ano | 23/23 | ne |
@@ -59,5 +67,14 @@ Test casy: 450 (automatizovaných 445, z nich s testem 137). Poslední běh cel�
 | US-12-uprava-existujici-rezervace | 20 | ne | 0/20 | – |
 | US-13-upozorneni-na-dotcene-rezervace | 11 | ne | 0/11 | – |
 | US-13-zapis-a-ucinek-blokace | 18 | ne | 0/18 | – |
+| US-14-sprava-sluzeb | 17 | ne | 0/17 | – |
+| US-15-pracovni-doba | 17 | ne | 0/17 | – |
+| US-15-pravidla-a-kontakt | 22 | ne | 0/22 | – |
+| US-15-zmeny-a-rezervace | 19 | ne | 0/19 | – |
+| US-16-prirazeni-rezervace-ke-klientovi | 20 | ne | 0/20 | – |
+| US-17-karta-klienta | 16 | ne | 0/16 | – |
+| US-17-poznamky-a-smazani-klienta | 20 | ne | 0/20 | – |
+| US-18-strankovani-a-filtry | 13 | ne | 0/13 | – |
+| US-18-vypis-a-obsah-zaznamu | 8 | ne | 0/8 | – |
 
 Stupně: bez dávky → koncept → schváleno → testy → uzavřeno. Kritérium se počítá podle nejlepší dávky, ve které je v Rozsahu.
