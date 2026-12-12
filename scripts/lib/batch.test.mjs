@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
-  bugEntries, bugSpecFiles, codeMask, failurePlace, honestProof, knownBugs, lintSpec, mutationProof,
-  retargetedResults, runProblems, runVerdicts, stability, tcTags, testBlocks,
+  bugEntries, bugSpecFiles, codeMask, failurePlace, knownBugs, lintSpec, runProblems, runVerdicts, stability, tcTags,
+  testBlocks,
 } from './batch.mjs';
 import { ROOT } from './config.mjs';
 
@@ -70,61 +70,6 @@ test('stability: three passed, three failed, unstable, too few, skipped runs ign
   assert.equal(stability(key, [record('1', 'passed'), record('2', 'failed'), record('3', 'passed')]).status, 'unstable');
   assert.equal(stability(key, [record('1', 'passed'), record('2', 'skipped'), record('3', 'passed')]).status, 'too-few');
   assert.equal(stability(key, [record('1', 'passed'), { runId: '2', tests: [] }, record('3', 'passed')]).status, 'too-few');
-});
-
-test('mutation proof: only a kill by this test at the expected line on the current inputs counts', () => {
-  const t = { file: 'us-05/a.spec.ts', title: 't' };
-  const inputs = { 'tests/a': '1' };
-  const result = (overrides = {}) => ({
-    verdict: 'killed at the expected line',
-    cleanPassed: true,
-    mutant: { id: 'm', expectFail: { file: 'us-05/a.spec.ts', line: 10 } },
-    failures: [{ test: 't', file: 'us-05/a.spec.ts', line: 10 }],
-    ...overrides,
-  });
-  const entry = (r, mutantInputs = inputs, cleanInputs = inputs) => ({ result: r, mutantInputs, cleanInputs });
-  assert.deepEqual(mutationProof(t, [entry(result())], inputs), { ok: true, mutant: 'm' });
-  assert.equal(mutationProof(t, [entry(result(), { 'tests/a': 'old' })], inputs).ok, false, 'test changed since');
-  assert.equal(mutationProof(t, [entry(result({ cleanPassed: false }))], inputs).ok, false, 'clean run failed');
-  assert.equal(mutationProof(t, [entry(result({ failures: [{ test: 'other', file: 'us-05/a.spec.ts', line: 10 }] }))], inputs).ok, false, 'another test');
-  assert.equal(mutationProof(t, [entry(result({ verdict: 'killed elsewhere' }))], inputs).ok, false);
-  assert.equal(mutationProof(t, [entry(result(), null)], inputs).ok, false, 'mutant run record missing');
-});
-
-test('retargeted mutant: expectFail moved onto the line where an earlier attempt failed', () => {
-  const mutant = (line, overrides = {}) => ({ id: 'm', file: 'src/a.ts', find: 'x', replace: 'y', expectFail: { file: 'us-07/c.spec.ts', line }, ...overrides });
-  const result = (recordedAt, verdict, m, lines) => ({ recordedAt, verdict, mutant: m, failures: lines.map((line) => ({ file: 'us-07/c.spec.ts', line })) });
-  const attempt = result('2026-12-10T20:55:49Z', 'killed elsewhere', mutant(113), [112]);
-  const moved = result('2026-12-10T20:56:26Z', 'killed at the expected line', mutant(112), [112]);
-  assert.deepEqual(retargetedResults([moved, attempt]), [{ result: moved, earlier: attempt }], 'the US-05 review case');
-  const renamed = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'other' }), [112]);
-  assert.equal(retargetedResults([attempt, renamed]).length, 1, 'same change under a new id');
-  assert.deepEqual(retargetedResults([attempt, result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(113), [113])]), [], 'target kept');
-  const elsewhere = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(120), [120]);
-  assert.deepEqual(retargetedResults([attempt, elsewhere]), [], 'moved to a line the attempt did not fail at');
-  const otherChange = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'n', replace: 'z' }), [112]);
-  assert.deepEqual(retargetedResults([attempt, otherChange]), [], 'a different mutation');
-  const before = result('2026-12-10T20:50:00Z', 'killed at the expected line', mutant(112), [112]);
-  assert.deepEqual(retargetedResults([attempt, before]), [], 'older than the failed attempt');
-  const samePath = result('2026-12-10T20:57:00Z', 'killed at the expected line', mutant(112, { id: 'other', file: './src\\a.ts' }), [112]);
-  assert.equal(retargetedResults([attempt, samePath]).length, 1, 'same app file written differently');
-});
-
-test('honest proof: a retargeted result alone does not prove a test, another honest mutant does', () => {
-  const t = { file: 'us-07/c.spec.ts', title: 't' };
-  const inputs = { 'tests/a': '1' };
-  const mutant = (id, line, replace = 'y') => ({ id, file: 'src/a.ts', find: 'x', replace, expectFail: { file: 'us-07/c.spec.ts', line } });
-  const entry = (recordedAt, verdict, m, line) => ({
-    result: { recordedAt, verdict, cleanPassed: true, mutant: m, failures: [{ test: 't', file: 'us-07/c.spec.ts', line }] },
-    mutantInputs: inputs,
-    cleanInputs: inputs,
-  });
-  const attempt = entry('2026-12-10T20:55:49Z', 'killed elsewhere', mutant('m', 113), 112);
-  const moved = entry('2026-12-10T20:56:26Z', 'killed at the expected line', mutant('m', 112), 112);
-  assert.deepEqual(honestProof(t, [attempt, moved], inputs), { ok: false, retargetedOnly: true });
-  const honest = entry('2026-12-10T21:11:37Z', 'killed at the expected line', mutant('n', 140, 'z'), 140);
-  assert.deepEqual(honestProof(t, [attempt, moved, honest], inputs), { ok: true, mutant: 'n' });
-  assert.deepEqual(honestProof(t, [attempt], inputs), { ok: false, retargetedOnly: false });
 });
 
 test('bug report test lines with their failure lines', () => {

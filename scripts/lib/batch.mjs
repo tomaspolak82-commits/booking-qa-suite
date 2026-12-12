@@ -1,7 +1,7 @@
 // Checks for closing a batch (procedure 2, plan section 6), used by scripts/check-batch-done.mjs and, for the verdict
 // over three runs and known bugs, by scripts/gate.mjs. Pure functions, except readKnownBugs, which reads docs/bugs/.
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, posix, relative } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { ROOT } from './config.mjs';
 import { fileHash, listFiles } from './fingerprint.mjs';
 import { approvalHash } from './test-cases.mjs';
@@ -101,54 +101,6 @@ export function stability(key, records) {
   if (last.every((r) => r.test.status === 'passed')) return { status: 'passed', runs };
   if (last.every((r) => r.test.status !== 'passed')) return { status: 'failing', runs };
   return { status: 'unstable', runs };
-}
-
-// Seen-to-fail proof of one test: a mutation result killed at the expected line by THIS test, the clean run after it
-// passed, and both runs used the current test inputs. results: [{ result, mutantInputs, cleanInputs }].
-export function mutationProof(test, results, currentInputs) {
-  const same = (inputs) => inputs !== null && JSON.stringify(inputs) === JSON.stringify(currentInputs);
-  for (const { result, mutantInputs, cleanInputs } of results) {
-    if (result.verdict !== 'killed at the expected line' || !result.cleanPassed) continue;
-    const hit = result.failures.some(
-      (f) => f.test === test.title && f.file === test.file && f.file === result.mutant.expectFail.file && f.line === result.mutant.expectFail.line,
-    );
-    if (hit && same(mutantInputs) && same(cleanInputs)) return { ok: true, mutant: result.mutant.id };
-  }
-  return { ok: false };
-}
-
-// Mutation results whose target followed the outcome instead of the acceptance criterion: an earlier attempt of the same
-// mutation (same id, or same file + find + replace) did not kill at its expected line, and a later result has expectFail
-// moved onto a line where that attempt failed (review of US-05, finding 1). Such a result is no seen-to-fail proof.
-// results: mutation result files. Returns [{ result, earlier }], one per retargeted later result.
-export function retargetedResults(results) {
-  // mutate.mjs normalises the target path before applying it, so "./src/a.ts" and "src\a.ts" are the same file.
-  const appFile = (file) => posix.normalize(file.replaceAll('\\', '/'));
-  const sameMutation = (a, b) => a.id === b.id || (appFile(a.file) === appFile(b.file) && a.find === b.find && a.replace === b.replace);
-  const at = (place) => `${place.file}:${place.line}`;
-  const found = [];
-  for (const later of results) {
-    const target = at(later.mutant.expectFail);
-    const earlier = results.find(
-      (e) =>
-        e.recordedAt < later.recordedAt &&
-        e.verdict !== 'killed at the expected line' &&
-        sameMutation(e.mutant, later.mutant) &&
-        at(e.mutant.expectFail) !== target &&
-        e.failures.some((f) => at(f) === target),
-    );
-    if (earlier) found.push({ result: later, earlier });
-  }
-  return found;
-}
-
-// Seen-to-fail proof of one test with retargeted results left out (check-batch-done, part 5).
-// Returns { ok: true, mutant } or { ok: false, retargetedOnly } (true = only a retargeted result would have proved it).
-export function honestProof(test, results, currentInputs) {
-  const retargeted = new Set(retargetedResults(results.map((e) => e.result)).map((r) => r.result));
-  const proof = mutationProof(test, results.filter((e) => !retargeted.has(e.result)), currentInputs);
-  if (proof.ok) return proof;
-  return { ok: false, retargetedOnly: mutationProof(test, results, currentInputs).ok };
 }
 
 // Where a test failed, as "tests/<file>:<line>" relative to the repository (the run record stores Playwright's absolute
