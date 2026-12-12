@@ -1,29 +1,49 @@
 // Coverage overview of booking-qa-suite: how far every acceptance criterion (AK) of every user story / technical
 // criterion is, from "no batch" to "batch closed". Reads only files; runs check:done per batch that has tests.
-// Usage: node coverage.mjs <repoRoot> [--out <file.md>] [--no-done]
+// Usage: npm run coverage -- [--out docs/coverage.md] [--json <dir>] [--no-done]
+//   --out <file>   writes the overview as Markdown (otherwise only printed)
+//   --json <dir>   writes items.json and batches.json for the coverage page (docs/tools/coverage-page.html)
+//   --no-done      skips check:done (column "Uzavřeno" is then 0)
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { ROOT } from './lib/config.mjs';
+import { checkApprovals, isAutomated, parseBatch, storyCriteria, tcReviewPath } from './lib/test-cases.mjs';
 
+const USAGE = 'Usage: npm run coverage -- [--out <file.md>] [--json <dir>] [--no-done]';
 const args = process.argv.slice(2);
-const root = args[0];
-if (!root || !existsSync(join(root, 'docs', 'user-stories'))) {
-  console.error('Usage: node coverage.mjs <repoRoot> [--out <file.md>] [--no-done]');
-  process.exit(2);
+const option = (name) => {
+  const index = args.indexOf(name);
+  if (index === -1) return null;
+  const value = args[index + 1];
+  if (!value || value.startsWith('--')) {
+    console.error(`${name} needs a value. ${USAGE}`);
+    process.exit(2);
+  }
+  return value;
+};
+const known = new Set(['--out', '--json', '--no-done']);
+for (const [i, arg] of args.entries()) {
+  if (arg.startsWith('--') && !known.has(arg)) {
+    console.error(`Unknown option ${arg}. ${USAGE}`);
+    process.exit(2);
+  }
+  if (!arg.startsWith('--') && !['--out', '--json'].includes(args[i - 1])) {
+    console.error(`Unexpected argument ${arg}. ${USAGE}`);
+    process.exit(2);
+  }
 }
-const outIndex = args.indexOf('--out');
-const outFile = outIndex > 0 ? args[outIndex + 1] : null;
+const outFile = option('--out');
+const jsonDir = option('--json');
 const runDone = !args.includes('--no-done');
 
-const { storyCriteria, parseBatch, isAutomated, approvalHash } = await import(pathToFileURL(join(root, 'scripts', 'lib', 'test-cases.mjs')).href);
-
 const STAGES = ['bez dávky', 'koncept', 'schváleno', 'testy', 'uzavřeno'];
-const read = (p) => readFileSync(join(root, p), 'utf8');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const exists = (p) => existsSync(join(ROOT, p));
 
 // Stories and their criteria.
 const storyDir = 'docs/user-stories';
-const stories = readdirSync(join(root, storyDir))
+const stories = readdirSync(join(ROOT, storyDir))
   .map((f) => /^((US|TK)-\d{2})-.+\.md$/.exec(f))
   .filter(Boolean)
   .map((m) => ({ id: m[1], file: `${storyDir}/${m[0]}`, criteria: [...storyCriteria(m[1], read(`${storyDir}/${m[0]}`))] }))
@@ -33,7 +53,7 @@ for (const s of stories) if (s.criteria.length === 0) console.error(`WARNING: ${
 // Test tags: from the newest run record of the whole suite (tags built in loops exist only there), plus the tags
 // written literally in tests/ (tests added after that run).
 const tagged = new Set();
-const runsDir = join(root, 'reports', 'runs');
+const runsDir = join(ROOT, 'reports', 'runs');
 const fullRuns = (existsSync(runsDir) ? readdirSync(runsDir) : [])
   .sort()
   .reverse()
@@ -42,12 +62,12 @@ const fullRuns = (existsSync(runsDir) ? readdirSync(runsDir) : [])
 let lastFull = null;
 for (const p of fullRuns) {
   const r = JSON.parse(readFileSync(p, 'utf8'));
-  if (r.args?.tag === null && !(r.args?.gate?.only?.length > 0) &&Array.isArray(r.tests)) { lastFull = r; break; }
+  if (r.args?.tag === null && !(r.args?.gate?.only?.length > 0) && Array.isArray(r.tests)) { lastFull = r; break; }
 }
 if (!lastFull) console.error('WARNING: no run record of the whole suite found; tags built in loops are not seen');
 for (const t of lastFull?.tests ?? []) for (const tag of t.tags ?? []) if (/^@?TC-\d{2}-\d{2}$/.test(tag)) tagged.add(tag.replace(/^@/, ''));
 const walk = (dir) => {
-  for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
     const rel = `${dir}/${entry.name}`;
     if (entry.isDirectory()) walk(rel);
     else if (entry.name.endsWith('.spec.ts')) for (const m of read(rel).matchAll(/@TC-\d{2}-\d{2}(?=['"`])/g)) tagged.add(m[0].slice(1));
@@ -57,16 +77,19 @@ walk('tests');
 const testCount = lastFull?.tests?.length ?? null;
 const lastFullPassed = lastFull ? lastFull.tests.filter((t) => t.status === 'passed').length : null;
 
-// Batches.
-const approvals = existsSync(join(root, 'docs', 'approvals.json')) ? JSON.parse(read('docs/approvals.json')) : {};
+// Batches. Approved = the batch file approved by Tomáš (approvals.json) or by Claude (docs/reviews/<batch>-tc.md),
+// the same rule as check:tc (lib/test-cases.mjs checkApprovals).
+const approvals = exists('docs/approvals.json') ? JSON.parse(read('docs/approvals.json')) : {};
 const batchDir = 'docs/test-cases';
-const batches = readdirSync(join(root, batchDir))
+const batches = readdirSync(join(ROOT, batchDir))
   .filter((f) => /^(US|TK)-\d{2}-.+\.md$/.test(f))
   .map((f) => {
     const path = `${batchDir}/${f}`;
     const text = read(path);
     const parsed = parseBatch(text);
-    const approved = approvals[path]?.sha256 === approvalHash(text);
+    const review = tcReviewPath(path);
+    const tcReview = { path, text: exists(review) ? read(review) : null, exists };
+    const approved = checkApprovals(approvals, [{ path, text }], tcReview).length === 0;
     const automated = parsed.testCases.filter(isAutomated);
     const withTests = automated.filter((tc) => tagged.has(tc.id));
     return { path, name: f.replace(/\.md$/, ''), parsed, approved, automated, withTests, done: null };
@@ -75,7 +98,7 @@ const batches = readdirSync(join(root, batchDir))
 // check:done only where it can pass: approved and every automated test case has a test.
 for (const b of batches) {
   if (!runDone || !b.approved || b.withTests.length < b.automated.length) continue;
-  const r = spawnSync(process.execPath, [join(root, 'scripts', 'check-batch-done.mjs'), b.path], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'check-batch-done.mjs'), b.path], { cwd: ROOT, encoding: 'utf8' });
   if (r.error || !/RESULT: /.test(r.stdout)) {
     console.error(`WARNING: check:done for ${b.path} gave no result (${r.error?.message ?? r.stderr.trim().slice(0, 200)}); counted as not closed`);
     b.done = false;
@@ -132,14 +155,11 @@ lines.push('', `Stupně: ${STAGES.join(' → ')}. Kritérium se počítá podle 
 
 const md = `${lines.join('\n')}\n`;
 if (outFile) writeFileSync(outFile, md);
-// --json <dir>: items.json and batches.json (arrays of rows) for the coverage page.
-const jsonIndex = args.indexOf('--json');
-if (jsonIndex > 0) {
-  const dir = args[jsonIndex + 1];
-  writeFileSync(join(dir, 'items.json'), JSON.stringify(rows.map((r) => ({
+if (jsonDir) {
+  writeFileSync(join(jsonDir, 'items.json'), JSON.stringify(rows.map((r) => ({
     polozka: r.id, ak: r.total, uzavreno: r.counts[4], testy: r.counts[3], schvaleno: r.counts[2], koncept: r.counts[1], bez_davky: r.counts[0], odlozeno: r.def, test_casy: r.tcs,
   })), null, 1));
-  writeFileSync(join(dir, 'batches.json'), JSON.stringify(batches.map((b) => ({
+  writeFileSync(join(jsonDir, 'batches.json'), JSON.stringify(batches.map((b) => ({
     davka: b.name, test_casy: b.parsed.testCases.length, schvalena: b.approved ? 'ano' : 'ne', s_testem: b.withTests.length, automatizovane: b.automated.length, uzavrena: b.done === null ? '–' : b.done ? 'ano' : 'ne',
   })), null, 1));
 }

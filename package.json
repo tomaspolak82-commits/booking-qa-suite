@@ -9,6 +9,7 @@
     "check:tc": "node scripts/check-test-cases.mjs",
     "check:done": "node scripts/check-batch-done.mjs",
     "check:owner-guard": "node scripts/check-owner-guard.mjs",
+    "coverage": "node scripts/coverage.mjs",
     "approve": "node scripts/approve.mjs",
     "db:install": "node scripts/setup/pg-install.mjs",
     "db:setup": "node scripts/db-setup.mjs",
