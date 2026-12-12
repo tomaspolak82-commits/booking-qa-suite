@@ -14,8 +14,12 @@ Podle `critic.md`: vysoký nález není, opravují se tři s nejlepším poměre
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | `expectSavedRow` pětkrát zkopírovaný (a v TC-04-39 po svém), postup odmítnutí asi desetkrát, konstanty služeb ve spec souborech místo v `data/` (strategie §7). | střední | k opravě (test-builder): pomocník do `support/grid.ts`, postupy jako metody `GridClient`, služby do `data/booking-data.ts`. |
-| 2 | TC-04-28 zapisuje cizí rezervace 45 a 30 minut se snímkem 60minutové služby; chybu „konec ze snímku délky místo z `ends_at`“ by pak chytil jen den D2. | nízká | k opravě (test-builder): sousední rezervace se službou odpovídající délky. |
-| 3 | Špatně spočítaný den přechodu hlásí pomocník jako `BLOKOVÁNO` a chybějící zónu jako obyčejnou chybu, test case chce obráceně (`support/clock-days.ts:43-45, 59`, `support/dates.ts:47-64`). | nízká | k opravě (test-builder). |
+| 1 | `expectSavedRow` pětkrát zkopírovaný (a v TC-04-39 po svém), postup odmítnutí asi desetkrát, konstanty služeb ve spec souborech místo v `data/` (strategie §7). | střední | opraveno: postupy `GridClient.sendRefused`, `sendAccepted`, `expectRealMinutes` (`pages/booking-grid.ts`), uložení přes `GapClient.expectSaved`, služby do `data/booking-data.ts`; `clock-change-missing-times.spec.ts` z 349 na 281 řádků. |
+| 2 | TC-04-28 zapisuje cizí rezervace 45 a 30 minut se snímkem 60minutové služby; chybu „konec ze snímku délky místo z `ends_at`“ by pak chytil jen den D2. | nízká | opraveno: sousední rezervace se službou 45 a 30 minut (`SERVICE_45`, nová `SERVICE_30`). Návrh builderu doplnit to větou do test casu TC-04-28 čeká na Tomáše (změna schváleného souboru). |
+| 3 | Špatně spočítaný den přechodu hlásí pomocník jako `BLOKOVÁNO` a chybějící zónu jako obyčejnou chybu, test case chce obráceně (`support/clock-days.ts:43-45, 59`, `support/dates.ts:47-64`). | nízká | opraveno: chybějící data zóny `BLOKOVÁNO` (`requirePragueZone`, `support/dates.ts`), špatně spočítaný den nebo posun obyčejná chyba (`support/clock-days.ts`). Obě větve se nespustily (data zóny tu jsou, Node 24.16.0 `Europe/Prague` zná). |
 | 4 | Server běží v testech jen s `TZ=UTC`; chyba „místní konstruktor `Date` místo `Date.UTC`“ ve `wallClockAsUtc` (`app_src/src/modules/bookings/domain/prague-time.ts:32-36`) by pod UTC prošla. | nízká | vědomě neřešeno: `TZ=UTC` je schválené rozhodnutí (3c90644); jednorázový běh s `TZ=Europe/Prague` by byla změna soudce, návrh pro Tomáše. |
 | 5 | V pracovním stromu byly smíchané dávky (TC-04-20 a TC-05-44) a reviewer neviděl záznamy běhů. | nízká | vyřešeno: dávky commitnuté zvlášť (453ef65, 04386f6, a75b6ac); záznamy běhů jsou mimo Git v `reports/runs/`. |
+
+## Po opravách
+
+2026-12-12 (hlavní relace): opravy v commitu, `tsc --noEmit` exit 0; tři běhy `@US-04` 39/39 (`reports/runs/2026-12-12T10-32-35-614Z-_US-04`, `…10-34-33-202Z…`, `…10-36-30-923Z…`), `@US-03` 23/23 (`…10-38-28-408Z-_US-03`, sdílené `support/dates.ts` a `support/clock-days.ts`). Oddíl Uzavření s `check:done` přibude po údržbě soudců, která z `check:done` odstraní požadavek na mutanty (`docs/plan.md` oddíl 0, krok A).
