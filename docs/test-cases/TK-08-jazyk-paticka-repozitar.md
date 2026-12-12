@@ -141,18 +141,22 @@ Story: TK-08
 - **AK:** TK-08/AK4
 - **Typ:** negativní
 - **Vrstva:** E2E
-- **Předpoklady:** Existuje zapnutá služba, rezervace a klient připravení testem. Majitelka je přihlášená. Test má seznam anglických výrazů, které by se na české stránce objevit neměly.
+- **Předpoklady:** Existuje zapnutá služba, rezervace a klient připravení testem a vlastní volný den D (první otevřený den od pozítří bez cizích rezervací) s volnými časy; klient vybírá tuto službu a tento den. Majitelka není přihlášená. Test má seznam anglických výrazů, které by se na české stránce objevit neměly. Test čte jen nadpisy, popisky, tlačítka a hlášky (role alert a status), ne datové řádky (audit, klienti, rezervace), protože v nich můžou být data z dřívějších testů.
 - **Kroky:**
-  1. Klient otevře úvodní stránku a test si přečte všechen viditelný text.
-  2. Klient zobrazí volné časy a test si přečte text znovu, včetně formuláře.
-  3. Klient odešle rezervaci a test si přečte text potvrzení.
-  4. Klient otevře adresu, která neexistuje, a test si přečte text.
-  5. Majitelka otevře přihlašovací stránku a test si přečte text.
-  6. Majitelka otevře všech osm hlavních stránek správy a test si přečte text každé z nich.
-  7. Majitelka otevře detail rezervace a kartu klienta a test si přečte text.
-  8. Test u každé stránky zkontroluje, že v nadpisech, popiscích, tlačítkách a hláškách není žádný výraz ze seznamu.
-- **Očekávaný výsledek:** Na žádné stránce se neobjeví výraz ze seznamu anglických slov.
-- **Důkaz:** Stav stránek: u každé stránky je výsledek kontroly „nalezeno 0 anglických výrazů“. Když něco najde, test ukáže stránku a nalezený výraz.
+  1. Klient otevře úvodní stránku a test si přečte nadpisy, popisky, tlačítka a hlášky.
+  2. Klient vybere místo „U nás“, zobrazí volné časy a test si přečte to samé včetně formuláře.
+  3. Klient vybere místo „U vás doma“, zobrazí volné časy a test si přečte to samé včetně pole adresy a jeho nápovědy.
+  4. Klient odešle formulář s telefonem „123“ a test přečte text hlášky (role alert).
+  5. Klient odešle formulář se jménem z mezer a platným telefonem a test přečte text hlášky (role alert).
+  6. Klient odešle platnou rezervaci a test přečte nadpisy, popisky a hlášku potvrzení.
+  7. Klient otevře adresu, která neexistuje, a test přečte nadpisy a text stránky „nenalezeno“.
+  8. Někdo otevře správu a test přečte nadpisy, popisky a tlačítka přihlašovací stránky.
+  9. Někdo zadá špatné heslo a test přečte text hlášky (role alert).
+  10. Majitelka se přihlásí a otevře všech osm hlavních stránek správy. U každé test přečte nadpisy, popisky, tlačítka a hlášky, ne datové řádky.
+  11. Majitelka otevře detail rezervace a kartu klienta a test přečte to samé.
+  12. Test u každé stránky zkontroluje, že v přečtených textech není žádný výraz ze seznamu. Výraz „404“ se hledá jen na stránce „nenalezeno“.
+- **Očekávaný výsledek:** Na žádné stránce a v žádné hlášce se neobjeví výraz ze seznamu anglických slov.
+- **Důkaz:** Stav stránek: u každé stránky a u každé ze tří chybových hlášek (telefon, jméno, heslo) je výsledek kontroly „nalezeno 0 anglických výrazů“. Když něco najde, test ukáže stránku a nalezený výraz. Test vypíše počet přečtených nadpisů, popisků, tlačítek a hlášek, aby nulový počet nevypadal jako úspěch.
 
 ## TC-08-70: Člověk projde stránky a anglický text nenajde
 
@@ -188,14 +192,13 @@ Story: TK-08
 - **AK:** TK-08/AK6
 - **Typ:** negativní
 - **Vrstva:** kód
-- **Předpoklady:** Neautomatizuje se, vede se zvlášť jako záznam kontroly. Důvod: kritérium se týká obsahu repozitáře, ne chování aplikace.
+- **Předpoklady:** Neautomatizuje se, vede se zvlášť jako záznam kontroly. Důvod: kritérium se týká obsahu repozitáře, ne chování aplikace. Žádný zkušební soubor se nezakládá.
 - **Kroky:**
   1. Čtenář vypíše všechny soubory sledované v repozitáři aplikace.
   2. Čtenář mezi nimi hledá soubory s lokálními hodnotami (názvy začínající `.env`, končící `.local`, klíče a certifikáty).
-  3. Čtenář vytvoří prázdný soubor s názvem `.env.local` a zeptá se Gitu, jestli by ho sledoval.
-  4. Čtenář zkušební soubor smaže.
-- **Očekávaný výsledek:** Mezi sledovanými soubory žádný takový není. Případný vzorový soubor `.env.example` smí být jen tehdy, když neobsahuje žádné skutečné hodnoty. Git soubor `.env.local` ignoruje.
-- **Důkaz:** Záznam kontroly: výpis sledovaných souborů bez nálezů a výsledek dotazu Gitu, že zkušební soubor je ignorovaný.
+  3. Čtenář se Gitu zeptá, jestli by sledoval cestu s názvem `.env.local`. Soubor s tímto názvem přitom nemusí existovat.
+- **Očekávaný výsledek:** Mezi sledovanými soubory žádný takový není. Případný vzorový soubor `.env.example` smí být jen tehdy, když neobsahuje žádné skutečné hodnoty. Git cestu `.env.local` ignoruje.
+- **Důkaz:** Záznam kontroly: výpis sledovaných souborů bez nálezů a odpověď Gitu, že cesta je ignorovaná (a podle kterého pravidla).
 
 ## TC-08-73: Výchozí paleta Tailwindu je v tématu vypnutá
 
@@ -207,9 +210,10 @@ Story: TK-08
   1. Čtenář otevře jediný soubor se styly aplikace a najde blok vlastního tématu.
   2. Čtenář ověří, že blok na začátku vypíná všechny výchozí barvy.
   3. Čtenář projde barvy, které blok dál definuje, a ověří, že všechny mají vlastní názvy.
-  4. Čtenář ověří, že aplikace nemá žádný druhý soubor se styly ani nastavení Tailwindu, které by paletu zase zapnulo.
+  4. Čtenář ověří, že písmo je z tématu: blok tématu definuje písmo (`--font-sans`) a v kódu aplikace je jediné nastavení rodiny písma, které ho používá. Žádná jiná rodina písma tam není.
+  5. Čtenář ověří, že aplikace nemá žádný druhý soubor se styly ani nastavení Tailwindu, které by paletu zase zapnulo.
 - **Očekávaný výsledek:** Téma vypíná výchozí paletu a obsahuje jen vlastní barvy. Písmo je z tématu. Nic paletu znovu nezapíná.
-- **Důkaz:** Záznam kontroly: odkaz na řádek, který vypíná paletu, a seznam vlastních barev z tématu.
+- **Důkaz:** Záznam kontroly: odkaz na řádek, který vypíná paletu, seznam vlastních barev z tématu a odkaz na řádek s písmem v tématu a na řádek, který ho používá.
 
 ## TC-08-74: V kódu není žádná třída výchozí barvy Tailwindu
 
@@ -255,7 +259,9 @@ Oddíl je pro buildera a pro toho, kdo vede záznamy kontrol kódu. Test casy na
 
 ### TC-08-69 a TC-08-70
 
-- TC-08-69: seznam anglických výrazů patří do `data/`. Povinně v něm jsou výchozí anglické texty Next.js (`This page could not be found`, `Application error`, `Internal Server Error`, `404`) a obvyklé výrazy rozhraní (`Loading`, `Submit`, `Send`, `Save`, `Delete`, `Cancel`, `Confirm`, `Login`, `Log in`, `Sign in`, `Logout`, `Password`, `Error`, `Success`, `Booking`, `Appointment`, `Phone`, `Name`, `Required`, `Back`, `Next`, `Close`). Hledají se jako celá slova bez ohledu na velikost písmen; česká slova s podobným tvarem (např. „Telefon“, „Kontakt“) do seznamu nepatří. Čte se `innerText` těla stránky a dále přístupné názvy tlačítek, polí a odkazů (`getByRole` s `name`), ne jen text. Název „ALTCHA“ a značka jména služby, kterou si test vymyslel, se nehledají.
+- TC-08-69: seznam anglických výrazů patří do `data/`. Povinně v něm jsou výchozí anglické texty Next.js (`This page could not be found`, `Application error`, `Internal Server Error`, `404`) a obvyklé výrazy rozhraní (`Loading`, `Submit`, `Send`, `Save`, `Delete`, `Cancel`, `Confirm`, `Login`, `Log in`, `Sign in`, `Logout`, `Password`, `Error`, `Success`, `Booking`, `Appointment`, `Phone`, `Name`, `Required`, `Back`, `Next`, `Close`). Hledají se jako celá slova bez ohledu na velikost písmen; česká slova s podobným tvarem (např. „Telefon“, „Kontakt“) do seznamu nepatří. Výraz `404` se hledá jen na stránce „nenalezeno“ (jinde by ho našla telefonní čísla a data z jiných testů).
+- **Co se čte (TC-08-69).** Jen nadpisy (`h1` až `h6`), popisky (`label`, `legend`), tlačítka, odkazy v navigaci a hlášky s rolí `alert` a `status`, včetně přístupných názvů tlačítek, polí a odkazů (`getByRole` s `name`). Nečte se `innerText` celého těla a nečtou se datové řádky: `audit-row`, `booking-row`, `pending-row`, seznam klientů, `service` a `managed-service`, ani vyplněné hodnoty polí. Databáze sdílí celý běh a audit se nemaže, takže by v nich byla jména a texty z dřívějších testů a test by padal nebo prošel náhodou. Název „ALTCHA“ a značka jména služby, kterou si test vymyslel, se nehledají.
+- **Hlášky (TC-08-69, AK4 je jmenuje).** Telefon „123“ dává `INVALID_PHONE` (`cs.ts:432`), jméno z mezer `INVALID_INPUT` (`cs.ts:430`; prázdné jméno zastaví prohlížeč dřív, `required`), špatné heslo `LOGIN_FAILED` (`cs.ts:447`, `login-form.tsx:16`). Hláška je `role="alert"` (`booking-form.tsx:62`); její text se čte z toho prvku. Formulář „U vás doma“ má navíc pole adresy s popiskem a nápovědou (`booking-form.tsx:93-107`, `aria-describedby`); popisek a nápověda se čtou též. Špatné heslo: jeden pokus z jedinečné adresy testu (limity v `docs/test-cases/TK-01-limit-pokusu.md`), řádky `login_attempts` svého pokusu po sobě uklidit jako u TC-07-65 (`docs/test-cases/TK-07-pristupnost.md`).
 - TC-08-69 dokazuje jen nepřítomnost výrazů ze seznamu. Úplnost řeší TC-08-70; test case to říká výslovně, aby zelený test nevzbuzoval falešný dojem.
 - TC-08-70: záznam v `docs/` podle formátu ostatních záznamů ruční kontroly (stránky, stav, datum, kdo). Vyvolání chyby formuláře a chybného hesla stačí ručně; hláška „Zkontrolujte prosím vyplněná pole…“ je česká (`docs/decisions.md`, Nálezy z kódu, srozumitelnost je jiný nález).
 
@@ -263,10 +269,11 @@ Oddíl je pro buildera a pro toho, kdo vede záznamy kontrol kódu. Test casy na
 
 - TC-08-71: verze je podle `app_src/README.md:15` `8.30.1`. Nastavení automatického ověření při nahrání je ve složce `app_src/.github/`, kterou analyst nesmí číst (`docs/decisions.md`, „Agenti neopisují“); kontrolu kroku 2 dělá hlavní relace nebo Tomáš. Příkazy: `gitleaks version`, `gitleaks git --redact <složka aplikace>` (včetně historie) a `gitleaks dir --redact <zkušební složka>`; podle dokumentace (Context7, gitleaks): příkazy `git` a `dir` existují, návratový kód 0 = bez nálezu, 1 = nález nebo chyba. `--redact` skryje nalezenou hodnotu ve výpisu; do záznamu nepatří žádná skutečná hodnota. Vymyšlený klíč do zkušební složky: řetězec tvaru, který pravidla gitleaks poznají (např. klíč AWS s vymyšlenou hodnotou), složka v dočasném adresáři, po kontrole smazat. Složku nikdy nezakládat uvnitř repozitáře.
 - Pozor na výjimky: `.gitleaksignore` v kořeni sady (`docs/decisions.md`, „Výjimka v kontrole tajných údajů“) patří repozitáři sady, ne aplikaci. U aplikace se má ověřit, že žádný `.gitleaksignore` ani `.gitleaks.toml` nevyjímá nálezy; jinak „nic nenajde“ nic neříká.
-- TC-08-72: příkaz `git -C app_src ls-files` (čtecí příkaz, subagenti ho smí: `docs/decisions.md`, Fáze 4, hooky) a `git -C app_src check-ignore -v .env.local`. `app_src/.gitignore` ignoruje `.env*` kromě `.env.example` (řádky 37-39). Soubor `.env.local` se zakládá mimo sadu pravidel `protect-secrets`: hook zakazuje i zmínku tohoto názvu v příkazu, proto tento krok dělá hlavní relace nebo Tomáš ve svém terminálu; v záznamu se nic z obsahu souborů neuvádí.
+- TC-08-72: příkaz `git -C app_src ls-files` (čtecí příkaz, subagenti ho smí: `docs/decisions.md`, Fáze 4, hooky) a `git -C app_src check-ignore -v .env.local`. `app_src/.gitignore` ignoruje `.env*` kromě `.env.example` (řádky 37-39). Žádný soubor se nezakládá: `git check-ignore` se ptá jen na cestu a soubor nemusí existovat (kontrola podle pravidel `.gitignore`), takže se nic nemaže a v repozitáři nic nezůstane. Hook `protect-secrets` zakazuje i zmínku tohoto názvu v příkazu, proto tento krok dělá hlavní relace nebo Tomáš ve svém terminálu; v záznamu se nic z obsahu souborů neuvádí.
 
 ### TC-08-73 a TC-08-74
 
 - Téma: `app_src/src/app/globals.css:6-35`, řádek `--color-*: initial;` (řádek 7 bloku `@theme`) vypíná výchozí barvy. Dokumentace Tailwindu podle `app_src/docs/decisions.md:57` (Context7, 2026-11-10): `--color-*: initial` vypne všechny výchozí barvy a nechá jen ty z `@theme`; neověřeno znovu v této dávce. Jediný soubor se styly: `app_src/docs/architecture.md:92`. Soubor `postcss` ani `tailwind.config` aplikace nemá (kromě `next.config.ts:9-16`, který jen připojuje zavaděč `@tailwindcss/turbopack`).
 - TC-08-74: hledání v `app_src/src` (ne v `tests/`), tvar třídy `(bg|text|border|ring|fill|stroke|from|to|via|outline|divide|shadow|accent|caret|decoration)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black)(-\d{2,3})?`. Stav dnes: hledání žádnou takovou třídu nenašlo (ověřeno při psaní této dávky čtením kódu; vlastní barvy `berry`, `night`, `pending`… patří do tématu). Pozor na slovo `rose`: je to i vlastní barva (`--color-rose`, `globals.css:17`) a zároveň název výchozí barvy Tailwindu, takže třída `bg-rose` je vlastní a třída `bg-rose-500` výchozí; hledání musí rozlišit podle čísla a podle toho, zda je název v tématu. Barvy bez tříd: nalezeno jen v `modules/audit/db/schema.ts:37-38` (regulární výrazy, ne barvy).
+- TC-08-73, písmo (krok 4): AK7 říká „jen barvy, písma a mezery z vlastního tématu“ a odpověď na Q1 vynechává jen tloušťky písma a zaoblení, ne rodinu písma. Proto je písmo v kroku 4 a věta „Písmo je z tématu“ v očekávaném výsledku zůstává. Stav dnes (ověřeno čtením kódu): `globals.css:32` definuje `--font-sans` v `@theme`, `globals.css:52` je jediný výskyt `font-family` v `app_src/src` a používá `var(--font-sans)`; třídy `font-sans`, `font-serif`, `font-mono` ani `font-[` v kódu nejsou.
 - Mezery a písma (Q1): pokud zadavatel řekne „i mezery“, kontrola musí hledat třídy mimo tematickou stupnici (`px-4`, `py-3`, `font-semibold`, `rounded-full`, `sm:` …) a dnes by padla; pak je potřeba rozhodnout o změně aplikace, ne o změně testu.

@@ -92,17 +92,18 @@ Story: US-14
 - **Očekávaný výsledek:** Po kroku 1 se služba uloží s cenou 0. Po kroku 2 se uloží cena 20 000. Obě změny ukážou „Uloženo.“.
 - **Důkaz:** Databáze: po kroku 1 cena 0, po kroku 2 cena 20 000.
 
-## TC-14-06: Cena −1 a 20 001 Kč se neuloží
+## TC-14-06: Cena −1 a 20 001 Kč se neuloží, ani u nové služby
 
 - **AK:** US-14/AK4
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba s cenou 800 Kč.
+- **Předpoklady:** Majitelka je přihlášená. Existuje zapnutá služba s cenou 800 Kč. Služba s názvem, který si test vymyslí pro krok 3, ještě neexistuje.
 - **Kroky:**
   1. Majitelka u služby změní cenu na −1 a klikne na „Uložit změny“.
   2. Majitelka změní cenu na 20 001 a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Služba má pořád cenu 800 Kč.
-- **Důkaz:** Databáze: po každém kroku je cena 800. Pohled majitelky: hláška o chybě.
+  3. Majitelka ve formuláři „Nová služba“ vyplní název, popis, délku 60 minut a cenu 20 001 a klikne na „Přidat službu“.
+- **Očekávaný výsledek:** Po každém kroku se ukáže chybová hláška a nic se neuloží. Služba z kroků 1 a 2 má pořád cenu 800 Kč. V kroku 3 nová služba nevznikne.
+- **Důkaz:** Databáze: po krocích 1 a 2 je cena 800, po kroku 3 tam služba s názvem z kroku 3 není. Pohled majitelky: hláška o chybě po každém kroku.
 
 ## TC-14-07: Název o 80 znacích a o jednom znaku se uloží
 
@@ -125,9 +126,9 @@ Story: US-14
 - **Kroky:**
   1. Majitelka změní název služby na text o 81 znacích a klikne na „Uložit změny“.
   2. Majitelka změní název na samé mezery a klikne na „Uložit změny“.
-  3. Majitelka název úplně smaže a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 1 a 2 se ukáže chybová hláška. V kroku 3 stránka formulář nepřijme (hláška od aplikace nebo od prohlížeče). Služba má pořád původní název.
-- **Důkaz:** Databáze: po každém kroku je název beze změny.
+  3. Test vypne kontrolu formuláře v prohlížeči, majitelka název úplně smaže a klikne na „Uložit změny“.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže chybová hláška od aplikace; v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní název.
+- **Důkaz:** Databáze: po každém kroku je název beze změny. Pohled majitelky: hláška o chybě v krocích 1, 2 a 3 (v kroku 3 od aplikace).
 
 ## TC-14-09: Popis o 500 znacích a o jednom znaku se uloží
 
@@ -150,9 +151,9 @@ Story: US-14
 - **Kroky:**
   1. Majitelka změní popis služby na text o 501 znacích a klikne na „Uložit změny“.
   2. Majitelka změní popis na samé mezery a klikne na „Uložit změny“.
-  3. Majitelka popis úplně smaže a klikne na „Uložit změny“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 1 a 2 se ukáže chybová hláška. V kroku 3 stránka formulář nepřijme (hláška od aplikace nebo od prohlížeče). Služba má pořád původní popis.
-- **Důkaz:** Databáze: po každém kroku je popis beze změny.
+  3. Test vypne kontrolu formuláře v prohlížeči, majitelka popis úplně smaže a klikne na „Uložit změny“.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. Po každém kroku se ukáže chybová hláška od aplikace; v kroku 3 ji nezpůsobí prohlížeč, protože jeho kontrola je vypnutá. Služba má pořád původní popis.
+- **Důkaz:** Databáze: po každém kroku je popis beze změny. Pohled majitelky: hláška o chybě v krocích 1, 2 a 3 (v kroku 3 od aplikace).
 
 ## TC-14-11: Majitelka službu vypne, klient ji nevidí a rezervace zůstane
 
@@ -256,7 +257,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 - **Data.** Služby „připravené“ vytvoří `testServices.create` (`support/services.ts`) s `uniqueName`; hodnoty mimo test (zapnutá/vypnutá) jsou předpoklad, ne zkoušené chování. Rezervace v databázi přes `testBookings.insertOccupying` (`support/bookings.ts:126`; stav `pending` nebo `cancelled`, u zrušené sám doplní `cancelled_by = 'owner'`), s jedinečným jménem a telefonem; den D je `firstOpenDayFromDayAfterTomorrow`. Před zápisem `requireEmptyDays`. Hodiny serveru se nenastavují, čas nehraje roli. Migrace aplikace založí jednu výchozí službu (`migrations/0001`); testy ji nesmí měnit ani se na ni spoléhat, služby hledají podle vlastního jedinečného názvu.
 - **Úklid.** Služba vytvořená majitelkou přes formulář není v seznamu `TestServices.created`, proto builder přidá do `support/` způsob, jak ji zaregistrovat a po testu smazat (podle jedinečného názvu nebo podle `id`); rezervace se mažou dřív než služby (cizí klíč `bookings_service_id_services_id_fk`, `migrations/0001`, viz pořadí fixtur v `support/fixtures.ts`). Registrovat před odesláním formuláře, aby úklid proběhl i při pádu.
 - **Přihlášení.** Majitelka se přihlašuje jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `ownerPassword`, úklid relace).
-- **Čekání.** Po kliknutí čekat na výsledek akce (hláška `status` nebo `alert`, změna popisku u vypnutí), ne na čas. U mazání čekat, až oblast služby zmizí, nebo až se ukáže hláška.
+- **Čekání.** Po kliknutí čekat na výsledek akce (hláška `status` nebo `alert`, změna popisku u vypnutí), ne na čas. U mazání čekat, až oblast služby zmizí, nebo až se ukáže hláška. Formulář služby je `useActionState` (`service-form.tsx:13`) a hláška `status` nebo `alert` (`form-message.tsx`) z minulého odeslání zůstává na stránce, dokud nedojde nová odpověď. Proto před každým kliknutím na „Přidat službu“ a „Uložit změny“ nejdřív zachytit odpověď serverové akce (POST stránky; vzor `submitAndWaitForReply` v `pages/booking-page.ts:230-237`, kde se čekání na odpověď připraví před kliknutím) a teprve po ní číst hlášku a databázi. Hláška z předchozího kroku není výsledek. Platí pro každé odeslání v testu, tedy i pro druhý a třetí krok u TC-14-03 až TC-14-10.
 - **Každé odeslání dokládá databáze**, ne jen hláška. Dotaz na tabulku `services` (sloupce `name`, `description`, `duration_minutes`, `price_czk`, `active`) a u rezervací na `bookings` (`service_id`, `status`).
 
 ### TC-14-01
@@ -287,6 +288,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 ### TC-14-06
 
 - `-1` projde polem (typ text), server ho odmítne, protože obsahuje „-“ (`contracts.ts:18`). `20001` odmítne rozsah (`contracts.ts:25`) i databáze (`services_price_range`).
+- Krok 3 jde přes formulář „Nová služba“ (první na stránce, `services-section.tsx:18-21`) s jedinečným názvem (`uniqueName`), neprázdným popisem, `60` a `20001`; ostatní hodnoty jsou platné, takže chybu způsobuje jen cena. Službu zaregistrovat k úklidu před odesláním (viz Úklid), i když se nemá vytvořit. Formulář „Nová služba“ má vlastní `useActionState`, proto hlášku čekat až po odpovědi na jeho odeslání, ne po odpovědi z kroků 1 a 2. Důkaz v databázi: žádný řádek `services` s tímto názvem.
 
 ### TC-14-07
 
@@ -298,7 +300,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - Krok 1: 81 znaků. Pole má `maxLength=80`; ověřit, že `fill` do pole opravdu vložil všech 81 znaků (jinak by se odeslal zkrácený text a test by prokázal něco jiného). Když `fill` zkrátí, odeslat bez omezení prohlížeče (např. upravit `maxlength` prvku před vyplněním); důkaz musí být, že na server přišlo 81.
 - Krok 2: samé mezery projdou prohlížečem (`required` mezery bere), server je po ořezání odmítne jako prázdné (`contracts.ts:22`).
-- Krok 3: prázdný název zastaví prohlížeč (`required`, `service-form.tsx:26`) ještě před odesláním. Aby test dokázal i serverovou kontrolu, vypnout kontrolu prohlížeče pro formulář (`noValidate`) a pak kliknout; očekává se hláška `INVALID_INPUT`. Úklid a návrat k původní hodnotě pole dělat přepsáním, ne obnovou stránky.
+- Krok 3: prázdný název zastaví prohlížeč (`required`, `service-form.tsx:26`) ještě před odesláním. Aby test dokázal serverovou kontrolu, vypnout kontrolu prohlížeče pro formulář (`form.noValidate = true`, mění se jen stránka v prohlížeči testu) a pak kliknout; hláška `INVALID_INPUT` je od aplikace (po zachycené odpovědi serveru, viz Čekání), ne od prohlížeče. Stejně jako v TC-16-05 a TC-15-09 je to přímo v kroku. Úklid a návrat k původní hodnotě pole dělat přepsáním, ne obnovou stránky.
 
 ### TC-14-09
 
@@ -307,7 +309,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-14-10
 
-- Stejné jako TC-14-08, ale pole „Popis“ (`textarea`, `maxLength=500`, `required`, `service-form.tsx:30`). 501 znaků ověřit v poli před odesláním; mezery projdou `required`; prázdný popis zastaví prohlížeč, serverovou kontrolu dokázat přes `noValidate`.
+- Stejné jako TC-14-08, ale pole „Popis“ (`textarea`, `maxLength=500`, `required`, `service-form.tsx:30`). 501 znaků ověřit v poli před odesláním; mezery projdou `required`; prázdný popis zastaví prohlížeč, serverovou kontrolu dokázat přes `noValidate` (krok 3 má hlášku `INVALID_INPUT` od aplikace, jako v TC-14-08).
 
 ### TC-14-11
 

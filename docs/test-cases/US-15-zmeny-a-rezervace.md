@@ -195,48 +195,48 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
 - **AK:** US-15/AK33
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 09:00–10:00, R2 potvrzená 10:30–11:30 a R3 čekající 13:00–14:00. V databázi nejsou žádné jiné rezervace, které neskončily.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 09:00–10:00, R2 potvrzená 10:30–11:30 a R3 čekající 13:00–14:00. Každá má jedinečné jméno klienta.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu dne D změní „Od“ na 11:00.
   2. Majitelka klikne na „Uložit“ u pracovní doby.
   3. Test se podívá do databáze na pracovní dobu dne.
   4. Majitelka klikne na „Přesto uložit“.
   5. Test se podívá do databáze na pracovní dobu dne a na rezervace R1, R2 a R3.
-- **Očekávaný výsledek:** Po kroku 2 se rozvrh neuloží. Ukáže se upozornění „Tyto rezervace by po změně ležely mimo pracovní dobu:“ se seznamem R1 a R2 (čas, jméno a telefon klienta); R3 v seznamu není. V kroku 3 má den pořád 9:00–17:00. Po kroku 4 se rozvrh uloží (11:00–17:00) a všechny tři rezervace zůstanou beze změny.
-- **Důkaz:** Pohled majitelky: upozornění se dvěma položkami. Databáze: po kroku 3 původní rozvrh, po kroku 5 nový rozvrh a rezervace R1, R2, R3 se shodují se stavem před změnou.
+- **Očekávaný výsledek:** Po kroku 2 se rozvrh neuloží. Ukáže se upozornění „Tyto rezervace by po změně ležely mimo pracovní dobu:“, v něm jsou R1 a R2 (čas, jméno a telefon klienta); R3 v něm není. V kroku 3 má den pořád 9:00–17:00. Po kroku 4 se rozvrh uloží (11:00–17:00) a všechny tři rezervace zůstanou beze změny.
+- **Důkaz:** Pohled majitelky: upozornění obsahuje jména klientů R1 a R2 a jméno klienta R3 v něm není. Databáze: po kroku 3 původní rozvrh, po kroku 5 nový rozvrh a rezervace R1, R2, R3 se shodují se stavem před změnou.
 
 ## TC-15-82: Rezervace po novém konci pracovní doby se vypíšou
 
 - **AK:** US-15/AK33
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 15:30–16:30 (zčásti mimo novou dobu), R2 potvrzená 16:00–17:00 (celá mimo) a R3 čekající 09:00–10:00. V databázi nejsou žádné jiné rezervace, které neskončily.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 15:30–16:30 (zčásti mimo novou dobu), R2 potvrzená 16:00–17:00 (celá mimo) a R3 čekající 09:00–10:00. Každá má jedinečné jméno klienta.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu dne D změní „Do“ na 16:00.
   2. Majitelka klikne na „Uložit“ u pracovní doby.
   3. Test se podívá do databáze na pracovní dobu dne.
-- **Očekávaný výsledek:** Rozvrh se neuloží. Ukáže se upozornění se seznamem R1 a R2; R3 v seznamu není. Den má pořád 9:00–17:00.
-- **Důkaz:** Pohled majitelky: upozornění se dvěma položkami. Databáze: původní rozvrh dne a rezervace beze změny.
+- **Očekávaný výsledek:** Rozvrh se neuloží. Ukáže se upozornění, v něm jsou R1 a R2; R3 v něm není. Den má pořád 9:00–17:00.
+- **Důkaz:** Pohled majitelky: upozornění obsahuje jména klientů R1 a R2 a jméno klienta R3 v něm není. Databáze: původní rozvrh dne a rezervace beze změny.
 
 ## TC-15-83: Zavření dne s rezervacemi je vypíše a po potvrzení se den zavře
 
 - **AK:** US-15/AK33
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou dvě rezervace: R1 čekající 10:00–11:00 a R2 potvrzená 14:00–15:00. V databázi nejsou žádné jiné rezervace, které neskončily.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou dvě rezervace: R1 čekající 10:00–11:00 a R2 potvrzená 14:00–15:00. Každá má jedinečné jméno klienta.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu dne D zaškrtne „Zavřeno“.
   2. Majitelka klikne na „Uložit“ u pracovní doby.
   3. Majitelka klikne na „Přesto uložit“.
-- **Očekávaný výsledek:** Po kroku 2 se rozvrh neuloží a upozornění vypíše R1 a R2. Po kroku 3 je den uložený jako zavřený a obě rezervace zůstanou beze změny.
-- **Důkaz:** Pohled majitelky: upozornění se dvěma položkami. Databáze: po kroku 2 je den pořád otevřený, po kroku 3 zavřený; R1 a R2 mají stejný čas, službu i stav jako před změnou.
+- **Očekávaný výsledek:** Po kroku 2 se rozvrh neuloží a upozornění obsahuje R1 a R2. Po kroku 3 je den uložený jako zavřený a obě rezervace zůstanou beze změny.
+- **Důkaz:** Pohled majitelky: upozornění obsahuje jména klientů R1 a R2. Databáze: po kroku 2 je den pořád otevřený, po kroku 3 zavřený; R1 a R2 mají stejný čas, službu i stav jako před změnou.
 
 ## TC-15-84: Právě probíhající rezervace se do upozornění taky zařadí
 
 - **AK:** US-15/AK33
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D je potvrzená rezervace R 10:00–11:00. V databázi nejsou žádné jiné rezervace, které neskončily.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D je potvrzená rezervace R 10:00–11:00 s jedinečným jménem klienta.
 - **Kroky:**
   1. Test nastaví čas aplikace na den D 10:30 (rezervace R právě probíhá).
   2. Majitelka otevře nastavení a u dne v týdnu dne D změní „Od“ na 11:00.
@@ -302,7 +302,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
 - **AK:** US-15/AK35
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D je čekající rezervace R1 09:00–10:00. V databázi nejsou žádné jiné rezervace, které neskončily.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D je čekající rezervace R1 09:00–10:00. R1 i později přidaná R2 mají jedinečná jména klientů.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu dne D změní „Od“ na 11:00.
   2. Majitelka klikne na „Uložit“ u pracovní doby; ukáže se upozornění s R1.
@@ -311,8 +311,8 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
   5. Test se podívá do databáze na pracovní dobu dne.
   6. Majitelka klikne na „Přesto uložit“ ještě jednou.
   7. Test se podívá do databáze na pracovní dobu dne a na rezervace R1 a R2.
-- **Očekávaný výsledek:** Po kroku 4 se rozvrh potichu neuloží. Ukáže se nové upozornění, které vypíše R1 i R2. V kroku 5 má den pořád 9:00–17:00. Po kroku 6 se rozvrh uloží (11:00–17:00) a obě rezervace zůstanou beze změny.
-- **Důkaz:** Pohled majitelky: upozornění po kroku 2 (jen R1) a po kroku 4 (R1 a R2). Databáze: po kroku 5 původní rozvrh, po kroku 7 nový rozvrh a R1 i R2 beze změny.
+- **Očekávaný výsledek:** Po kroku 4 se rozvrh potichu neuloží. Ukáže se nové upozornění, které obsahuje R1 i R2. V kroku 5 má den pořád 9:00–17:00. Po kroku 6 se rozvrh uloží (11:00–17:00) a obě rezervace zůstanou beze změny.
+- **Důkaz:** Pohled majitelky: upozornění po kroku 2 obsahuje R1 a neobsahuje R2, upozornění po kroku 4 obsahuje R1 i R2. Databáze: po kroku 5 původní rozvrh, po kroku 7 nový rozvrh a R1 i R2 beze změny.
 
 ## Pro automatizaci
 
@@ -321,9 +321,10 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 ### Společné
 
 - **Místa v kódu.** Upozornění a uložení rozvrhu: `app_src/src/modules/bookings/api.ts:543-571` (`saveSchedule`), výběr rezervací `modules/bookings/db/repository.ts:62-75` (`listNotEnded`), rozhodnutí „uvnitř pracovní doby“ `modules/bookings/domain/availability.ts:163-170` (`insideHours`), zápis `modules/settings/api.ts:140-162`, formulář `schedule-form.tsx:26-28, 72-76` a seznam `affected-bookings.tsx`.
-- **Co se vypíše.** `listNotEnded` bere všechny čekající a potvrzené rezervace, které ještě neskončily, ve všech dnech (bez filtru na změněný den). Do upozornění jdou ty, které `insideHours` označí za mimo. Proto každý test case této dávky, který kontroluje seznam nebo „žádné upozornění“ (TC-15-80 až TC-15-89), před zápisem dat ověří, že v databázi není žádná jiná čekající nebo potvrzená rezervace s koncem v budoucnosti; jinak je výsledek `BLOKOVÁNO` (nová malá funkce v `support/`, podle vzoru `requireEmptyDays`; nic nemaže). Aplikace i tak vypíše podle znění AK33 i rezervace, které mimo dobu leží už teď.
-- **Upozornění.** Prvek `data-testid="affected"` (role `alert`) obsahuje nadpis „Tyto rezervace by po změně ležely mimo pracovní dobu:“ (`texts.settings.scheduleWarningHeading`, `cs.ts:259`), položky seznamu (`li`) ve tvaru „čas, jméno, telefon“ (`affected-bookings.tsx:13`) a větu `scheduleWarningHint`. Test zkoumá počet položek a to, že každá obsahuje jedinečné jméno a telefon své rezervace; formát času z aplikace neopisuje. Tlačítko „Přesto uložit“ (`saveAnyway`, `cs.ts:261`) je jen po upozornění. Úspěch je `status` „Uloženo.“ (společný text, `cs.ts:245`), znění upozornění je z `data/` (štítek `kód`: AK předepisuje jen, že se rezervace „vypíšou“).
+- **Co se vypíše.** `listNotEnded` bere všechny čekající a potvrzené rezervace, které ještě neskončily, ve všech dnech (bez filtru na změněný den). Do upozornění jdou ty, které `insideHours` označí za mimo. Proto každý test case této dávky, který dokazuje „žádné upozornění“ (TC-15-80, 85, 87 a 88), před zápisem dat ověří, že v databázi není žádná jiná čekající nebo potvrzená rezervace s koncem v budoucnosti; jinak je výsledek `BLOKOVÁNO` (nová malá funkce v `support/`, podle vzoru `requireEmptyDays`; nic nemaže). Testy, které upozornění čekají (TC-15-81 až 84 a 89), tuto pojistku nepotřebují: neověřují počet položek, ale jedinečná jména vlastních rezervací (jména těch, které v upozornění mají být, tam jsou; jména ostatních vlastních rezervací tam nejsou), takže cizí rezervace v seznamu výsledek nezmění. Aplikace i tak vypíše podle znění AK33 i rezervace, které mimo dobu leží už teď.
+- **Upozornění.** Prvek `data-testid="affected"` (role `alert`) obsahuje nadpis „Tyto rezervace by po změně ležely mimo pracovní dobu:“ (`texts.settings.scheduleWarningHeading`, `cs.ts:259`), položky seznamu (`li`) ve tvaru „čas, jméno, telefon“ (`affected-bookings.tsx:13`) a větu `scheduleWarningHint`. Test počet položek nepočítá. Ověřuje podle jedinečných jmen vlastních rezervací: položka s jménem a telefonem každé rezervace, která má být v upozornění, tam je; jméno žádné jiné vlastní rezervace (např. R3 v TC-15-81 a 82) tam není. Formát času z aplikace neopisuje. Tlačítko „Přesto uložit“ (`saveAnyway`, `cs.ts:261`) je jen po upozornění. Úspěch je `status` „Uloženo.“ (společný text, `cs.ts:245`), znění upozornění je z `data/` (štítek `kód`: AK předepisuje jen, že se rezervace „vypíšou“).
 - **Data.** Rezervace zapisuje `testBookings.insertOccupying` (`support/bookings.ts:126`): stav `pending`, `confirmed` nebo `cancelled`, „u nás“, jedinečné jméno a telefon (jméno se zaregistruje k úklidu před zápisem), vlastní služba z `testServices.create`. Den D je `firstOpenDayFromDayAfterTomorrow`; jeho den v týdnu test před zápisem nastaví na 09:00–17:00 otevřeno (`setWeekday`, ne spoléhat na výchozí rozvrh) a ověří `requireEmptyDays`. Změny rozvrhu dělá majitelka přes formulář, pozor: platí pro všechny dny v týdnu stejného jména, takže rezervace v dalších týdnech téhož dne by se vypsaly také (viz předchozí odrážka).
+- **Čekání na odpověď.** Formulář rozvrhu je `useActionState` (`schedule-form.tsx:17`, stejně pravidla), takže hláška `status` nebo `alert`, `day-error` i upozornění `affected` z minulého odeslání zůstávají ve stránce, dokud nedojde nová odpověď. Před každým kliknutím na „Uložit“, „Přesto uložit“ i „Uložit“ u pravidel proto nejdřív zachytit odpověď serverové akce (POST stránky; vzor `submitAndWaitForReply` v `pages/booking-page.ts:230-237`, čekání se připraví před kliknutím) a teprve po ní číst hlášku, upozornění a databázi. Staré upozornění nebo „Uloženo.“ z předchozího kroku není výsledek. Platí pro každé odeslání v testu.
 - **Porovnání „beze změny“.** Před akcí přečíst celé řádky rezervací (`select * from bookings where id = any($1)`, včetně `version`) a po akci je porovnat se stavem před; rozvrh přes sloupce `weekly_schedule` (`opens_at::text`, `closes_at::text`, `closed`).
 - **Čas aplikace** nastavuje fixtura `serverClock` (`docs/decisions.md`, Řízení času aplikace; vzorový postup je v `docs/test-cases/US-03-lhuty-pro-rezervaci.md`, „Postup A“ a „Postup B“). Čas se nastavuje až po přihlášení majitelky a po přípravě dat; platnost přihlášení počítá databáze, ne hodiny aplikace (`docs/decisions.md`, US-08), takže posun hodin přihlášení nerozbije. Fixtura čas po testu vrátí i při pádu.
 - **Klient odesílá rezervace** jako v US-03 a US-06: skutečný widget ALTCHA, vlastní adresa v `x-forwarded-for`, jedinečné jméno a telefon, úklid podle jména (`testBookings`). Ostatní nástroje a data z US-06 (`uniquePhone`, `insertOccupying` pro rezervace telefonu P se `source = 'web'`) platí i zde.
@@ -398,7 +399,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 
 ### TC-15-86
 
-- Dva pokusy za sebou na tentýž formulář po chybě „potvrzení“ (formulář zůstane ve stavu upozornění, pole ukazují odeslané hodnoty, `schedule-form.tsx:19`); před druhým pokusem pole přepsat (`fill`). Klikat na „Uložit“, ne na „Přesto uložit“.
+- Dva pokusy za sebou na tentýž formulář po chybě „potvrzení“ (formulář zůstane ve stavu upozornění, pole ukazují odeslané hodnoty, `schedule-form.tsx:19`); před druhým pokusem pole přepsat (`fill`). Klikat na „Uložit“, ne na „Přesto uložit“. Upozornění z prvního pokusu zůstává ve stránce, dokud nedojde odpověď na druhý: po každém kliknutí nejdřív zachytit odpověď serverové akce (viz Čekání na odpověď ve Společném) a teprve potom číst upozornění a databázi, jinak by druhý krok „prošel“ na starém upozornění.
 
 ### TC-15-87
 
@@ -410,4 +411,4 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 
 ### TC-15-89
 
-- Krok 3: `insertOccupying` v databázi (nová rezervace R2, `pending`, 10:00–10:30). Otisk potvrzení v tlačítku „Přesto uložit“ z kroku 2 už neplatí, protože se změnil seznam rezervací mimo dobu (`saveSchedule`, `bookings/api.ts:562-568`); aplikace vrátí nové upozornění s novým otiskem. Test po kroku 4 čeká na nové upozornění (dvě položky), ne na čas, a až potom čte databázi. Rezervace uvnitř nové doby otisk nemění, takže jejich přibytí potvrzení nezastaví (AK35 mluví jen o rezervaci mimo dobu).
+- Krok 3: `insertOccupying` v databázi (nová rezervace R2, `pending`, 10:00–10:30). Otisk potvrzení v tlačítku „Přesto uložit“ z kroku 2 už neplatí, protože se změnil seznam rezervací mimo dobu (`saveSchedule`, `bookings/api.ts:562-568`); aplikace vrátí nové upozornění s novým otiskem. Test po kroku 4 nejdřív zachytí odpověď serverové akce na toto kliknutí (viz Čekání na odpověď ve Společném; staré upozornění z kroku 2 je ve stránce pořád, proto ho nelze brát jako odpověď), počká na nové upozornění, ověří v něm jméno R2 (jméno R1 tam taky zůstane; počet položek se nepočítá) a až potom čte databázi. Totéž platí pro odeslání v kroku 6. Rezervace uvnitř nové doby otisk nemění, takže jejich přibytí potvrzení nezastaví (AK35 mluví jen o rezervaci mimo dobu).

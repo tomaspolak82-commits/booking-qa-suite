@@ -39,12 +39,12 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
 - **AK:** US-18/AK1
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje rezervace R. Test k ní zapsal tři záznamy: před 3 minutami „nová rezervace“ od klienta, před 2 minutami „rezervace potvrzena“ od majitelky a před 1 minutou „změněna pravidla rezervací“ od majitelky.
+- **Předpoklady:** Majitelka je přihlášená. Existuje rezervace R. Test k ní zapsal tři záznamy: před 3 minutami „nová rezervace“ od klienta, před 2 minutami „rezervace potvrzena“ od majitelky a před 1 minutou „změněna pravidla rezervací“ od majitelky. Každý záznam se pozná podle jedinečné hodnoty (jméno klienta z R u prvních dvou, jedinečný text ve změně u třetího). Ve výpisu mohou být i záznamy jiných testů, i z posledních minut.
 - **Kroky:**
   1. Majitelka otevře stránku Audit z nabídky správy.
-  2. Majitelka si přečte první tři řádky výpisu.
-- **Očekávaný výsledek:** Výpis má sloupce Kdy, Kdo, Co a Změna. První tři řádky jsou záznamy z testu, nejnovější nahoře: změna pravidel, potvrzení, nová rezervace. U každého řádku je čas, kdo změnu udělal (klient, nebo majitelka), co se stalo a co bylo před změnou a po ní.
-- **Důkaz:** Pohled majitelky: pořadí a obsah tří řádků. Databáze: tři zapsané řádky se zadanými časy a aktéry.
+  2. Test na první stránce výpisu najde své tři řádky a přečte je.
+- **Očekávaný výsledek:** Výpis má sloupce Kdy, Kdo, Co a Změna. Všechny tři řádky z testu jsou na první stránce. Jejich vzájemné pořadí je od nejnovějšího: změna pravidel, potvrzení, nová rezervace (mezi nimi mohou být řádky jiných testů, na tom nezáleží). U každého řádku je čas, kdo změnu udělal (klient, nebo majitelka), co se stalo a co bylo před změnou a po ní.
+- **Důkaz:** Pohled majitelky: nalezené tři řádky na první stránce, jejich vzájemné pořadí a obsah. Databáze: tři zapsané řádky se zadanými časy a aktéry.
 
 ## TC-18-02: Každý typ záznamu je ve výpisu česky, ne kódem
 
@@ -65,13 +65,13 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
 - **AK:** US-18/AK3
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existuje čekající rezervace R na první otevřený den od pozítří. Ve výpisu o R zatím nic není.
+- **Předpoklady:** Majitelka je přihlášená. Existuje čekající rezervace R „u nás“ na první otevřený den od pozítří s jedinečným jménem a telefonem. V kartotéce není nikdo se stejným jménem ani telefonem, takže je v přehledu předvybraný „Nový klient“. Ve výpisu o R zatím nic není.
 - **Kroky:**
-  1. Majitelka otevře přehled rezervací a u R klikne na „Potvrdit“.
+  1. Majitelka otevře přehled rezervací a u R klikne na „Potvrdit“, aniž by nabídku „Klient“ měnila.
   2. Majitelka otevře detail R.
   3. Majitelka klikne na „Historie rezervace v auditu“.
-- **Očekávaný výsledek:** Ve výpisu je jeden nový záznam o R. Ve sloupci Co je „Rezervace potvrzena“, ve sloupci Kdo „majitelka“ a ve sloupci Změna „stav: čeká na potvrzení → potvrzená“.
-- **Důkaz:** Pohled majitelky: řádek ve výpisu. Databáze: R je potvrzená a je k ní právě jeden zapsaný záznam o potvrzení od majitelky.
+- **Očekávaný výsledek:** Ve výpisu je jeden nový záznam o R. Ve sloupci Co je „Rezervace potvrzena“, ve sloupci Kdo „majitelka“ a ve sloupci Změna je řádek „stav: čeká na potvrzení → potvrzená“. Ve sloupci Změna může být i další řádek o klientovi (potvrzení založilo novou kartu klienta), ten se nekontroluje.
+- **Důkaz:** Pohled majitelky: řádek ve výpisu. Databáze: R je potvrzená, patří nové kartě klienta a je k ní právě jeden zapsaný záznam o potvrzení od majitelky.
 
 ## TC-18-04: Změna pracovní doby středy je ve výpisu s dnem a hodnotami před a po
 
@@ -121,12 +121,12 @@ Co se do auditu zapisuje a kdy (stejná transakce, jen změněné hodnoty, žád
 - **AK:** US-18/AK7
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Existují dvě rezervace R1 a R2 s různými jedinečnými jmény klientů. Test zapsal k R1 záznam „nová rezervace“ a k R2 záznam „rezervace potvrzena“.
+- **Předpoklady:** Majitelka je přihlášená. Existují dvě rezervace R1 a R2 s různými jedinečnými jmény klientů. Test zapsal k R1 záznam „nová rezervace“ (před 2 minutami) a k R2 záznam „rezervace potvrzena“ (před 1 minutou). Ve výpisu mohou být i záznamy jiných testů, i z posledních minut.
 - **Kroky:**
   1. Majitelka otevře stránku Audit.
-  2. Majitelka si přečte první dva řádky výpisu.
-- **Očekávaný výsledek:** Řádek o R1 ukazuje jméno klienta R1 a řádek o R2 jméno klienta R2. Jména se nezaměnila.
-- **Důkaz:** Pohled majitelky: jméno v každém ze dvou řádků. Databáze: jména v rezervacích R1 a R2.
+  2. Test na první stránce výpisu najde řádek o R1 a řádek o R2 (podle odkazu na detail dané rezervace) a přečte jména v nich.
+- **Očekávaný výsledek:** Oba řádky jsou na první stránce. Řádek o R1 ukazuje jméno klienta R1 a řádek o R2 jméno klienta R2. Jména se nezaměnila. Řádek o R2 je výš než řádek o R1 (mezi nimi mohou být řádky jiných testů).
+- **Důkaz:** Pohled majitelky: jméno v každém ze dvou řádků a jejich vzájemné pořadí. Databáze: jména v rezervacích R1 a R2.
 
 ## TC-18-08: Po smazání rezervace ukazuje výpis místo jména „smazaná rezervace“
 
@@ -152,14 +152,14 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné pro
 - **Texty.** Znění typů záznamů (22 v `texts.audit.actions`) spec nepředepisuje, kromě příkladů z AK („Rezervace potvrzena“, „Služba vypnuta“). Test proto jinde přesné znění typů nekontroluje: ověřuje, že text je neprázdný, není ve tvaru kódu (`\w+\.\w+`) a že dva různé typy nemají stejný text. Texty hlášek a názvů sloupců (štítek `kód`) se berou z `data/` se zdrojem `cs.ts`.
 - **Přihlášení.** Majitelka se přihlašuje jako v `docs/test-cases/US-08-prihlaseni-majitelky.md` (fixtura `testOwner`, úklid relace).
 - **Zápis záznamů auditu pro test.** Většina test casů si záznamy zapíše sama přímo do tabulky `audit_log` jako vlastník databáze (příprava, ne zkoušené chování; zápis záznamů zkouší TK-06 a US-10, US-12). Pomocník v `support/audit.ts` zatím umí jen počítat; builder přidá zápis řádku s libovolným časem `occurred_at`, typem, aktérem, `entity_id`, `before` a `after`, čtení řádků podle `entity_id` a mazání podle `entity_id`. Databáze přijme jen tvary, které hlídají omezení v `app_src/src/modules/audit/db/schema.ts:10-75`: u typů `booking.*` jen klíče `status`, `serviceId`, `startsAt`, `location`, `source`, `cancelledBy`, `serviceName`, `serviceDurationMinutes`, `servicePriceCzk`, `changedPersonal` (jen v `after`, jen názvy `customerName`, `customerPhone`, `customerAddress`, `note` oddělené čárkou), `clientId` (UUID malými písmeny), vše jako text; u `client.*` a `note.*` jen `noteId` (UUID), `noteDate` (`YYYY-MM-DD`), `changed` (jen v `after`, názvy `name`, `phone`, `address`, `text`), `noteCount` (číslice). U ostatních typů jsou klíče volné (hodnoty text). Spouštěč `qa_fail_audit` nic nedělá, dokud test nevloží pravidlo (`docs/decisions.md`, Vyvolání chyby zápisu auditu).
-- **Izolace.** `audit_log` se po testech plošně nečistí a testy nesmí spoléhat na počet řádků celého logu. Každý test zapisuje řádky s jedinečným `entity_id` (u rezervace její `id`, u karty `id` karty, jinak nový UUID malými písmeny) a čte je přes filtr „ID rezervace“ nebo přes odkaz z detailu a karty. Výjimky jsou TC-18-01 a TC-18-04 (nejnovější řádky bez filtru; zápisy testu jsou nejnovější a nic jiného během testu nezapisuje, hodnoty časů jsou „před 1 až 3 minutami“, nikdy v budoucnosti).
+- **Izolace.** `audit_log` se po testech plošně nečistí a testy nesmí spoléhat na počet řádků celého logu. Každý test zapisuje řádky s jedinečným `entity_id` (u rezervace její `id`, u karty `id` karty, jinak nový UUID malými písmeny) a čte je přes filtr „ID rezervace“ nebo přes odkaz z detailu a karty. Výjimky jsou TC-18-01, TC-18-07 (výpis bez filtru) a TC-18-04 (nejnovější záznam o pracovní době). V TC-18-01 a TC-18-07 jsou časy zápisů „před 1 až 3 minutami“, nikdy v budoucnosti, a řádky jiných testů z posledních minut můžou být novější (celý `audit_log` se mezi testy nemaže, `docs/decisions.md`; řádky jiných testů tam jsou i z posledních minut, např. po testech, které přes aplikaci zapsaly záznamy). Test proto nečeká, že jeho řádky jsou první: najde je na stránce podle jedinečných hodnot (jméno klienta, jedinečný text změny, odkaz na detail rezervace), ověří, že jsou na první stránce, a porovná jen jejich vzájemné pořadí. V TC-18-04 zapisuje řádek aplikace v okamžiku uložení a testy běží po jednom, proto je tam nejnovější; test ho přesto hledá podle typu a dne, ne podle pozice.
 - **Čas.** Výpis čte jen uložené časy z databáze, hodiny serveru se nenastavují. Časy řádků se zapisují jako okamžiky a čas na stránce se počítá v pražském čase pravidly pásma Europe/Prague, ne pevným posunem. Stránka ukazuje čas jen na minuty, proto se řádky rozlišují jedinečným textem ve sloupci Změna nebo jménem, ne časem.
 - **Úklid.** Po testu se smažou vlastní řádky `audit_log` podle `entity_id` (i ty, které vznikly přes aplikaci). Jinak: nejdřív rezervace, pak karty klientů (cizí klíč `bookings.client_id`), pak služby. Aplikační role v `audit_log` mazat nesmí, vlastník databáze ano. Rozvrh a pravidla vrací `TestSettings.restore`.
 - **Čekání.** Po „Zobrazit“ nebo po uložení čekat na řádky výpisu, na „Uloženo.“ (role `status`) nebo na hlášku (`alert`), ne na čas.
 
 ### TC-18-01
 
-- Rezervace R se zapíše do tabulky `bookings` (`insertOccupying`) s jedinečným jménem, první otevřený den od pozítří (`firstOpenDayFromDayAfterTomorrow`, `requireEmptyDays`). Řádky: `booking.created` (`actor = 'client'`, `after`: `status` pending, `startsAt`, `location` studio, `source` web), `booking.confirmed` (owner, `before.status` pending, `after.status` confirmed), `rules.updated` (owner, `before.cutoffHour` „18“, `after.cutoffHour` „17“; `entity_id` jedinečný text). Časy `now() - 3/2/1 minuty`. Po zápisu se čte `/sprava/audit` bez filtru a hledají se tři řádky podle jedinečné hodnoty (jméno R u prvních dvou, „17“ u třetího).
+- Rezervace R se zapíše do tabulky `bookings` (`insertOccupying`) s jedinečným jménem, první otevřený den od pozítří (`firstOpenDayFromDayAfterTomorrow`, `requireEmptyDays`). Řádky: `booking.created` (`actor = 'client'`, `after`: `status` pending, `startsAt`, `location` studio, `source` web), `booking.confirmed` (owner, `before.status` pending, `after.status` confirmed), `rules.updated` (owner, `before.cutoffHour` „18“, `after.cutoffHour` jedinečný text, např. `17 QA<token>`; `entity_id` jedinečný text). Časy `now() - 3/2/1 minuty`. Po zápisu se čte `/sprava/audit` bez filtru a hledají se tři řádky podle jedinečné hodnoty (jméno R u prvních dvou, jedinečný text v buňce Změna u třetího). Kontrola pořadí: pozice řádků mezi řádky tabulky musí vycházet změna pravidel < potvrzení < nová rezervace; absolutní pozice („první tři řádky“) se nekontroluje a že všechny tři řádky jsou na první stránce, se ověří tím, že je test na ní našel (nehledá se na další stránce). Zbytkové riziko: když jiný test těsně předtím zapsal v posledních třech minutách víc než 50 řádků (hromadné zápisy v dávce `US-18-strankovani-a-filtry.md`), řádky tohoto testu mohou být až na druhé stránce; takový pád je chyba izolace testu, ne aplikace.
 - Kontrola „kdy“: v buňce Kdy je den a čas podle pražského času z vloženého okamžiku (počítá test, ne aplikace).
 
 ### TC-18-02
@@ -170,8 +170,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné pro
 
 ### TC-18-03
 
-- R je čekající, „u nás“, zapsaná přes `insertOccupying`, bez karty klienta. Potvrzení z přehledu bez výběru klienta nezakládá kartu a zapíše jen `booking.confirmed` s `after.status` confirmed (`modules/bookings/api.ts:659-665`; stejný postup jako v `docs/test-cases/US-10-potvrzeni-a-zruseni.md`, TC-10-02). Kdyby tlačítko v přehledu vyžadovalo výběr klienta a založilo kartu, karta a její řádek `client.created` (podle `entity_id` karty) se po testu smažou.
-- Kontrola řádku: jeden řádek s textem „Rezervace potvrzena“ (příklad z AK), v buňce Kdo „majitelka“, v buňce Změna řádek „stav: čeká na potvrzení → potvrzená“ (znění stavů je podle AK3; popisky `stav` a šipka jsou z `cs.ts`, štítek `kód`).
+- R je čekající, „u nás“, zapsaná přes `insertOccupying` s jedinečným jménem a telefonem (`uniquePhone()`), bez shody v kartotéce. Nabídka klienta v přehledu má proto předvybraný „Nový klient“ (`client-select.tsx:30`) a potvrzení z přehledu kartu založí: `confirmBooking` vloží kartu (`createClient`, `modules/bookings/api.ts:648-651`) a zapíše `booking.confirmed` s `after` `{"status":"confirmed","clientId":"<id karty>"}` (`api.ts:659-665`). Karta (podle jedinečného telefonu), její řádek `client.created` (`entity_id` = id karty) a řádek `booking.confirmed` se po testu uklidí vždy.
+- Kontrola řádku: jeden řádek s textem „Rezervace potvrzena“ (příklad z AK), v buňce Kdo „majitelka“. Buňka Změna **obsahuje** řádek „stav: čeká na potvrzení → potvrzená“ (znění stavů je podle AK3; popisky `stav` a šipka jsou z `cs.ts`, štítek `kód`); nekontroluje se, že je to jediný řádek, protože `after.clientId` přidá řádek „klient: <jméno nové karty>“ (`audit-text.ts:54-72`, popisek `clientId` = „klient“ v `cs.ts:357`).
 
 ### TC-18-04
 
@@ -197,8 +197,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné pro
 
 ### TC-18-07
 
-- Dvě rezervace R1 a R2 přes `insertOccupying` (různé dny od pozítří, `requireEmptyDays`), řádky `booking.created` (R1, klient) a `booking.confirmed` (R2, owner) se zápisem před 2 a 1 minutou. Test čte první dva řádky výpisu bez filtru (jeho zápisy jsou nejnovější). Kdyby to nešlo spolehlivě, použije filtr „ID rezervace“ zvlášť pro R1 a R2; výsledek je stejný.
-- Jméno u řádku je odkaz na detail rezervace (`audit-section.tsx:35-39`); test čte text odkazu v buňce Co.
+- Dvě rezervace R1 a R2 přes `insertOccupying` (různé dny od pozítří, `requireEmptyDays`), řádky `booking.created` (R1, klient) a `booking.confirmed` (R2, owner) se zápisem před 2 a 1 minutou. Test čte `/sprava/audit` bez filtru a řádky hledá podle odkazu na detail dané rezervace (`a[href="/sprava/rezervace/<id>"]` v buňce Co), ne podle pozice: řádky jiných testů z posledních minut můžou být novější. Ověří, že oba řádky jsou na první stránce a že řádek R2 je výš než řádek R1. Zbytkové riziko jako u TC-18-01 (víc než 50 cizích řádků z posledních minut).
+- Jméno u řádku je odkaz na detail rezervace (`audit-section.tsx:35-39`); test čte text odkazu v buňce Co a porovná ho se jménem v rezervaci R1, resp. R2.
 
 ### TC-18-08
 

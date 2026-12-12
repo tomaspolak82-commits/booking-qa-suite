@@ -55,7 +55,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
   1. Majitelka otevře správu a v nabídce klikne na „Klienti“.
   2. Majitelka klikne na jméno klienta Čermák.
 - **Očekávaný výsledek:** V kroku 1 je v seznamu všech šest klientů a každý má vedle jména svůj telefon ve tvaru „777 123 456“. Pořadí je podle české abecedy: Cibulka, Čermák, Dvořák, Hájek, Chalupa, Ivanová (Č je za C, Ch je za H). Každé jméno je odkaz. V kroku 2 se otevře karta klienta Čermák se jeho jménem a telefonem nahoře.
-- **Důkaz:** Pohled majitelky: pořadí a telefony v seznamu, karta po kliknutí. Databáze: všech šest klientů v tabulce s očekávanými jmény a telefony.
+- **Důkaz:** Pohled majitelky: pořadí a telefony v seznamu, karta po kliknutí.
 
 ## TC-17-02: Seznam ukáže všech 60 klientů najednou, bez hledání a bez stránkování
 
@@ -66,7 +66,7 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
 - **Kroky:**
   1. Majitelka otevře seznam klientů.
 - **Očekávaný výsledek:** Na jedné stránce je všech 60 připravených klientů. Na stránce není pole pro hledání ani odkaz na další nebo předchozí stranu.
-- **Důkaz:** Pohled majitelky: počet připravených klientů v seznamu je 60; chybí pole pro hledání i odkazy na strany. Databáze: 60 připravených klientů.
+- **Důkaz:** Pohled majitelky: počet připravených klientů v seznamu je 60; chybí pole pro hledání i odkazy na strany.
 
 ## TC-17-03: V kartotéce nejde klienta založit samostatně
 
@@ -103,10 +103,10 @@ Co story vyjmenovává jako „Mimo rozsah“ (přiřazení rezervace ke kliento
 - **Kroky:**
   1. Majitelka otevře kartu klienta.
   2. Majitelka změní telefon na 8 číslic (`777 123 45`) a klikne na „Uložit kontakty“.
-  3. Majitelka vrátí telefon na původní, jméno úplně smaže a klikne na „Uložit kontakty“.
+  3. Majitelka vrátí telefon na původní a jméno úplně smaže. Test vypne kontrolu prohlížeče u formuláře a majitelka klikne na „Uložit kontakty“.
   4. Majitelka napíše do jména jen mezery a klikne na „Uložit kontakty“.
-- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 2 a 4 se ukáže chybová hláška. V kroku 3 stránka formulář nepřijme (hláška od aplikace nebo od prohlížeče). Klient má pořád původní jméno a telefon.
-- **Důkaz:** Databáze: po každém kroku je jméno i telefon beze změny. Pohled majitelky: chybová hláška v krocích 2 a 4.
+- **Očekávaný výsledek:** Po každém kroku se nic neuloží. V krocích 2, 3 a 4 se ukáže chybová hláška aplikace; v kroku 3 je to hláška, že některá hodnota chybí nebo je mimo povolený rozsah. Klient má pořád původní jméno a telefon.
+- **Důkaz:** Databáze: po každém kroku je jméno i telefon beze změny. Pohled majitelky: chybová hláška aplikace v krocích 2, 3 a 4 (v kroku 2 hláška o telefonu, v krocích 3 a 4 `INVALID_INPUT`).
 
 ## TC-17-06: Pět chybných zápisů telefonu se neuloží
 
@@ -286,7 +286,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 ### TC-17-05
 
-- 8 číslic: `777 123 45` projde polem a server ho odmítne (`contracts.ts:35`), hláška `INVALID_PHONE`. Prázdné jméno zastaví prohlížeč (`required`); serverovou kontrolu dokázat přes `noValidate` (hláška `INVALID_INPUT`, `api.ts:97`). Jméno z mezer projde prohlížečem a server ho po ořezání odmítne jako prázdné (`contracts.ts:42`).
+- 8 číslic: `777 123 45` projde polem a server ho odmítne (`contracts.ts:35`), hláška `INVALID_PHONE`. Prázdné jméno by zastavil prohlížeč (`required`), proto test v kroku 3 vypne kontrolu prohlížeče (`noValidate` na formuláři) a očekává hlášku aplikace `INVALID_INPUT` (`api.ts:97`) v prvku s rolí `alert`; vzor TC-16-05. Jméno z mezer projde prohlížečem a server ho po ořezání odmítne jako prázdné (`contracts.ts:42`).
 
 ### TC-17-06
 

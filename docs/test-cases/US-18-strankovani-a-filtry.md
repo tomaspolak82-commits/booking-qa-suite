@@ -95,7 +95,7 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
   1. Majitelka otevře stránku Audit.
   2. Majitelka v nabídce „Typ záznamu“ vybere „Služba vypnuta“.
   3. Majitelka klikne na „Zobrazit“.
-- **Očekávaný výsledek:** Všechny řádky ve výpisu mají ve sloupci Co „Služba vypnuta“. Oba záznamy z testu tam jsou. Záznamy „znovu zapnuta“ a „upravena“ z testu tam nejsou.
+- **Očekávaný výsledek:** Všechny řádky ve výpisu mají ve sloupci Co „Služba vypnuta“. Oba záznamy z testu jsou na první stránce. Záznamy „znovu zapnuta“ a „upravena“ z testu tam nejsou.
 - **Důkaz:** Pohled majitelky: sloupec Co u všech řádků a přítomnost obou vypnutí. Databáze: čtyři zapsané řádky s jejich typy.
 
 ## TC-18-56: Odkaz z detailu rezervace ukáže historii jen této rezervace
@@ -198,8 +198,9 @@ Co se do auditu zapisuje a kdy, index tabulky a to, že dotaz nenačte víc než
   2. Majitelka otevře stránku Audit s neexistujícím datem „Do“ v adrese (například 31. února).
   3. Majitelka otevře stránku Audit s chybným klientem v adrese (například `klient=neni-klient`).
   4. Majitelka otevře stránku Audit s chybným číslem strany v adrese (například `strana=abc`).
-  5. Majitelka otevře stránku Audit bez filtru.
-- **Očekávaný výsledek:** V krocích 1 až 4 stránka odpoví normálně (ne chybovou stránkou serveru), ukáže nadpis, filtr a hlášku o chybném filtru. Seznam záznamů ani stránkování se neukáže. V kroku 5 se výpis ukáže normálně a hláška tam není.
+  5. Majitelka otevře stránku Audit s neplatným typem záznamu v adrese (například `typ=neplatny`).
+  6. Majitelka otevře stránku Audit bez filtru.
+- **Očekávaný výsledek:** V krocích 1 až 5 stránka odpoví normálně (ne chybovou stránkou serveru), ukáže nadpis, filtr a hlášku o chybném filtru. Seznam záznamů ani stránkování se neukáže. V kroku 6 se výpis ukáže normálně a hláška tam není.
 - **Důkaz:** Pohled majitelky: hláška, nadpis a filtr v každém kroku, žádná tabulka záznamů; kód odpovědi serveru není chybový.
 
 ## Pro automatizaci
@@ -232,8 +233,8 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci (m�
 
 ### TC-18-55
 
-- Typ „Služba vypnuta“ je `service.deactivated`, „Služba znovu zapnuta“ je `service.activated`, „Služba upravena“ je `service.updated`. Řádky mají `entity_id` jako jedinečný UUID a `before`/`after` s jedinečným textem (např. `name`), podle kterého je test pozná. Aktér `owner`. Čas `now() - 1 minuta`; ostatní řádky stejného typu z jiných testů jsou starší a výpis ukáže 50 nejnovějších (jinak by řádky z testu neskončily v prvním výpisu, což se kontroluje v testu).
-- Kontrola „všechny řádky mají typ“: sloupec Co každého řádku začíná textem typu (u řádku s `service.*` následuje název služby v závorce).
+- Typ „Služba vypnuta“ je `service.deactivated`, „Služba znovu zapnuta“ je `service.activated`, „Služba upravena“ je `service.updated`. Řádky mají `entity_id` jako jedinečný UUID a `before`/`after` s jedinečným textem (např. `name`), podle kterého je test pozná. Aktér `owner`. Čas `now() - 1 minuta`. Řádky stejného typu z jiných testů (např. z testů správy služeb) můžou být novější i starší: výpis ukáže 50 nejnovějších a řádky tohoto testu nemusí být první. Test proto své dva řádky „vypnuta“ najde podle jedinečného textu změny a ověří, že jsou na první stránce; řádky „znovu zapnuta“ a „upravena“ z testu na stránce nesmí být. Pořadí vůči cizím řádkům se nekontroluje.
+- Kontrola „všechny řádky mají typ“: sloupec Co každého řádku na stránce, i cizího, začíná textem typu (u řádku s `service.*` následuje název služby v závorce).
 
 ### TC-18-56
 
@@ -273,5 +274,5 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci (m�
 
 ### TC-18-63
 
-- Chybné údaje nelze zadat přes pole `type="date"` v prohlížeči, proto test otevírá adresy přímo (`goto`): `/sprava/audit?od=neni-datum`, `/sprava/audit?do=2026-02-31`, `/sprava/audit?klient=neni-klient`, `/sprava/audit?strana=abc`. Kontrolu dělá `AuditFilter` (`modules/audit/contracts.ts:45-54`): datum musí být skutečný den (ověřeno v dokumentaci Zod přes Context7: `z.iso.date()` odmítne i neexistující den, např. 31. února), klient musí být UUID, strana celé číslo od 1. Místo výpisu se vykreslí `alert` s textem `texts.audit.invalidFilter` (`audit-section.tsx:148-149`; AK má štítek `kód`, znění z `cs.ts`).
-- Kontroly: stavový kód odpovědi < 400, není stránka s chybou serveru, nadpis „Auditní log“ a formulář „Filtr“ jsou vidět, `audit-row` je 0, `nav` stránkování není (`result.ok` je nepravda). Krok 5 je kontrolní větev (bez parametrů se výpis ukáže). Přihlášení bez cookie se tu nezkouší (TC-02-76).
+- Chybné údaje nelze zadat přes pole `type="date"` v prohlížeči, proto test otevírá adresy přímo (`goto`): `/sprava/audit?od=neni-datum`, `/sprava/audit?do=2026-02-31`, `/sprava/audit?klient=neni-klient`, `/sprava/audit?strana=abc`, `/sprava/audit?typ=neplatny`. Kontrolu dělá `AuditFilter` (`modules/audit/contracts.ts:45-54`): datum musí být skutečný den (ověřeno v dokumentaci Zod přes Context7: `z.iso.date()` odmítne i neexistující den, např. 31. února), typ musí být jeden z 22 typů záznamů, nebo prázdný (`contracts.ts:48`), klient musí být UUID, strana celé číslo od 1. Místo výpisu se vykreslí `alert` s textem `texts.audit.invalidFilter` (`audit-section.tsx:148-149`; AK má štítek `kód`, znění z `cs.ts`).
+- Kontroly: stavový kód odpovědi < 400, není stránka s chybou serveru, nadpis „Auditní log“ a formulář „Filtr“ jsou vidět, `audit-row` je 0, `nav` stránkování není (`result.ok` je nepravda). Krok 6 je kontrolní větev (bez parametrů se výpis ukáže). Přihlášení bez cookie se tu nezkouší (TC-02-76).

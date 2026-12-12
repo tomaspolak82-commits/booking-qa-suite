@@ -98,7 +98,7 @@ Story: TK-06
 - **AK:** TK-06/AK21
 - **Typ:** hraniční
 - **Vrstva:** kód
-- **Předpoklady:** Audit má 200 záznamů. Kontroluje se, jak aplikace sestaví dotaz na první stránku.
+- **Předpoklady:** Žádné. Kontroluje se kód aplikace.
 - **Kroky:**
   1. Najde se, kolik záznamů se ukazuje na jedné stránce výpisu.
   2. Najde se, kolik řádků žádá o první stránku dotaz do databáze.

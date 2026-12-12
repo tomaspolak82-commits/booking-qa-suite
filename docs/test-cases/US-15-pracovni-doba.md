@@ -190,11 +190,12 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **Kroky:**
   1. Test zapíše do databáze mimo aplikaci pro středu platnou dobu 09:05–17:00 (kontrola, že zápis jinak funguje).
   2. Test zapíše do databáze středu jen s časem „od“ 09:00 a bez času „do“.
-  3. Test zapíše do databáze středu s časem „od“ 17:00 a „do“ 09:00.
-  4. Test zapíše do databáze středu s časem „od“ 09:03 a „do“ 17:00.
-  5. Test zapíše do databáze středu s časem „od“ 09:00:30 a „do“ 17:00.
-- **Očekávaný výsledek:** Krok 1 projde. Kroky 2 až 5 databáze odmítne chybou a středa zůstane tak, jak ji nechal krok 1.
-- **Důkaz:** Databáze: odmítnutí u každého ze čtyř zápisů a stav středy 09:05–17:00 po každém z nich.
+  3. Test zapíše do databáze středu jen s časem „do“ 17:00 a bez času „od“.
+  4. Test zapíše do databáze středu s časem „od“ 17:00 a „do“ 09:00.
+  5. Test zapíše do databáze středu s časem „od“ 09:03 a „do“ 17:00.
+  6. Test zapíše do databáze středu s časem „od“ 09:00:30 a „do“ 17:00.
+- **Očekávaný výsledek:** Krok 1 projde. Kroky 2 až 6 databáze odmítne chybou a středa zůstane tak, jak ji nechal krok 1.
+- **Důkaz:** Databáze: odmítnutí u každého z pěti zápisů a stav středy 09:05–17:00 po každém z nich.
 
 ## TC-15-12: Databáze odmítne den se stejným začátkem i koncem
 
@@ -240,14 +241,14 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
 - **AK:** US-15/AK31
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Pravidla jsou výchozí (pauza u nás 0, interval 30 minut, uzávěrka 18:00, nejdál 90 dní, limit 2).
+- **Předpoklady:** Majitelka je přihlášená. Pravidla jsou výchozí (pauza u nás 0, pauza na přesun 30, interval 30 minut, uzávěrka 18:00, nejdál 90 dní, limit 2).
 - **Kroky:**
   1. Majitelka otevře nastavení.
-  2. Majitelka v pravidlech zadá pauzu u nás 10, vybere interval 15 minut a uzávěrku 12:00.
+  2. Majitelka v pravidlech zadá pauzu u nás 10, pauzu na přesun ke klientovi 20, vybere interval 15 minut a uzávěrku 12:00.
   3. Majitelka zadá „Nejdál dopředu“ 400 a limit rezervací na telefon 5.
   4. Majitelka klikne na „Uložit“ u pravidel.
-- **Očekávaný výsledek:** Pravidla se neuložila (400 dní je moc). Ukáže se chybová hláška. Formulář ukazuje to, co majitelka odeslala: pauza 10, interval 15 minut, uzávěrka 12:00, nejdál 400, limit 5. Původní hodnoty se ve formuláři nevrátí.
-- **Důkaz:** Pohled majitelky: hodnoty všech polí po chybě. Databáze: pravidla mají pořád výchozí hodnoty.
+- **Očekávaný výsledek:** Pravidla se neuložila (400 dní je moc). Ukáže se chybová hláška. Formulář ukazuje to, co majitelka odeslala: pauza u nás 10, pauza na přesun 20, interval 15 minut, uzávěrka 12:00, nejdál 400, limit 5. Původní hodnoty se ve formuláři nevrátí.
+- **Důkaz:** Pohled majitelky: hodnoty všech šesti polí po chybě. Databáze: pravidla mají pořád výchozí hodnoty (včetně pauzy na přesun 30).
 
 ## TC-15-16: Po chybě v kontaktu formulář ukáže odeslaný telefon, ne původní
 
@@ -273,9 +274,10 @@ Story US-15 je rozdělená do tří dávek. Tady je pracovní doba (rozvrh), vý
   2. Majitelka u pondělí vymaže čas „Do“.
   3. Majitelka u středy zadá „Od“ 17:00 a „Do“ 09:00.
   4. Majitelka u pátku zadá „Od“ 09:03.
-  5. Majitelka klikne na „Uložit“ u pracovní doby.
-- **Očekávaný výsledek:** Rozvrh se neuloží. Hláška je u pondělí, u středy i u pátku, u každého právě jedna a podle jeho chyby. U úterý, čtvrtka a víkendu žádná hláška není.
-- **Důkaz:** Pohled majitelky: tři hlášky, každá u svého dne. Databáze: žádný den se nezměnil.
+  5. Majitelka u úterý vymaže čas „Od“ a čas „Do“ nechá 17:00.
+  6. Majitelka klikne na „Uložit“ u pracovní doby.
+- **Očekávaný výsledek:** Rozvrh se neuloží. Hláška je u pondělí, úterý, středy i pátku, u každého právě jedna a podle jeho chyby (u pondělí a úterý chybí čas). U čtvrtka a víkendu žádná hláška není.
+- **Důkaz:** Pohled majitelky: čtyři hlášky, každá u svého dne. Databáze: žádný den se nezměnil.
 
 ## Pro automatizaci
 
@@ -290,7 +292,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 - **Data a úklid.** Testy mění skutečné tabulky `weekly_schedule`, `booking_rules` a `contact`, které sdílí celý běh. Původní stav se musí zapamatovat před prvním uložením přes formulář, ne až po něm, aby ho fixtura vrátila i při pádu. `support/settings.ts` na to potřebuje: (1) zapamatovat řádek dne bez zápisu (dnes to umí jen `setWeekday`, který zároveň zapisuje); (2) `setWeekday` s dnem bez časů (zavřená sobota má `opens_at` a `closes_at` prázdné, typ `StoredWeekday` už `null` snese, parametr metody ne); (3) sloupec `max_bookings_per_phone` v `RuleValues` a `DEFAULT_RULES` (výchozí 2, migrace `0011`; používá ho i US-06). Kontakt se zapamatuje voláním `testContact.set(testContact.current())`. Zápisy přes formulář vytvoří řádky v `audit_log` (`schedule.updated`, `rules.updated`, `contact.updated`), které se po testech nemažou (`support/audit.ts`); testy je nevyhodnocují (to dělá TK-06) a porovnávají jen rozdíl.
 - **Den a den v týdnu.** Rozvrh platí pro den v týdnu, ne pro datum. Dny z test casů (den S, první středa od pozítří) se počítají v pražském čase (`support/dates.ts`: `firstOpenDayFromDayAfterTomorrow`, `dayFromToday`; „první středa od pozítří“ je nová malá funkce). Na dnech testu a jejich sousedech nesmí být cizí rezervace a blokace (`requireEmptyDays`). Rozvrh celý odesílá formulář, tedy vždy všech sedm dnů; ostatní dny zůstanou, jak je stránka ukázala.
 - **Časy píše test jako `09:00`** (dvě číslice hodiny). Zápis `9:00` aplikace odmítne jako špatný formát (`domain/schedule.ts:8`), ačkoli AK píše „9:00“; formulář radí „09:00“ (`cs.ts:257`). Specifikace zápis nepředepisuje, rozdíl je jen nález nízké závažnosti, test ho nezkouší.
-- **Čekání.** Po kliknutí na „Uložit“ čekat na `status` „Uloženo.“ nebo `alert`, ne na čas. Po chybě React formulář nejdřív vrátí na výchozí hodnoty a pak nastaví odeslané (`schedule-form.tsx:44, 53, 63`), proto kontroly polí a zaškrtávátek až po objevení hlášky a s čekáním (`toHaveValue`, `toBeChecked`).
+- **Čekání.** Po kliknutí na „Uložit“ čekat na `status` „Uloženo.“ nebo `alert`, ne na čas. Formuláře používají `useActionState` (`schedule-form.tsx:17`, `rules-form.tsx`, `contact-form.tsx`), takže hláška `status` nebo `alert` (`form-message.tsx`), hlášky u dnů `day-error` i seznam `affected` z minulého odeslání zůstávají ve stránce, dokud nedojde nová odpověď. Proto před každým kliknutím na „Uložit“ nejdřív zachytit odpověď serverové akce (POST stránky; vzor `submitAndWaitForReply` v `pages/booking-page.ts:230-237`, čekání na odpověď se připraví před kliknutím) a teprve po ní číst hlášku a databázi. Hláška z předchozího kroku není výsledek. Platí pro každé odeslání v testu. Po chybě React formulář nejdřív vrátí na výchozí hodnoty a pak nastaví odeslané (`schedule-form.tsx:44, 53, 63`), proto kontroly polí a zaškrtávátek až po objevení hlášky a s čekáním (`toHaveValue`, `toBeChecked`).
 - **Databáze dokládá každé uložení i neuložení.** Dotaz na `weekly_schedule` (`weekday`, `closed`, `opens_at::text`, `closes_at::text`), `booking_rules`, `contact`. „Beze změny“ znamená, že se řádek před akcí přečte a po ní porovná; nespoléhat na výchozí hodnoty.
 - **Pohled klienta.** Úvodní stránka čte rozvrh při každém požadavku (`booking-section.tsx:29`, stránka používá `searchParams`, viz `docs/test-cases/US-14-sprava-sluzeb.md`, „Pohled klienta“). Klient je druhý kontext prohlížeče bez přihlášení, každé „znovu otevře“ je nové načtení stránky. Zavřený den jde zvolit a stránka ukáže jen větu (jako TC-02-58 v `US-02-pracovni-doba-a-soukromi.md`). Seznam nabízených časů se počítá v testu z pracovní doby, délky služby a intervalu, ne opisuje z aplikace.
 
@@ -343,7 +345,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 
 ### TC-15-11
 
-- Zápis jako majitel testovací databáze (`db`, ne role aplikace): `update weekly_schedule set opens_at = $2::time, closes_at = $3::time, closed = false where weekday = 3`. Odmítnutí je chyba `23514` (porušení kontroly). Které omezení zabralo: (a) jen jeden čas: `weekly_schedule_open_or_closed` (kontrola kroku po 5 minutách u prázdného času vyjde „neznámo“ a PostgreSQL ji pustí, ověřeno v dokumentaci PostgreSQL, „Check Constraints“: kontrola projde při hodnotě true nebo null; proto stojí za zápisem krok 2 právě `open_or_closed`); (b) konec před začátkem: `weekly_schedule_open_or_closed`; (c) 09:03 a (d) 09:00:30: `weekly_schedule_five_minute_step` (`schema.ts:22-29`). Test názvy omezení neuvádí jako očekávání (AK říká jen „odmítne“), ale do hlášení pádu je vypíše.
+- Zápis jako majitel testovací databáze (`db`, ne role aplikace): `update weekly_schedule set opens_at = $2::time, closes_at = $3::time, closed = false where weekday = 3`. Odmítnutí je chyba `23514` (porušení kontroly). Které omezení zabralo: (a) jen jeden čas, ať chybí „do“ (krok 2), nebo „od“ (krok 3, `opens_at = null`, `closes_at` vyplněné): `weekly_schedule_open_or_closed` (kontrola kroku po 5 minutách u prázdného času vyjde „neznámo“ a PostgreSQL ji pustí, ověřeno v dokumentaci PostgreSQL, „Check Constraints“: kontrola projde při hodnotě true nebo null; proto stojí za zápisem kroků 2 a 3 právě `open_or_closed`); (b) konec před začátkem (krok 4): `weekly_schedule_open_or_closed`; (c) 09:03 (krok 5) a (d) 09:00:30 (krok 6): `weekly_schedule_five_minute_step` (`schema.ts:22-29`). Test názvy omezení neuvádí jako očekávání (AK říká jen „odmítne“), ale do hlášení pádu je vypíše.
 - Před zápisem zaregistrovat původní řádek středy (úklid), po každém odmítnutí řádek znovu přečíst a porovnat se stavem po kroku 1.
 - Středa se nepoužívá souběžně s jiným testem (jeden worker).
 
@@ -361,7 +363,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 
 ### TC-15-15
 
-- Pole: `#homePauseMinutes`, `#slotIntervalMinutes` (select, volba „15 minut“), `#cutoffHour` (select, volba „12:00“), `#maxDaysAhead`, `#maxBookingsPerPhone`. Selecty se po chybě znovu vytvoří s odeslanou hodnotou (`rules-form.tsx:45, 58`), proto `toHaveValue` s čekáním (hodnoty `15`, `12`). Příklad pod uzávěrkou má po chybě ukazovat větu pro 12 (`#cutoff-example`); to je vedlejší pozorování, ne podmínka testu.
+- Pole: `#travelPauseMinutes` (`rules-form.tsx:35-36`, hodnota `20`, výchozí je 30), `#homePauseMinutes`, `#slotIntervalMinutes` (select, volba „15 minut“), `#cutoffHour` (select, volba „12:00“), `#maxDaysAhead`, `#maxBookingsPerPhone`. Selecty se po chybě znovu vytvoří s odeslanou hodnotou (`rules-form.tsx:45, 58`), proto `toHaveValue` s čekáním (hodnoty `15`, `12`). Příklad pod uzávěrkou má po chybě ukazovat větu pro 12 (`#cutoff-example`); to je vedlejší pozorování, ne podmínka testu.
 - Příprava: `useRules()` (výchozí hodnoty) před otevřením stránky. Neplatná je jen hodnota 400 (`contracts.ts:54`, `max(365)`).
 
 ### TC-15-16
@@ -370,4 +372,4 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Věci společné vš
 
 ### TC-15-17
 
-- Pondělí (1): „Do“ prázdné → `DAY_TIMES_MISSING`; středa (3): 17:00/09:00 → `CLOSES_BEFORE_OPENS`; pátek (5): „Od“ `09:03` → `DAY_TIME_FORMAT`. Celkem právě tři `day-error`, každý ve fieldsetu svého dne s jeho textem z `settings.dayErrors`; fieldsety úterý, čtvrtka, soboty a neděle žádný nemají. Kód: `checkSchedule` vrací všechny chybné dny (`settings/api.ts:117-120`).
+- Pondělí (1): „Do“ prázdné → `DAY_TIMES_MISSING`; středa (3): 17:00/09:00 → `CLOSES_BEFORE_OPENS`; pátek (5): „Od“ `09:03` → `DAY_TIME_FORMAT`. Celkem právě čtyři `day-error`, každý ve fieldsetu svého dne s jeho textem z `settings.dayErrors`; fieldsety čtvrtka, soboty a neděle žádný nemají. Kód: `checkSchedule` vrací všechny chybné dny (`settings/api.ts:117-120`).

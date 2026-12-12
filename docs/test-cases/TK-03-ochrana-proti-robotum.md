@@ -78,7 +78,7 @@ Story: TK-03
   6. Test pošle formulář s ověřením A.
   7. Test se podívá do databáze na rezervaci s tímto jménem.
   8. Test posune čas serveru na 10:11.
-  9. Test pošle druhý formulář (jiný čas, jiný telefon, jiné jméno) s ověřením B.
+  9. Test pošle druhý formulář (jiný čas, jiný telefon, jiné jméno) s ověřením B a s jiným číslem formuláře.
   10. Test se podívá do databáze na rezervaci s druhým jménem.
   11. Test si vyžádá nové ověření a pošle s ním druhý formulář znovu.
   12. Test se podívá do databáze znovu.
@@ -142,7 +142,7 @@ Story: TK-03
 
 ## TC-03-67: Použité ověření nejde použít pro jiný čas a jiný telefon
 
-- **AK:** TK-03/AK7
+- **AK:** TK-03/AK4, TK-03/AK7
 - **Typ:** negativní
 - **Vrstva:** E2E, API, databáze
 - **Předpoklady:** Jako TC-03-61. Dva různé formuláře: první na čas T1 s telefonem P1, druhý na jiný volný čas T2 s jiným telefonem P2 a jiným číslem formuláře. Druhý formulář se neposílá dvakrát.
@@ -303,7 +303,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - Cizí rezervace na čas T1: `testBookings.insertOccupying` (jedinečné jméno a telefon). Krok 4 dá `SLOT_TAKEN`, krok 5 `BOT_CHECK_USED`.
 - Opírá se o to, že `markUsed` běží dřív než kontrola času (`modules/bookings/api.ts:180-189`) a transakce odmítnuté odeslání potvrdí (`protection/api.ts:69-72`), a o spec R-18/AK3.
-- Základní případ „ověření použité pro uloženou rezervaci“ je v TC-05-34 (krok 6) a v TC-03-67.
+- Základní případ „ověření použité pro uloženou rezervaci“ je v TC-05-34 (krok 6); kryje ho i TC-03-67 (AK4 i AK7), protože `markUsed` v `admitSubmission` (`modules/bookings/api.ts:180`) běží před kontrolou času.
 
 ### TC-03-65
 
@@ -355,4 +355,4 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
 
 - E2E: ve formuláři `getByRole('form', { name: … })` (`booking-form.tsx:60`) výčet interaktivních prvků a vstupů: přepínače času, jméno, telefon, poznámka, tlačítko „Odeslat rezervaci“ (u místa „U vás doma“ i adresa; tady se zkouší „U nás“). Na stránce žádný `img`, `svg`, `canvas`, `iframe`, žádné zaškrtávací pole ani vstup, který není ve výčtu. Doplňuje TC-05-29 (ta zkoumá jen zaškrtávací pole a odeslání jedním kliknutím), s ním se neopakuje.
 - Widget je prvek `altcha-widget` s `display="invisible"` (`altcha-widget.tsx:25`); co přesně vykreslí ve stránce, kód neukazuje. Výčet prvků tedy ověří při prvním běhu, a když widget přidá viditelný prvek, je to nález proti AK13, ne chyba testu.
-- Ruční část: člověk formulář vyplní a odešle jednou; zápis jeho kontroly se uloží k výsledkům běhu. Ruční test case není automatizovaný a nemá test.
+- Ruční část: člověk formulář vyplní a odešle jednou; zápis jeho kontroly se uloží k výsledkům běhu. Kroky 2 a 3 jsou automatizovaný E2E test; ruční je jen krok 4.
