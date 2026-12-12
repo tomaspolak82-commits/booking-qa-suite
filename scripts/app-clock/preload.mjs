@@ -4,7 +4,8 @@
 // Timers (setTimeout) are not faked. The database clock (now()) is not affected.
 //
 // Control: POST http://127.0.0.1:<QA_CLOCK_PORT>/clock with {"now": "<ISO instant>"} sets the moment,
-// {"now": null} returns to real time. GET /clock answers {"now": "<ISO>", "offsetMs": n}. Listens on 127.0.0.1 only.
+// {"now": null} returns to real time. GET /clock answers {"now": "<ISO>", "offsetMs": n, "timeZone": "<IANA>"}.
+// Listens on 127.0.0.1 only.
 import { createServer } from 'node:http';
 
 const port = Number(process.env.QA_CLOCK_PORT);
@@ -46,7 +47,8 @@ function reply(res, status, body) {
 
 createServer((req, res) => {
   if (req.url !== '/clock') return reply(res, 404, { error: 'not found' });
-  if (req.method === 'GET') return reply(res, 200, { now: new ShiftedDate().toISOString(), offsetMs });
+  // timeZone: the server process's own time zone (its TZ), the evidence for TK-05/AK8 that a copy runs in New York.
+  if (req.method === 'GET') return reply(res, 200, { now: new ShiftedDate().toISOString(), offsetMs, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
   if (req.method !== 'POST') return reply(res, 405, { error: 'method not allowed' });
   let body = '';
   req.on('data', (chunk) => (body += chunk));
