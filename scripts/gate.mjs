@@ -11,14 +11,15 @@
 //     must have the test inputs of part 4, and after the last mutant the inputs fingerprint must equal part 4's.
 //     Each mutant runs only the test that holds its expectFail, from the list run 1 of part 4 made, without trace and
 //     screenshots (lib/gate-runs.mjs; docs/decisions.md 2026-12-12: zrychlení brány, krok A).
-// Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out.
+// Prints approvals recorded since the last passed gate, so an approval Tomáš did not make stands out, and the mutants
+// removed or rewritten since then (lib/gate-mutants.mjs, mutantChanges).
 // Exit codes: 0 passed, 1 failed, 3 BLOKOVÁNO (environment missing; parts 1–3 still reported).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { APP_COMMIT, APP_DIR, ROOT } from './lib/config.mjs';
 import { readKnownBugs, runProblems, runVerdicts, testKey } from './lib/batch.mjs';
 import { combinedHash } from './lib/fingerprint.mjs';
-import { mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
+import { mutantChanges, mutantFileHashes, mutantFingerprints, mutantsDue } from './lib/gate-mutants.mjs';
 import { compareJudges, currentJudges, readManifest } from './lib/judges.mjs';
 import { lintTestCode } from './lib/lint-tests.mjs';
 import { runMutant } from './lib/mutant.mjs';
@@ -47,6 +48,18 @@ if (manifest && (!lastGate || manifest.approvedAt > lastGate)) recent.push(['jud
 console.log(`\nApprovals since the last passed gate (${lastGate ?? 'never'}): ${recent.length}`);
 for (const [file, a] of recent) console.log(`  - ${a.approvedAt} ${file}`);
 if (recent.length > 0) console.log('  Check that you made each of them yourself.');
+
+// Mutants removed or rewritten since the last passed gate: only Tomáš removes a mutant, the gate makes it visible.
+const mutantFiles = mutantFileHashes();
+const mutantDiff = mutantChanges(mutantFiles, lastGateState?.mutantFiles, lastGateState?.mutants);
+if (!mutantDiff.known) console.log('\nMutants removed or changed since the last passed gate: unknown (no passed gate yet)');
+else {
+  console.log(`\nMutants removed or changed since the last passed gate: ${mutantDiff.removed.length} removed, ${mutantDiff.changed.length} changed`);
+  for (const file of mutantDiff.removed) console.log(`  - removed: ${file}`);
+  for (const file of mutantDiff.changed) console.log(`  - changed: ${file}`);
+  if (!lastGateState.mutantFiles) console.log('  (the last passed gate kept no file fingerprints, so rewritten mutants are known from the next gate on)');
+  if (mutantDiff.removed.length + mutantDiff.changed.length > 0) console.log('  Check that you removed or approved each of them yourself.');
+}
 
 console.log('\n(1) Judge files against the approved manifest');
 if (!manifest) fail('no manifest: run `npm run approve -- --judges` in your terminal');
@@ -164,5 +177,5 @@ if (blocked) {
   console.log('\nGATE BLOKOVÁNO: the checks before passed, the suite or a mutant could not run');
   process.exit(EXIT.BLOCKED);
 }
-writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), mutants: fingerprints }, null, 2)}\n`);
+writeFileSync(LAST_GATE, `${JSON.stringify({ passedAt: new Date().toISOString(), mutants: fingerprints, mutantFiles }, null, 2)}\n`);
 console.log('\nGATE PASSED');

@@ -23,6 +23,23 @@ export function mutantFingerprints() {
   return out;
 }
 
+// { "mutants/<id>.json": hash of the file itself } (without spec and shared code), kept by a passed gate so the next one
+// can say which mutants were removed or rewritten (only Tomáš removes a mutant; the gate makes it visible).
+export function mutantFileHashes() {
+  return hashFiles(['mutants']);
+}
+
+// Mutants removed or rewritten since the last passed gate. previousFiles: mutantFiles of reports/gate-last.json, or
+// undefined for a gate state from before 2026-12-12 (then only removals are known, from previousMutants' keys).
+// Returns { removed: [file], changed: [file], known: boolean } (known = false when there is no previous state at all).
+export function mutantChanges(currentFiles, previousFiles, previousMutants) {
+  const before = previousFiles ?? previousMutants;
+  if (!before) return { removed: [], changed: [], known: false };
+  const removed = Object.keys(before).filter((file) => file.endsWith('.json') && !(file in currentFiles)).sort();
+  const changed = previousFiles ? Object.keys(currentFiles).filter((file) => file in previousFiles && previousFiles[file] !== currentFiles[file]).sort() : [];
+  return { removed, changed, known: true };
+}
+
 // Mutant files due again: new, or changed since the last passed gate (previous = null: never passed, all are due).
 export function mutantsDue(current, previous) {
   return Object.keys(current)
