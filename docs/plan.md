@@ -199,5 +199,4 @@ User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0).
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |
 | User stories od agentů domyslí pravidla nebo něco vynechají | chybný základ pro všechny testy | skript na pokrytí identifikátorů specifikace, nezávislý kontrolor, nastražené pravidlo, Tomášovo schválení |
 | Agent oslabí nebo obejde testy (na Windows bez sandboxu) | zelené testy, které nic neověřují | brána `npm run gate` pouštěná Tomášem, lint, manifest otisků, důkazy vázané na otisk testu |
-| Výkon PC | build + testy zatíží počítač | jeden náročný běh najednou, nejvýš 3 souběžní subagenti |
 | Zadání závěrečného úkolu kurzu není známé | plán může minout hodnocení | fáze sledují pořadí a domácí úkoly kurzu; po upřesnění zadání plán upravit |
