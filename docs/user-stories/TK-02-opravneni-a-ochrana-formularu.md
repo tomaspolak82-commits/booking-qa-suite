@@ -11,7 +11,7 @@ US-08, US-10, US-11, US-12, US-13, US-14, US-15, US-17, US-18
 ## Akceptační kritéria
 
 - **AK1:** Když se bez platného přihlášení (bez cookie) zavolá operace správy pro výpis rezervací, pak server vrátí chybu nebo přihlašovací formulář a žádná data rezervací nevydá, i když se požadavek pošle přímo bez otevření stránky se skrytým tlačítkem. *(zdroj: Z-2, Z-2/AK1)* *(vrstva: API)*
-- **AK2:** Když se bez platného přihlášení pošle potvrzení čekající rezervace, pak server vrátí chybu, rezervace zůstane ve stavu `čeká na potvrzení` a nevznikne žádný auditní záznam. *(zdroj: Z-2/AK1)* *(vrstva: API, databáze)*
+- **AK2:** Když se bez platného přihlášení pošle potvrzení čekající rezervace, pak server vrátí chybu nebo přihlašovací formulář, rezervace zůstane ve stavu `čeká na potvrzení` a nevznikne žádný auditní záznam. *(zdroj: Z-2/AK1)* *(vrstva: API, databáze)*
 - **AK3:** Když se pošle operace správy s vymyšlenou, vypršelou nebo po odhlášení neplatnou cookie, pak se chová stejně jako bez přihlášení: chyba a žádná změna. *(zdroj: Z-2)* *(vrstva: API, databáze)*
 - **AK4:** Když se bez přihlášení pošle zrušení, úprava, smazání, přiřazení klienta, hromadné zrušení dnů nebo hromadné smazání rezervací, pak každá z operací vrátí chybu a rezervace v databázi zůstanou beze změny. *(zdroj: R-10/AK1)* *(vrstva: API, databáze)*
 - **AK5:** Když v modulu rezervací přibude nová operace, která mění existující rezervaci, a není zapsaná v seznamu operací vyžadujících přihlášení, pak automatický test selže. *(zdroj: R-10/AK1)* *(vrstva: kód)*
