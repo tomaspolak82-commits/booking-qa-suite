@@ -47,258 +47,356 @@ Story: US-12
 
 Žádné.
 
-## Společné zásady dávky
-
-Platí pro všechny test casy níže, aby se neopakovaly v každém z nich. Dávka navazuje na `docs/test-cases/US-08-prihlaseni-majitelky.md` (přihlášení), `docs/test-cases/US-10-potvrzeni-a-zruseni.md` (odpověď serveru, zachycení a opakování požadavku, souběh, tvar auditu) a `docs/test-cases/TK-04-integrita-dat-a-soubezna-odeslani.md` (souběh) a jejich zásady nepřekrývá. Upozornění na porušená pravidla a jejich potvrzení (kroky Z1 až Z5) jsou v dávce `docs/test-cases/US-12-upozorneni-a-potvrzeni-pravidel.md`; tady se zapisuje čas, který žádné pravidlo neporušuje (kromě TC-12-10 a TC-12-15, kde je upozornění jen prostředek).
-
-- **Přihlášená majitelka.** Každý test se přihlásí správným heslem z fixtury `ownerPassword` jako v US-10, Společné zásady, bod „Přihlášená majitelka“ (fixtura `testOwner`, úklid session). Přihlášení se tu nezkouší.
-- **Data.** Test si připraví aktivní službu „A“ (60 minut, 800 Kč, jedinečný název). Den „D“ je první otevřený den od pozítří (`firstOpenDayFromDayAfterTomorrow`; zítřek se po uzávěrce zavírá). Výchozí pravidla (mřížka 30 minut, pauza na přesun 30, pauza u nás 0, uzávěrka 18:00, nejzazší termín 90 dní) a rozvrh pondělí až pátek 9:00 až 17:00 si test zapíše (`useRules`, `requireOpeningHours` v `support/settings.ts`) a po testu vrátí, i když spadne. Rezervace „u klienta“ má vždy adresu 5 až 200 znaků. Každá rezervace, která se má uložit, má jedinečné jméno (jen ASCII, např. `QA Zapis <jedinečné>`) a jedinečný telefon `NNN NNN NNN`: karta klienta z prvního zápisu by u druhého zápisu se stejným jménem nebo telefonem vyvolala nabídku karet (`needs_client`, `app_src/src/modules/bookings/api.ts:462-469`), což patří US-16. Jména a telefony se zaregistrují k úklidu před zápisem. Před zápisem test ověří, že ve dni D není cizí nezrušená rezervace ani blokace (`requireEmptyDays`), jinak je výsledek `BLOKOVÁNO: v použitém čase je cizí rezervace`.
-- **Čas.** Test nepotřebuje skutečný čas: před první akcí, která volá server, nastaví fixturou `serverClock` hodiny serveru na dnešek 12:00 v Praze a den D počítá ze stejného „dneška“. Výjimka je TC-12-17: počítadlo uložených rezervací adresy porovnává `saved_at` s hodinami serveru (`app_src/src/modules/protection/db/repository.ts:18-24`), takže tam hodiny serveru zůstanou skutečné; den D z `firstOpenDayFromDayAfterTomorrow()` je vhodný při jakémkoli skutečném čase.
-- **Jak majitelka zapisuje.** Formulář je na `/sprava/rezervace/nova` (odkaz „Zapsat rezervaci“ v navigaci správy; `manual-form.tsx`). Pole: „Služba“ (výchozí je první služba v seznamu, test vybírá podle jedinečného názvu), „Místo“ (volby „u nás“ a „u klienta“, `texts.admin.places`), „Den“, „Čas (po 5 minutách)“, „Jméno“, „Telefon“, „Adresa“, „Poznámka“, „Klient“ (výchozí „Nový klient“, test ho nemění) a tlačítko „Zapsat rezervaci“. Formulář nemá ALTCHA (`manual-form.tsx`, žádný widget). Prohlížeč hlídá část omezení (pole času má krok 5 minut, adresa `maxlength` 200, jméno 100, poznámka 500; `booking-fields.tsx:47-64`), takže hodnoty mimo ně test posílá kopií požadavku (vrstva API), ne psaním do pole. Texty a hlášky se berou z `data/` (zdroj `app_src/src/texts/cs.ts`, štítek `kód`: specifikace znění nepředepisuje).
-- **Odpověď serveru.** Každá akce majitelky je serverová akce Next.js. U každého odeslání test před kliknutím začne čekat na odpověď právě tohoto odeslání (POST s hlavičkou `next-action`), přečte její stav HTTP (musí být 200) a výsledek jako strukturovaný (viz dále); starou hláškou se odeslání nedokládá (jako v US-10, Společné zásady, bod „Odpověď serveru a hlášky“). Uložení končí přesměrováním (`admin-actions.ts:210-234`): test přečte odpověď akce i cílovou adresu. Adresu `/sprava/rezervace/<id>` nese hlavička `x-action-redirect` ve tvaru `<cesta>;<typ>`, cíl se porovnává podle části před středníkem (`action-handler.js:860-865, 267`; HTTP 303 je jen bez JavaScriptu) (Next.js předává cíl přesměrování serverové akce v této hlavičce, `server-action-reducer.ts`, Context7); tvar odpovědi ověří builder na prvním platném zápisu (TC-12-01). Odpověď se čte jako strukturovaný výsledek právě toho POST (`status`, `code`, pole `violations`, `fingerprint`, hlavička s cílem přesměrování; typ výsledku v `admin-actions.ts:36-56, 61-65, 83-87`), ne jako podřetězce v těle: kódy a otisk mohou být v těle i v odeslaných hodnotách (`values`). Zápisy typu `"status":"confirm"` nebo `"code":"SLOT_TAKEN"` v Důkazech jsou jen zkratka pro hodnotu pole `status` nebo `code` ve strukturovaném výsledku. Od prvního platného zápisu je chybějící očekávaný výsledek nebo přesměrování **pád testu**, ne `BLOKOVÁNO`; `BLOKOVÁNO` je jen to, že tvar nejde přečíst ani u prvního platného zápisu. Odmítnutí nese `status` `error` a `code`, upozornění `status` `confirm`.
-- **Kontrola údajů dělá aplikace, ne databáze (kód: `api.ts:250-270`, `contracts.ts:8-11, 91-93`).** Odmítnutí musí přijít kódem z aplikace: `INVALID_PHONE` (telefon), `INVALID_ADDRESS` (adresa u klienta), `INVALID_INPUT` (čas mimo krok 5 minut a ostatní pole). Databáze má vlastní kontroly (`bookings_phone_format`, `bookings_address_by_location`, `schema.ts:49-53`), ale jejich porušení by aplikace vrátila jako obecné `UNEXPECTED` (`admin-actions.ts:77-82`); test by pak nepoznal, že aplikace kontrolu vynechala (stejný důvod jako v US-05, Společné zásady). AK říká jen „neuloží se“, kódy jsou z kódu (štítek `kód`). Odpověď s jiným kódem je pád testu.
-- **Uložení (Du).** Po uložení test přečte řádek `bookings` podle jedinečného jména: `status = 'confirmed'`, `source = 'owner'`, `version = 1`, `client_id` vyplněné, snímek služby (název, 60 minut, 800 Kč), začátek a konec v pražském čase podle test casu (počítá se z dne a času, ne z aplikace), místo, jméno, telefon ve tvaru `NNN NNN NNN`, adresa a poznámka podle vstupu (`null`, když nejsou). Právě jeden záznam `audit_log` s akcí `booking.created`, `actor = 'owner'`, `entity_id` = `id` rezervace, `before` null, `after` `{"status":"confirmed","source":"owner","serviceId":"<id služby A>","startsAt":"<začátek jako ISO UTC>","location":"<místo>","clientId":"<id karty>"}` (kód: `api.ts:481-482`; `clientId` patří US-16, jiný klíč tu být nesmí, osobní údaje klienta tam nejsou). Důkaz uložení je databáze, ne hláška.
-- **Zachycení a opakování požadavku (vrstva API).** Jako v US-10: požadavek akce majitelky vznikne skutečným kliknutím, test ho zachytí a odeslání v prohlížeči zruší (`page.route` s `abort`), takže nic neodejde; kopie jde přes `context.request` (nese přihlášení majitelky), s původními hlavičkami `origin`, `next-action` a `content-type` a se změněnými poli v těle (pole `client` zůstane z originálu). Kopie, která se má uložit, dostane vlastní `formToken`, jméno a telefon; kopie bez změny `formToken` by vrátila dřívější rezervaci (`api.ts:431-433`). Kopie, kterou aplikace odmítne, nic neuložila, takže jí nový `formToken` nevadí.
-- **Odpověď, která není očekávaná.** Odpověď aplikace, která není HTTP 200 nebo nese jiný stav nebo kód, než test case říká (např. `UNEXPECTED`, `FOREIGN_REQUEST`, `NOT_LOGGED_IN`), je pád testu, ne `BLOKOVÁNO`. `BLOKOVÁNO` je jen chybějící prostředí nebo příprava (databáze, cookie, tvar odpovědi, který nejde přečíst ani u prvního platného zápisu, cizí rezervace v použitém čase).
-- **Úklid.** Rezervace uklízí fixtura `testBookings`, vlastní službu test uklidí až po rezervacích (`testServices`); karty klientů, které zápis vytvořil (`clients`, podle jedinečného telefonu), a jejich záznamy `client.created` smaže test po rezervacích (rezervace na kartu odkazuje); záznamy `audit_log` vlastních rezervací (podle `entity_id`) smaže vlastník databáze; řádky `booking_submissions`, které test vložil, smaže podle adresy testu. Úklid běží i při pádu a jen nad vlastními řádky (podle `id`, jmen, telefonů a adresy testu), nikdy plošně.
-- **Pro buildera (pomocníci, které sada zatím nemá, jen pojmenování).** Page object zápisu rezervace (`/sprava/rezervace/nova`: pole, tlačítko „Zapsat rezervaci“ a „Přesto uložit“, `alert`, `violations`); fixtura `testOwner` z US-08; zachycení akce majitelky, její kopie, změna pole a čtení hlaviček odpovědi včetně `x-action-redirect` (rozšíření `support/replay.ts`: `Answer` hlavičky zatím nenese); čtení `source`, `version`, `client_id` a konce rezervace (rozšíření `TestBookings`); čtení záznamů `audit_log` podle `entity_id` v pořadí zápisu (`TestAudit` umí jen počítat `booking.created`); počet řádků `altcha_used_challenges` a zápis řádků `booking_submissions` pro adresu testu (TC-12-17); úklid karet klientů vzniklých zápisem; držení zámku zápisů a čekání na `pg_locks` podle TK-04 (TC-12-14); zápis rezervace s libovolným začátkem, koncem a stavem a zdrojem `web` (`insertOccupying` už je, bez volby zdroje: výchozí je `web`).
-
 ## TC-12-01: Ruční zápis u klienta se všemi poli se uloží rovnou jako potvrzená, s auditem a bez ALTCHA
 
 - **AK:** US-12/AK1
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u klienta“ s adresou `QA Ulice 12, Praha`; čas 10:00 (na mřížce, uvnitř pracovní doby, bez sousedních rezervací); poznámka `QA poznamka`; jedinečné jméno a telefon. Žádné pravidlo není porušené.
+- **Předpoklady:** Majitelka je přihlášená. Existuje služba A (60 minut, 800 Kč). Den D je první otevřený den od pozítří. V čase zápisu není žádná jiná rezervace. Žádné pravidlo se neporuší.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`, počet řádků `altcha_used_challenges` a počet řádků `booking_submissions` adresy testu.
-  2. Majitelka otevře „Zapsat rezervaci“ z navigace správy; test ověří, že formulář nemá žádný prvek ověření ALTCHA (ani text „Ověřujeme“).
-  3. Majitelka vyplní službu A, místo „u klienta“, den D, čas 10:00, jméno, telefon, adresu a poznámku a klikne na „Zapsat rezervaci“; test před kliknutím začne čekat na odpověď akce a zachytávat požadavek.
-  4. Test vyhodnotí odpověď akce (HTTP 200, bez `"status":"confirm"` a bez `"status":"error"`, přesměrování na `/sprava/rezervace/<id>`) a stránku po přesměrování.
-  5. Test přečte databázi (Du).
-- **Očekávaný výsledek:** Rezervace se uloží rovnou jako potvrzená, bez upozornění, s auditním záznamem, že ji zapsala majitelka, a bez ALTCHA (AK1). Detail ukazuje stav „potvrzená“, zapsáno „majitelkou“, místo „u klienta“, adresu a poznámku.
-- **Důkaz:** krok 3: zachycený požadavek nenese pole `altcha`; krok 4: odpověď HTTP 200 s adresou přesměrování `/sprava/rezervace/<id>`, žádné `violations`, žádný „Přesto uložit“; krok 5: řádek a audit podle bodu Uložení (Du) se začátkem D 10:00 a koncem 11:00, `location = 'client_home'`, adresa a poznámka podle vstupu; počet řádků `altcha_used_challenges` a `booking_submissions` adresy testu je stejný jako v kroku 1; pohled majitelky: detail s `id` z databáze
+  1. Majitelka otevře „Zapsat rezervaci“ z navigace správy.
+  2. Majitelka vyplní službu A, místo „u klienta“, den D, čas 10:00, jméno, telefon, adresu `QA Ulice 12, Praha` a poznámku.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Formulář nemá žádné ověření „Nejsem robot“. Rezervace se uloží rovnou jako potvrzená, bez upozornění. Majitelka skončí na detailu rezervace, který ukazuje stav „potvrzená“, zapsáno „majitelkou“, místo „u klienta“, adresu a poznámku. V auditu je záznam, že rezervaci vytvořila majitelka.
+- **Důkaz:** Databáze: jedna potvrzená rezervace od majitelky na den D 10:00 až 11:00 se zadanými údaji a se službou A, jeden auditní záznam o vzniku rezervace od majitelky. Pohled majitelky: detail rezervace. Počet záznamů o ověření ALTCHA a o odeslaných rezervacích adresy se nezměnil.
 
-## TC-12-02: Zápis u nás bez poznámky v 9:00 se uloží rovnou; adresa a poznámka zůstanou prázdné
+## TC-12-02: Zápis u nás bez poznámky v 9:00 se uloží rovnou, s délkou a cenou zvolené služby
 
 - **AK:** US-12/AK1
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 9:00 (začátek přesně v otevírací době); adresa i poznámka prázdné; jedinečné jméno a telefon. Žádné pravidlo není porušené.
+- **Předpoklady:** Majitelka je přihlášená. Existuje služba B (90 minut, 1 200 Kč). Den D je první otevřený den od pozítří. Žádné pravidlo se neporuší (9:00 je přesně otevření).
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`.
-  2. Majitelka vyplní službu A, místo „u nás“, den D, čas 09:00, jméno a telefon (adresu a poznámku nechá prázdné) a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď akce a cílovou adresu a přečte databázi (Du).
-- **Očekávaný výsledek:** Rezervace se uloží rovnou jako potvrzená a bez upozornění, s auditem majitelky a bez adresy a poznámky (AK1).
-- **Důkaz:** odpověď HTTP 200 s přesměrováním, žádné `confirm`; řádek podle Du s časem 9:00 až 10:00, `location = 'studio'`, `customer_address is null`, `note is null`; právě jeden záznam `booking.created` s `after.location = 'studio'`; pohled majitelky: detail bez řádků „Adresa“ a „Poznámka“
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní službu B, místo „u nás“, den D, čas 09:00, jméno a telefon. Adresu a poznámku nechá prázdné.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace se uloží rovnou jako potvrzená, bez upozornění, od 9:00 do 10:30 (podle délky služby B). Cena a délka jsou ze služby B. Adresa a poznámka zůstanou prázdné.
+- **Důkaz:** Databáze: potvrzená rezervace od majitelky, 9:00 až 10:30, název služby B, 90 minut, 1 200 Kč, místo „u nás“, bez adresy a bez poznámky, jeden auditní záznam o vzniku. Pohled majitelky: detail bez řádků „Adresa“ a „Poznámka“.
 
 ## TC-12-03: Poslední možný začátek (konec přesně v 17:00) se uloží rovnou, bez upozornění
 
 - **AK:** US-12/AK1
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“ (60 minut); den D; pracovní doba 9:00 až 17:00; místo „u nás“; čas 16:00 (konec přesně v zavírací době, kód: konec se porovnává „větší než zavírací doba“, `availability.ts:107-108`). Žádné pravidlo není porušené.
+- **Předpoklady:** Majitelka je přihlášená. Služba A (60 minut). Pracovní doba dne D je 9:00 až 17:00.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`.
-  2. Majitelka vyplní službu A, místo „u nás“, den D, čas 16:00, jméno a telefon a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď akce a cílovou adresu a přečte databázi (Du).
-- **Očekávaný výsledek:** Rezervace končící přesně v čase zavření porušuje pravidlo jen o nic, takže se uloží rovnou a bez upozornění (AK1: „bez porušení pravidel“).
-- **Důkaz:** odpověď HTTP 200 s přesměrováním, žádné `"status":"confirm"`; řádek podle Du s časem 16:00 až 17:00
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní službu A, místo „u nás“, den D, čas 16:00, jméno a telefon.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace končící přesně v čase zavření žádné pravidlo neporušuje. Uloží se rovnou, bez upozornění.
+- **Důkaz:** Databáze: potvrzená rezervace od majitelky na den D 16:00 až 17:00. Pohled majitelky: detail rezervace, žádné upozornění.
 
 ## TC-12-04: Telefon o osmi číslicích: rezervace se neuloží a formulář zůstane vyplněný
 
 - **AK:** US-12/AK2
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 10:00; jedinečné jméno; telefon `77712345` (8 číslic). Ostatní pole jsou platná.
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 10:00. Telefon `77712345` (8 číslic), ostatní pole jsou platná.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created` a počet řádků `bookings` s jménem.
-  2. Majitelka vyplní formulář s telefonem `77712345` a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď a stránku a přečte databázi.
-- **Očekávaný výsledek:** Rezervace s telefonem o 8 číslicích se neuloží (AK2). Majitelka dostane hlášku o telefonu a ve formuláři zůstanou hodnoty, které zadala.
-- **Důkaz:** odpověď HTTP 200 s `"status":"error"` a `"code":"INVALID_PHONE"`; prvek s rolí `alert` s textem `INVALID_PHONE` z `data/`; pole „Jméno“ a „Telefon“ mají odeslané hodnoty, adresa zůstává `/sprava/rezervace/nova`; databáze: žádný řádek s jménem, žádná karta klienta s telefonem, počet `booking.created` beze změny
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní formulář s telefonem `77712345`.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace se neuloží. Majitelka dostane hlášku o telefonu a ve formuláři zůstanou hodnoty, které zadala. Stránka zůstane na formuláři.
+- **Důkaz:** Pohled majitelky: hláška o telefonu, vyplněné jméno a telefon. Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
 
 ## TC-12-05: U klienta s prázdnou adresou: rezervace se neuloží
 
 - **AK:** US-12/AK2
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u klienta“; čas 10:00; jedinečné jméno a platný telefon; pole „Adresa“ prázdné (pole není povinné pro prohlížeč, `booking-fields.tsx:59`, zastaví ho až server).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u klienta“, čas 10:00, platné jméno a telefon, adresa prázdná.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`.
-  2. Majitelka vyplní formulář s místem „u klienta“ a prázdnou adresou a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď a stránku a přečte databázi.
-- **Očekávaný výsledek:** Rezervace u klienta s prázdnou adresou se neuloží (AK2) a majitelka dostane hlášku, že u masáže u klienta vyplní adresu.
-- **Důkaz:** odpověď HTTP 200 s `"status":"error"` a `"code":"INVALID_ADDRESS"`; prvek s rolí `alert` s textem `INVALID_ADDRESS`; databáze: žádný řádek s jménem, žádná karta klienta, počet `booking.created` beze změny
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní formulář s místem „u klienta“ a prázdnou adresou.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace se neuloží a majitelka dostane hlášku, že u masáže u klienta má vyplnit adresu.
+- **Důkaz:** Pohled majitelky: hláška o adrese. Databáze: žádná rezervace s tímto jménem, žádná karta klienta, počet záznamů o vzniku rezervace se nezměnil.
 
-## TC-12-06: Telefony, které stejná kontrola jako u klienta odmítne, se neuloží; správný zápis telefonu se uloží v jednom tvaru
+## TC-12-06: Neplatné telefony se neuloží, platný telefon se uloží v jednom tvaru
 
 - **AK:** US-12/AK2, US-12/AK3
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 10:00. Kopie zachyceného požadavku (vzor: platný zápis, který se v prohlížeči neodešle) mění jen pole `phone`, a to na: `77712345` (8 číslic), `7771234567` (10 číslic), `00420777123456` (předvolba `00420`), `+421777123456` (předvolba `+421`), `077123456` (první číslice 0), `777 12A 456` (písmeno). Kontrolní větev: jedinečný platný telefon zapsaný jako `+420` a devět číslic bez mezer.
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 10:00. Neplatné telefony: `77712345` (8 číslic), `7771234567` (10 číslic), `00420777123456` (předvolba 00420), `+421777123456` (předvolba +421), `077123456` (první číslice 0), `777 12A 456` (písmeno).
 - **Kroky:**
-  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší; test přečte počet záznamů `booking.created`.
-  2. Test pošle kopii s prvním z neplatných telefonů a přečte odpověď.
-  3. Test zopakuje krok 2 pro každý z dalších pěti telefonů.
-  4. Po každé kopii test přečte databázi.
-  5. Kontrolní větev: test pošle kopii s platným telefonem v zápisu `+420` a devět číslic (jiné jedinečné jméno, nový `formToken`), přečte odpověď a databázi (Du).
-- **Očekávaný výsledek:** Žádný ze šesti neplatných telefonů se neuloží (AK3, stejná kontrola jako u klienta). Platný telefon se uloží a v tabulce je v jednom tvaru `NNN NNN NNN`, takže odmítnutí způsobil jen telefon.
-- **Důkaz:** každá ze šesti odpovědí HTTP 200 s `"status":"error"` a `"code":"INVALID_PHONE"`; po každé kopii žádný řádek se jménem kopie, žádná karta klienta, počet `booking.created` beze změny; krok 5: odpověď s přesměrováním, řádek podle Du s `customer_phone` ve tvaru `NNN NNN NNN`
+  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii požadavku s prvním neplatným telefonem.
+  3. Test zopakuje krok 2 pro dalších pět telefonů.
+  4. Test pošle kopii s platným telefonem zapsaným jako `+420` a devět číslic bez mezer.
+- **Očekávaný výsledek:** Žádný z šesti neplatných telefonů se neuloží (stejná kontrola jako u klienta). Platný telefon se uloží a v databázi je ve tvaru `NNN NNN NNN`.
+- **Důkaz:** Odpověď na každou neplatnou kopii: odmítnutí kvůli telefonu. Databáze: po každé neplatné kopii žádná rezervace s jejím jménem, žádná karta klienta; po platné kopii jedna rezervace s telefonem ve tvaru `NNN NNN NNN`.
 
-## TC-12-07: Adresa u klienta: prázdná, jen z mezer, o 4 znacích a o 201 znacích se neuloží; o 5 znacích po ořezání mezer se uloží
+## TC-12-07: Adresa u klienta: prázdná, jen z mezer, o 4 znacích a o 201 znacích se neuloží; po ořezání mezer o 5 znacích se uloží
 
 - **AK:** US-12/AK2, US-12/AK4
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u klienta“; čas 10:00; platné jméno a telefon. Kopie zachyceného požadavku (vzor: platný zápis u klienta, který se v prohlížeči neodešle) mění jen pole `address`: prázdná; osm mezer; `Dom1` (4 znaky); `  Dom1  ` (4 znaky po ořezání mezer); 201 znaků (jeden opakovaný znak, z `data/`). Kontrolní větev: `  Dom 1  ` (5 znaků po ořezání). Kód: adresa se ořezává a musí mít 5 až 200 znaků (`contracts.ts:11`, `api.ts:261-265`).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u klienta“, čas 10:00, platné jméno a telefon. Neplatné adresy: prázdná, osm mezer, `Dom1`, `  Dom1  `, text o 201 znacích. Kontrolní adresa: `  Dom 1  `.
 - **Kroky:**
-  1. Majitelka vyplní platný formulář u klienta a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší; test přečte počet záznamů `booking.created`.
-  2. Test pošle kopii s prázdnou adresou a přečte odpověď.
+  1. Majitelka vyplní platný formulář u klienta a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii s prázdnou adresou.
   3. Test zopakuje krok 2 pro osm mezer, `Dom1`, `  Dom1  ` a 201 znaků.
-  4. Po každé kopii test přečte databázi.
-  5. Kontrolní větev: test pošle kopii s adresou `  Dom 1  ` (jiné jedinečné jméno a telefon, nový `formToken`), přečte odpověď a databázi (Du).
-- **Očekávaný výsledek:** Žádná z pěti neplatných adres se neuloží (AK4). Adresa, která má po ořezání mezer 5 znaků, se uloží, takže o odmítnutí rozhodla délka po ořezání.
-- **Důkaz:** pět odpovědí HTTP 200 s `"status":"error"` a `"code":"INVALID_ADDRESS"`; po každé kopii žádný řádek s jejím jménem, žádná karta klienta, počet `booking.created` beze změny; krok 5: přesměrování, řádek podle Du s `customer_address = 'Dom 1'` (bez okrajových mezer)
+  4. Test pošle kopii s adresou `  Dom 1  `.
+- **Očekávaný výsledek:** Žádná z pěti neplatných adres se neuloží. Adresa, která má po ořezání mezer 5 znaků, se uloží bez okrajových mezer. O odmítnutí tedy rozhodla délka po ořezání.
+- **Důkaz:** Odpověď na každou neplatnou kopii: odmítnutí kvůli adrese. Databáze: po každé neplatné kopii žádná rezervace s jejím jménem, žádná karta klienta; po kontrolní kopii jedna rezervace s adresou `Dom 1`.
 
 ## TC-12-08: Adresa o 200 znacích se uloží celá
 
 - **AK:** US-12/AK4
 - **Typ:** hraniční
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u klienta“; čas 10:00; platné jméno a telefon; adresa o přesně 200 znacích (jeden opakovaný znak bez mezer na okrajích, z `data/`; pole „Adresa“ má `maxlength` 200, `booking-fields.tsx:59`, takže ji jde napsat celou). Doplňuje TC-12-07, kde se 201 znaků odmítá.
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u klienta“, čas 10:00, platné jméno a telefon. Adresa má přesně 200 znaků.
 - **Kroky:**
-  1. Majitelka vyplní formulář s adresou o 200 znacích a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  2. Test vyhodnotí odpověď a cílovou adresu a přečte databázi (Du).
-- **Očekávaný výsledek:** Adresa o 200 znacích se uloží (AK4), celá a beze změny.
-- **Důkaz:** odpověď HTTP 200 s přesměrováním; řádek podle Du s `char_length(customer_address) = 200`, rovná se zadané adrese; detail ukazuje adresu
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní formulář s adresou o 200 znacích.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace se uloží a adresa je celá, beze změny.
+- **Důkaz:** Databáze: adresa má 200 znaků a rovná se zadané adrese. Pohled majitelky: detail ukazuje adresu.
 
 ## TC-12-09: U nás se adresa nekontroluje a neukládá, ani když je napsaná krátká nebo příliš dlouhá
 
 - **AK:** US-12/AK4
 - **Typ:** hraniční
 - **Vrstva:** API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; platná jména a telefony (každá uložená rezervace má jiné jedinečné jméno a telefon); časy 10:00 a 12:00 (aby se rezervace nepřekrývaly). Spec: adresa je povinná jen u místa „u klienta“ (R-09). Kopie zachyceného požadavku (vzor: platný zápis „u nás“ s adresou, který se v prohlížeči neodešle) mění pole `address`: `Dom1` (4 znaky) s časem 10:00 a 201 znaků s časem 12:00 (kód: u místa „u nás“ se adresa zahodí, `api.ts:259-266`).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“. Dvě rezervace v různých časech (10:00 a 12:00), každá s jiným jménem a telefonem.
 - **Kroky:**
-  1. Majitelka vyplní formulář „u nás“ s jakoukoli adresou a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší.
-  2. Test pošle kopii s adresou `Dom1` a časem 10:00, přečte odpověď a databázi (Du).
-  3. Test pošle kopii s adresou o 201 znacích a časem 12:00 (jiné jedinečné jméno a telefon, nový `formToken`), přečte odpověď a databázi (Du).
-- **Očekávaný výsledek:** U místa „u nás“ se adresa nekontroluje, obě rezervace se uloží a adresa se neuloží (AK4: kontrola adresy platí jen u místa „u klienta“).
-- **Důkaz:** obě odpovědi s přesměrováním, bez `"status":"error"`; řádky podle Du s `location = 'studio'` a `customer_address is null` (uložení adresy u „u nás“ vyloučí jen kontrola uložených dat)
+  1. Majitelka vyplní platný formulář „u nás“ a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii s adresou `Dom1` a časem 10:00.
+  3. Test pošle kopii s adresou o 201 znacích a časem 12:00.
+- **Očekávaný výsledek:** U místa „u nás“ se adresa nekontroluje: obě rezervace se uloží a adresa se neuloží.
+- **Důkaz:** Obě odpovědi bez chyby. Databáze: dvě rezervace „u nás“ bez adresy.
 
-## TC-12-10: Čas mimo krok 5 minut se neuloží; čas na kroku 5 minut mimo mřížku vyvolá jen upozornění
+## TC-12-10: Čas mimo krok 5 minut se neuloží; čas na kroku 5 minut mimo mřížku jen upozorní
 
 - **AK:** US-12/AK5
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; platné jméno a telefon. Kopie zachyceného požadavku (vzor: platný zápis, který se v prohlížeči neodešle) mění jen pole `time`: `09:01`, `09:03`, `09:04`, `09:06`, `09:59`, `9:03` a `24:00`. Kód: čas musí mít tvar `HH:MM` s minutami končícími 0 nebo 5 (`contracts.ts:91-93`). Kontrolní větev: `09:05` (na kroku 5 minut, mimo mřížku 30 minut).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, platné jméno a telefon. Neplatné časy: `09:01`, `09:03`, `09:04`, `09:06`, `09:59`, `9:03`, `24:00`. Kontrolní čas: `09:05`.
 - **Kroky:**
-  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší; test přečte počet záznamů `booking.created`.
-  2. Test pošle kopii s časem `09:03` a přečte odpověď.
-  3. Test zopakuje krok 2 pro zbylých šest hodnot.
-  4. Po každé kopii test přečte databázi.
-  5. Kontrolní větev: test pošle kopii s časem `09:05` (nový `formToken`), přečte odpověď a databázi.
-- **Očekávaný výsledek:** Rezervace s časem, který není na 5minutovém kroku, se neuloží (AK5). Čas `09:05` je na kroku 5 minut, takže ho aplikace nezamítne jako neplatný; jen upozorní, že leží mimo mřížku, a nic neuloží (to je AK7, tady jen kontrola, že hranice kroku je správná).
-- **Důkaz:** sedm odpovědí HTTP 200 s `"status":"error"` a `"code":"INVALID_INPUT"` (kód: `api.ts:253-258`; AK říká jen „neuloží se“); po každé kopii žádný řádek, žádná karta, počet `booking.created` beze změny; krok 5: odpověď `"status":"confirm"` s `NOT_ON_GRID` a neprázdným otiskem, žádný řádek ani karta
+  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii s časem `09:03`.
+  3. Test zopakuje krok 2 pro zbylých šest časů.
+  4. Test pošle kopii s časem `09:05`.
+- **Očekávaný výsledek:** Rezervace s časem mimo 5minutový krok se neuloží. Čas `09:05` krok splňuje, takže ho aplikace nezamítne jako neplatný: jen upozorní, že leží mimo mřížku, a nic neuloží (to je AK7, tady jen kontrola hranice kroku).
+- **Důkaz:** Odpověď na sedm neplatných kopií: odmítnutí kvůli neplatným údajům. Odpověď na kopii s `09:05`: upozornění na mřížku. Databáze: po žádné kopii není rezervace ani karta klienta.
 
 ## TC-12-11: Prohlížeč nepustí čas 9:03 do odeslání
 
 - **AK:** US-12/AK5
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; platné jméno a telefon; čas 09:03. Pole „Čas (po 5 minutách)“ má krok 300 sekund (`booking-fields.tsx:47`). Server totéž hlídá zvlášť (TC-12-10).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, platné jméno a telefon.
 - **Kroky:**
-  1. Majitelka vyplní formulář s časem 09:03; test zachytává požadavky akce.
-  2. Majitelka klikne na „Zapsat rezervaci“.
-  3. Test ověří stav stránky a že neodešel žádný požadavek POST s hlavičkou `next-action`.
-  4. Test přečte databázi.
-- **Očekávaný výsledek:** Rezervace s časem, který není na 5minutovém kroku, se neodešle ani neuloží (AK5). Stránka zůstane na formuláři a pole času je neplatné (HTML kontrola kroku).
-- **Důkaz:** žádný požadavek akce; pole času neplatné (`validity.stepMismatch`); databáze: žádný řádek s jménem, žádná karta klienta
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní formulář s časem 09:03.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Formulář se neodešle. Stránka zůstane na formuláři a pole času je neplatné. Nic se neuloží.
+- **Důkaz:** Pohled majitelky: pole času je neplatné a žádný požadavek na server neodešel. Databáze: žádná rezervace s tímto jménem, žádná karta klienta.
 
 ## TC-12-12: Dvojklik na „Zapsat rezervaci“ uloží jedinou rezervaci
 
 - **AK:** US-12/AK6
 - **Typ:** negativní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 10:00; platné jméno a telefon. Tlačítko je během odesílání vypnuté (`manual-form.tsx:45`), druhý klik tedy může zůstat bez účinku; jeho účinek, pokud odejde druhý požadavek, hlídá `formToken` na serveru (TC-12-13 a TC-12-14).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 10:00, platné jméno a telefon.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`.
-  2. Majitelka vyplní formulář; test eviduje všechny zahájené požadavky POST s hlavičkou `next-action` (každý má vlastní zachycenou odpověď).
-  3. Majitelka dvojklikne na „Zapsat rezervaci“.
-  4. Test ověří, že byl zahájen aspoň jeden POST (jinak pád), počká, až stránka stojí na detailu rezervace, a vyhodnotí odpověď každého zahájeného POST (HTTP 200, přesměrování) ještě před čtením databáze.
-  5. Test přečte databázi.
-- **Očekávaný výsledek:** Po dvojkliku se uloží jediná rezervace (AK6): jeden řádek, jeden auditní záznam a jedna karta klienta.
-- **Důkaz:** zahájený je aspoň jeden POST a odpověď každého zahájeného POST (jednoho, nebo dvou) je HTTP 200 a bez `"status":"error"`; přesměrování vedou na tentýž `/sprava/rezervace/<id>`; v `bookings` právě 1 řádek s jedinečným jménem, právě 1 záznam `booking.created` s `entity_id` = `id`, právě 1 karta `clients` s telefonem
+  1. Majitelka otevře „Zapsat rezervaci“ a vyplní formulář.
+  2. Majitelka dvakrát rychle klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Uloží se jediná rezervace, jeden auditní záznam a jedna karta klienta. Majitelka skončí na detailu této rezervace.
+- **Důkaz:** Databáze: jedna rezervace s tímto jménem, jeden záznam o vzniku s ID této rezervace, jedna karta klienta s tímto telefonem. Pohled majitelky: detail rezervace.
 
 ## TC-12-13: Týž požadavek odeslaný dvakrát po sobě vrátí tutéž rezervaci a nic nepřidá
 
 - **AK:** US-12/AK6
 - **Typ:** negativní
 - **Vrstva:** API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 10:00; platné jméno a telefon. Kód: druhé odeslání téhož `formToken` odpoví dřívější rezervací dřív, než se cokoli kontroluje (`api.ts:431-433`).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 10:00, platné jméno a telefon.
 - **Kroky:**
-  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší; test přečte počet záznamů `booking.created`.
-  2. Test pošle kopii zachyceného požadavku beze změny (stejný `formToken`) a přečte odpověď (první).
-  3. Test pošle stejnou kopii znovu a přečte odpověď (druhá).
-  4. Test přečte databázi (Du).
-- **Očekávaný výsledek:** Obě odeslání skončí uloženou rezervací a jedinou rezervací v tabulce (AK6): druhé odeslání nevytvoří novou.
-- **Důkaz:** obě odpovědi HTTP 200 s přesměrováním na tentýž `/sprava/rezervace/<id>` a bez chyby; v `bookings` právě 1 řádek s jedinečným jménem (`id` z odpovědi), právě 1 záznam `booking.created` s `entity_id` = `id`, právě 1 karta klienta s telefonem; počet `booking.created` vzrostl právě o 1
+  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii požadavku beze změny.
+  3. Test pošle stejnou kopii znovu.
+- **Očekávaný výsledek:** Obě odeslání skončí uloženou rezervací, ale v databázi je jediná. Druhé odeslání novou nevytvoří.
+- **Důkaz:** Obě odpovědi vedou na detail téže rezervace. Databáze: jedna rezervace s tímto jménem, jeden záznam o vzniku, jedna karta klienta.
 
 ## TC-12-14: Dvě současná odeslání téhož požadavku uloží jedinou rezervaci
 
 - **AK:** US-12/AK6
 - **Typ:** hraniční
 - **Vrstva:** API, databáze
-- **Předpoklady:** jako TC-12-13. Souběh se vynutí podle TK-04: test si vezme společný zámek zápisů rezervací (`pg_advisory_xact_lock(4210001)`, `app_src/src/db/transaction.ts:25-28`, v akci `api.ts:430`) na vlastním spojení mimo pool aplikace i pool fixtury `db` (samostatný klient `pg` pro zámek a čtení `pg_locks`, aby ani jedno nečekalo na volné spojení), odešle obě kopie (stejný `formToken`) a zámek drží, dokud v `pg_locks` nejsou aspoň dvě neudělené žádosti o ten zámek (`expect.poll`, limit 5 s); teprve potom transakci zruší. Když se do limitu žádosti nezařadí, je to pád „aplikace nečeká na zámek zápisů“, ne `BLOKOVÁNO`. Pořadí přidělení zámku PostgreSQL nezaručuje, test proto vítěze neočekává: obě odpovědi musí být stejné bez ohledu na to, která kopie uspěje. Před koncem se vždy (i při pádu) zruší transakce se zámkem, ukončí spojení a počká se na obě odpovědi, a teprve potom se uklízí. Pool aplikace má 2 spojení, souběh je tedy doložený pro 2 transakce.
+- **Předpoklady:** Jako TC-12-13.
 - **Kroky:**
-  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“; test požadavek zachytí a odeslání v prohlížeči zruší; test přečte počet záznamů `booking.created`.
-  2. Test otevře transakci a získá zámek zápisů.
-  3. Test odešle dvě kopie zachyceného požadavku beze změny (stejný `formToken`) najednou.
-  4. Test počká, až na zámku čekají aspoň dvě transakce serveru, transakci zruší a přečte obě odpovědi.
-  5. Test přečte databázi (Du).
-- **Očekávaný výsledek:** Dvě současná odeslání téhož formuláře uloží jedinou rezervaci (AK6) a obě odpovědi vedou na ni.
-- **Důkaz:** krok 4: aspoň dvě neudělené žádosti o zámek, jinak pád „aplikace nečeká na zámek zápisů“; obě odpovědi HTTP 200, bez `"status":"error"`, přesměrování na tentýž `/sprava/rezervace/<id>`; krok 5: v `bookings` právě 1 řádek s jedinečným jménem, právě 1 záznam `booking.created` s `entity_id` = `id`, právě 1 karta klienta
+  1. Majitelka vyplní platný formulář a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test zablokuje zápisy rezervací v databázi.
+  3. Test pošle dvě kopie požadavku beze změny najednou.
+  4. Test počká, až obě čekají na odblokování, a pak zápisy odblokuje.
+- **Očekávaný výsledek:** Dvě současná odeslání téhož formuláře uloží jedinou rezervaci. Obě odpovědi vedou na ni.
+- **Důkaz:** Databáze: v okamžiku odblokování čekají aspoň dvě žádosti o zápis. Po něm je jedna rezervace s tímto jménem, jeden záznam o vzniku, jedna karta klienta. Obě odpovědi vedou na detail téže rezervace.
 
-## TC-12-15: Potvrzení upozornění odeslané dvakrát (dvojklik na „Přesto uložit“, opakovaný požadavek) uloží jedinou rezervaci
+## TC-12-15: Potvrzení upozornění odeslané dvakrát uloží jedinou rezervaci
 
 - **AK:** US-12/AK6
 - **Typ:** hraniční
 - **Vrstva:** E2E, API, databáze
-- **Předpoklady:** služba „A“; den D; místo „u nás“; čas 9:15 (jediné porušení je mřížka, `NOT_ON_GRID`, takže první krok jen upozorní; kroky Z1 až Z5 jsou v `docs/test-cases/US-12-upozorneni-a-potvrzeni-pravidel.md`); jedinečné jméno a telefon. Kód: i druhé potvrzení se stejným `formToken` odpoví dřívější rezervací (`api.ts:431-433`, komentář „„Přesto uložit“ twice“).
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 9:15 (mimo mřížku, jediné porušené pravidlo), platné jméno a telefon. Upozornění samo patří do dávky `docs/test-cases/US-12-upozorneni-a-potvrzeni-pravidel.md`.
 - **Kroky:**
-  1. Test přečte počet záznamů `booking.created`.
-  2. Majitelka vyplní formulář a klikne na „Zapsat rezervaci“; test vyhodnotí odpověď prvního kroku (`"status":"confirm"`, `NOT_ON_GRID`, otisk) a ověří, že nic není uloženo.
-  3. Test zachytí požadavek, který odejde s tlačítkem „Přesto uložit“ (zachytávání je zapnuté, odeslání se neruší).
-  4. Majitelka dvojklikne na „Přesto uložit“; test eviduje všechny zahájené POST a požaduje aspoň jeden.
-  5. Test počká na detail rezervace a vyhodnotí odpověď každého zahájeného POST (HTTP 200, přesměrování) ještě před čtením databáze.
-  6. Test pošle zachycený požadavek potvrzení znovu beze změny (kopie) a přečte odpověď.
-  7. Test přečte databázi (Du).
-- **Očekávaný výsledek:** Potvrzení upozornění odeslané dvakrát uloží jedinou rezervaci (AK6).
-- **Důkaz:** všechny odpovědi akce HTTP 200 a bez chyby; krok 6: odpověď s přesměrováním na tentýž `/sprava/rezervace/<id>`; v `bookings` právě 1 řádek s jedinečným jménem a časem 9:15 až 10:15, právě 1 záznam `booking.created` s `entity_id` = `id`, právě 1 karta klienta
+  1. Majitelka vyplní formulář a klikne na „Zapsat rezervaci“. Aplikace upozorní na mřížku a nic neuloží.
+  2. Majitelka dvakrát rychle klikne na „Přesto uložit“.
+  3. Test pošle stejný požadavek potvrzení ještě jednou.
+- **Očekávaný výsledek:** Uloží se jediná rezervace od 9:15 do 10:15. Žádné další odeslání nevytvoří druhou.
+- **Důkaz:** Databáze: jedna rezervace s tímto jménem, jeden záznam o vzniku, jedna karta klienta. Pohled majitelky: detail rezervace. Opakovaný požadavek vede na tutéž rezervaci.
 
 ## TC-12-16: Telefon, který už má dvě budoucí rezervace přes web, jde zapsat další rezervaci majitelkou
 
 - **AK:** US-12/AK21
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** limit rezervací na telefon je výchozí 2 (test čte `booking_rules.max_bookings_per_phone`, `app_src/migrations/0011_phase5-phone-limit.sql:1`; když není 2, je výsledek `BLOKOVÁNO`). Telefon „P“ jedinečný. Ve dni D zapíše test přímo dvě budoucí rezervace „u nás“ s telefonem P a zdrojem `web`: čekající 10:00 až 11:00 a potvrzenou 13:00 až 14:00 (jiná jména). Nová rezervace majitelky: služba „A“, „u nás“, den D, čas 15:00, nové jedinečné jméno a telefon P zapsaný jako `+420` a devět číslic (stejné číslo v jiném zápisu, R-06/AK2). Kód: zápis majitelky počet rezervací na telefon nekontroluje (`api.ts:416-485` nevolá `countFutureByPhone`).
+- **Předpoklady:** Majitelka je přihlášená. Limit rezervací na telefon test nastaví na 2 a přečte zpět. Telefon P je jedinečný. Ve dni D má P dvě budoucí rezervace přes web: čekající 10:00 až 11:00 a potvrzenou 13:00 až 14:00. Nová rezervace: služba A, „u nás“, den D, čas 15:00, nové jméno a telefon P zapsaný jako `+420` a devět číslic.
 - **Kroky:**
-  1. Test zapíše obě rezervace s telefonem P a přečte, kolik budoucích nezrušených rezervací se zdrojem `web` P má.
-  2. Majitelka vyplní formulář (den D, „u nás“, 15:00, jméno, telefon `+420…`) a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď a cílovou adresu a přečte databázi (Du).
-  4. Test znovu přečte počet budoucích rezervací P se zdrojem `web`.
-- **Očekávaný výsledek:** Rezervace se uloží bez ohledu na limit rezervací na telefon (AK21): žádná chyba `PHONE_LIMIT`, třetí rezervace P (zdroj majitelka) se uloží. Počet rezervací přes web se tím nezměnil (R-06/AK5).
-- **Důkaz:** krok 1: právě 2 rezervace přes web a limit 2, tedy limit by webovému klientovi další zápis nepustil (R-06/AK1; samotné odmítnutí klienta patří US-06); krok 3: odpověď s přesměrováním, bez `"code":"PHONE_LIMIT"`, řádek podle Du s `customer_phone` rovným telefonu P ve tvaru `NNN NNN NNN`, `source = 'owner'`; krok 4: stále 2 rezervace se zdrojem `web`
+  1. Majitelka otevře „Zapsat rezervaci“.
+  2. Majitelka vyplní formulář (den D, „u nás“, 15:00, jméno, telefon `+420…`).
+  3. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace se uloží bez ohledu na limit rezervací na telefon: třetí rezervace tohoto telefonu vznikne. Počet rezervací přes web se nezmění.
+- **Důkaz:** Databáze: před zápisem právě 2 budoucí rezervace přes web a limit 2 (webový klient by další nesměl); po zápisu nová potvrzená rezervace od majitelky s telefonem P ve tvaru `NNN NNN NNN` a pořád 2 rezervace přes web.
 
 ## TC-12-17: Z adresy, ze které za poslední hodinu přišlo 10 rezervací, jde zapsat další rezervaci majitelkou
 
 - **AK:** US-12/AK23
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** hodiny serveru zůstanou skutečné (viz Společné zásady, Čas). Adresa testu je ta, kterou fixtura `extraHTTPHeaders` posílá v `x-forwarded-for`. Test zapíše do `booking_submissions` deset řádků pro adresu testu s `saved_at` před 30 minutami (příprava: limit adresy je 10 uložených rezervací za hodinu, `app_src/src/modules/protection/domain/rules.ts:8-9, 18-20`; počítá se každý řádek v posledních 60 minutách, `db/repository.ts:18-24`). Služba „A“, den D, „u nás“, čas 10:00, platné jméno a telefon.
+- **Předpoklady:** Majitelka je přihlášená. Hodiny serveru zůstanou skutečné. Připojení testu je stejné pro klienta i majitelku. Test pro jeho připojení zapíše do databáze deset uložených rezervací z posledních 30 minut (limit připojení u klienta je 10 za hodinu). Služba A, den D, „u nás“, čas 10:00, platné jméno a telefon.
 - **Kroky:**
-  1. Test ověří, že pro adresu testu není v `booking_submissions` žádný řádek, přečte počet řádků v celé tabulce `booking_submissions` (jeden worker, jiný zápis při testu neběží), zapíše deset řádků s vlastními `id` a přečte počet řádků za poslední hodinu pro adresu testu (10) a počet řádků `altcha_used_challenges`.
-  2. Majitelka vyplní formulář (den D, „u nás“, 10:00, jméno, telefon) a klikne na „Zapsat rezervaci“; test čeká na odpověď akce.
-  3. Test vyhodnotí odpověď a cílovou adresu a přečte databázi (Du).
-  4. Test znovu přečte počet řádků `booking_submissions` adresy testu, počet řádků v celé tabulce `booking_submissions` (výsledek tak nezávisí na tom, jakou adresu server pro požadavek určil) a `altcha_used_challenges`; deset vložených řádků smaže podle jejich `id`.
-- **Očekávaný výsledek:** Rezervace se uloží i při deseti rezervacích z téhož připojení za poslední hodinu (AK23): žádná chyba `IP_LIMIT`. Zápis majitelky se do počítadla adresy nezapisuje.
-- **Důkaz:** krok 1: 10 řádků adresy za poslední hodinu (což je u klienta limit, takže kdyby aplikace limit u majitelky uplatnila, zápis by padl); krok 3: odpověď s přesměrováním, bez `"code":"IP_LIMIT"`, řádek podle Du; krok 4: pořád 10 řádků adresy, v celé tabulce `booking_submissions` právě o 10 víc než před přípravou (zápis majitelky nepřidal žádný řádek) a stejný počet `altcha_used_challenges`
+  1. Test zapíše deset řádků o uložených rezervacích pro své připojení.
+  2. Klient z téhož připojení zkusí odeslat rezervaci přes web. Aplikace ji odmítne, protože limit připojení je vyčerpaný.
+  3. Majitelka otevře „Zapsat rezervaci“ a vyplní formulář (den D, „u nás“, 10:00, jméno, telefon).
+  4. Majitelka klikne na „Zapsat rezervaci“.
+- **Očekávaný výsledek:** Rezervace majitelky se uloží i při deseti rezervacích z téhož připojení za poslední hodinu. Zápis majitelky se do počítadla připojení nezapíše.
+- **Důkaz:** Databáze: po kroku 1 právě deset řádků pro připojení testu; po kroku 2 klient dostal hlášku o překročeném limitu a žádná rezervace nevznikla (to dokazuje, že řádky z kroku 1 platí pro to připojení, které server pro test rozpoznal); po kroku 4 nová potvrzená rezervace od majitelky, pořád právě deset řádků pro připojení a stejný počet řádků v celé tabulce i stejný počet použitých řešení ALTCHA jako po kroku 2.
+
+## TC-12-18: Adresa s emoji se počítá po znacích, ne po kódových jednotkách
+
+- **AK:** US-12/AK4
+- **Typ:** hraniční
+- **Vrstva:** API, databáze
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u klienta“, platné jméno a telefon pro každou kopii (každá uložená má jiné). Adresa 1: 199 písmen `A` a na konci emoji `🏠` (celkem 200 znaků, v kódových jednotkách textu 201). Adresa 2: `Dom🏠` (4 znaky, v kódových jednotkách 5).
+- **Kroky:**
+  1. Majitelka vyplní platný formulář u klienta a klikne na „Zapsat rezervaci“. Požadavek se do aplikace neodešle, jen se zachytí.
+  2. Test pošle kopii s adresou 1 v čase 10:00.
+  3. Test pošle kopii s adresou 2 v čase 12:00.
+- **Očekávaný výsledek:** Adresa 1 má 200 znaků, takže se uloží celá a beze změny. Adresa 2 má 4 znaky, takže se neuloží (AK4 mluví o znacích).
+- **Důkaz:** Databáze: po kopii 1 jedna rezervace s adresou rovnou zadanému textu a délkou 200 znaků; po kopii 2 žádná rezervace s jejím jménem a žádná karta klienta. Odpověď na kopii 2: odmítnutí kvůli adrese.
+
+## TC-12-19: Při selhání zápisu auditu se rezervace ani karta klienta neuloží a po odstranění příčiny se uloží
+
+- **AK:** US-12/AK1
+- **Typ:** negativní
+- **Vrstva:** E2E, databáze
+- **Předpoklady:** Majitelka je přihlášená. Služba A, den D, místo „u nás“, čas 10:00, platné jméno a telefon. Test si před prvním odesláním připraví vynucené selhání zápisu auditu.
+- **Kroky:**
+  1. Test vynutí selhání zápisu auditu o vzniku rezervace s tímto jménem.
+  2. Majitelka otevře „Zapsat rezervaci“ a vyplní formulář.
+  3. Majitelka klikne na „Zapsat rezervaci“.
+  4. Test selhání zápisu auditu zruší.
+  5. Majitelka klikne na „Zapsat rezervaci“ znovu.
+- **Očekávaný výsledek:** Po kroku 3 majitelka dostane obecnou chybovou hlášku a nic se neuloží: ani rezervace, ani karta klienta, ani záznam o její vzniku. Rezervace a audit se ukládají jako jedna celistvá změna. Po kroku 5 se tatáž rezervace uloží, takže selhání nic nezablokovalo.
+- **Důkaz:** Databáze po kroku 3: žádná rezervace s tímto jménem, žádná karta klienta s tímto telefonem, žádný záznam o vzniku rezervace ani karty. Po kroku 5: jedna potvrzená rezervace a jeden záznam o jejím vzniku. Pohled majitelky: po kroku 3 obecná chyba, po kroku 5 detail rezervace.
+
+## Pro automatizaci
+
+Oddíl je pro buildera. Test casy nahoře ho nepotřebují.
+
+### Společné
+
+- **Navazuje na** `docs/test-cases/US-08-prihlaseni-majitelky.md` (přihlášení), `docs/test-cases/US-10-potvrzeni-a-zruseni.md` (odpověď serveru, zachycení požadavku, selhání auditu) a `docs/test-cases/TK-04-integrita-dat-a-soubezna-odeslani.md` (souběh). Upozornění na porušená pravidla a jejich potvrzení (kroky Z1 až Z5) jsou v dávce `docs/test-cases/US-12-upozorneni-a-potvrzeni-pravidel.md`. Tady se zapisuje čas, který žádné pravidlo neporušuje (kromě TC-12-10 a TC-12-15, kde je upozornění jen prostředek).
+- **Přihlášení.** Správné heslo z fixtury `ownerPassword`, fixtura `testOwner`, úklid relace, jako v US-10 (Společné, „Přihlášená majitelka“). Přihlášení se tu nezkouší.
+- **Data.** Služba A (60 minut, 800 Kč) a tam, kde je řečeno, služba B (90 minut, 1 200 Kč), obě s jedinečným názvem. Den D je `firstOpenDayFromDayAfterTomorrow` (zítřek se po uzávěrce zavírá). Výchozí pravidla (mřížka 30, pauza na přesun 30, pauza u nás 0, uzávěrka 18:00, nejzazší termín 90 dní) a rozvrh pondělí až pátek 9:00 až 17:00 si test zapíše (`useRules`, `requireOpeningHours` v `support/settings.ts`) a po testu vrátí i při pádu. Adresa u klienta má vždy 5 až 200 znaků. Každá rezervace, která se má uložit, má jedinečné jméno (ASCII, např. `QA Zapis <jedinečné>`) a jedinečný telefon `NNN NNN NNN`: druhá karta se stejným jménem nebo telefonem by vyvolala nabídku karet (`needs_client`, `api.ts:462-469`), a to patří US-16. Jména a telefony se zaregistrují k úklidu před zápisem. Před zápisem `requireEmptyDays`, jinak `BLOKOVÁNO: v použitém čase je cizí rezervace`.
+- **Čas.** Test před první akcí, která volá server, nastaví fixturou `serverClock` hodiny serveru na dnešek 12:00 v Praze a den D počítá ze stejného „dneška“. Výjimka je TC-12-17: počítadlo připojení porovnává `saved_at` s hodinami serveru (`protection/db/repository.ts:18-24`), takže tam hodiny zůstanou skutečné.
+- **Formulář.** `/sprava/rezervace/nova` (odkaz „Zapsat rezervaci“ v navigaci; `manual-form.tsx`). Pole „Služba“ (výchozí první služba, test vybírá podle jedinečného názvu), „Místo“ („u nás“ a „u klienta“, `texts.admin.places`), „Den“, „Čas (po 5 minutách)“, „Jméno“, „Telefon“, „Adresa“, „Poznámka“, „Klient“ (výchozí „Nový klient“, test ho nemění) a tlačítko „Zapsat rezervaci“. Žádný widget ALTCHA. Prohlížeč hlídá část omezení (krok času 5 minut, adresa `maxlength` 200, jméno 100, poznámka 500; `booking-fields.tsx:47-64`), proto hodnoty mimo ně test posílá kopií požadavku (vrstva API). Texty a hlášky z `data/` (zdroj `app_src/src/texts/cs.ts`, štítek `kód`).
+- **Čekání na odpověď (rozhodnutí 2026-12-12, `useActionState`).** Formulář používá `useActionState` (`manual-form.tsx:20`), takže hláška z minulého odeslání zůstává ve stránce, dokud nedojde nová odpověď. Proto test před každým kliknutím na „Zapsat rezervaci“ a „Přesto uložit“ zachytí odpověď právě tohoto odeslání (POST stránky s hlavičkou `next-action`; vzor `submitAndWaitForReply`, `pages/booking-page.ts:230-237`) a hlášku i databázi čte až po ní. Hláška z předchozího kroku není výsledek. Platí pro každé odeslání v testu, i opakované a přípravné.
+- **Čtení odpovědi.** Odpověď POST se čte jako strukturovaný výsledek (`status`, `code`, `violations`, `fingerprint`, hlavička s cílem přesměrování; typ v `admin-actions.ts:36-56, 83-87`), ne jako podřetězce v těle: kódy a otisk mohou být i v odeslaných hodnotách (`values`). Upozornění a odmítnutí mají HTTP 200 (`status` `confirm` nebo `error`). Úspěšné uložení končí `redirect()` (`admin-actions.ts:210-234`) a konkrétní transportní kód (303 nebo 200) z kódu určit nejde, proto ho test nepředpokládá: cíl `/sprava/rezervace/<id>` čte z hlavičky `x-action-redirect` (tvar `<cesta>;<typ>`, porovnává se část před středníkem, `action-handler.js:860-865`; Next.js předává cíl v této hlavičce, `server-action-reducer.ts`, Context7) a v prohlížeči z adresy stránky. Builder tvar ověří v TC-12-01 jednou na prvním platném zápisu: odpověď původního POST v prohlížeči i kopie přes API bez sledování přesměrování (stav, hlavička, `id` uložené rezervace). Od té chvíle je odpověď, kterou dekodér nepřečte, **pád testu**, ne `BLOKOVÁNO`. `BLOKOVÁNO` je jen chybějící prostředí nebo příprava (databáze, cookie, cizí rezervace v použitém čase, pravidlo selhání auditu, které nezabralo).
+- **Kontrola údajů dělá aplikace, ne databáze** (`api.ts:250-270`, `contracts.ts:8-11, 91-93`). Odmítnutí musí přijít kódem z aplikace: `INVALID_PHONE`, `INVALID_ADDRESS`, `INVALID_INPUT` (čas mimo krok 5 minut a ostatní pole). Databáze má vlastní kontroly (`bookings_phone_format`, `bookings_address_by_location`, `schema.ts:49-53`), ale jejich porušení by aplikace vrátila jako obecné `UNEXPECTED` (`admin-actions.ts:77-82`) a test by pak nepoznal, že aplikace kontrolu vynechala (stejný důvod jako v US-05). AK říká jen „neuloží se“, kódy jsou z kódu (štítek `kód`). Jiný kód než očekávaný je pád testu.
+- **Uložení (Du).** Řádek `bookings` podle jedinečného jména: `status = 'confirmed'`, `source = 'owner'`, `version = 1`, `client_id` vyplněné, snímek služby (název, délka, cena), začátek a konec v pražském čase podle test casu (počítá se z dne a času, ne z aplikace), místo, jméno, telefon ve tvaru `NNN NNN NNN`, adresa a poznámka podle vstupu (`null`, když nejsou). Právě jeden záznam `audit_log` s akcí `booking.created`, `actor = 'owner'`, `entity_id` = `id` rezervace, `before` null, `after` `{"status":"confirmed","source":"owner","serviceId":"<id služby>","startsAt":"<začátek jako ISO UTC>","location":"<místo>","clientId":"<id karty>"}` (kód: `api.ts:481-482`; `clientId` patří US-16, jiný klíč tu být nesmí, osobní údaje klienta tam nejsou). Důkaz uložení je databáze, ne hláška.
+- **Zachycení a kopie požadavku (vrstva API).** Požadavek akce majitelky vznikne skutečným kliknutím. Kde má test číst i odpověď původního odeslání nebo reakci stránky, originál se zachytí a propustí (`page.on('request')`). Kde se z něj dělají jen kopie (TC-12-06, 07, 09, 10, 13, 14, 18), originál se po zachycení zruší (`page.route` s `abort`), takže nic neodejde. Kopie jde přes `context.request` (nese přihlášení), s původními hlavičkami `origin`, `next-action` a `content-type` a se změněnými poli v těle (pole `client` zůstane z originálu). Kopie, která se má uložit, dostane vlastní `formToken`, jméno a telefon; kopie bez změny `formToken` vrátí dřívější rezervaci (`api.ts:431-433`). V TC-12-13 až 15 pomocník zachová původní `formToken` i všechny hodnoty, jinak by nezkoušel dvojí odeslání téhož formuláře. Kopie, kterou aplikace odmítne, nic neuložila, takže jí nový `formToken` nevadí.
+- **Selhání zápisu auditu (TC-12-19).** Pravidlo do `qa.audit_fail_rules` s akcí `booking.created` a začátkem jména klienta (jedinečné jméno testu; mechanismus z `docs/decisions.md`, „Vyvolání chyby zápisu auditu“; pravidlo bez omezení databáze nepřijme), jako v TC-05-32 a TC-10-13. Zásah pravidla test doloží nezávisle na aplikaci (vložení záznamu v transakci, kterou vždy vrátí zpět, očekává chybu spouštěče „qa: forced audit_log failure“, `scripts/lib/test-db.mjs:150-157`). Když rezervace přes zapnuté pravidlo projde, je výsledek `BLOKOVÁNO`. Pravidlo se maže i při pádu.
+- **Úklid.** Rezervace uklízí fixtura `testBookings`, vlastní službu test uklidí až po rezervacích (`testServices`). Karty klientů vzniklé zápisem (`clients`, podle jedinečného telefonu) a jejich záznamy `client.created` smaže test po rezervacích (rezervace na kartu odkazuje). Záznamy `audit_log` vlastních rezervací (podle `entity_id`) smaže vlastník databáze. Řádky `booking_submissions` smaže test podle evidovaných `id`, která sám vložil (jediný klíč úklidu, ne podle adresy: úvodní kontrola prázdnosti by při selhání mohla smazat cizí řádek). Úklid běží i při pádu a jen nad vlastními řádky, nikdy plošně.
+- **Pro buildera (pomocníci, které sada zatím nemá, jen pojmenování).** Page object zápisu rezervace (pole, „Zapsat rezervaci“, „Přesto uložit“, `alert`, `violations`); fixtura `testOwner`; zachycení akce majitelky, její kopie, změna pole a čtení hlaviček odpovědi včetně `x-action-redirect` (rozšíření `support/replay.ts`: `Answer` hlavičky zatím nenese); čtení `source`, `version`, `client_id` a konce rezervace (rozšíření `TestBookings`); čtení záznamů `audit_log` podle `entity_id` v pořadí zápisu (`TestAudit` umí jen počítat `booking.created`); počet řádků `altcha_used_challenges` a zápis řádků `booking_submissions` (TC-12-17); úklid karet klientů vzniklých zápisem; držení zámku zápisů a čekání na `pg_locks` podle TK-04 (TC-12-14); zápis rezervace s libovolným začátkem, koncem a stavem a zdrojem `web` (`insertOccupying` už je, výchozí zdroj je `web`).
+
+### TC-12-01
+
+- Před zápisem test přečte počty `booking.created`, řádků `altcha_used_challenges` a `booking_submissions` pro své připojení; po zápisu jsou počty posledních dvou stejné. Zachycený požadavek nenese pole `altcha`. Formulář nemá žádný prvek ALTCHA ani text „Ověřujeme“.
+- Odpověď: žádná `violations`, přesměrování na `/sprava/rezervace/<id>`, žádný „Přesto uložit“. Řádek a audit podle Du, začátek D 10:00, konec 11:00, `location = 'client_home'`.
+
+### TC-12-02
+
+- Službu B vybrat podle jedinečného názvu. Řádek podle Du: konec 10:30, snímek B (`service_duration_minutes = 90`, `service_price_czk = 1200`), `customer_address is null`, `note is null`, `after.location = 'studio'`. Čas 9:00 je přesně otevírací doba, mřížka sedí (9:00 − 9:00 = 0).
+
+### TC-12-03
+
+- Kód: konec se porovnává „větší než zavírací doba“ (`availability.ts:107-108`), takže 17:00 je v pořádku. Odpověď bez `confirm`.
+
+### TC-12-04
+
+- Odpověď `status` `error`, `code` `INVALID_PHONE`; prvek s rolí `alert` s textem `INVALID_PHONE` z `data/`; pole „Jméno“ a „Telefon“ drží odeslané hodnoty (`state.values`; po akci React formulář nejdřív vrátí na výchozí hodnoty a pak nastaví odeslané, proto čekat s `toHaveValue`); adresa stránky zůstává `/sprava/rezervace/nova`.
+
+### TC-12-05
+
+- Pole „Adresa“ není pro prohlížeč povinné (`booking-fields.tsx:59`), zastaví ji až server. Odpověď `error` s `INVALID_ADDRESS`, prvek `alert` s textem `INVALID_ADDRESS`.
+
+### TC-12-06
+
+- Odpověď na každou neplatnou kopii je HTTP 200 se `status` `error` a `code` `INVALID_PHONE`. Platná kopie: nový `formToken`, jiné jedinečné jméno a telefon; po ní řádek podle Du s `customer_phone` ve tvaru `NNN NNN NNN`, odpověď s přesměrováním.
+
+### TC-12-07
+
+- Kód: adresa se ořezává a musí mít 5 až 200 znaků (`contracts.ts:11`, `api.ts:261-265`). Odpovědi pět `error` s `INVALID_ADDRESS`. Kontrolní kopie dostane jiné jedinečné jméno a telefon a nový `formToken`; řádek podle Du s `customer_address = 'Dom 1'`.
+- 201 znaků: jeden opakovaný znak z `data/`. Použít jen běžná písmena (emoji viz TC-12-18).
+
+### TC-12-08
+
+- Pole „Adresa“ má `maxlength` 200 (`booking-fields.tsx:59`), takže ji jde napsat celou. Jeden opakovaný znak bez mezer na okrajích z `data/`. Databáze: `char_length(customer_address) = 200`.
+
+### TC-12-09
+
+- Kód: u místa „u nás“ se adresa zahodí (`api.ts:259-266`). Každá uložená rezervace má jiné jedinečné jméno a telefon a nový `formToken`. Řádky podle Du s `location = 'studio'` a `customer_address is null`. Odpovědi bez `status` `error`.
+
+### TC-12-10
+
+- Kód: čas musí mít tvar `HH:MM` s minutami končícími 0 nebo 5 (`contracts.ts:91-93`). Sedm odpovědí HTTP 200 se `status` `error` a `code` `INVALID_INPUT` (`api.ts:253-258`; AK říká jen „neuloží se“). Kontrolní kopie `09:05` (nový `formToken`): `status` `confirm`, `violations` přesně `["NOT_ON_GRID"]`, neprázdný `fingerprint`, v databázi žádný řádek ani karta.
+
+### TC-12-11
+
+- Pole „Čas (po 5 minutách)“ má krok 300 sekund (`booking-fields.tsx:47`). Test ověří `validity.stepMismatch`, že neodešel žádný POST s hlavičkou `next-action` a že stránka zůstala na formuláři. Server totéž hlídá zvlášť (TC-12-10).
+
+### TC-12-12
+
+- Tlačítko je během odesílání vypnuté (`manual-form.tsx:45`), druhý klik může zůstat bez účinku. Test eviduje všechny zahájené POST s `next-action` (každý má vlastní zachycenou odpověď), požaduje aspoň jeden (jinak pád), počká, až stránka stojí na detailu, a vyhodnotí odpověď každého zahájeného POST (HTTP 200 nebo přesměrování, bez `error`) ještě před čtením databáze. Přesměrování vedou na tentýž `/sprava/rezervace/<id>`. Ochranu na serveru dokládají TC-12-13 a TC-12-14.
+
+### TC-12-13
+
+- Kód: druhé odeslání téhož `formToken` odpoví dřívější rezervací dřív, než se cokoli kontroluje (`api.ts:431-433`). Obě kopie jsou z téhož zachyceného požadavku beze změny (stejný `formToken` a hodnoty). Počet `booking.created` vzrostl právě o 1.
+
+### TC-12-14
+
+- Zámek zápisů je `pg_advisory_xact_lock(4210001)` (`app_src/src/db/transaction.ts:25-28`, v akci `api.ts:430`). Test ho drží na vlastním spojení `pg` mimo pool aplikace i pool fixtury `db` (samostatný klient pro zámek a pro čtení `pg_locks`, aby žádné nečekalo na volné spojení; pool aplikace má 2 spojení, souběh je tedy doložený pro 2 transakce).
+- Obě kopie (stejný `formToken`) se pošlou najednou. Zámek se drží, dokud nejsou v `pg_locks` aspoň dvě neudělené žádosti o ten zámek (čekání na stav `expect.poll`, limit 5 s, ne čekání na čas); teprve potom se transakce zruší. Když se do limitu žádosti nezařadí, je to pád „aplikace nečeká na zámek zápisů“, ne `BLOKOVÁNO`. Pořadí přidělení PostgreSQL nezaručuje, test proto vítěze neočekává: obě odpovědi musí být stejné bez ohledu na to, která kopie uspěje. Před koncem se vždy (i při pádu) zruší transakce, ukončí spojení a počká na obě odpovědi, teprve potom se uklízí.
+
+### TC-12-15
+
+- Kód: i druhé potvrzení se stejným `formToken` odpoví dřívější rezervací (`api.ts:431-433`, komentář „„Přesto uložit“ twice“). Krok 2 vyhodnotí odpověď prvního odeslání jako upozornění (`status` `confirm`, `violations` přesně `["NOT_ON_GRID"]`, otisk) a ověří, že nic není uloženo. Požadavek tlačítka „Přesto uložit“ se zachytí a propustí (odeslání se neruší), dvojklik eviduje všechny zahájené POST a vyhodnotí každou odpověď před čtením databáze; kopie v kroku 3 je ten zachycený požadavek beze změny. Řádek 9:15 až 10:15.
+
+### TC-12-16
+
+- Limit test nastaví na 2 (`useRules({ maxBookingsPerPhone: 2 })`, pole `maxBookingsPerPhone` je v pravidlech, `admin-actions.ts:146`), přečte zpět a po testu obnoví; nenastavitelnost je `BLOKOVÁNO`, jiná hodnota ve výchozím stavu ne. Kód: zápis majitelky počet rezervací na telefon nekontroluje (`api.ts:416-485` nevolá `countFutureByPhone`). Dvě rezervace s telefonem P zapsat přímo (`insertOccupying`, zdroj `web`, jiná jména). Žádný `PHONE_LIMIT`. Telefon se porovnává po normalizaci (R-06/AK2, stejné číslo v jiném zápisu).
+
+### TC-12-17
+
+- Limit připojení je 10 uložených rezervací za hodinu (`protection/domain/rules.ts:8-9, 18-20`); počítá se každý řádek posledních 60 minut (`db/repository.ts:18-24`). Klíč je první adresa z `x-forwarded-for`, oříznutá (`request-guard.ts:20-25`); fixtura `extraHTTPHeaders` ji posílá. Deset řádků `booking_submissions` s `saved_at` před 30 minutami a vlastními `id` (úklid podle nich).
+- Krok 2 dokazuje, že klíč platí: klient z téhož kontextu odešle rezervaci s platným řešením ALTCHA podle postupu z US-05 (`support/altcha.ts`) a dostane `IP_LIMIT`. Test před ním ověří, že pro adresu testu není v `booking_submissions` žádný řádek, a přečte počet řádků v celé tabulce a v `altcha_used_challenges` (jeden worker, jiný zápis při testu neběží); po kroku 4 má být v celé tabulce stejný počet (zápis majitelky nepřidal žádný řádek, výsledek nezávisí na tom, jakou adresu server určil) a stejný počet `altcha_used_challenges` jako po kroku 2. Bez odmítnutí klienta v kroku 2 je to pád (příprava je platná, aplikace limit nehlídá), ne `BLOKOVÁNO`. Odpověď majitelky bez `IP_LIMIT`.
+
+### TC-12-18
+
+- Kód: adresa se ověřuje přes Zod `.trim().min(5).max(200)` (`contracts.ts:11`), které počítá kódové jednotky UTF-16, databáze znaky (`bookings_address_by_location`). Emoji `🏠` je jeden znak a dvě jednotky UTF-16. Adresa 1 má v databázi 200 znaků (`char_length`), ve Zod 201: **pravděpodobně spadne** (Nález, viz hlášení; v `docs/decisions.md` už je jako domněnka „Zod počítá délku v UTF-16, databáze ve znacích“). Adresa 2 má 4 znaky, 5 jednotek: aplikace ji možná pustí a odmítne ji až databáze jako `UNEXPECTED`; očekávání je `INVALID_ADDRESS`. Test se kvůli tomu nemění.
+- Porovnání uložené adresy s přesně zadaným textem a `char_length(customer_address) = 200`.
+
+### TC-12-19
+
+- Pravidlo selhání auditu: akce `booking.created`, začátek jména klienta = jedinečné jméno testu. Kód: audit se píše ve stejné transakci jako rezervace a karta (`audit/api.ts:9-14`), chyba se vrátí až do akce, která ji zaloguje a vrátí `UNEXPECTED` (`admin-actions.ts:77-82`, štítek `kód`). Odpověď HTTP 200 se `status` `error` a `code` `UNEXPECTED`, prvek `alert` s obecnou hláškou z `data/`. Databáze: žádný řádek `bookings` s jménem, žádný `clients` s telefonem, žádný `audit_log` `booking.created` s jejich `entity_id` ani `client.created`. Po zrušení pravidla druhé odeslání (nová odpověď akce, stejný `formToken`, pole drží hodnoty po chybě) uloží rezervaci a jeden `booking.created`.
