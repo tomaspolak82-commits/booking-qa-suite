@@ -81,6 +81,13 @@ export class BookingPage {
     return first.inputValue();
   }
 
+  // Chooses the last offered time and returns it ("16:00"). "Last offered" is the scenario's own wording (TC-05-44).
+  async chooseLastTime(): Promise<string> {
+    const last = this.timeOptions.last();
+    await last.check();
+    return last.inputValue();
+  }
+
   async fillClient(name: string, phone: string): Promise<void> {
     await this.nameField.fill(name);
     await this.phoneField.fill(phone);
