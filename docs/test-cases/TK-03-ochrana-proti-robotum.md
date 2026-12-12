@@ -20,12 +20,7 @@ Story: TK-03
 
 ## Odloženo
 
-Žádné. Všech 13 kritérií je v Rozsahu. Co dávka `docs/test-cases/US-05-odolnost-odeslani.md` už ověřuje, tady neopakuji:
-
-- Že se ověření vyřeší samo a formulář ukazuje „Ověřujeme…“, ověřují TC-05-29 až TC-05-31. TC-03-73 se na to nevrací, kontroluje jen to, co tam není: žádný obrázek, hádanka ani rámeček.
-- Že se tentýž formulář odeslaný znovu vrátí jako uložená rezervace i s použitým nebo prošlým ověřením, ověřují TC-05-34 a TC-05-35. V nich je i krátká kontrola, že nový formulář s použitým nebo prošlým ověřením se odmítne. To je jen kontrola příčiny uvnitř jiného kritéria. TC-03-63, TC-03-64, TC-03-66 a TC-03-67 kontrolují odmítnutí důkladně a z jiných stran.
-- Opakované odeslání téhož formuláře i souběžné (TC-05-36, TC-05-37) sem nepatří. Tady se zkouší jen různé formuláře se stejným ověřením.
-- Limit rezervací na jeden telefon je ve story US-06. V TC-03-70 se použije jen jako jedna z příčin odmítnutí, která se do limitu adresy nepočítá.
+Žádné. Všech 13 kritérií je v Rozsahu. Co dávka `docs/test-cases/US-05-odolnost-odeslani.md` už ověřuje, tady neopakuji. Že se ověření vyřeší samo a formulář ukazuje „Ověřujeme…“, ověřují TC-05-29 až TC-05-31; TC-03-73 se na to nevrací, kontroluje jen to, co tam není: žádný obrázek, hádanka ani rámeček. Že se tentýž formulář odeslaný znovu vrátí jako uložená rezervace i s použitým nebo prošlým ověřením, ověřují TC-05-34 a TC-05-35; v nich je i krátká kontrola, že nový formulář s použitým nebo prošlým ověřením se odmítne, ale TC-03-63, TC-03-64, TC-03-66 a TC-03-67 kontrolují odmítnutí důkladně a z jiných stran. Opakované odeslání téhož formuláře i souběžné (TC-05-36, TC-05-37) sem nepatří; tady se zkouší jen různé formuláře se stejným ověřením. Limit rezervací na jeden telefon je ve story US-06; v TC-03-70 se použije jen jako jedna z příčin odmítnutí, která se do limitu adresy nepočítá.
 
 ## Otázky pro zadavatele
 
