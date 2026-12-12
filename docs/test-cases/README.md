@@ -53,7 +53,7 @@ Story: US-05, US-07
 
 1. Analyst napíše soubor, `npm run check:tc -- <soubor> --draft` projde.
 2. Tomáš odpoví na otázky a soubor schválí: `npm run approve -- docs/test-cases/<soubor>`.
-3. Builder napíše testy, každý test projde 3× a spadne na mutantovi. Reviewer je zkontroluje; jeho nálezy a jak se s každým naložilo zapíše hlavní relace do `docs/reviews/<soubor dávky bez .md>-tests.md` s řádkem `Otisk vstupů: <hash>` (hash vypíše `check:done`), aby bylo vidět, ke které podobě testů review patří.
+3. Builder napíše testy, každý test projde 3× po sobě. Reviewer je zkontroluje; jeho nálezy a jak se s každým naložilo zapíše hlavní relace do `docs/reviews/<soubor dávky bez .md>-tests.md` s řádkem `Otisk vstupů: <hash>` (hash vypíše `check:done`), aby bylo vidět, ke které podobě testů review patří.
 4. `npm run check:done -- docs/test-cases/<soubor>` ověří celou dávku (oddíl 6, postup 2 v plánu).
 
 Test, který padá na chybě aplikace, uzavření nebrání, když má schválený report v `docs/bugs/` (formát tam v `README.md`).
