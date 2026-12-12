@@ -55,6 +55,9 @@ export default defineConfig<object, SuiteOptions>({
       // Test clock of the server (docs/decisions.md: Řízení času aplikace); only in `next start`, never in the build.
       NODE_OPTIONS: `--import ${clockPreload}`,
       QA_CLOCK_PORT: String(CLOCK_PORT),
+      // The server runs in UTC, not in the PC's Central European time, so a day computed in the server's local time
+      // instead of Europe/Prague shows up as a failure (review of US-03, finding 1; docs/decisions.md 2026-12-12).
+      TZ: 'UTC',
     },
   },
 });
