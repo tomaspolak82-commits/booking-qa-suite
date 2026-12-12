@@ -19,7 +19,7 @@ Klient rezervaci odešle přes web a ta čeká, dokud ji majitelka po telefonu n
 - **AK9:** Když jsou v zobrazeném týdnu rezervace ve stavech čeká na potvrzení, potvrzená a zrušená a také blokace, pak přehled ukáže všechny tři stavy (barvou i textem) i blokace. *(zdroj: M-2/AK3)*
 - **AK10:** Když majitelka zobrazí týden přechodu na letní čas (týden se 29. 3. 2026) nebo na zimní čas (týden s 25. 10. 2026), pak jsou časy rezervací ukázané v pražském čase, tedy tak, jak je klient zvolil. *(zdroj: M-2/AK3)*
 - **AK11:** Když čekající rezervace nebyla potvrzena a její čas už proběhl, pak zůstane ve stavu čeká na potvrzení, nezruší se sama a je dál v liště čekajících. *(zdroj: R-17, R-17/AK1)*
-- **AK12:** Když majitelka otevře přehled s neznámým zobrazením nebo neplatným datem v adrese, pak se ukáže týdenní přehled dnešního týdne. *(zdroj: M-2/AK3)* *(kód: app_src/src/modules/bookings/api.ts:573)*
+- **AK12:** Když majitelka otevře přehled s neznámým zobrazením nebo neplatným datem v adrese, pak se každá z obou hodnot nahradí zvlášť: neznámé zobrazení týdenním, neplatné nebo chybějící datum dneškem, a platná hodnota zůstane. Neznámé zobrazení s neplatným datem tedy ukáže týden dneška, neznámé zobrazení s platným datem týden toho data a denní zobrazení s neplatným datem dnešní den. *(zdroj: M-2/AK3)* *(kód: app_src/src/modules/bookings/api.ts:573)*
 
 ## Mimo rozsah
 
