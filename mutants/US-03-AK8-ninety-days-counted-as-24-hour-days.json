@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK8-ninety-days-counted-as-24-hour-days",
+  "ak": "US-03/AK8",
+  "tag": "@US-03/AK8",
+  "description": "The furthest day is checked as an instant: the start of the day must not be later than now plus 90 times 24 hours, not 90 calendar days of Prague. With the clock change inside the 90 days the result moves by one hour. In the evening before the change (23:30) day 91 then passes. TC-03-15 must fail at the check that the copy for day 91 sent at 23:30 is refused (line 47). Proves that the test sends in the evening, where the hour of the change decides.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (daysAhead > rules.maxDaysAhead) return \"TOO_FAR_AHEAD\";",
+  "replace": "if (pragueToUtc(date, \"00:00\").getTime() > now.getTime() + rules.maxDaysAhead * 24 * HOUR_MS) return \"TOO_FAR_AHEAD\";",
+  "expectFail": {
+    "file": "us-03/clock-change-furthest-day.spec.ts",
+    "line": 47
+  }
+}

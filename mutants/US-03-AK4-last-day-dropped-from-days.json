@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK4-last-day-dropped-from-days",
+  "ak": "US-03/AK4",
+  "tag": "@US-03/AK4",
+  "description": "The select of days has one day less: day 90 is not offered. TC-03-06 must fail at the check that the select has exactly 90 days (line 34). Proves that the test counts the days of the select.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i + 1))",
+  "replace": "Array.from({ length: maxDaysAhead - 1 }, (_, i) => addDays(today, i + 1))",
+  "expectFail": {
+    "file": "us-03/furthest-day.spec.ts",
+    "line": 34
+  }
+}

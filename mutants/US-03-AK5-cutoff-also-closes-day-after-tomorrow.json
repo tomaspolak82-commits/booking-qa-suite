@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK5-cutoff-also-closes-day-after-tomorrow",
+  "ak": "US-03/AK5",
+  "tag": "@US-03/AK5",
+  "description": "The cutoff after 18:00 closes the days one and two ahead (the deadline of a closed Sunday or of a weekend is counted onto the next day too), so on Sunday after 18:00 the page offers no time for Tuesday. TC-03-09 must fail at the check that the time 09:00 of Tuesday is offered (line 84). Proves that the test asks for the day after tomorrow in the same minute.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (daysAhead === 1 && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "replace": "if (daysAhead >= 1 && daysAhead <= 2 && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "expectFail": {
+    "file": "us-03/weekend-and-closed-days.spec.ts",
+    "line": 84
+  }
+}

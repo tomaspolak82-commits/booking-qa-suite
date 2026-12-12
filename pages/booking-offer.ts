@@ -71,6 +71,17 @@ export class BookingOffer {
     await this.page.goto(`/?sluzba=${serviceId}&den=${isoDay}`);
   }
 
+  // Opens the home page with place "U nás", the service and the day in the address (a link the client could follow). A day the
+  // page does not offer is replaced by the first offered day (app_src/src/modules/bookings/api.ts:144).
+  async openStudioOffer(serviceId: string, isoDay: string): Promise<void> {
+    await this.page.goto(`/?misto=studio&sluzba=${serviceId}&den=${isoDay}`);
+  }
+
+  // The hidden field "date" of the booking form: the day the form sends (booking-form.tsx:74). Found by its name (row 3).
+  get formDateField(): Locator {
+    return this.page.getByRole('form', { name: 'Objednat masáž' }).locator('input[name="date"]');
+  }
+
   // The sentence that asks for the place while none is chosen (texts.booking.choosePlace).
   choosePlaceSentence(text: string): Locator {
     return this.page.getByText(text, { exact: true });

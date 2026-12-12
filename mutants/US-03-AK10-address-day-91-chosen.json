@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK10-address-day-91-chosen",
+  "ak": "US-03/AK10",
+  "tag": "@US-03/AK10",
+  "description": "A day in the address is taken as it is, also when the select does not offer it: the address with day 91 chooses day 91 (the select shows its first option, but the page works with day 91 and shows no form). TC-03-19 must fail at the check that the form carries tomorrow as its hidden day (line 52). Proves that the test looks at the day the page works with, not only at the select.",
+  "file": "src/modules/bookings/api.ts",
+  "find": "const date = requestedDate !== undefined && days.includes(requestedDate) ? requestedDate : days[0];",
+  "replace": "const date = requestedDate !== undefined ? requestedDate : days[0];",
+  "expectFail": {
+    "file": "us-03/furthest-day-closed.spec.ts",
+    "line": 52
+  }
+}

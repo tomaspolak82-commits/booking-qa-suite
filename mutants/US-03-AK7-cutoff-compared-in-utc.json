@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK7-cutoff-compared-in-utc",
+  "ak": "US-03/AK7",
+  "tag": "@US-03/AK7",
+  "description": "The cutoff compares the UTC time of day with 18:00 instead of the Prague time. In the winter 18:00 of Prague is 17:00 UTC, so tomorrow still passes at 18:00. TC-03-14 must fail at the check of the whole message of the refusal (line 146). Proves that the test sends at 18:00 of Prague on the day the winter time starts.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (daysAhead === 1 && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "replace": "if (daysAhead === 1 && new Date(now.getTime()).toISOString().slice(11, 16) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "expectFail": {
+    "file": "us-03/clock-change-cutoff.spec.ts",
+    "line": 146
+  }
+}

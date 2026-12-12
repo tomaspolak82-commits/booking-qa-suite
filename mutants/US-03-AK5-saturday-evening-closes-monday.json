@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK5-saturday-evening-closes-monday",
+  "ak": "US-03/AK5",
+  "tag": "@US-03/AK5",
+  "description": "On Saturday after 18:00 the cutoff closes the day after tomorrow too (the weekend moves the deadline of Monday). TC-03-10 must fail at the check that the time 13:00 of Monday is offered on Saturday at 18:30 (line 129). Proves that the test opens the form for Monday on Saturday evening, in the minute after 18:00 of the day before the Sunday.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (daysAhead === 1 && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "replace": "if ((daysAhead === 1 || (daysAhead === 2 && weekdayIndex(pragueDate(now)) === 5)) && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "expectFail": {
+    "file": "us-03/weekend-and-closed-days.spec.ts",
+    "line": 129
+  }
+}

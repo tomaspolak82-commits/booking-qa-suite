@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK3-today-offered-in-days",
+  "ak": "US-03/AK3",
+  "tag": "@US-03/AK3",
+  "description": "The select of days starts with today instead of tomorrow. TC-03-05 must fail at the check that the first day offered at 00:30 is tomorrow (line 84). Proves that the test reads the days of the select.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i + 1))",
+  "replace": "Array.from({ length: maxDaysAhead }, (_, i) => addDays(today, i))",
+  "expectFail": {
+    "file": "us-03/today.spec.ts",
+    "line": 84
+  }
+}

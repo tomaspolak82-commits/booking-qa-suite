@@ -63,6 +63,9 @@ export const ERROR_TEXT = {
   SLOT_TAKEN: 'Tento čas si mezitím rezervoval někdo jiný. Vyberte prosím jiný čas.',
   // A closed day and a time outside the working hours (app_src/src/texts/cs.ts:443, 444). Label: kód.
   DAY_CLOSED: 'V tento den nepracujeme. Vyberte prosím jiný den.',
+  // A day that is today, in the past or tomorrow after the cutoff hour, and a day beyond the furthest day (cs.ts:441, 442). Label: kód.
+  BOOKING_CLOSED: 'Na tento den už rezervaci přijmout nemůžeme. Vyberte prosím pozdější den.',
+  TOO_FAR_AHEAD: 'Tak daleko dopředu zatím rezervace nepřijímáme. Vyberte prosím dřívější den.',
   OUTSIDE_HOURS: 'Tento čas je mimo pracovní dobu. Vyberte prosím jiný čas.',
   // Any failure while saving (also a failed audit record): app_src/src/app/actions.ts:63-65, texts/cs.ts:450. Label: kód.
   UNEXPECTED: 'Něco se pokazilo. Zkuste to prosím znovu.',

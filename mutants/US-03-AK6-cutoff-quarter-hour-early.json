@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK6-cutoff-quarter-hour-early",
+  "ak": "US-03/AK6",
+  "tag": "@US-03/AK6",
+  "description": "The cutoff of tomorrow starts at 17:45 instead of 18:00, so Monday is still offered at 17:00 but a send at 17:59 on the day the summer time starts is refused. TC-03-11 must fail at the check that the confirmation is shown after the send at 17:59 (line 37). Proves that the test sends at 17:59 on that day.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "if (daysAhead === 1 && pragueTime(now) >= `${pad(rules.cutoffHour)}:00`) return \"BOOKING_CLOSED\";",
+  "replace": "if (daysAhead === 1 && pragueTime(now) >= `${pad(rules.cutoffHour - 1)}:45`) return \"BOOKING_CLOSED\";",
+  "expectFail": {
+    "file": "us-03/clock-change-cutoff.spec.ts",
+    "line": 37
+  }
+}

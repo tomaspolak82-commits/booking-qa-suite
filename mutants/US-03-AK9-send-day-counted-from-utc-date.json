@@ -1,0 +1,13 @@
+{
+  "id": "US-03-AK9-send-day-counted-from-utc-date",
+  "ak": "US-03/AK9",
+  "tag": "@US-03/AK9",
+  "description": "The check of a send takes today from the UTC date instead of the Prague date. At 00:30 of Prague the UTC date is still yesterday, so today looks like tomorrow before the cutoff and passes. TC-03-18 must fail at the check that the copy for the Prague today is refused (line 75). Proves that the test sends at 00:30 of Prague.",
+  "file": "src/modules/bookings/domain/availability.ts",
+  "find": "const daysAhead = dayNumber(date) - dayNumber(pragueDate(now));",
+  "replace": "const daysAhead = dayNumber(date) - dayNumber(now.toISOString().slice(0, 10));",
+  "expectFail": {
+    "file": "us-03/prague-day.spec.ts",
+    "line": 75
+  }
+}
