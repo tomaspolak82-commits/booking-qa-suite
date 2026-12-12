@@ -64,6 +64,13 @@ test('commit messages and here-strings may name the file; a message built by sub
   blocked('Bash', { command: 'git commit -m "`cat .env`"' });
   blocked('Bash', { command: 'git commit -m "note" && cat .env' });
   blocked('Bash', { command: 'cat .env' });
+  // Only git commit messages are masked: a heredoc or -m of any other command is still checked.
+  blocked('Bash', { command: "bash <<'EOF'\ncat app_src/.env\nEOF" });
+  blocked('Bash', { command: "node <<'EOF'\nprocess.stdout.write(require('fs').readFileSync('.env', 'utf8'))\nEOF" });
+  blocked('PowerShell', { command: "powershell -Command @'\nGet-Content .env\n'@" });
+  blocked('Bash', { command: "tar -czf x.tgz -m '.env'" });
+  blocked('Bash', { command: "git commit -F - <<'EOF'\nmsg\nEOF\ncat .env" });
+  blocked('Bash', { command: "git commit -m 'msg' <<'EOF'\ncat .env\nEOF" });
 });
 
 test('unreadable input fails (with onFailure: block the call is stopped)', () => {

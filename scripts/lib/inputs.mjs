@@ -123,5 +123,10 @@ export function batchInputsNow(specs) {
   return { files, hash: combinedHash(files), outside };
 }
 
-// Shared state for the gate now.
-export const sharedStateNow = (appCommit) => ({ appCommit, files: hashFiles([...SHARED_CODE_DIRS, ...RUN_JUDGES]) });
+// Shared state for the gate now: also files in tests/ that are not spec files (helpers several specs may import; part
+// 4b sees only spec files).
+export function sharedStateNow(appCommit) {
+  const files = hashFiles([...SHARED_CODE_DIRS, ...RUN_JUDGES]);
+  for (const file of listFiles(['tests']).filter((f) => !/\.spec\.ts$/.test(f))) files[file] = fileHash(join(ROOT, file));
+  return { appCommit, files };
+}

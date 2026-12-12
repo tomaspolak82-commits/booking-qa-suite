@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { runVerdicts } from './batch.mjs';
 import { RUN_INPUTS, RUN_JUDGES } from './config.mjs';
 import {
-  batchInputsNow, batchSpecFiles, fullRunsDecision, importClosure, importSpecifiers, recordMatches, resolveImport, specSourcesNow,
+  batchInputsNow, batchSpecFiles, fullRunsDecision, importClosure, importSpecifiers, recordMatches, resolveImport, sharedStateNow,
+  specSourcesNow,
 } from './inputs.mjs';
 import { testCaseIds } from './test-cases.mjs';
 
@@ -90,6 +91,13 @@ test('the batch fingerprint of this repository covers the judges of a run and on
   assert.ok(Object.keys(one.files).every((f) => RUN_INPUTS.some((entry) => f === entry || f.startsWith(`${entry}/`))));
   assert.ok(!Object.keys(one.files).some((f) => specs.includes(f) && f !== specs[0]), 'no other spec file');
   for (const judge of RUN_JUDGES) assert.ok(RUN_INPUTS.includes(judge), `${judge} is a run input`);
+});
+
+test('the gate\'s shared state covers shared code, run judges and helpers in tests/, not spec files', () => {
+  const files = Object.keys(sharedStateNow('a'.repeat(40)).files);
+  assert.ok(files.some((f) => f.startsWith('support/')));
+  assert.ok(files.includes('playwright.config.ts'));
+  assert.ok(!files.some((f) => /\.spec\.ts$/.test(f)));
 });
 
 test('gate: whole suite once when nothing shared changed, 3× after a change of app, shared code or a run judge', () => {

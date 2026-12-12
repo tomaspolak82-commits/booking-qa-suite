@@ -56,6 +56,9 @@ export function writeProblem(hook, rel, actor, unlocked) {
       return `only the test-builder subagent writes tests/, pages/, data/ and support/ (${actorName(actor)} tried ${rel})`;
     }
     if (actor === 'test-builder' && area !== 'testCode') return `test-builder writes only tests/, pages/, data/ and support/, not ${rel}`;
+    // Claude's approval of a test case batch (scripts/lib/test-cases.mjs) is written by the main session only, never
+    // by the analyst who wrote the batch or another subagent.
+    if (actor !== null && /^docs\/reviews\/[^/]+-tc\.md$/.test(rel)) return `only the main session writes the test case approval ${rel}`;
     if (actor === 'test-analyst' && !rel.startsWith('docs/')) return `test-analyst writes only docs/, not ${rel}`;
     return undefined;
   }

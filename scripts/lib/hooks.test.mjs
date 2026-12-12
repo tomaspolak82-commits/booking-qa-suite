@@ -75,6 +75,11 @@ test('protect-tests: subagents stay in their write scope', () => {
   allowed('protect-tests', 'Write', { file_path: 'docs/test-cases/x.md', content: 'x' }, { who: 'test-analyst' });
   blocked('protect-tests', 'Edit', edit('README.md'), { who: 'test-analyst' });
   blocked('protect-tests', 'Edit', edit('pages/x.ts'), { who: 'test-analyst' });
+  // Claude's approval of a test case batch: main session only.
+  blocked('protect-tests', 'Write', { file_path: 'docs/reviews/US-14-sprava-sluzeb-tc.md', content: 'x' }, { who: 'test-analyst' });
+  blocked('protect-tests', 'Edit', edit('docs/reviews/US-14-sprava-sluzeb-tc.md'), { who: 'general-purpose' });
+  allowed('protect-tests', 'Write', { file_path: 'docs/reviews/US-14-sprava-sluzeb-tc.md', content: 'x' });
+  allowed('protect-tests', 'Write', { file_path: 'docs/reviews/US-14-sprava-sluzeb-tests.md', content: 'x' }, { who: 'test-analyst' });
 });
 
 test('protect-tests: terminal commands that change test code', () => {

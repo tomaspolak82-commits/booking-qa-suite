@@ -182,7 +182,9 @@ export function tcReviewProblems(batchPath, batchText, review, exists) {
   const { hash, secondOpinion } = parseTcReview(review);
   const problems = [];
   if (!secondOpinion) problems.push(`${reviewPath} has no line "Druhý názor: docs/reviews/…"`);
-  else if (!exists(secondOpinion)) problems.push(`${reviewPath}: second opinion ${secondOpinion} not found`);
+  else if (secondOpinion.split('/').some((part) => part === '..' || part === '.') || /-tc\.md$/.test(secondOpinion)) {
+    problems.push(`${reviewPath}: second opinion ${secondOpinion} must be another model's answer in docs/reviews/, not an approval file or a relative path`);
+  } else if (!exists(secondOpinion)) problems.push(`${reviewPath}: second opinion ${secondOpinion} not found`);
   if (!hash) problems.push(`${reviewPath} has no line "Schváleno: <sha256 of the batch file>"`);
   else if (hash !== approvalHash(batchText)) problems.push(`${batchPath} changed after ${reviewPath} approved it`);
   return problems;

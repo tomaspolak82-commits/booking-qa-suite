@@ -56,7 +56,8 @@ const appRecords = (existsSync(RUNS_DIR) ? readdirSync(RUNS_DIR) : [])
   .map(runRecord)
   .filter((r) => r && !r.app.dirty && r.app.commit === APP_COMMIT)
   .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
-const specs = batchSpecFiles(appRecords, batchIds, specSourcesNow());
+const sources = specSourcesNow();
+const specs = batchSpecFiles(appRecords, batchIds, sources);
 const inputs = batchInputsNow(specs);
 for (const file of inputs.outside) fail(`${file} is imported by the batch's tests but is no run input, so no run record can prove it`);
 const specSet = new Set(specs);
@@ -77,11 +78,16 @@ for (const record of records) {
 }
 // A test in the batch's spec files tagged with a test case id that no file in docs/test-cases/ has. Tags of other
 // batches (same story, or a TK with the same number) are fine: they are judged by their own batch.
+// Checked in every valid record (a narrow last run, e.g. --tag @TC-nn-nn, must not hide one) and in the sources of the
+// spec files (ids written literally, also in tests no valid run executed).
 const knownIds = allTestCaseIds();
 const unknownTags = new Set();
-for (const t of records.at(-1)?.tests ?? []) {
+for (const t of records.flatMap((r) => r.tests)) {
   if (!specSet.has(`tests/${t.file}`)) continue;
   for (const id of tcTags(t.tags)) if (!knownIds.has(id)) unknownTags.add(`${testKey(t)}: tag ${id} has no test case in docs/test-cases/`);
+}
+for (const file of specs) {
+  for (const [id] of sources.get(file).matchAll(/\bTC-\d{2}-\d{2}\b/g)) if (!knownIds.has(id)) unknownTags.add(`${file}: ${id} has no test case in docs/test-cases/`);
 }
 for (const text of unknownTags) fail(text);
 for (const testCase of automated) {

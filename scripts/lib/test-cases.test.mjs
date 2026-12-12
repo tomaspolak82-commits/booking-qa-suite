@@ -122,6 +122,10 @@ test('a batch file approved by Claude: review file with second opinion and the h
   ]);
   assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview(review(approvalHash(text), 'docs/reviews/none'))).join('\n'), /second opinion docs\/reviews\/none not found/);
   assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview(`Schváleno: ${approvalHash(text)}\n`)).join('\n'), /no line "Druhý názor/);
+  const anyExists = { path: batchPath, exists: () => true };
+  for (const opinion of ['docs/reviews/US-14-sprava-sluzeb-tc.md', 'docs/reviews/US-03-x-tc.md', 'docs/reviews/../approvals.json', 'docs/reviews/./x.md']) {
+    assert.match(checkApprovals({}, [{ path: batchPath, text }], { ...anyExists, text: review(approvalHash(text), opinion) }).join('\n'), /must be another model's answer/, opinion);
+  }
   assert.match(checkApprovals({}, [{ path: batchPath, text }], withReview('Druhý názor: docs/reviews/gemini-tc-simple-2026-12-12\n')).join('\n'), /no line "Schváleno/);
   assert.deepEqual(checkApprovals({}, [{ path: batchPath, text }], withReview(null)), [notApproved]);
   // Tomáš's approval still counts; a review never approves another file (stories stay Tomáš's).
