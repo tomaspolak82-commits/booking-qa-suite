@@ -1,11 +1,14 @@
 // Unit tests of the password-free database setup: run with `npm run test:scripts`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { copyToFileSql, hbaLines, identLines } from './pg-auth-files.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_DIR } from './config.mjs';
-import { FRESH_SETTINGS_SQL, databaseUrls, dropDatabaseSql, journalUpTo, recreateDatabaseSql, runSecrets, secret, sideDatabaseUrlProblem } from './test-db.mjs';
+import { copyToFileSql, hbaLines, identLines } from './pg-auth-files.mjs';
+import {
+  FRESH_SETTINGS_SQL, RUNTIME_ROLE_SWITCH_SQL, checkRuntimeRoleSwitch, databaseUrls, dropDatabaseSql, journalUpTo, recreateDatabaseSql,
+  runSecrets, secret, sideDatabaseUrlProblem,
+} from './test-db.mjs';
 
 test('pg_hba: postgres only through SSPI, test roles only with a password, only from this computer', () => {
   const rules = hbaLines().filter((line) => !line.startsWith('#'));
@@ -117,4 +120,36 @@ test('the fresh settings are copied into the qa schema: the weekly schedule and 
     'create table qa.fresh_weekly_schedule as table public.weekly_schedule;',
     'create table qa.fresh_booking_rules as table public.booking_rules;',
   ]);
+});
+
+test('tests use the app account by switching to the runtime role only inside a transaction', () => {
+  assert.equal(RUNTIME_ROLE_SWITCH_SQL, 'set local role massage_runtime');
+});
+
+// A pool with one client that answers queries from a table of answers (an Error is thrown as the database would).
+function fakePool(answers) {
+  const sent = [];
+  const client = {
+    query: async (sql) => {
+      sent.push(sql);
+      const answer = answers[sql];
+      if (answer instanceof Error) throw answer;
+      return answer ?? { rows: [] };
+    },
+    release: () => sent.push('<release>'),
+  };
+  return { sent, pool: { connect: async () => client } };
+}
+
+test('a run stops with the cause when the owner cannot switch to the runtime role, and the transaction is rolled back', async () => {
+  const ok = fakePool({ 'select current_user': { rows: [{ current_user: 'massage_runtime' }] } });
+  await checkRuntimeRoleSwitch(ok.pool);
+  assert.deepEqual(ok.sent, ['begin', 'set local role massage_runtime', 'select current_user', 'rollback', '<release>']);
+
+  const refused = fakePool({ 'set local role massage_runtime': new Error('permission denied to set role "massage_runtime"') });
+  await assert.rejects(checkRuntimeRoleSwitch(refused.pool), /massage_app cannot switch to massage_runtime \(permission denied.*db:install/);
+  assert.deepEqual(refused.sent.slice(-2), ['rollback', '<release>']);
+
+  const wrong = fakePool({ 'select current_user': { rows: [{ current_user: 'massage_app' }] } });
+  await assert.rejects(checkRuntimeRoleSwitch(wrong.pool), /the user is massage_app, not massage_runtime/);
 });

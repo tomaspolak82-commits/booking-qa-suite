@@ -134,10 +134,33 @@ async function prepareDatabase(urls, secrets) {
     await pool.query(AUDIT_FAIL_SQL);
     await pool.query('truncate qa.audit_fail_rules');
     await pool.query(FRESH_SETTINGS_SQL);
+    await checkRuntimeRoleSwitch(pool);
   } finally {
     await pool.end();
   }
 }
+
+// Tests use the app's account by switching the owner's connection to the runtime role inside a transaction
+// (SET LOCAL ROLE; US-17/AK20, TK-04, TK-06): the owner is a member of that role (scripts/setup/pg-install.mjs).
+// Checked every run, so a missing membership stops the run with its cause instead of failing those tests one by one.
+export async function checkRuntimeRoleSwitch(pool) {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const user = await client.query(RUNTIME_ROLE_SWITCH_SQL).then(
+      () => client.query('select current_user'),
+      (error) => {
+        throw new Error(`the owner role ${PG.ownerRole} cannot switch to ${PG.runtimeRole} (${error.message}): run npm run db:install again`);
+      },
+    );
+    if (user.rows[0].current_user !== PG.runtimeRole) throw new Error(`after ${RUNTIME_ROLE_SWITCH_SQL} the user is ${user.rows[0].current_user}, not ${PG.runtimeRole}`);
+  } finally {
+    await client.query('rollback');
+    client.release();
+  }
+}
+
+export const RUNTIME_ROLE_SWITCH_SQL = `set local role ${PG.runtimeRole}`;
 
 // Gives fn({ urls, secrets }) a prepared database for one run and removes the role passwords afterwards, also on
 // error. Returns { blocked: reason } when the database cannot be used.
