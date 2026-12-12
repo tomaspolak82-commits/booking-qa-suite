@@ -97,12 +97,12 @@ test('protect-judges: judge files only in a maintenance session of the main sess
 });
 
 test('protect-judges: app_src and evidence are never written by an agent', () => {
-  for (const path of ['app_src/src/app/actions.ts', 'reports/mutations/x.json', 'reports/last-run.json', 'reports/gate-last.json', 'test-results/x/trace.zip']) {
+  for (const path of ['app_src/src/app/actions.ts', 'reports/runs/x/record.json', 'reports/last-run.json', 'reports/gate-last.json', 'test-results/x/trace.zip']) {
     blocked('protect-judges', 'Edit', edit(path));
     blocked('protect-judges', 'Write', { file_path: path, content: 'x' }, { unlocked: true });
   }
-  blocked('protect-judges', 'Bash', sh('rm -rf reports/mutations'));
-  blocked('protect-judges', 'PowerShell', sh('Remove-Item -Recurse reports\\mutations\\*'));
+  blocked('protect-judges', 'Bash', sh('rm -rf reports/runs'));
+  blocked('protect-judges', 'PowerShell', sh('Remove-Item -Recurse reports\\runs\\*'));
   blocked('protect-judges', 'Bash', sh('git -C app_src checkout -- src/app/actions.ts'));
   blocked('protect-judges', 'Bash', sh('node -e "require(\'fs\').writeFileSync(\'app_src/src/x.ts\', \'\')"'));
 });

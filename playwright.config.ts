@@ -14,10 +14,6 @@ const APP_PORT = 3100;
 const CLOCK_PORT = 3101;
 const baseURL = `http://127.0.0.1:${APP_PORT}`;
 const clockPreload = pathToFileURL(fileURLToPath(new URL('./scripts/app-clock/preload.mjs', import.meta.url))).href;
-// Mutant runs of gate part 5 only: no trace and no screenshots (the verdict reads only the failure place). Set by
-// scripts/lib/run-suite.mjs for gate runs and removed from every other run's environment.
-const gateLean = process.env.QA_GATE_LEAN === '1';
-
 // The suite's options are worker-scoped (support/fixtures.ts), hence the second type parameter.
 export default defineConfig<object, SuiteOptions>({
   testDir: 'tests',
@@ -33,8 +29,8 @@ export default defineConfig<object, SuiteOptions>({
     baseURL,
     locale: 'cs-CZ',
     timezoneId: 'Europe/Prague',
-    trace: gateLean ? 'off' : 'retain-on-failure',
-    screenshot: gateLean ? 'off' : 'only-on-failure',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     testDatabaseUrl: process.env.QA_TEST_DATABASE_URL ?? '',
     ownerPassword: process.env.QA_OWNER_PASSWORD ?? '',
     serverClockUrl: `http://127.0.0.1:${CLOCK_PORT}/clock`,

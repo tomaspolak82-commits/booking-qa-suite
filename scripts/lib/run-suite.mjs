@@ -1,5 +1,5 @@
 // One protected test run: checks, fresh build of the app, Playwright with the suite's fixed settings, run record.
-// Used by scripts/run-tests.mjs (CLI), scripts/mutate.mjs and scripts/gate.mjs. The record proves which inputs
+// Used by scripts/run-tests.mjs (CLI) and the gate. The record proves which inputs
 // were tested; done-scripts and the gate accept only a record whose fingerprint matches the current files.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ export const TAG_PATTERN = /^@(US|TK)-\d{2}(\/AK\d+)?$|^@smoke$/;
 
 const git = (...args) => spawnSync('git', ['-C', APP_DIR, ...args], { encoding: 'utf8' });
 
-// State of app_src: pinned commit and whether anything differs from it (a mutant).
+// State of app_src: pinned commit and whether anything differs from it.
 export function appState() {
   const head = git('rev-parse', 'HEAD').stdout.trim();
   const status = git('status', '--porcelain').stdout.trim();
@@ -52,9 +52,9 @@ export function testsFromReport(report) {
   return tests;
 }
 
-// Problem with the gate's internal options, or null. gate: { listed, only?, repeatEach?, lean? } (lib/gate-runs.mjs):
+// Problem with the gate's internal options, or null. gate: { listed, only?, repeatEach? } (lib/gate-runs.mjs):
 // listed = the tests gate part 4 listed once on the same inputs (no new listing), only = entries of `listed` to run
-// (by file:line), repeatEach = Playwright's --repeat-each for them, lean = no trace and no screenshots (part 5 only).
+// (by file:line), repeatEach = Playwright's --repeat-each for them.
 // Only scripts/gate.mjs passes it; no CLI script has a switch for it (docs/decisions.md, 2026-12-12: zrychlení brány).
 export function gateOptionsProblem(gate, tag) {
   if (gate === undefined) return null;
@@ -65,17 +65,17 @@ export function gateOptionsProblem(gate, tag) {
   return null;
 }
 
-// options: { tag?: string, allowDirtyApp?: boolean, label?: string, gate?: see gateOptionsProblem }
+// options: { tag?: string, label?: string, gate?: see gateOptionsProblem }
 // Returns { exit, record, message, listed? }. listed: the listed tests ({ id, file, line, tags, title }) when this run
 // listed them. Never throws for expected problems; prints progress.
-export async function runSuite({ tag, allowDirtyApp = false, label = 'run', gate } = {}) {
+export async function runSuite({ tag, label = 'run', gate } = {}) {
   if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @smoke)` };
   const gateProblem = gateOptionsProblem(gate, tag);
   if (gateProblem) throw new TypeError(gateProblem);
 
   const app = appState();
   if (!app.pinned) return { exit: EXIT.REFUSED, message: `app_src is at ${app.commit}, expected ${APP_COMMIT}` };
-  if (app.dirty && !allowDirtyApp) return { exit: EXIT.REFUSED, message: `app_src has changes, the run needs the clean pinned app:\n${app.status}` };
+  if (app.dirty) return { exit: EXIT.REFUSED, message: `app_src has changes, the run needs the clean pinned app:\n${app.status}` };
 
   const problem = adminProblem();
   if (problem) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${problem}` };
@@ -87,7 +87,7 @@ export async function runSuite({ tag, allowDirtyApp = false, label = 'run', gate
   // Fresh build every run: a stale or tampered .next must never be what gets tested.
   const buildEnv = { ...process.env };
   delete buildEnv.NODE_OPTIONS;
-  console.log(`- building app_src (${app.dirty ? 'with mutant' : 'pinned commit'}) ...`);
+  console.log('- building app_src (pinned commit) ...');
   const build = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], { cwd: APP_DIR, env: buildEnv, encoding: 'utf8' });
   writeFileSync(join(runDir, 'build.log'), `${build.stdout}\n${build.stderr}`);
   if (build.status !== 0) return { exit: EXIT.FAILED, message: `app build failed, see ${relative(ROOT, join(runDir, 'build.log'))}` };
@@ -112,9 +112,6 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
     QA_ALTCHA_HMAC_KEY: secrets.altchaKey,
   };
   delete pwEnv.NODE_OPTIONS;
-  // Lean artifacts (playwright.config.ts) only when the gate asks; an inherited value never switches them off.
-  delete pwEnv.QA_GATE_LEAN;
-  if (gate?.lean) pwEnv.QA_GATE_LEAN = '1';
   // The tag must end there: @US-01/AK1 must not also select @US-01/AK10.
   const grep = tag ? ['--grep', `${tag}(?=\\s|$)`] : [];
   // The gate selects tests by their declaration line (Playwright's file:line filter), relative to the project root.
@@ -168,7 +165,7 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
     finishedAt,
     args: {
       tag: tag ?? null,
-      ...(gate ? { gate: { listedOnce: true, only: locations, repeatEach: gate.repeatEach ?? 1, lean: Boolean(gate.lean) } } : {}),
+      ...(gate ? { gate: { listedOnce: true, only: locations, repeatEach: gate.repeatEach ?? 1 } } : {}),
     },
     app: { commit: app.commit, dirty: app.dirty, diffHash: app.diffHash },
     inputsHash: inputs.hash,
