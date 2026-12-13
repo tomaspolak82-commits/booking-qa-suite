@@ -54,7 +54,10 @@ test(
     const unknownId = randomUUID();
     const unknown = await fetchPage(playwright, new URL(`/sprava/rezervace/${unknownId}`, env.appUrl).toString(), { address: env.address, rsc: true });
     expect(unknown.status).toBe(existing.status);
-    expect(unknown.text.split(unknownId).join('ID')).toBe(existing.text.split(facts.pending.id).join('ID'));
+    // Next.js generates a fresh random 21-char boundary key per request for Metadata/Viewport boundaries.
+    const normalizeRsc = (text: string, id: string): string =>
+      text.split(id).join('ID').replace(/(\["\$","\$L\d+",")[0-9A-Za-z_-]{21}[vm]"/g, '$1BOUNDARY"');
+    expect(normalizeRsc(unknown.text, unknownId)).toBe(normalizeRsc(existing.text, facts.pending.id));
     expect(await pageRefusalProblems(env, [{ name: 'detail of an unknown booking', path: `/sprava/rezervace/${unknownId}` }], facts.needles, null)).toEqual([]);
 
     // Control: with a valid session every page shows its value, and the unknown booking is a 404

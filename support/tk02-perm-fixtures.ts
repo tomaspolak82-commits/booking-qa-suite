@@ -5,15 +5,15 @@
 // - auditRows: rows of audit_log written straight into the table for TC-02-76 (support/us18-audit.ts); the rows of the test are removed afterwards.
 import { clientAddressOf } from './audit';
 import { expect, test as base } from './fixtures';
+import { Tk02AuditSeed } from './tk02-audit';
 import { Tk02Db, Tk02Records } from './tk02-records';
-import { AuditSeed } from './us18-audit';
 
 export { expect };
 
 type PermFixtures = {
   records: Tk02Records;
   tk02: Tk02Db;
-  auditRows: AuditSeed;
+  auditRows: Tk02AuditSeed;
 };
 
 export const test = base.extend<PermFixtures>({
@@ -29,7 +29,7 @@ export const test = base.extend<PermFixtures>({
   },
 
   auditRows: async ({ db }, use) => {
-    const rows = new AuditSeed(db);
+    const rows = new Tk02AuditSeed(db);
     await use(rows);
     await rows.removeTracked();
   },

@@ -8,7 +8,7 @@ import { phoneNeedles } from '../../support/tk02-perm-pages';
 import { requireSearchableTexts, textNeedle } from '../../support/exposure';
 import { fetchPage } from '../../support/tk02-http';
 import { uniqueName } from '../../support/services';
-import { newEntityId } from '../../support/us18-audit';
+import { newEntityId } from '../../support/tk02-audit';
 import { expect, test } from '../../support/tk02-perm-fixtures';
 
 // The text of the error of a filter (texts.audit.invalidFilter): the page tells it only to the owner.
@@ -25,7 +25,7 @@ test(
     const entity = newEntityId();
     const serviceName = uniqueName('QA Audit nazev');
     const created = { name: serviceName, durationMinutes: '60', priceCzk: '700', active: 'true', description: '' };
-    await auditRows.write({ action: 'service.created', actor: 'owner', entityId: entity, after: created });
+    await auditRows.write({ action: 'service.created', actor: 'owner', entityId: entity, after: created, at: new Date() });
     const card = await records.card();
     await auditRows.write({ action: 'client.updated', actor: 'owner', entityId: card.id, after: { changed: 'name' } });
     requireSearchableTexts([serviceName, card.name]);
