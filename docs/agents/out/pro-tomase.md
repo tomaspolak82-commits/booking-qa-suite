@@ -1,0 +1,9 @@
+# Nálezy pro Tomáše (krok 3)
+
+Nálezy z `docs/agents/out/final-review.md`, které builder nemůže nebo nesmí opravit (`test case`, `AK`, nebo sdílený soubor v `support/`):
+
+- **#1** (`test case`, střední): `TK-06/AK11` (odložené na `TC-12-01`) bez výslovného ověření nepřítomnosti osobních údajů v textu hodnot auditu — doplnit v `TC-12-01` (a příslušném testu) výslovnou kontrolu, že v zapsaném řádku auditu nejsou jméno, telefon, adresa ani poznámka ani jako podřetězec.
+- **#4** (`test`, nízká, **sdílený soubor**): `US-02/AK9` (`support/foreign.ts:68-115` používá i dávka `US-06`) — `foreign.needles` nehledá UUID cizích záznamů (`bookingId`, `blockId`, `service.id`), `instantNeedles` nehledá minutový offset ani indexy slotů a `TC-02-43` po uložení prohledává jen odpověď akce, ne DOM potvrzení; návrh: doplnit UUID do `foreign.needles` a v `TC-02-43` prohledat i vykreslenou obrazovku potvrzení.
+- **#8** (`AK`, nízká): `R-07` (`app_src/docs/spec.md`) vyžaduje zákaz porušení `R-16` i při úpravě rezervace na neexistující/opakovaný čas (`02:30`), `US-12/AK27` pokrývá jen ruční zápis — zvážit doplnění AK a TC pro úpravu existující rezervace na takový čas.
+- **#9** (`AK`, nízká): `M-6/AK4` odkazuje na kontroly jména jako `R-09`, ale na kartě klienta (`US-17/AK3`–`AK5`) chybí výslovné AK pro jméno jen ze samých mezer (na rozdíl od `US-05/AK21`) — zvážit doplnění AK v `US-17` nebo potvrdit jako pokryté doménovou validací.
+- **#10** (`AK`, nízká): `R-20` (zákaz zápisu do nasazené ukázky) a `N-6`/`N-6/AK1` (spolehlivost testů odeslání) nemají AK a drobné provozní/subjektivní body ze specifikace (`kap. 3` jediný účet, `kap. 8` výchozí telefon na čerstvé DB, `M-1` „nepřehlédnutelná“ lišta, `N-3` vzhled, `L-3` provozní log, `kap. 17` jednotný tvar telefonu na každém místě) — rozhodnout, zda některý převést na AK.

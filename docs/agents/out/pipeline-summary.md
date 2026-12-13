@@ -89,3 +89,22 @@ Existující **BUG-002** je aktualizovaný novou trojicí důkazů a potřebuje 
   - `reports/runs/2026-12-13T12-35-41-555Z-_TK-02/record.json` — 132/134 passed, 2 failed (`BUG-010`), 0 skipped, 0 missing
 - Nový report chyby aplikace: `docs/bugs/BUG-010-unknown-owner-detail-returns-200.md` (neexistující detail rezervace `/sprava/rezervace/<id>` v TC-02-62 a karta klienta `/sprava/klienti/<id>` v TC-02-77 po přihlášení vrací HTTP 200 místo 404).
 - Zůstává otevřené: schválení `BUG-010` Tomášem (`npm run approve -- docs/bugs/BUG-010-unknown-owner-detail-returns-200.md`) a kontrolní review nových/upravených testů v kroku 2 `docs/agents/gemini-final.md`.
+
+## Krok 3 (Gemini)
+
+| Dávka | Výsledek `check:done` | Tři běhy na konečném kódu | Otisk vstupů | Commit |
+|---|---|---|---|---|
+| TK-02-ochrana-formularu | DONE | `132/134` (2× `BUG-010` v druhé dávce; všechny testy této dávky prošly) | `ff6fe647f5645a079018eefc74fc65622c1000e8fffc6a3f1c08bff6e808f8fb` | `9642e1b` |
+| TK-02-opravneni-spravy | DONE (`BUG-010` schválen) | `132/134` (`TC-02-62` a `TC-02-77` na schváleném `BUG-010`) | `352b106d0fc19d0104b664f2b13ccbdff32e8c09b5d57e07e9c82743e67d3ac7` | `e6c845b` |
+| TK-04-integrita-dat-a-soubezna-odeslani | DONE | `19/19 passed` | `626604cceddc124ecdf6cd3838b17e6743cd999ab2a2b336c4c6a18f2835e3d0` | `7306e0c` |
+
+- Opraveny nálezy typu `test` z `docs/agents/out/final-review.md` a `docs/agents/out/TK-02-*-review-v2.md`:
+  - **#2** (`support/tk02-origin-effects.ts:73`): `addBlockAction` ověřuje neprázdné `from`/`to` bez tichého fallbacku `10:00`/`11:00`.
+  - **#3** (`tests/tk-04/simultaneous-same-time.spec.ts`): `TC-04-67`, `TC-04-68` a `TC-04-69` ověřují celkový přírůstek `booking.created === 1` v `audit_log` (a `TC-04-68` i `bookingCreatedFor === 1`).
+  - **#5** (`support/tk02-forms-fixtures.ts`, `tests/tk-02/tk02-forms-booking.spec.ts`): doplněna fixtura `botRows` pro úklid záznamů `altcha_challenges`.
+  - **#6** (`tests/tk-02/tk02-origin-{admin,public,writing}-matrix.spec.ts`): opraveny tagy `@TK-02/AK15`–`AK17` u `TC-02-99`.
+  - **#7** (`pages/tk02-perm-owner.ts:35,40`): `decodeCp1252Utf8` při znaku mimo CP1252 nebo `\uFFFD` vyhodí `BLOKOVÁNO`.
+- Nálezy typu `test case`, `AK` a sdíleného souboru (`#1`, `#4`, `#8`, `#9`, `#10`) jsou zapsány v `docs/agents/out/pro-tomase.md`.
+- `npx tsc --noEmit -p .`: exit 0.
+- Finální běhy `@TK-04` (`19/19 passed`): `reports/runs/2026-12-13T14-27-54-520Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-28-46-066Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-29-30-240Z-_TK-04/record.json`.
+- Finální běhy `@TK-02` (`132/134 passed, 2 failed` na `BUG-010`): `reports/runs/2026-12-13T14-34-35-242Z-_TK-02/record.json`, `reports/runs/2026-12-13T14-38-51-856Z-_TK-02/record.json`, `reports/runs/2026-12-13T14-43-12-511Z-_TK-02/record.json`.
