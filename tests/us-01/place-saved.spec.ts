@@ -6,6 +6,7 @@ import { overviewTexts } from '../../data/overview';
 import { STUDIO_PLACE_LABEL } from '../../data/service-place-data';
 import { OwnerOverviewPage } from '../../pages/owner-overview-page';
 import { PlaceClient } from '../../pages/place-client';
+import { bookingRowWithPlace } from '../../pages/us01-checks';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { gapDays, prepareGapDays } from '../../support/gaps';
@@ -43,7 +44,8 @@ test(
     expect(await overview.open(`/sprava?pohled=den&den=${day.iso}`)).toBe(200);
     await overview.expectDays([day.iso]);
     await expect(overview.bookingRowIn(day.iso, client.name)).toHaveCount(1);
-    await expect(overview.bookingRowIn(day.iso, client.name)).toContainText(overviewTexts.places.client_home);
+    await expect(bookingRowWithPlace(overview, day.iso, client.name, overviewTexts.places.client_home)).toHaveCount(1);
+    await expect(bookingRowWithPlace(overview, day.iso, client.name, overviewTexts.places.studio)).toHaveCount(0);
   },
 );
 
@@ -78,6 +80,7 @@ test(
     expect(await overview.open(`/sprava?pohled=den&den=${day.iso}`)).toBe(200);
     await overview.expectDays([day.iso]);
     await expect(overview.bookingRowIn(day.iso, client.name)).toHaveCount(1);
-    await expect(overview.bookingRowIn(day.iso, client.name)).toContainText(overviewTexts.places.studio);
+    await expect(bookingRowWithPlace(overview, day.iso, client.name, overviewTexts.places.studio)).toHaveCount(1);
+    await expect(bookingRowWithPlace(overview, day.iso, client.name, overviewTexts.places.client_home)).toHaveCount(0);
   },
 );

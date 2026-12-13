@@ -7,6 +7,7 @@ import { STUDIO } from '../../pages/booking-gaps';
 import { HomePage } from '../../pages/home-page';
 import { OwnerBookingDetail } from '../../pages/owner-booking-detail';
 import { PlaceClient } from '../../pages/place-client';
+import { serviceFacts } from '../../pages/us01-checks';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { gapDays, prepareGapDays } from '../../support/gaps';
@@ -76,8 +77,7 @@ test(
 
     // Step 1: the client sees 60 minutes and 800 CZK on the service
     await home.open();
-    await expect(home.serviceCard(service.name)).toContainText('60 min');
-    await expect(home.serviceCard(service.name)).toContainText('800 Kč');
+    await expect(serviceFacts(home, service.name)).toHaveText('60 min · 800 Kč');
 
     // Steps 2 and 3: place, service and day, 09:00, name and phone
     await place.showOffer(STUDIO, service.name, day.iso);

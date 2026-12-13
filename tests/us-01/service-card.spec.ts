@@ -7,6 +7,7 @@ import { STUDIO } from '../../pages/booking-gaps';
 import { HomePage } from '../../pages/home-page';
 import { PlaceClient } from '../../pages/place-client';
 import { ServiceAndPlace } from '../../pages/service-and-place';
+import { serviceFacts } from '../../pages/us01-checks';
 import { newClient } from '../../support/clients';
 import { expect, test } from '../../support/fixtures';
 import { gapDays, prepareGapDays, setOwnerPhone, writeNeighbour } from '../../support/gaps';
@@ -36,8 +37,9 @@ test(
     const card = home.serviceCard(service.name);
     await expect(card).toHaveCount(1);
     await expect(card).toContainText(service.description);
-    // The line "45 min · 650 Kč" as a whole, not preceded by a digit (so "145 min" does not match)
-    await expect(card).toContainText(/(?<!\d)45 min · 650 Kč/);
+    // The line with the duration and the price is a paragraph of its own; its whole text is exactly "45 min · 650 Kč"
+    // (so "145 min" or another price does not pass)
+    await expect(serviceFacts(home, service.name)).toHaveText('45 min · 650 Kč');
   },
 );
 

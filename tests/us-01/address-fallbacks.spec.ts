@@ -6,7 +6,7 @@ import { NOT_AN_IDENTIFIER } from '../../data/service-place-data';
 import { BookingOffer } from '../../pages/booking-offer';
 import { ServiceAndPlace } from '../../pages/service-and-place';
 import { BookingHiddenFields } from '../../pages/booking-hidden-fields';
-import { dayFromToday, firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { dayFromToday, firstOpenDayFromDayAfterTomorrow, pragueInstant } from '../../support/dates';
 import { requireEmptyDays } from '../../support/empty-days';
 import { expect, test } from '../../support/fixtures';
 import { prepareGapDays } from '../../support/gaps';
@@ -69,14 +69,18 @@ test(
 test(
   'a day outside the offered days, or no day, in the address is replaced by the first offered day',
   { tag: ['@US-01', '@US-01/AK12', '@F-1', '@F-3/AK1', '@TC-01-13'] },
-  async ({ page, db, testServices, testSettings }) => {
+  async ({ page, db, serverClock, testServices, testSettings }) => {
     // Arrange: own active service, the furthest day 90 days; the offered days run from tomorrow to today + 90.
     // The select "Den" shows its first option whatever day the page used (the page only sets a default), so the day the page really
     // used is read from the hidden field "date" of the booking form. The form exists only for a day with a free time, so tomorrow
     // and today + 90 are prepared: empty, open 09:00-17:00 and tomorrow before the cutoff (the rules and the schedule are put back).
+    // The server clock is fixed to 12:00 Prague time of today (the cutoff hour 23 is then never reached, whatever the real time is),
+    // and every day is counted from that day.
     await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
-    const tomorrowDay = dayFromToday(1);
-    const furthestDay = dayFromToday(90);
+    const noon = pragueInstant(dayFromToday(0).iso, '12:00');
+    await serverClock.set(noon);
+    const tomorrowDay = dayFromToday(1, noon);
+    const furthestDay = dayFromToday(90, noon);
     await requireEmptyDays(db, [tomorrowDay.iso, furthestDay.iso]);
     await testSettings.useRules({ maxDaysAhead: 90, cutoffHour: 23 });
     await testSettings.setWeekday(tomorrowDay.iso, { closed: false, opensAt: '09:00', closesAt: '17:00' });
@@ -96,7 +100,7 @@ test(
     await expect(offer.timeOptions.first()).toBeVisible();
 
     // Steps 2 to 5: today, yesterday, today + 91 and a text that is not a day: each is replaced by tomorrow
-    const notOffered = [dayFromToday(0).iso, dayFromToday(-1).iso, dayFromToday(91).iso, 'zitra'];
+    const notOffered = [dayFromToday(0, noon).iso, dayFromToday(-1, noon).iso, dayFromToday(91, noon).iso, 'zitra'];
     for (const wanted of notOffered) {
       await choice.openWith({ misto: STUDIO_IN_ADDRESS, den: wanted });
       await expect(choice.daySelect).toHaveValue(tomorrow);

@@ -5,6 +5,7 @@ import { PLACE_LABELS, STUDIO_PLACE_LABEL, UNKNOWN_PLACE_IN_ADDRESS } from '../.
 import { BookingOffer } from '../../pages/booking-offer';
 import { BookingPage } from '../../pages/booking-page';
 import { ServiceAndPlace } from '../../pages/service-and-place';
+import { anyTimeText } from '../../pages/us01-checks';
 import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
 import { expect, test } from '../../support/fixtures';
 import { gapDays, prepareGapDays } from '../../support/gaps';
@@ -53,6 +54,7 @@ test(
     const expectNoOfferYet = async (): Promise<void> => {
       await expect(offer.choosePlaceSentence(CHOOSE_PLACE_TEXT)).toBeVisible();
       await expect(choice.timeGroup).toHaveCount(0);
+      await expect(anyTimeText(page)).toHaveCount(0);
       await expect(choice.bookingForm).toHaveCount(0);
       await expect(choice.submitButton).toHaveCount(0);
       await expect(choice.chosenPlaceRadios).toHaveCount(0);
@@ -74,6 +76,8 @@ test(
     await booking.open();
     await booking.showOffer(STUDIO_PLACE_LABEL, service.name, day.iso);
     await expect(offer.timeOptions.first()).toBeVisible();
+    // The same pattern does find the offered times once the offer is shown, so the count 0 above is not a pattern that finds nothing
+    await expect(anyTimeText(page).first()).toBeVisible();
     await expect(offer.choosePlaceSentence(CHOOSE_PLACE_TEXT)).toHaveCount(0);
   },
 );
