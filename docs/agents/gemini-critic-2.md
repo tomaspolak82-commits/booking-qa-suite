@@ -1,6 +1,8 @@
 # Kritik 2: slabá ověření ve zbytku sady (Gemini Neon, přes noc)
 
-Spouští Tomáš v nové session Gemini ve složce repa:
+**Doporučené spuštění (každá složka v nové session, kontext nedojde):** v terminálu ve složce repa `powershell -ExecutionPolicy Bypass -File .\docs\agents\run-critic-2.ps1`. Skript přeskočí složky, které už výstup má, takže po přerušení stačí spustit znovu. Záznamy jednotlivých sessions jsou v `docs/agents/out/critic-2-logs/`.
+
+Ruční spuštění v jedné session (kontext může dojít):
 
 ```powershell
 & "$env:LOCALAPPDATA\agy\bin\agy.exe" --model gemini-4-neon-high
@@ -33,6 +35,8 @@ Nejdřív přečti `CLAUDE.md`, `docs/agents/reviewer.md` a `docs/agents/out/cri
 Ke každému nálezu napiš konkrétní chybu aplikace, která by testem prošla. Když ji napsat neumíš, nález nehlas.
 
 **Postup a průběžný zápis.** Pracuj složku po složce. Po dokončení každé složky hned doplň do `docs/agents/out/critic-gemini-2.md` její oddíl (`## tests/<složka>`): tabulku nálezů `| # | Nález | Závažnost (vysoká / střední / nízká) | Soubor:řádek | Test case a AK | Chyba aplikace, která by prošla | Návrh opravy |` a jeden řádek se seznamem souborů bez výhrad. Vysoká = test projde, i když aplikace porušuje AK. Čísluj nálezy průběžně přes celý soubor. Když ti dochází kontext, dokonči rozdělanou složku, zapiš ji a skonči větou, kterou složkou se má pokračovat.
+
+**Jedna složka na session.** Když prompt jmenuje jednu složku („zpracuj jen složku tests/…“), přečti jen ji, doplň její oddíl na konec `docs/agents/out/critic-gemini-2.md` (nic, co už v souboru je, neměň ani nemaž; když soubor neexistuje, založ ho s nadpisem `# Kritik 2: slabá ověření ve zbytku sady`) a skonči větou „Hotovo, složka tests/<složka>“. Čísluj nálezy od posledního čísla v souboru. Souhrn v tom případě nedělej. Když prompt řekne „jen souhrn“, nic dalšího nečti a doplň jen souhrn podle odstavce níže.
 
 **Na konci** (po poslední složce) doplň na začátek souboru souhrn: počet přečtených souborů, počet nálezů podle závažnosti, pět nejzávažnějších nálezů jedním řádkem, a oddíl „Co jsem nečetl“.
 
