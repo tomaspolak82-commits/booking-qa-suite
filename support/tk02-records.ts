@@ -416,6 +416,33 @@ export class Tk02Db {
     return result.rows[0].n;
   }
 
+  // The row of one weekday of the schedule (1 = Monday): `closed` and the times as "HH:MM" (null when it has none).
+  async weekdayRow(isoWeekday: number): Promise<{ closed: boolean; opensAt: string | null; closesAt: string | null }> {
+    const result = await this.db.query(
+      "select closed, to_char(opens_at, 'HH24:MI') as opens_at, to_char(closes_at, 'HH24:MI') as closes_at from weekly_schedule where weekday = $1",
+      [isoWeekday],
+    );
+    if (result.rows.length !== 1) throw new Error(`BLOKOVÁNO: the schedule has no single row for the weekday ${isoWeekday}`);
+    return { closed: result.rows[0].closed, opensAt: result.rows[0].opens_at, closesAt: result.rows[0].closes_at };
+  }
+
+  // The bookings (anybody's) that are not cancelled and not ended and lie outside the hours the schedule would have when the weekday
+  // `isoWeekday` got the given hours and every other day kept its stored ones: saveScheduleAction asks first instead of saving when there
+  // is one (app_src/src/modules/bookings/api.ts:561). Times are Prague "HH:MM".
+  async bookingsOutsideNewHours(isoWeekday: number, opensAt: string, closesAt: string): Promise<number> {
+    const result = await this.db.query(
+      `with b as (select starts_at at time zone 'Europe/Prague' as s, ends_at at time zone 'Europe/Prague' as e
+                    from bookings where status <> 'cancelled' and ends_at > now())
+       select count(*)::int as n from b
+         left join weekly_schedule w on w.weekday = extract(isodow from b.s)::int
+        where b.s::date <> b.e::date
+           or case when extract(isodow from b.s)::int = $1 then (b.s::time < $2::time or b.e::time > $3::time)
+                   else (w.closed or w.opens_at is null or b.s::time < w.opens_at or b.e::time > w.closes_at) end`,
+      [isoWeekday, opensAt, closesAt],
+    );
+    return result.rows[0].n;
+  }
+
   // The bookings of any name that have this form token (a booking the owner's form saved).
   async bookingIdByName(name: string): Promise<string> {
     const found = await this.bookingsNamed(name);

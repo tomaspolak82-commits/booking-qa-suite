@@ -82,6 +82,16 @@ export class Tk07Hero {
     return image.evaluate((element) => ({ source: (element as HTMLImageElement).currentSrc, width: (element as HTMLImageElement).naturalWidth }));
   }
 
+  // From now on remembers the address of every request of the page for an image (resource type "image"); the returned list grows as
+  // the page loads, so it is read after the images are loaded. Call it before the first goto (TC-07-96).
+  recordImageRequests(): string[] {
+    const urls: string[] = [];
+    this.page.on('request', (request) => {
+      if (request.resourceType() === 'image') urls.push(request.url());
+    });
+    return urls;
+  }
+
   async box(locator: Locator): Promise<BoxOf> {
     const box = await locator.boundingBox();
     if (!box) throw new Error('the element is not drawn, so its position cannot be measured');

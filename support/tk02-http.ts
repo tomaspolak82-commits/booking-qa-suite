@@ -2,9 +2,13 @@
 // and "Co sada zatím nemá" (a), (f), (g)): a copy of a captured server action request with changed fields and headers, sent by a
 // client of its own without stored cookies and without following redirects, and the answer with its headers. Nothing here is a
 // locator. support/replay.ts is not changed; this file only builds on the same format of the body.
-import type { Playwright, Request } from '@playwright/test';
+import type { PlaywrightWorkerArgs, Request } from '@playwright/test';
 import { COOKIE_NAME, FORBIDDEN_KEYS } from '../data/tk02';
 import { reactDataIn } from './exposure';
+
+// The type of the `playwright` fixture of a test (its `request` makes a client without stored cookies). @playwright/test has no
+// export named `Playwright`; the fixture is typed as PlaywrightWorkerArgs['playwright'] (node_modules/playwright/types/test.d.ts).
+export type Playwright = PlaywrightWorkerArgs['playwright'];
 
 // Headers the client of the copy computes itself.
 const COMPUTED_HEADERS = new Set(['content-length', 'host', 'connection']);
