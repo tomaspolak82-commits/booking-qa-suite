@@ -6,6 +6,7 @@ import { BOOKING_FORM_CONTENTS, START_TIMES } from '../../data/bot-check';
 import { VERIFYING_TEXT_START } from '../../data/booking-data';
 import { BookingFormContents } from '../../pages/booking-form-contents';
 import { BookingPage } from '../../pages/booking-page';
+import { altchaSolutionOf, waitForSubmittedForm } from '../../pages/tk03-submission';
 import { prepareBotDay } from '../../support/bot-check';
 import { expect, test } from '../../support/bot-check-fixtures';
 import { newClient } from '../../support/clients';
@@ -15,7 +16,7 @@ import { newClient } from '../../support/clients';
 test(
   'the booking form has no puzzle, no pictures to choose from and no tick box, also while the check against robots runs',
   { tag: ['@TK-03', '@TK-03/AK13', '@R-18', '@TC-03-73'] },
-  async ({ page, db, testServices, testSettings, testBookings }) => {
+  async ({ page, db, testServices, testSettings, testBookings, botRows }) => {
     // Arrange: own service, day D, own client
     const { service, day } = await prepareBotDay({ db, testServices, testSettings });
     const client = newClient(testBookings);
@@ -40,6 +41,7 @@ test(
     const time = await booking.chooseFirstTime();
     expect(time).toBe(START_TIMES[0]);
     await booking.fillClient(client.name, client.phone);
+    const sending = waitForSubmittedForm(page); // the request comes only after the check; read after the release
     await booking.clickSubmit();
     await expect(booking.verifyingText(VERIFYING_TEXT_START)).toBeVisible();
 
@@ -51,6 +53,11 @@ test(
 
     // The check ends by itself and the form is sent: the client did nothing but click once
     releaseChallenge();
+    expect(await contents.inventory()).toEqual(inventoryBefore);
+    expect(await contents.clickablePictures()).toEqual([]);
+    expect(await contents.tickBoxesAndFrames()).toEqual([]);
+    await expect(booking.visibleCheckboxes).toHaveCount(0);
+    botRows.trackChallengeOf(altchaSolutionOf(await sending));
     await expect(booking.confirmationHeading).toBeVisible();
     const stored = await testBookings.findByCustomerName(client.name);
     expect(stored).toHaveLength(1);

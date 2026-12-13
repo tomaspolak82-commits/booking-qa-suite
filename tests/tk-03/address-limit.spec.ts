@@ -17,6 +17,7 @@ import {
 } from '../../data/bot-check';
 import { BookingPage } from '../../pages/booking-page';
 import { captureFormCopies } from '../../pages/bot-check-capture';
+import { altchaSolutionOf } from '../../pages/tk03-submission';
 import { prepareBotDay } from '../../support/bot-check';
 import { fromAddress } from '../../support/bot-check-replay';
 import { expect, test } from '../../support/bot-check-fixtures';
@@ -55,7 +56,8 @@ test(
     const chosenTime = await booking.chooseFirstTime();
     expect(START_TIMES.slice(0, IP_LIMIT_COUNT), 'the times of the ten saved bookings are not offered any more').not.toContain(chosenTime);
     await booking.fillClient(eleventh.name, eleventh.phone);
-    await booking.submitAndWaitForReply();
+    const sentForm = await booking.submitAndWaitForReply();
+    botRows.trackChallengeOf(altchaSolutionOf(sentForm)); // the solution of the widget is spent (or refused): its row is removed after the test
 
     // Step 7: the message is the one of the limit of the address, with the sentence that asks for a call and the owner's phone as a link
     await expect(booking.errorAlert).toHaveText(ipLimitAlertText(ownerPhone));
