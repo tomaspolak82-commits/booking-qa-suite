@@ -7,7 +7,7 @@
   - **Pád:** řádek 198
 - **Test:** us-17/delete-client-race.spec.ts › deleting a client and writing a booking for it by hand at the same moment: one wins, the other gives an understandable message
   - **Pád:** řádek 300
-- **Závažnost:** vysoká
+- **Závažnost:** střední
 - **Kroky:**
   1. Otevřít kartu klienta bez rezervací a kliknout na „Smazat klienta“ (zobrazí se potvrzovací tlačítko „Smazat natrvalo“).
   2. Současně v jiném okně přiřadit tomuto klientovi rezervaci (přiřazením na detailu, potvrzením rezervace s výběrem klienta nebo ručním zápisem rezervace pro tohoto klienta) a potvrdit „Smazat natrvalo“ tak, aby zápis rezervace doběhl jako první.
