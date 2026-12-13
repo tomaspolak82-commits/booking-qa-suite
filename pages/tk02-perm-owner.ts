@@ -32,12 +32,13 @@ function decodeCp1252Utf8(raw: string, contentType: string | undefined): string 
     if (code < 256) bytes.push(code);
     else {
       const mapped = CP1252_BYTES.get(code);
-      if (mapped === undefined) return raw;
+      if (mapped === undefined) throw new Error('BLOKOVÁNO: unexpected character outside CP1252 in response');
       bytes.push(mapped);
     }
   }
   const decoded = Buffer.from(bytes).toString('utf8');
-  return decoded.includes('\uFFFD') ? raw : decoded;
+  if (decoded.includes('\uFFFD')) throw new Error('BLOKOVÁNO: invalid UTF-8 sequence after CP1252 decoding');
+  return decoded;
 }
 
 // The captured request and the text of the answer to it (the answer is read only where a test needs it).
