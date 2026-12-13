@@ -22,13 +22,14 @@ Jsi nezávislý kontrolor testů v projektu booking-qa-suite (Playwright, TypeSc
 3. Jsou ověření dost silná (přesná hodnota, ne jen „něco je vidět“)? Jsou očekávané hodnoty z AK a test casu, ne z výstupu aplikace?
 4. Jsou lokátory jen v `pages/` a stabilní (role, label, test-id)?
 5. Připraví si test vlastní data a uklidí je i při pádu? Čeká na stav aplikace, ne na čas (`waitForTimeout`)?
-6. Test case s vrstvou „kód“ test nemá; jen ho jmenuj, kontrolu kódu dělá Claude.
+6. Test case s vrstvou „kód“ test nemá: proveď jeho kroky čtením kódu v `app_src/` a u každého kroku zapiš soubor:řádek, co tam je, a „splněno“ nebo „nesplněno“. Když se řádky v kódu posunuly proti test casu, napiš skutečné řádky. Co stojí na dokumentaci knihovny, a ne na kódu, označ „neověřeno v kódu“.
 
 ## Výstup
 
 Zapiš do `docs/agents/out/<DÁVKA>-review.md` česky, stručně:
 
 - tabulku nálezů od nejzávažnějšího, nejvýš 10: `| # | Nález | Závažnost (vysoká / střední / nízká) | Soubor:řádek | Důkaz | Návrh opravy |`,
+- oddíl „Kontroly kódu“: výsledek každého test casu s vrstvou „kód“ podle bodu 6,
 - seznam test casů bez výhrad,
 - co jsi nečetl nebo nemohl ověřit.
 
