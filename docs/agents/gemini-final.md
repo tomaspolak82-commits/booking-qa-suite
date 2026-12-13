@@ -22,7 +22,9 @@ Prompt: `Přečti docs/agents/gemini-final.md, oddíl „Zadání kroku 3“, a 
 
 Jsi nezávislý kontrolor celé sady booking-qa-suite. Testy jsi nepsal. Přečti `CLAUDE.md` a `docs/agents/reviewer.md`; jeho pravidla platí (jen čteš, nic nespouštíš, `.env` neotvíráš). Smíš vytvořit jen soubory v `docs/agents/out/` uvedené níže.
 
-**A. TK-02 do hloubky.** Udělej review obou dávek TK-02 přesně podle `docs/agents/reviewer.md` do `docs/agents/out/TK-02-ochrana-formularu-review-v2.md` a `docs/agents/out/TK-02-opravneni-spravy-review-v2.md`. Testy se od prvního review změnily (nové matice TC-02-92 až 95, 98, 99 a opravené pomocné soubory), starý review soubor neber jako výsledek.
+**A. TK-02 do hloubky.** Udělej review obou dávek TK-02 přesně podle `docs/agents/reviewer.md` do `docs/agents/out/TK-02-ochrana-formularu-review-v2.md` a `docs/agents/out/TK-02-opravneni-spravy-review-v2.md`. Testy se od prvního review změnily (nové matice TC-02-92 až 95, 98, 99 a opravené pomocné soubory), starý review soubor neber jako výsledek. Zvlášť posuď a do nálezů napiš výsledek i tehdy, když je v pořádku:
+- `pages/tk02-perm-owner.ts`, `decodeCp1252Utf8`: test přepisuje text odpovědi serveru, než ho ověří. Doložíš, že dvojí kódování vzniká v nástroji (Chromium, Playwright), a ne v aplikaci, kterou by uživatel viděl rozbitou? Když to doložit nejde, je to nález „vysoká“: test může schovat chybu aplikace. Funkce navíc při neúspěchu potichu vrátí původní text.
+- `tests/tk-02/perm-owner-pages.spec.ts:56-60`, normalizace náhodných klíčů: neschová porovnání skutečný rozdíl v datech (únik informace, která rezervace existuje)?
 
 **B. Pokrývá sada všechno?** Pro každou user story a technické kritérium v `docs/user-stories/` (US-01 až US-18, TK-01 až TK-08):
 1. Každé akceptační kritérium (AK): má test case v `docs/test-cases/`, jehož kroky a očekávaný výsledek AK opravdu ověřují (ne jen odkazují na jeho číslo)? Kde ne, nález „AK bez skutečného ověření“.
