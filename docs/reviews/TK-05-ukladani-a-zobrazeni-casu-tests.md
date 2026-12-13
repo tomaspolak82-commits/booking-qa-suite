@@ -4,16 +4,18 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) 2026-12-13 nad po
 
 Žádný nález není vysoký. Podle `critic.md` se opravují nálezy 1 a 2 (builder: Codex podle `docs/agents/builder.md`), ostatní vědomě neřešeny.
 
-BĚHY_PO_OPRAVĚ (doplní Claude)
+Opravy 1 a 2 udělal Codex (`support/tk05-fixtures.ts`: `Tk05Clock` po každém `set` čte `now` zpět a nabízí `serverTimeZone`; testy TK-05 importují fixtury TK-05; TC-05-70 ověřuje `UTC` serveru). Sdílené soubory beze změny; Claude zkontroloval rozdíl a `tsc`. Záznam buildera: `docs/agents/out/TK-05-builder.md`.
 
-Otisk vstupů: (doplní Claude po opravě)
+Tři běhy na opravené podobě 11/11: `reports/runs/2026-12-13T07-59-44-019Z-_TK-05`, `…08-00-27-642Z…`, `…08-01-12-094Z…`. Reviewer opravenou podobu znovu nekontroluje.
+
+Otisk vstupů: 53044bb3b39f3f364d7fbace8bbf19e6238b046325f1cc5b047d53a334d0ddbf
 
 ## Nálezy a jak se s nimi naložilo
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | Nastavení hodin serveru se nikde nečte zpět: `ServerClock.set` (`support/fixtures.ts:41-52`) kontroluje jen HTTP ok. U TC-05-68 a 69 (`tests/tk-05/clock-change-keeps-bookings.spec.ts:52,57,104,109`) by krok „po přechodu“ běžel na skutečných hodinách, kdyby se hodiny neposunuly, a test by zezelenal. | střední | opravit: po každém nastavení hodin v testech TK-05 udělat GET na adresu hodin (endpoint vrací `now`, `scripts/app-clock/preload.mjs:84`) a ověřit, že `now` odpovídá nastavenému času. Pomocníka dát do souboru s předponou `tk05` (vzor: `support/tk05-fixtures.ts:16`, kde se už čte `timeZone`); `support/fixtures.ts` neměnit. |
-| 2 | TC-05-70 (`tests/tk-05/browser-time-zone.spec.ts:37-40`) ověřuje jen pásmo prohlížeče; že server běží v UTC, jen předpokládá z `TZ: 'UTC'` v konfiguraci. | nízká až střední | opravit: před krokem 2 GET na adresu hodin hlavního serveru a ověřit `timeZone` rovné `UTC` (stejně jako u TC-05-71). |
+| 1 | Nastavení hodin serveru se nikde nečte zpět: `ServerClock.set` (`support/fixtures.ts:41-52`) kontroluje jen HTTP ok. U TC-05-68 a 69 (`tests/tk-05/clock-change-keeps-bookings.spec.ts:52,57,104,109`) by krok „po přechodu“ běžel na skutečných hodinách, kdyby se hodiny neposunuly, a test by zezelenal. | střední | opraveno: po každém nastavení hodin v testech TK-05 udělat GET na adresu hodin (endpoint vrací `now`, `scripts/app-clock/preload.mjs:84`) a ověřit, že `now` odpovídá nastavenému času. Pomocníka dát do souboru s předponou `tk05` (vzor: `support/tk05-fixtures.ts:16`, kde se už čte `timeZone`); `support/fixtures.ts` neměnit. |
+| 2 | TC-05-70 (`tests/tk-05/browser-time-zone.spec.ts:37-40`) ověřuje jen pásmo prohlížeče; že server běží v UTC, jen předpokládá z `TZ: 'UTC'` v konfiguraci. | nízká až střední | opraveno: před krokem 2 GET na adresu hodin hlavního serveru a ověřit `timeZone` rovné `UTC` (stejně jako u TC-05-71). |
 | 3 | TC-05-68 a 69 zapisují rezervace přes SQL (`insertOccupying`), aplikační je jen čtení a zobrazení. | nízká | vědomě neřešeno: odpovídá test casu, uložení v aplikaci kryjí TC-05-61 až 67 |
 | 4 | TC-05-62 zkouší hranici 00:30 jen v zimní den bez přechodu. | nízká | vědomě neřešeno: časy kolem přechodu patří US-04, US-12, US-13 |
 | 5 | Den v potvrzení se ověřuje jen číselně, ne dnem v týdnu. | nízká | vědomě neřešeno: AK den v týdnu nežádají |

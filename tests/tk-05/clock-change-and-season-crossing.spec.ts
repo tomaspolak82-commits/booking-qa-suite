@@ -7,7 +7,7 @@ import { TermViews } from '../../pages/tk05-term-views';
 import { newClient } from '../../support/clients';
 import { clockChangeWeek, prepareDays } from '../../support/clock-days';
 import { daysAfter } from '../../support/dates';
-import { expect, test } from '../../support/fixtures';
+import { expect, test } from '../../support/tk05-fixtures';
 import { setOwnerPhone } from '../../support/gaps';
 import { signInOwner } from '../../support/overview-session';
 import { uniqueName } from '../../support/services';

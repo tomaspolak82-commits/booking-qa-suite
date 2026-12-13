@@ -5,7 +5,7 @@ import { TermViews } from '../../pages/tk05-term-views';
 import { clockChangeWeek } from '../../support/clock-days';
 import { daysAfter, pragueInstant } from '../../support/dates';
 import { requireEmptyDays } from '../../support/empty-days';
-import { expect, test } from '../../support/fixtures';
+import { expect, test } from '../../support/tk05-fixtures';
 import { signInOwner } from '../../support/overview-session';
 import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';

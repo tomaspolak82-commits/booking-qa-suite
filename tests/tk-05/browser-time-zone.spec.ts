@@ -7,7 +7,7 @@ import { TermViews } from '../../pages/tk05-term-views';
 import { newClient } from '../../support/clients';
 import { clockChangeWeek, prepareDays } from '../../support/clock-days';
 import { daysAfter } from '../../support/dates';
-import { expect, test } from '../../support/fixtures';
+import { expect, test } from '../../support/tk05-fixtures';
 import { setOwnerPhone } from '../../support/gaps';
 import { signInOwner } from '../../support/overview-session';
 import { uniqueName } from '../../support/services';
@@ -34,7 +34,8 @@ test(
     await serverClock.set(week.clockAt);
     const views = new TermViews(page);
 
-    // Step 1: the browser really runs in New York (without it the test proves nothing)
+    // Step 1: the server really runs in UTC and the browser in New York.
+    expect(await serverClock.serverTimeZone()).toBe('UTC');
     const browserZone = await views.browserTimeZone();
     expect(browserZone.zone).toBe('America/New_York');
     expect([240, 300]).toContain(browserZone.offsetMinutes);
