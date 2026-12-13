@@ -72,3 +72,20 @@ Existující **BUG-002** je aktualizovaný novou trojicí důkazů a potřebuje 
 
 1. Posoudit a případně schválit reporty BUG-004 až BUG-009 a aktuální BUG-002 obvyklým `npm run approve -- docs/bugs/<soubor>`. Bez schválení nelze sedm uvedených dávek označit DONE.
 2. Pro pokračování TK-02 je nutné samostatné zadání údržby společných pomocníků: vložení cookie (`support/tk02-perm-env.ts:112`), dekódování chybového rámce a RSC (`support/tk02-http.ts:58,212`), příprava SQL NULL (`support/us18-audit.ts`). Pipeline jejich změnu nyní výslovně zakazuje. Po odblokování je potřeba novou matici skutečně dokončit během a znovu provést tři běhy i kontrolu nových testů.
+
+## TK-02 (Gemini)
+
+| Skupina | Dávky | Stav |
+|---|---|---|
+| 10a (Gemini) | TK-02-ochrana-formularu | DONE (review čeká na krok 2 v `docs/agents/gemini-final.md`); commit 1fd81f8 |
+| 10b (Gemini) | TK-02-opravneni-spravy | čeká na schválení BUG-010 (review čeká na krok 2 v `docs/agents/gemini-final.md`); commit dd151b0 |
+
+- Ověřovací běh `npm test -- --tag @TC-02-81` proběhl po spuštění `postgresql-x64-18` (`reports/runs/2026-12-13T11-51-07-652Z-_TC-02-81/record.json`).
+- Opraveny pomocné soubory TK-02 (`support/tk02-perm-env.ts`, `support/tk02-http.ts`, `pages/tk02-perm-owner.ts`, `support/tk02-origin-effects.ts`, `support/tk02-perm-fixtures.ts`, nový `support/tk02-audit.ts` místo změny sdíleného `support/us18-audit.ts`) a dva testy (`tests/tk-02/perm-audit-and-card-pages.spec.ts`, `tests/tk-02/perm-owner-pages.spec.ts`).
+- `npx tsc --noEmit -p .`: exit 0; `check:done` lint čistý.
+- Tři po sobě jdoucí běhy celé skupiny `@TK-02` na konečném kódu:
+  - `reports/runs/2026-12-13T12-27-08-437Z-_TK-02/record.json` — 132/134 passed, 2 failed (`BUG-010`), 0 skipped, 0 missing
+  - `reports/runs/2026-12-13T12-31-22-219Z-_TK-02/record.json` — 132/134 passed, 2 failed (`BUG-010`), 0 skipped, 0 missing
+  - `reports/runs/2026-12-13T12-35-41-555Z-_TK-02/record.json` — 132/134 passed, 2 failed (`BUG-010`), 0 skipped, 0 missing
+- Nový report chyby aplikace: `docs/bugs/BUG-010-unknown-owner-detail-returns-200.md` (neexistující detail rezervace `/sprava/rezervace/<id>` v TC-02-62 a karta klienta `/sprava/klienti/<id>` v TC-02-77 po přihlášení vrací HTTP 200 místo 404).
+- Zůstává otevřené: schválení `BUG-010` Tomášem (`npm run approve -- docs/bugs/BUG-010-unknown-owner-detail-returns-200.md`) a kontrolní review nových/upravených testů v kroku 2 `docs/agents/gemini-final.md`.
