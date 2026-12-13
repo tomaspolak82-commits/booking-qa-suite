@@ -124,7 +124,7 @@ test(
     assignData.trackCardPhone(round1.phone);
     const tabs1 = await openTwoTabs(page, round1.id);
     await confirmTogether({ writeLock }, tabs1, round1.name);
-    await expectRoundEnd(assignData, round1, 'new');
+    await expect(expectRoundEnd(assignData, round1, 'new')).resolves.toBeUndefined();
 
     // Round 2 (steps 3 and 4): the first tab keeps "Nový klient", the second one chooses E; the winner decides the end
     const round2 = await assignData.addBooking({ service, isoDay: farDay(8), from: '12:00', to: '13:00', status: 'pending' });

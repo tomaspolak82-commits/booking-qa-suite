@@ -5,12 +5,13 @@ import { TEST_SERVICE } from '../../data/booking-data';
 import { us16Texts } from '../../data/us16';
 import { BookingPage } from '../../pages/booking-page';
 import { Us16Bar, Us16Card, Us16DayView, Us16Detail } from '../../pages/us16-owner-pages';
-import { firstOpenDayFromDayAfterTomorrow } from '../../support/dates';
+import { dayFromToday, firstOpenDayFromDayAfterTomorrow, pragueInstant } from '../../support/dates';
+import { requireEmptyDays } from '../../support/empty-days';
 import { signInOwner } from '../../support/overview-session';
 import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 import { cardLabel } from '../../support/us16-data';
-import { expect, test } from '../../support/us16-fixtures';
+import { expect, test } from '../../support/us16-client-fixtures';
 import { createService, farDay } from '../../support/us16-start';
 
 // TC-16-09
@@ -18,7 +19,7 @@ import { createService, farDay } from '../../support/us16-start';
 test(
   'a booking with the phone of a client written in another way is not assigned by itself and is not confirmed without a choice',
   { tag: ['@US-16', '@US-16/AK6', '@M-6/AK2', '@TC-16-09'] },
-  async ({ page, ownerPassword, testOwner, testServices, testBookings, assignData }) => {
+  async ({ page, db, ownerPassword, testOwner, testServices, testSettings, serverClock, testBookings, assignData, clientProtection }) => {
     // Arrange: client C with the phone P as the card stores it; an own service
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const phone = uniquePhone();
@@ -26,6 +27,11 @@ test(
     const customerName = uniqueName('QA Klient');
     testBookings.track(customerName);
     const day = firstOpenDayFromDayAfterTomorrow();
+    void clientProtection;
+    await requireEmptyDays(db, [day.iso]);
+    await testSettings.useRules();
+    await testSettings.requireOpeningHours(day.iso, '09:00', '17:00');
+    await serverClock.set(pragueInstant(dayFromToday(0).iso, '12:00'));
 
     // Step 1: the client (a visitor of the web, no login of the owner yet) sends a booking with the phone written as "+420 P"
     const booking = new BookingPage(page);
