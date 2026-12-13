@@ -11,7 +11,7 @@ Stav k 13. 12. 2026. Aplikace pod testem: rezervační systém massage-booking (
 - **Test casy:** 736, z toho 720 automatizovaných (všech 720 má test), 16 ověřených čtením kódu aplikace se záznamem soubor:řádek.
 - **Dávky:** 42 dávek test casů, všech 42 `RESULT: DONE` (`npm run check:done`, 13. 12. 2026).
 - **Nalezené chyby aplikace:** 10 (4 střední, 6 nízkých), všechny popsané v `docs/bugs/` a schválené Tomášem.
-- **Poslední běh celé sady:** brána 12. 12. 2026, 211 testů, 209 prošlo (2 pády = schválené chyby). Běh na dnešním stavu sady: *doplní se po bráně*.
+- **Poslední běh celé sady:** brána 13. 12. 2026 (`reports/runs/2026-12-13T17-13-44-250Z-gate-3`), 864 testů za 25 minut, 849 prošlo. 13 pádů jsou schválené chyby aplikace, 2 pády jsou chyba testů US-18 (příprava dat auditu nepočítá s cizími záznamy z celé sady, v běhu jen US-18 testy procházejí); oprava v `docs/agents/gemini-critic-fixes.md`, bod 5. Brána proto zatím neprošla.
 
 ## Pokrytí podle položek
 
