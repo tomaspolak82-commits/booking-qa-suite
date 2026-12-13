@@ -1,0 +1,17 @@
+{
+  "description": "booking-qa-suite: the same Definition of Done check as Claude Code (stop-dod). Codex may not end its turn while the last test run has a failing test without a complete bug report in docs/bugs/.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/stop-dod.mjs\"",
+            "commandWindows": "node C:/git/projects/booking-qa-suite/.claude/hooks/stop-dod.mjs",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
