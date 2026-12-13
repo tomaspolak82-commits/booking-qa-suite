@@ -6,9 +6,21 @@ Kontroloval subagent `test-reviewer` (Opus, čistý kontext) 2026-12-11 nad test
 
 Opravy hotové 2026-12-11: testy změnil `test-builder`, hlavní relace zkontrolovala rozdíl, `tsc` bez chyb, tři běhy celé sady 50/52 (`reports/runs/2026-12-11T13-50-34-670Z-all`, `…13-52-12-458Z-all`, `…13-53-50-292Z-all`; padají jen TC-05-40 a 43 na BUG-001), všech 18 mutantů dávky „killed at the expected line“ s čistým během, poslední úzký běh `@US-05/AK17` 2/2. Reviewer opravenou podobu znovu nekontroluje.
 
-Otisk vstupů: 2fc0d019bc01d094a314bb933a781230b7d9ff4d9ca9aa423d750a41174b3974
+Otisk vstupů: 009546f3551a8103fdc7f10949d54cb5bbf553e7086668b79cf7b566359f8cff
 
 ## Nálezy a jak se s nimi naložilo
+
+Aktualizace pipeline 2026-12-13 (Codex builder): aktuální nezávislé review dodané do `docs/agents/out/US-05-odolnost-odeslani-review.md` podle pipeline od Gemini nemá nálezy. Historická tabulka níže je zachována pro dohledatelnost; žádné nové opravy testů nebyly potřeba. Původní trojice běhů před aktuálním review je uvedena výše. Na aktuálních vstupech prošly všechny testy kromě schváleného BUG-001: `reports/runs/2026-12-13T09-58-58-328Z-_US-05/record.json`, `reports/runs/2026-12-13T10-00-34-476Z-_US-05/record.json`, `reports/runs/2026-12-13T10-02-09-707Z-_US-05/record.json` — každý 42/44, pády výhradně řádky 37 a 101 BUG-001. TC-05-41 a 42 mají tag US-07; jejich trojice je `reports/runs/2026-12-13T10-03-45-185Z-_US-07/record.json`, `reports/runs/2026-12-13T10-04-11-789Z-_US-07/record.json`, `reports/runs/2026-12-13T10-04-38-898Z-_US-07/record.json` — každý 9/9. Bez změny kódu jsou to zároveň konečné běhy po vypořádání review. `npx tsc --noEmit -p .`: exit 0.
+
+Kontrola kódu TC-05-33, doplněná builderem podle bodu 6 reviewer.md (čtením, skutečný výpadek nebyl vyvolán):
+
+| Krok | Místo a zjištění | Výsledek |
+|---|---|---|
+| 1 | `app_src/src/modules/bookings/api.ts:163` volá `checkSolution` před transakcí; od 165 je společná transakce, `admitSubmission` 180, rezervace 198, započtení 201, audit 203–210; `app_src/src/db/transaction.ts:15–16` deleguje na `getDb().transaction`. | splněno pro společnou transakční strukturu; samotná garance rollbacku knihovny neověřena v kódu |
+| 2 | `app_src/src/app/actions.ts:63–65` zachytí výjimku a vrátí `error/UNEXPECTED`; větev `saved` na 61 je uvnitř předchozího úspěšného průchodu. | splněno |
+| 3 | `app_src/src/app/booking-section.tsx:32` čte kontakt při vykreslení; `booking-form.tsx:17` přijímá telefon jako props a 63 jej zobrazí v chybě. Při odesílání kontakt z DB znovu nečte. | splněno |
+
+Garance chování PostgreSQL při výpadku není ověřena experimentem; kontrola dokládá transakční strukturu a chybovou větev aplikace.
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
