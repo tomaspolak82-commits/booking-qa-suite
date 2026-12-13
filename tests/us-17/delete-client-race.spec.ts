@@ -79,8 +79,11 @@ test(
       expect(await clientCards.noteCount(first.client.id)).toBe(1);
       expect((await clientCards.bookingState(first.booking.id))?.clientId).toBe(first.client.id);
       expect(await (await deletion1.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(detail.assignSaved).toHaveText(clientTexts.saved);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(detail.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
 
     // Part 2 (steps 6 to 10): the second client; now the assignment is sent first, then the deletion
@@ -107,8 +110,11 @@ test(
       expect(await clientCards.noteCount(second.client.id)).toBe(1);
       expect((await clientCards.bookingState(second.booking.id))?.clientId).toBe(second.client.id);
       expect(await (await deletion2.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(detail.assignSaved).toHaveText(clientTexts.saved);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(detail.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
   },
 );
@@ -158,8 +164,11 @@ test(
       expect(await clientCards.noteCount(first.client.id)).toBe(1);
       expect(await clientCards.bookingState(first.booking.id)).toMatchObject({ status: 'confirmed', clientId: first.client.id });
       expect(await (await deletion1.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(detail.status).toHaveText(clientTexts.status.confirmed);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(detail.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
 
     // Part 2 (steps 6 to 10): the second client; the confirmation first, then the deletion
@@ -186,8 +195,11 @@ test(
       expect(await clientCards.noteCount(second.client.id)).toBe(1);
       expect(await clientCards.bookingState(second.booking.id)).toMatchObject({ status: 'confirmed', clientId: second.client.id });
       expect(await (await deletion2.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(detail.status).toHaveText(clientTexts.status.confirmed);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(detail.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
   },
 );
@@ -252,8 +264,11 @@ test(
       expect(await clientCards.noteCount(first.client.id)).toBe(1);
       expect(bookings1.map((booking) => booking.clientId)).toEqual([first.client.id]);
       expect(await (await deletion1.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(manualPage).toHaveURL(/\/sprava\/rezervace\/[0-9a-f-]{36}$/);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(manual.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
 
     // Part 2 (steps 6 to 10): the second client; the booking at 12:00 first, then the deletion
@@ -282,8 +297,11 @@ test(
       expect(await clientCards.noteCount(second.client.id)).toBe(1);
       expect(bookings2.map((booking) => booking.clientId)).toEqual([second.client.id]);
       expect(await (await deletion2.answer).state()).toEqual({ status: 'error', code: 'CLIENT_HAS_BOOKINGS' });
+      await expect(card.deleteAlert).toBeVisible();
+      await expect(card.deleteAlert).toHaveText(clientTexts.errors.hasBookings);
       await expect(manualPage).toHaveURL(/\/sprava\/rezervace\/[0-9a-f-]{36}$/);
     }
+    await expect(card.deleteAlert.filter({ hasText: clientTexts.errors.unexpected })).toHaveCount(0);
     await expect(manual.alertWith(clientTexts.errors.unexpected)).toHaveCount(0);
   },
 );

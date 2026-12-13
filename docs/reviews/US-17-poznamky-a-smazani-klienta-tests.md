@@ -5,7 +5,7 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-17-poznamky-a-sma
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
 | 1 | TC-17-68 po smazání karty ověřuje kód odmítnutého přidání poznámky bez UI hlášky | nízká | vědomě neřešeno: po smazání formulář neexistuje; přesný `error/CLIENT_NOT_FOUND` a stav databáze jsou ověřeny, omezení UI popisuje zdrojové review |
-| 2 | TC-17-65 až 67 nekontrolují nepřítomnost obecné chyby také na okně karty | nízká | vědomě neřešeno: přesná odpověď karty `error/CLIENT_HAS_BOOKINGS` a výsledky obou konců závodu jsou ověřeny; doplnění druhé vizuální kontroly zůstává známým omezením |
+| 2 | TC-17-65 až 67 nekontrolují nepřítomnost obecné chyby také na okně karty | nízká | opraveno (Gemini, opravy z kritiky, nález #1): ve větvi `else` doplněna kontrola viditelné hlášky `card.deleteAlert` (`CLIENT_HAS_BOOKINGS`) a v obou větvích kontrola nepřítomnosti `unexpected` na `card.deleteAlert`; odhalilo chybu aplikace `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` |
 
 Testy této dávky se neměnily. `npx tsc --noEmit -p .`: exit 0. Před opravami společné US-17 běželo 36/37: `reports/runs/2026-12-13T10-27-37-663Z-_US-17/record.json`, `reports/runs/2026-12-13T10-28-49-135Z-_US-17/record.json`, `reports/runs/2026-12-13T10-30-05-269Z-_US-17/record.json`.
 
@@ -15,6 +15,12 @@ Po vypořádání review a opravě druhé dávky celé US-17 opět třikrát 36/
 - `reports/runs/2026-12-13T10-44-45-791Z-_US-17/record.json`
 - `reports/runs/2026-12-13T10-45-58-106Z-_US-17/record.json`
 
-Jediný pád celé skupiny patří druhé dávce (BUG-002). Samostatnou vrstvu „kód“ review neuvádí. `check:done` této dávky má být DONE; běhy provedl builder, nezávislé review bylo statické.
+Po opravě z kritiky (nález #1) běželo celé US-17 třikrát 33/37 passed, 4 failed (1× `BUG-002` v druhé dávce, 3× nový `BUG-011` v `TC-17-65` až `TC-17-67`), 0 skipped, 0 missing:
 
-Otisk vstupů: 69abd07f5fc3e58caa993fa6da5543d96bee2f25176196045f783aea4117b648
+- `reports/runs/2026-12-13T18-36-09-068Z-_US-17/record.json`
+- `reports/runs/2026-12-13T18-37-51-253Z-_US-17/record.json`
+- `reports/runs/2026-12-13T18-39-35-833Z-_US-17/record.json`
+
+Samostatnou vrstvu „kód“ review neuvádí. Pro `DONE` dávky zbývá schválení `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` Tomášem (`npm run approve`).
+
+Otisk vstupů: 56a290883bd6f12524ebb8b112c0fc5f4026446779af28addd39d3496b4f7470
