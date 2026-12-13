@@ -1,13 +1,13 @@
 // The common ground of the tests of TK-02-opravneni-spravy (docs/test-cases/TK-02-opravneni-spravy.md, "Pro automatizaci"): own days that
 // nobody else uses, an own service, hourly places for bookings, the owner's session in the browser and the client of the requests.
 // Nothing here asserts: the tests assert.
-import type { Page, Playwright } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { COOKIE_NAME } from '../data/tk02';
 import { Tk02PermOwner } from '../pages/tk02-perm-owner';
 import { clientAddressOf } from './audit';
 import type { TestContact } from './contact';
 import type { TestSettings } from './settings';
-import { cookieHeaderOf } from './tk02-http';
+import { cookieHeaderOf, type Playwright } from './tk02-http';
 import type { Booking, Service, Tk02Db, Tk02Records } from './tk02-records';
 
 // Places of bookings on one day: two hours apart, so no pause rule of the application is touched (the service lasts one hour).

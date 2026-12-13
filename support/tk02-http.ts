@@ -80,8 +80,8 @@ export class Reply {
   }
 }
 
-async function readReply(response: { status(): number; body(): Promise<Buffer>; headersArray(): Promise<{ name: string; value: string }[]> }): Promise<Reply> {
-  return new Reply(response.status(), (await response.body()).toString('utf8'), await response.headersArray());
+async function readReply(response: { status(): number; body(): Promise<Buffer>; headersArray(): { name: string; value: string }[] }): Promise<Reply> {
+  return new Reply(response.status(), (await response.body()).toString('utf8'), response.headersArray());
 }
 
 // The Cookie header of a session: `__Host-session=<value>`.

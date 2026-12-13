@@ -71,7 +71,7 @@ test(
 
     // Step 2 to 7: copies with a range that is not valid; the last one shows that the day is checked before the order of the days
     const year = x.slice(0, 4);
-    const invalid = [
+    const invalid: { fields: Record<string, string>; code: string }[] = [
       { fields: { from: x, to: before }, code: CANCEL_CODES.endsBeforeStart },
       { fields: { from: '' }, code: CANCEL_CODES.invalidInput },
       { fields: { from: 'neplatne' }, code: CANCEL_CODES.invalidInput },

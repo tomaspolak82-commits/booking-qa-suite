@@ -4,8 +4,7 @@
 // to) and its copy aimed at another record, sent with the valid session ("control": the copy is a working request, so the refusal was
 // caused by the missing right and not by a broken copy). The builders are in the modules tk02-perm-ops-*.ts and prepare the records of the
 // three roles themselves. Nothing here asserts: support/tk02-perm-checks.ts sends the requests and reports problems, the tests assert.
-import type { Playwright } from '@playwright/test';
-import type { Copy, Reply } from './tk02-http';
+import type { Copy, Playwright, Reply } from './tk02-http';
 import type { PermEnv } from './tk02-perm-env';
 import type { Booking } from './tk02-records';
 

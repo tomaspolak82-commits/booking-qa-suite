@@ -8,8 +8,10 @@ import { expect, test as base } from './us12-fixtures';
 
 export { expect };
 
-export const test = base.extend<{ auditFailure: EntityAuditFailure }>({
-  auditFailure: async ({ db, us12 }, use) => {
+// Named entityAuditFailure, not auditFailure: the base fixtures already have auditFailure (TestAuditFailure, by the client's name),
+// and redeclaring it with another class made the type `never`.
+export const test = base.extend<{ entityAuditFailure: EntityAuditFailure }>({
+  entityAuditFailure: async ({ db, us12 }, use) => {
     void us12;
     const failure = new EntityAuditFailure(db);
     await use(failure);

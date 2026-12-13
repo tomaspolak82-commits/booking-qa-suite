@@ -123,7 +123,7 @@ test(
 test(
   'an edit whose audit record cannot be written is not saved and the same edit is saved after the cause is removed',
   { tag: ['@US-12', '@US-12/AK28', '@M-3/AK3', '@TC-12-64'] },
-  async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12, auditFailure }) => {
+  async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12, entityAuditFailure }) => {
     // Arrange: R at the studio on day D from 10:00 to 11:00 with the note "QA poznamka puvodni"
     const { day, service } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });
     const booking = await addBooking({ testBookings, us12 }, { service, isoDay: day.iso, from: TIME.ten, to: TIME.eleven, note: NOTE.original });
@@ -131,8 +131,8 @@ test(
     const form = new Us12EditForm(page);
 
     // Act: step 1, the write of the audit record of an edit of R is made to fail (the rule is proven independently of the application)
-    await auditFailure.arm(AUDIT_UPDATED.action, booking.id);
-    await auditFailure.proveFires(AUDIT_UPDATED.action, booking.id);
+    await entityAuditFailure.arm(AUDIT_UPDATED.action, booking.id);
+    await entityAuditFailure.proveFires(AUDIT_UPDATED.action, booking.id);
 
     // Act: step 2
     await form.open(booking.id);
@@ -149,7 +149,7 @@ test(
     expect(await updatesOf(us12, booking.id)).toEqual([]);
 
     // Act: steps 3 and 4, the cause is removed and the same form is sent again (it holds the values sent)
-    await auditFailure.disarm();
+    await entityAuditFailure.disarm();
     await expect(form.noteField).toHaveValue(NOTE.changed);
     const saved = await form.save();
 
