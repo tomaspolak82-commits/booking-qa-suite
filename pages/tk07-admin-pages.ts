@@ -73,7 +73,7 @@ export class Tk07Pages {
       case 'blocks':
         return this.page.getByRole('button', { name: 'Zablokovat', exact: true });
       case 'cancel-days':
-        return heading('Zrušit nebo smazat rezervace');
+        return this.page.getByRole('form', { name: 'Zrušit rezervace ve dnech', exact: true });
       case 'clients':
         return this.page.getByTestId('client-list');
       case 'card':

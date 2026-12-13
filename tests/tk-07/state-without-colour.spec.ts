@@ -18,7 +18,7 @@ test(
   { tag: ['@TK-07', '@TK-07/AK14', '@N-2/AK5', '@TC-07-75'] },
   async ({ page, db, testServices, testBookings, ownerPassword, testOwner }) => {
     // Arrange: three bookings of the test on D (pending, confirmed, cancelled); the owner is logged in
-    const data = await prepareOwnerData({ db, testServices, testBookings });
+    const data = await prepareClientDay({ db, testServices });
     const names = await writeThreeStates(data, testBookings);
     await signInOwner(page, ownerPassword, testOwner);
 
@@ -42,7 +42,8 @@ test(
 test(
   'an error message is a sentence with the role alert, on the booking form and on the login',
   { tag: ['@TK-07', '@TK-07/AK14', '@N-2/AK5', '@TC-07-76'] },
-  async ({ page, db, testServices, testBookings, ownerPassword }) => {
+  async ({ page, db, testServices, testBookings, ownerPassword, testOwner }) => {
+    void testOwner;
     // Arrange: own service and free day D; the owner is not logged in
     const { service, day } = await prepareClientDay({ db, testServices });
     const clientName = uniqueName('QA Klient');

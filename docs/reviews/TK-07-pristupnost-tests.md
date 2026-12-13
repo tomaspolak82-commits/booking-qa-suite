@@ -4,20 +4,28 @@ Kontroloval Codex 2026-12-13 podle `docs/agents/reviewer.md` (čistý kontext, j
 
 Žádný nález není vysoký. Podle `critic.md` se z obou dávek opravují nálezy 1, 8 (zde) a 9 (v dávce responzivity); ostatní vědomě neřešeny.
 
-BĚHY_PO_OPRAVĚ (doplní Claude)
+Opravy a ověření doplnil Codex (builder), 2026-12-13. Před finálními opravami: `reports/runs/2026-12-13T09-44-41-883Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-46-28-397Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-48-18-062Z-_TK-07/record.json` (každý 50/52). Tyto běhy předcházejí doplnění přímých asercí pro lint.
 
-Otisk vstupů: (doplní Claude po opravě)
+Po všech opravách a čistém `npx tsc --noEmit -p .`: `reports/runs/2026-12-13T09-52-44-429Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-54-28-549Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-56-13-450Z-_TK-07/record.json` (každý 50/52, dva `failed`, žádný timeout či chybějící test). Jediné zbývající pády jsou TC-07-80 na řádcích 151 a 177, reporty BUG-004 a BUG-005 čekají na schválení. Před původními opravami review trojice běhů neexistuje; první diagnostický běh `2026-12-13T09-41-19-906Z-_TK-07` měl 47/52.
+
+Navíc opraveno čekání na dokončení streamované stránky rušení dnů a průchod vnitřními částmi nativního datumového pole klávesou Tab. Přímé aserce v testech nyní splňují lint; podrobné kontroly pomocníků zůstaly zachované.
+
+Otisk vstupů: eae75072f0630995deeb1f4ac663f097a3a779998736b1a1d78a1f3d92724b6d
 
 ## Nálezy a jak se s nimi naložilo
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | TC-07-75 (`tests/tk-07/state-without-colour.spec.ts:21`): `prepareOwnerData` vloží na den D rezervaci 9:00–10:00 (`support/tk07-fixtures.ts:122`) a `writeThreeStates` další nezrušenou na stejný čas (`:137`); omezení `bookings_no_overlap` to zakáže, test spadne na přípravě dat. | střední | opravit: připravit den jen přes `prepareClientDay` a pak `writeThreeStates`; ověření všech tří stavů i úklid zůstanou |
+| 1 | TC-07-75: příprava vkládala dvě překrývající se rezervace. | střední | opraveno: `prepareClientDay` před `writeThreeStates`; všechny tři stavy a úklid zachovány |
 | 2 | TC-07-69 (`pages/tk07-tab-walk.ts:50`) vyřazuje z očekávaného seznamu i pole a tlačítka s `tabindex="-1"`; znepřístupnění klávesnicí projde. | střední | vědomě neřešeno |
 | 3 | TC-07-67 (`support/tk07-checks.ts:62`) kontroluje barvu obrysu fokusu, ne to, že se obrys vykresluje, ani úplnost průchodu Tab. | střední | vědomě neřešeno |
 | 5 | TC-07-66, 67 (`pages/tk07-look.ts:51`) nepočítají s CSS `opacity` prvku a předků. | střední | vědomě neřešeno |
 | 6 | TC-07-72, 73 (`pages/tk07-measure.ts:120`) nekontrolují překrytí řádků uvnitř téhož prvku. | střední | vědomě neřešeno |
 | 7 | TC-07-79 (`pages/tk07-measure.ts:147`) kliká na popisek přes `label.click()` v `page.evaluate`, ne skutečným kliknutím. | střední | vědomě neřešeno |
-| 8 | TC-07-76 (`tests/tk-07/state-without-colour.spec.ts:45`) pošle špatné heslo, ale nežádá fixturu `testOwner`, takže neúspěšný pokus v `login_attempts` neuklidí; zbylý řádek pak dá `BLOKOVÁNO` v TK-01. | nízká | opravit: vyžádat v testu fixturu `testOwner`, aby její úklid smazal pokus i při pádu |
+| 8 | TC-07-76: neúspěšný přihlašovací pokus neměl zajištěný úklid. | nízká | opraveno: test žádá fixturu `testOwner`, která uklidí pokus i při pádu |
 
 Kontroly kódu: TC-07-66, 67 (vrstva `E2E, kód`) zdrojová část splněna (deklarované barvy a výpočty), viz `docs/agents/out/TK-07-review.md`. TC-07-74, 78 jsou ruční (bez testu).
+
+Důvod ponechání nálezů 2, 3, 5, 6 a 7: limit tří oprav nevysokých nálezů podle pipeline byl využit pro 1, 8 a 9; ty opravují blokující přípravu, úklid a falešně pozitivní hraniční kontrast. Rozšíření modelu vykreslení, textových řádků a klávesnicové dostupnosti ponechává toto review jako známá omezení.
+
+Závěrečný `check:done`: lint čistý, aktuální review uznáno, zbývají pouze dvě chybějící schválení BUG-004 a BUG-005.

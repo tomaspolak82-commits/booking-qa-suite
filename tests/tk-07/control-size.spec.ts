@@ -78,7 +78,7 @@ test(
     // Act and assert
     await login.open();
     await login.expectFormShown();
-    await expectControlSizes(new Tk07Measure(page), 'login', false);
+    await expect(expectControlSizes(new Tk07Measure(page), 'login', false)).resolves.toBeUndefined();
     await signInOwner(page, ownerPassword, testOwner);
     await sizesOnPages(page, ['week', 'day'], { isoDay: data.day.iso });
   },
@@ -96,7 +96,7 @@ test(
     await signInOwner(page, ownerPassword, testOwner);
 
     // Act and assert
-    await sizesOnPages(page, ['manual', 'detail', 'blocks', 'cancel-days'], { bookingId: data.pending.id });
+    await expect(sizesOnPages(page, ['manual', 'detail', 'blocks', 'cancel-days'], { bookingId: data.pending.id })).resolves.toBeUndefined();
   },
 );
 
@@ -113,6 +113,6 @@ test(
     const cardId = await confirmForCardAndAudit(page, data, tk07Cards);
 
     // Act and assert
-    await sizesOnPages(page, ['clients', 'card', 'audit', 'services', 'settings'], { cardId });
+    await expect(sizesOnPages(page, ['clients', 'card', 'audit', 'services', 'settings'], { cardId })).resolves.toBeUndefined();
   },
 );

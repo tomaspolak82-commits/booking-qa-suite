@@ -72,7 +72,7 @@ test(
     // Act and assert
     await login.open();
     await login.expectFormShown();
-    await expectNoSideScroll(new Tk07Measure(page), 'login');
+    await expect(expectNoSideScroll(new Tk07Measure(page), 'login')).resolves.toBeUndefined();
     await signInOwner(page, ownerPassword, testOwner);
     const checked = await noScrollOnPages(page, ['week', 'day'], { isoDay: data.day.iso });
     console.log(`pages checked: login, ${checked.join(', ')}`);
@@ -92,6 +92,7 @@ test(
 
     // Act and assert
     const checked = await noScrollOnPages(page, ['manual', 'detail', 'blocks', 'cancel-days'], { bookingId: data.pending.id });
+    expect(checked).toHaveLength(4);
     console.log(`pages checked: ${checked.join(', ')}`);
   },
 );
@@ -110,6 +111,7 @@ test(
 
     // Act and assert
     const checked = await noScrollOnPages(page, ['clients', 'card', 'audit', 'services', 'settings'], { cardId });
+    expect(checked).toHaveLength(5);
     console.log(`pages checked: ${checked.join(', ')}`);
   },
 );

@@ -9,7 +9,7 @@ import { BAND_HEADING_NOT_WANTED, MIN_NORMAL_RATIO, PLACE_STUDIO } from '../../d
 import { BookingPage } from '../../pages/booking-page';
 import { Tk07Hero } from '../../pages/tk07-hero';
 import { uniqueName } from '../../support/services';
-import { ratioOnLayers, round2 } from '../../support/tk07-contrast';
+import { ratioOnLayers } from '../../support/tk07-contrast';
 import { expect, prepareClientDay, test } from '../../support/tk07-fixtures';
 
 // TC-07-93
@@ -31,8 +31,8 @@ test(
 
       // Assert: there is a shade over the photo (otherwise nothing was measured); the texts lie on the shade over a white point
       expect(colours.shade[3], `width ${width}: the shade has a colour that is not fully transparent`).toBeGreaterThan(0);
-      const headingRatio = round2(ratioOnLayers(colours.heading, [colours.shade]));
-      const subtitleRatio = round2(ratioOnLayers(colours.subtitle, [colours.shade]));
+      const headingRatio = ratioOnLayers(colours.heading, [colours.shade]);
+      const subtitleRatio = ratioOnLayers(colours.subtitle, [colours.shade]);
       expect(headingRatio, `width ${width}: heading ${colours.heading.join(',')} on shade ${colours.shade.join(',')} over white`).toBeGreaterThanOrEqual(MIN_NORMAL_RATIO);
       expect(subtitleRatio, `width ${width}: subtitle ${colours.subtitle.join(',')} on shade ${colours.shade.join(',')} over white`).toBeGreaterThanOrEqual(MIN_NORMAL_RATIO);
     }

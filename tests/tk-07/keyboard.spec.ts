@@ -120,7 +120,7 @@ test(
 
     // Act and assert 1: the overview of the day D
     await pages.open('day', { isoDay: data.day.iso });
-    await expectVisibleOutlines(await new TabWalk(page).walk(), 'overview of the day D');
+    await expect(expectVisibleOutlines(await new TabWalk(page).walk(), 'overview of the day D')).resolves.toBeUndefined();
 
     // Act and assert 2: Zapsat rezervaci
     await pages.open('manual');

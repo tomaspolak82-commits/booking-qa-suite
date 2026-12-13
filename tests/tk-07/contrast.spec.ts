@@ -89,7 +89,7 @@ test(
     // Act and assert: the three pages one after another
     for (const name of ['audit', 'services', 'settings'] as AdminPageName[]) {
       await pages.open(name);
-      await expectNormalTextContrast(await readLook(page), name);
+      await expect(expectNormalTextContrast(await readLook(page), name)).resolves.toBeUndefined();
     }
   },
 );
@@ -129,7 +129,7 @@ test(
     await new Tk07Pages(page).open('day', { isoDay: data.day.iso });
 
     // Act and assert
-    await expectLargeTextAndBorders(await readLook(page), 'overview of the day D');
+    await expect(expectLargeTextAndBorders(await readLook(page), 'overview of the day D')).resolves.toBeUndefined();
     await expectOutlineContrast(await new TabWalk(page).walk(), 'overview of the day D');
   },
 );
@@ -148,7 +148,7 @@ test(
     // Act and assert: the two pages one after another
     for (const name of ['manual', 'services'] as AdminPageName[]) {
       await pages.open(name);
-      await expectLargeTextAndBorders(await readLook(page), name);
+      await expect(expectLargeTextAndBorders(await readLook(page), name)).resolves.toBeUndefined();
       await expectOutlineContrast(await new TabWalk(page).walk(), name);
     }
   },

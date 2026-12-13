@@ -133,7 +133,9 @@ export class TabWalk {
     for (let step = 0; step < MAX_STOPS; step += 1) {
       await this.page.keyboard.press('Tab');
       const raw = await this.readActive();
-      if (raw === null || seen.has(raw.key)) return { stops, expected };
+      if (raw === null || (stops.length > 1 && raw.key === stops[0].key)) return { stops, expected };
+      // Native date/time fields have several internal Tab stops with the same activeElement.
+      if (seen.has(raw.key)) continue;
       seen.add(raw.key);
       stops.push(this.toStop(raw, false));
       for (let choice = 1; choice < raw.groupSize; choice += 1) {

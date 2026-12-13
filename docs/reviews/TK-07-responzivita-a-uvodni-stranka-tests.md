@@ -4,15 +4,19 @@ Kontroloval Codex 2026-12-13 podle `docs/agents/reviewer.md` (čistý kontext, j
 
 Žádný nález není vysoký. Podle `critic.md` se z obou dávek opravují nálezy 1, 8 (v dávce přístupnosti) a 9 (zde); ostatní vědomě neřešeny.
 
-BĚHY_PO_OPRAVĚ (doplní Claude)
+Opravy a ověření doplnil Codex (builder), 2026-12-13. Před finálním doplněním přímých asercí pro lint: `reports/runs/2026-12-13T09-44-41-883Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-46-28-397Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-48-18-062Z-_TK-07/record.json` (každý 50/52 celé skupiny TK-07).
 
-Otisk vstupů: (doplní Claude po opravě)
+Po všech opravách a čistém `npx tsc --noEmit -p .`: `reports/runs/2026-12-13T09-52-44-429Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-54-28-549Z-_TK-07/record.json`, `reports/runs/2026-12-13T09-56-13-450Z-_TK-07/record.json` (každý 50/52 celé skupiny; všechny testy této dávky prošly). Před původními opravami review trojice neexistuje; první diagnostika `2026-12-13T09-41-19-906Z-_TK-07` měla 47/52. Doplněno čekání na nabídku volných časů namísto okamžitého čtení počtu a přímé aserce pro lint.
+
+Otisk vstupů: 291e3ee5ef9b646434a15b1ee34d94f3e744f09aa11ce7b78af1f3e328875b33
 
 ## Nálezy a jak se s nimi naložilo
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
 | 4 | TC-07-93 (`pages/tk07-hero.ts:75`) čte jen barvu `::before`, neověřuje, že ztmavení fotky opravdu vzniká a je vidět (`content: none`, `opacity: 0`). | střední | vědomě neřešeno |
-| 9 | TC-07-93 (`tests/tk-07/gap-hero-band.spec.ts:34`) zaokrouhlí poměr kontrastu před porovnáním s minimem: `round2(4.499)` = 4,5 projde. | nízká | opravit: porovnávat nezaokrouhlený poměr, zaokrouhlovat jen text do výsledku |
+| 9 | TC-07-93: zaokrouhlení před porovnáním propouštělo kontrast těsně pod minimem. | nízká | opraveno: porovnává se nezaokrouhlený poměr |
 
 Kontroly kódu: TC-07-93 (vrstva `E2E, kód`) zdrojová část viz `docs/agents/out/TK-07-review.md`. TC-07-97 je ruční (bez testu).
+
+Nález 4 je vědomě neřešen kvůli limitu tří vybraných nevysokých oprav ve společném review TK-07 (1, 8 a 9). Kontrola skutečné viditelnosti pseudoprvku zůstává známým omezením. Závěrečný `check:done`: `RESULT: DONE`.

@@ -30,7 +30,7 @@ test(
       await page.setViewportSize({ width, height: 800 });
       await booking.open();
       await booking.showOffer(PLACE_STUDIO, service.name, day.iso);
-      expect(await booking.timeOptions.count(), 'free times of the day D').toBeGreaterThanOrEqual(2);
+      await expect.poll(() => booking.timeOptions.count(), { message: 'free times of the day D' }).toBeGreaterThanOrEqual(2);
       // The first part takes the first time, the second part another one, so the two bookings do not overlap
       people[index].time = index === 0 ? await booking.chooseFirstTime() : await booking.chooseLastTime();
       await booking.fillClient(people[index].name, people[index].phone);
