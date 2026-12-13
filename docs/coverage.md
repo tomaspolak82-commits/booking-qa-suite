@@ -1,12 +1,12 @@
-# Přehled pokrytí (13. 12. 2026 12:35:03)
+# Přehled pokrytí (13. 12. 2026 15:50:52)
 
-Kritéria (AK) celkem: 414. Uzavřeno: 387 (93 %). Testy napsané, dávka neuzavřená: 20 (5 %). Test casy schválené, bez testů: 0. Test casy v konceptu: 0. Bez dávky: 0 (0 %). Odloženo: 7.
+Kritéria (AK) celkem: 414. Uzavřeno: 407 (98 %). Testy napsané, dávka neuzavřená: 0 (0 %). Test casy schválené, bez testů: 0. Test casy v konceptu: 0. Bez dávky: 0 (0 %). Odloženo: 7.
 Test casy: 736 (automatizovaných 720, z nich s testem 720). Poslední běh celé sady (2026-12-12T18-41-17-342Z-gate-3): 211 testů, prošlo 209.
 
 | Položka | AK | Uzavřeno | Testy | Schváleno | Koncept | Bez dávky | Odloženo | Test casy |
 |---|---|---|---|---|---|---|---|---|
 | TK-01 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 28 |
-| TK-02 | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 39 |
+| TK-02 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 39 |
 | TK-03 | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | TK-04 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 20 |
 | TK-05 | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 11 |
@@ -36,8 +36,8 @@ Test casy: 736 (automatizovaných 720, z nich s testem 720). Poslední běh cel�
 |---|---|---|---|---|
 | TK-01-limit-pokusu | 14 | ano | 14/14 | ano |
 | TK-01-ochrana-prihlaseni | 14 | ano | 13/13 | ano |
-| TK-02-ochrana-formularu | 19 | ano | 19/19 | ne |
-| TK-02-opravneni-spravy | 20 | ano | 19/19 | ne |
+| TK-02-ochrana-formularu | 19 | ano | 19/19 | ano |
+| TK-02-opravneni-spravy | 20 | ano | 19/19 | ano |
 | TK-03-ochrana-proti-robotum | 13 | ano | 13/13 | ano |
 | TK-04-integrita-dat-a-soubezna-odeslani | 20 | ano | 19/19 | ano |
 | TK-05-ukladani-a-zobrazeni-casu | 11 | ano | 11/11 | ano |
