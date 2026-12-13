@@ -333,6 +333,8 @@ test(
       await expect(card.contactsSaved, `the answer to "${spellings[index]}"`).toHaveText(clientTexts.saved);
       await expect(card.heading).toHaveText(`${client.name} · 777 123 456`);
       expect((await clientCards.requireCard(client.id)).phone, `the stored phone for "${spellings[index]}"`).toBe('777 123 456');
+      await card.open(client.id);
+      await expect(card.phoneField).toHaveValue('777 123 456');
     }
 
     // Assert: the list shows the same for all three
