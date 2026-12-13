@@ -6,6 +6,8 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-18-vypis-a-obsah-
 |---|---|---|---|
 | 1 | Opuštěný soubor audit-list-and-content.spec.ts obsahuje jen export a komentář | nízká | vědomě neřešeno: uživatelské instrukce zakazují mazat existující soubory bez výslovného pokynu; soubor nemá test ani vliv na pokrytí |
 | 2 | CSS lokátor hodnoty v AuditBookingEdit | nízká | vědomě neřešeno: je zapouzdřený v pages a odpovídá stabilní vazbě dt/dd; samotné review připouští ponechání, změna aplikace pro test-id je mimo rozsah |
+| K10 | `row.before ?? {}` v `tests/us-18/audit-entry-contents.spec.ts:233` nerozliší `null` a `{}` | nízká | opraveno (Gemini, opravy z kritiky): ověřeno v `app_src/src/modules/bookings/api.ts:390,403` (`before` je `{}`), změněno na přímé `expect(row.before).toEqual({})` |
+| G-3 | Pád `TC-18-01` a `TC-18-07` v bráně kvůli `agoMinutes` (odsunutí z první stránky při >50 záznamech předchozích testů) | vysoká | opraveno (Gemini, opravy z kritiky): přidán nepovinný `agoMs` do `AuditSeed.write` (`now() - agoMs` ms, nikdy v budoucnosti, `agoMinutes` beze změny) a použit v `TC-18-01` a `TC-18-07` |
 
 Opravy zjištěné během: nová `support/us18-pipeline-fixtures.ts` posílá chybějící hodnoty auditu jako skutečné SQL NULL (JSON null porušoval CHECK). Původní sdílený AuditSeed zůstal nezměněn. TC-18-06 registruje nové jméno rezervace před přejmenováním pro úklid a při kontrole viditelné stránky používá innerText, aby nečetl skrytou stránku detailu z mezipaměti Next.js. Žádné očekávání auditu ani AK nebylo oslabeno.
 
@@ -19,4 +21,10 @@ Po všech opravách tři po sobě jdoucí běhy celé US-18, pokaždé **21/21 p
 
 Mezilehlá trojice `2026-12-13T10-47-10-685Z-_US-18`, `2026-12-13T10-48-04-397Z-_US-18`, `2026-12-13T10-49-01-928Z-_US-18` (20/21) odhalila rozdíl SQL NULL proti prázdnému objektu při zobrazení nové hodnoty; není důkazem konečné verze. Samostatnou vrstvu „kód“ review neuvádí. Žádný nový BUG aplikace; původní selhání byla chybami testů. Nezávislé review nové runtime opravy znovu nekontrolovalo. Konečný stav ověřuje `check:done`.
 
-Otisk vstupů: 10bf41251cb45bb06c0dfd2ded4cb4e33b90ad170c4de891cf84a7534c695cdc
+Po opravách z kritiky a brány tři po sobě jdoucí běhy celé US-18, pokaždé **21/21 passed, 0 failed, 0 skipped, 0 missing**:
+
+- `reports/runs/2026-12-13T18-06-52-016Z-_US-18/record.json`
+- `reports/runs/2026-12-13T18-07-59-979Z-_US-18/record.json`
+- `reports/runs/2026-12-13T18-09-10-548Z-_US-18/record.json`
+
+Otisk vstupů: 9a594bc1360e86c2c29d434c01638a3ce767a555d8853623d023ea7b75fff8ea

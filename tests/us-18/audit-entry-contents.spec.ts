@@ -230,7 +230,7 @@ test(
     expect(stored[0].after?.changedPersonal).toBe('customerPhone');
     expect(new Set(stored[1].after?.changedPersonal?.split(','))).toEqual(new Set(['customerName', 'customerAddress', 'note']));
     for (const row of stored) {
-      expect(row.before ?? {}).toEqual({});
+      expect(row.before).toEqual({});
       for (const value of [old.name, next.name, ...values]) expect(row.content).not.toContain(value);
     }
   },

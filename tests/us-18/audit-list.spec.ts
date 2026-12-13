@@ -53,7 +53,7 @@ test(
       actor: 'client',
       entityId: bookingId,
       after: { status: 'pending', startsAt, location: 'studio', source: 'web' },
-      agoMinutes: 3,
+      agoMs: 2,
     });
     const confirmed = await auditSeed.write({
       action: 'booking.confirmed',
@@ -61,7 +61,7 @@ test(
       entityId: bookingId,
       before: { status: 'pending' },
       after: { status: 'confirmed' },
-      agoMinutes: 2,
+      agoMs: 1,
     });
     const rules = await auditSeed.write({
       action: 'rules.updated',
@@ -69,7 +69,7 @@ test(
       entityId: rulesEntity,
       before: { cutoffHour: '18' },
       after: { cutoffHour: `17 ${token}` },
-      agoMinutes: 1,
+      agoMs: 0,
     });
     await signInOwner(page, ownerPassword, testOwner);
     const audit = new AuditLogPage(page);
@@ -176,8 +176,8 @@ test(
     const common = { service, from: '10:00', to: '11:00', location: 'studio', address: null } as const;
     const one = await testBookings.insertOccupying({ ...common, isoDay: dayOne.iso, status: 'pending', customerName: nameOne, customerPhone: uniquePhone() });
     const two = await testBookings.insertOccupying({ ...common, isoDay: dayTwo.iso, status: 'confirmed', customerName: nameTwo, customerPhone: uniquePhone() });
-    await auditSeed.write({ action: 'booking.created', actor: 'client', entityId: one, after: { status: 'pending' }, agoMinutes: 2 });
-    await auditSeed.write({ action: 'booking.confirmed', actor: 'owner', entityId: two, before: { status: 'pending' }, after: { status: 'confirmed' }, agoMinutes: 1 });
+    await auditSeed.write({ action: 'booking.created', actor: 'client', entityId: one, after: { status: 'pending' }, agoMs: 1 });
+    await auditSeed.write({ action: 'booking.confirmed', actor: 'owner', entityId: two, before: { status: 'pending' }, after: { status: 'confirmed' }, agoMs: 0 });
     await signInOwner(page, ownerPassword, testOwner);
 
     // Act: the owner opens the page Audit

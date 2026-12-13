@@ -12,7 +12,7 @@ import { dayFromToday, daysAfter, type CalendarDay } from './dates';
 export type AuditActor = 'client' | 'owner';
 type Values = Record<string, string> | null;
 
-// Exactly one of the three ways to say when the row was written.
+// Exactly one of the four ways to say when the row was written.
 export type AuditRowInput = {
   action: string;
   actor: AuditActor;
@@ -21,6 +21,8 @@ export type AuditRowInput = {
   after?: Values;
   // Minutes before the start of the current minute (never in the future).
   agoMinutes?: number;
+  // Milliseconds before the current database time now() (never in the future).
+  agoMs?: number;
   // An instant.
   at?: Date;
   // A Prague wall-clock moment: day "YYYY-MM-DD" and time "HH:MM:SS".
@@ -74,6 +76,10 @@ export class AuditSeed {
     } else if (input.atPrague) {
       params.push(input.atPrague.day, input.atPrague.time);
       when = "($6::date + $7::time) at time zone 'Europe/Prague'";
+    } else if (input.agoMs !== undefined) {
+      if (input.agoMs < 0) throw new Error('agoMs must be >= 0 (never in the future)');
+      params.push(input.agoMs);
+      when = "now() - ($6::double precision * interval '1 millisecond')";
     } else {
       params.push(input.agoMinutes ?? 0);
       when = "date_trunc('minute', now()) - make_interval(mins => $6::int)";
