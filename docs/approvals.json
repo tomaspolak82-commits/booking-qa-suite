@@ -169,5 +169,62 @@
   "docs/test-cases/US-09-prehled-rezervaci.md": {
     "sha256": "65dc1bac5ccadbecbdc9df98c7f3c127d38458ce7094e571f5fbcff3c4db052f",
     "approvedAt": "2026-12-12T07:33:52.402Z"
+  },
+  "docs/bugs/BUG-002-address-of-spaces-only-clears-client-address.md": {
+    "sha256": "6ce191a849c51ced6ab8ee8d23b7fcb9ed118c0830a60c8885c9157888266b96",
+    "approvedAt": "2026-12-13T11:32:46.077Z",
+    "tests": {
+      "tests/us-17/card-contacts.spec.ts": "1ab59045fcdb2803bc8aa3eb2963ae0e32f08ddefba144dfe2bff68e4493e858"
+    }
+  },
+  "docs/bugs/BUG-003-technical-log-has-extra-fields.md": {
+    "sha256": "eb976d6316bdfc1ab427c3ec826153809757fe8f4b8dec910e8cfdadace05ff3",
+    "approvedAt": "2026-12-13T11:32:48.685Z",
+    "tests": {
+      "tests/tk-06/technical-log.spec.ts": "4cce0f40f272b055bc34d42775b33089746384863650d2c9a8be84c7364f2647"
+    }
+  },
+  "docs/bugs/BUG-004-empty-name-message-does-not-explain-missing-name.md": {
+    "sha256": "b180a8798af24b9e623a8d884dfd81111e2672f910d6a006ac489d4c9f3bc483",
+    "approvedAt": "2026-12-13T11:32:51.669Z",
+    "tests": {
+      "tests/tk-07/labels-and-messages.spec.ts": "1c1018ec04576d1181b35d51e0471e3d768a044c3e733e62209244d8fa3d5e12"
+    }
+  },
+  "docs/bugs/BUG-005-service-duration-message-does-not-name-the-field.md": {
+    "sha256": "f93d0a25547b9ebe0ed94572fd88fc538d9e34619f74a20471f50f8348d11d0e",
+    "approvedAt": "2026-12-13T11:32:53.689Z",
+    "tests": {
+      "tests/tk-07/labels-and-messages.spec.ts": "1c1018ec04576d1181b35d51e0471e3d768a044c3e733e62209244d8fa3d5e12"
+    }
+  },
+  "docs/bugs/BUG-006-day-forms-keep-state-after-navigation.md": {
+    "sha256": "cb0b8a19f17f03906ce7ee884741ae13794d8183b629cd972b057b010e996d9e",
+    "approvedAt": "2026-12-13T11:32:57.340Z",
+    "tests": {
+      "tests/us-11/us11-cancel-list.spec.ts": "76e2bd08c2d027e6cbb2be49f36b137b545e4f6cc5fa1cbc860c4fec969a20bd",
+      "tests/us-11/us11-delete-choice.spec.ts": "0ca726b747e0cf0c58b18facce495522ed62a2782bb20e70720bef09e0208e39"
+    }
+  },
+  "docs/bugs/BUG-007-service-change-audit-omits-unchanged-snapshot-values.md": {
+    "sha256": "72c9406148bfa936ea06ca04a50e37fa772101e69312b71349ea01ee919d193f",
+    "approvedAt": "2026-12-13T11:32:59.972Z",
+    "tests": {
+      "tests/us-12/us12-edit-service-snapshot.spec.ts": "105891fb3ed59034f561968d12140684f53a221089bc6844eab2ecf717c17750"
+    }
+  },
+  "docs/bugs/BUG-008-edit-accepts-nonexistent-prague-time.md": {
+    "sha256": "6f9ee510f4ea0c61357fbf3bceb1a3ac2b2f0387ab0f3eaaa6a5e35f25bbda5c",
+    "approvedAt": "2026-12-13T11:33:01.969Z",
+    "tests": {
+      "tests/us-12/us12-warn-clock-change.spec.ts": "a324ccda96df499caf29c4b038cd00901215df237db7517f09f3682466889e4b"
+    }
+  },
+  "docs/bugs/BUG-009-repeated-confirmation-has-no-visible-refusal-message.md": {
+    "sha256": "409708ab23d1c184f8d2ad865bcfb8c9a4004e4eb7071b5b8147e5260af5098e",
+    "approvedAt": "2026-12-13T11:33:04.084Z",
+    "tests": {
+      "tests/us-16/confirm-repeated.spec.ts": "2831594108ea4cb54ed07ba5a8839a3eb70252dc1b29b972649158d83799a046"
+    }
   }
 }
