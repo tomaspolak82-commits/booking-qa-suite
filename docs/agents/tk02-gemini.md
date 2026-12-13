@@ -18,7 +18,7 @@ Jsi builder testů v booking-qa-suite. Codex dávky TK-02 rozpracoval a zastavil
 
 1. Oprav pomocné soubory tak, aby testy dělaly, co říká test case (vložení cookie, čtení chybového rámce a RSC odpovědi, SQL NULL). Očekávané výsledky ber z test casu a akceptačního kritéria, ne z toho, co aplikace vrací.
 2. Pak postup A až E z `pipeline.md` pro `TK-02-opravneni-spravy` a `TK-02-ochrana-formularu` (tag `@TK-02`): `npx tsc --noEmit -p .`, tři běhy, třídění pádů (chyba testu opravit, chyba aplikace = report `docs/bugs/BUG-nnn-…md` podle `docs/bugs/README.md`, test neměnit), zápis `docs/reviews/<název>-tests.md` s otiskem z `check:done`, commit po dávce.
-3. **Review (krok B) nedělej**: testy po tobě zkontroluje Claude nebo Codex. Do `docs/reviews/<název>-tests.md` napiš „nezávislé review: čeká (Claude/Codex)“.
+3. **Review (krok B) nedělej**: testy po tobě zkontroluje nová session Gemini (krok 2 v `docs/agents/gemini-final.md`). Do `docs/reviews/<název>-tests.md` napiš „review: čeká (krok 2 v docs/agents/gemini-final.md)“.
 4. Po třech neúspěšných pokusech opravit stejný test ho nech být, zapiš, co víš, a pokračuj.
 5. `git push`, `git reset`, `git rebase`, `--amend`, `--no-verify` nikdy.
 
