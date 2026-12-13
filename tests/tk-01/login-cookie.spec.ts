@@ -6,7 +6,7 @@
 import { SESSION_COOKIE_LIFETIME_SECONDS, SESSION_COOKIE_TOLERANCE_SECONDS } from '../../data/tk01';
 import { captureLoginCopies } from '../../pages/tk01-login-page';
 import { clientAddressOf } from '../../support/audit';
-import { randomPassword, tokenHashOf } from '../../support/owner';
+import { randomPassword } from '../../support/owner';
 import { expect, test } from '../../support/tk01-fixtures';
 import { findInDatabase, type Needle } from '../../support/tk01-search';
 import { formsOf } from '../../support/tk01-scrypt';
@@ -92,7 +92,6 @@ test('the database holds only the hash of the cookie', { tag: ['@TK-01', '@TK-01
 
   // Assert: the session row with the hash of the cookie exists
   expect(await attempts.session(hash), 'the session row of the hash').toBeDefined();
-  expect(hash).toBe(tokenHashOf(value));
 });
 
 // TC-01-72

@@ -9,6 +9,13 @@ import { captureForm } from '../../pages/tk04-capture';
 import { idsStartingAt } from '../../support/tk04-db';
 import { expect, judge, prepareSubmissionDay, test } from '../../support/tk04-fixtures';
 
+// The expected end "HH:MM" of a booking: the start plus the duration of the service the request sent (computed here, not read from the app).
+function endAfter(start: string, durationMinutes: number): string {
+  const [hours, minutes] = start.split(':').map(Number);
+  const total = hours * 60 + minutes + durationMinutes;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 // TC-04-67
 // TK-04/AK4: Když dva klienti odešlou současně rezervaci na stejný čas (každý s vlastním řešením ALTCHA, jiným telefonem a formToken), pak se
 // uloží právě jedna rezervace a druhé odeslání se odmítne (rezervace se neuloží). (zdroj: R-01/AK7)
@@ -47,6 +54,7 @@ test(
       location: 'studio',
       startsOnDay: day.iso,
       startsAtTime: '10:00',
+      endsAtTime: endAfter('10:00', serviceA.durationMinutes),
     });
     expect(await testBookings.countOpenStartingAt(day.iso, '10:00')).toBe(1);
     expect(await testAudit.bookingCreatedFor(rows[0].id)).toBe(1);
@@ -101,6 +109,7 @@ test(
       customerAddress: atHome ? HOME_ADDRESS : null,
       startsOnDay: day.iso,
       startsAtTime: '10:00',
+      endsAtTime: endAfter('10:00', (atHome ? serviceA : serviceB).durationMinutes),
     });
     expect(await testBookings.countOpenStartingAt(day.iso, '10:00')).toBe(1);
   },
@@ -139,7 +148,14 @@ test(
     // Step 8: one row of the twenty names, and it is the only row that starts at 10:00 of day D; one audit record of its creation
     const rows = await race.rowsOf(requests);
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ customerName: saved[0].name, customerPhone: saved[0].phone, status: 'pending', startsOnDay: day.iso, startsAtTime: '10:00' });
+    expect(rows[0]).toMatchObject({
+      customerName: saved[0].name,
+      customerPhone: saved[0].phone,
+      status: 'pending',
+      startsOnDay: day.iso,
+      startsAtTime: '10:00',
+      endsAtTime: endAfter('10:00', serviceA.durationMinutes),
+    });
     expect(await idsStartingAt(db, day.iso, '10:00')).toEqual([rows[0].id]);
     expect(await testAudit.bookingCreatedFor(rows[0].id)).toBe(1);
   },

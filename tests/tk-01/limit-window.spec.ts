@@ -3,7 +3,7 @@
 // The window of 15 minutes is counted by the clock of the database (now()), so the test moves `attempted_at` in the database, not the
 // clock of the server (docs/decisions.md, "Řízení času aplikace"). The samples are 14 minutes 55 seconds old ("just under") or
 // 15 minutes 5 seconds old ("over"); the test checks by the database that a sample did not cross the line meanwhile.
-import { AGE_JUST_UNDER_WINDOW, AGE_OVER_WINDOW } from '../../data/tk01';
+import { AGE_ABOUT_A_MINUTE, AGE_JUST_UNDER_WINDOW, AGE_OVER_WINDOW } from '../../data/tk01';
 import { captureLoginCopies } from '../../pages/tk01-login-page';
 import { clientAddressOf } from '../../support/audit';
 import { expect, test } from '../../support/tk01-fixtures';
@@ -77,7 +77,7 @@ test('of five failed attempts only the old one does not count', { tag: ['@TK-01'
   const sender = new AttemptSender(copies, attempts);
   const address = await attempts.freshAddress();
   const oldIds = await attempts.seed(address, { failed: 1, age: AGE_OVER_WINDOW });
-  await attempts.seed(address, { failed: 4, age: '1 minute' });
+  await attempts.seed(address, { failed: 4, age: AGE_ABOUT_A_MINUTE });
   expect(await attempts.idsOf(address), 'the preparation of the attempts: five rows').toHaveLength(5);
   expect(await attempts.outsideWindow(oldIds), 'the preparation of the attempts: the old row is outside the window').toBe(1);
   expect((await attempts.counts([address]))[address], 'the preparation of the attempts: four in the window').toEqual({ failed: 4, succeeded: 0 });

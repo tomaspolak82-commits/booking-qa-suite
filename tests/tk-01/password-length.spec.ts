@@ -18,7 +18,7 @@ test('a password of 11 characters is refused and nothing is changed', { tag: ['@
   expect([...password]).toHaveLength(11);
 
   // Act and assert: the setting ends with an error that names the number 12
-  await expect(ownerRows.set(password)).rejects.toThrow(String(PASSWORD_MIN));
+  await expect(ownerRows.set(password)).rejects.toThrow(new RegExp(`\\b${PASSWORD_MIN}\\b`));
 
   // Assert: the stored password is the same and the session of the test is still there
   expect(await ownerRows.stored()).toBe(storedBefore);
@@ -59,7 +59,7 @@ test('the minimum length is counted in characters, not in UTF-16 units', { tag: 
   const storedBefore = await ownerRows.stored();
 
   // Act and assert: A is refused and the stored value is the same
-  await expect(ownerRows.set(passwordA)).rejects.toThrow(String(PASSWORD_MIN));
+  await expect(ownerRows.set(passwordA)).rejects.toThrow(new RegExp(`\\b${PASSWORD_MIN}\\b`));
   expect(await ownerRows.stored()).toBe(storedBefore);
 
   // Act and assert: B is accepted, the stored value is a hash of B
@@ -100,7 +100,7 @@ test('a password of 257 characters is refused and nothing is changed', { tag: ['
   expect([...password]).toHaveLength(257);
 
   // Act and assert: the setting ends with an error that names the number 256
-  await expect(ownerRows.set(password)).rejects.toThrow(String(PASSWORD_MAX));
+  await expect(ownerRows.set(password)).rejects.toThrow(new RegExp(`\\b${PASSWORD_MAX}\\b`));
 
   // Assert: the stored password is the same
   expect(await ownerRows.stored()).toBe(storedBefore);
@@ -123,6 +123,6 @@ test('the maximum length is counted in characters, not in UTF-16 units', { tag: 
   expect((await checkStored(passwordC, storedAfterC)).matches).toBe(true);
 
   // Act and assert: D is refused with an error that names the number 256 and the stored value stays as after C
-  await expect(ownerRows.set(passwordD)).rejects.toThrow(String(PASSWORD_MAX));
+  await expect(ownerRows.set(passwordD)).rejects.toThrow(new RegExp(`\\b${PASSWORD_MAX}\\b`));
   expect(await ownerRows.stored()).toBe(storedAfterC);
 });
