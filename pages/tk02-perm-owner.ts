@@ -16,6 +16,30 @@ import type { ServiceValues } from './service-area';
 import { BlockForm } from './us13-block-form';
 import { type ManualValues, Us12ManualForm } from './us12-manual-form';
 
+// Reverse Windows-1252 -> UTF-8 double-encoding produced by Chromium CDP for `text/x-component` without a charset.
+const CP1252_BYTES = new Map<number, number>([
+  [0x20ac, 0x80], [0x201a, 0x82], [0x0192, 0x83], [0x201e, 0x84], [0x2026, 0x85], [0x2020, 0x86], [0x2021, 0x87],
+  [0x02c6, 0x88], [0x2030, 0x89], [0x0160, 0x8a], [0x2039, 0x8b], [0x0152, 0x8c], [0x017d, 0x8e], [0x2018, 0x91],
+  [0x2019, 0x92], [0x201c, 0x93], [0x201d, 0x94], [0x2022, 0x95], [0x2013, 0x96], [0x2014, 0x97], [0x02dc, 0x98],
+  [0x2122, 0x99], [0x0161, 0x9a], [0x203a, 0x9b], [0x0153, 0x9c], [0x017e, 0x9e], [0x0178, 0x9f],
+]);
+
+function decodeCp1252Utf8(raw: string, contentType: string | undefined): string {
+  if (!contentType?.includes('text/x-component') || /charset=/i.test(contentType)) return raw;
+  const bytes: number[] = [];
+  for (const ch of raw) {
+    const code = ch.codePointAt(0) ?? 0x3f;
+    if (code < 256) bytes.push(code);
+    else {
+      const mapped = CP1252_BYTES.get(code);
+      if (mapped === undefined) return raw;
+      bytes.push(mapped);
+    }
+  }
+  const decoded = Buffer.from(bytes).toString('utf8');
+  return decoded.includes('\uFFFD') ? raw : decoded;
+}
+
 // The captured request and the text of the answer to it (the answer is read only where a test needs it).
 export type Captured = { copy: Copy; answer: string };
 
@@ -76,7 +100,8 @@ export class Tk02PermOwner {
   private async sendReadingAnswer(button: Locator): Promise<Captured> {
     const [request, response] = await Promise.all([this.page.waitForRequest(isSubmission), this.page.waitForResponse((answered) => isSubmission(answered.request())), button.click()]);
     const copy = await Copy.of(request, this.address);
-    return { copy, answer: (await response.body()).toString('utf8') };
+    const raw = (await response.body()).toString('utf8');
+    return { copy, answer: decodeCp1252Utf8(raw, response.headers()['content-type']) };
   }
 
   // A form that stays on the page after the answer: its button is usable again when the answer is on the page.
@@ -228,7 +253,10 @@ export class Tk02PermOwner {
     await services.open();
     const area = services.serviceByName(serviceName);
     await area.fill(values);
-    return this.sendAndSettle(area.saveButton);
+    const copy = await this.send(area.saveButton);
+    // When the name changes, the heading of the service card changes to values.name.
+    await expect(services.serviceByName(values.name ?? serviceName).saveButton).toBeEnabled();
+    return copy;
   }
 
   async deactivateService(serviceName: string): Promise<Copy> {

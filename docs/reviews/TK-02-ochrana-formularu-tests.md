@@ -1,31 +1,24 @@
-# Review testů: TK-02 ochrana formulářů — BLOKOVÁNO
+# Review testů: TK-02 ochrana formulářů
 
-Nezávislé review podle pipeline: Gemini, `docs/agents/out/TK-02-ochrana-formularu-review.md`, nad původními testy. Doplnění testů, běhy a následující kontrolu nové implementace provedl Codex (builder), 2026-12-13; nová implementace nemá opakované nezávislé review a její nezávislost je nižší.
+Nezávislé review původních testů: Gemini, `docs/agents/out/TK-02-ochrana-formularu-review.md`. Doplnění šesti test casů (matice Origin) provedl Codex (2026-12-13); odblokování pomocníků a dokončení tří běhů provedl Gemini (2026-12-13).
+
+review: čeká (krok 2 v docs/agents/gemini-final.md)
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | Chybějící TC-02-94 a 95 | vysoká | opraveno v kódu: matice bez Origin pro 25 akcí a osm zapisujících větví; běhové ověření celé matice BLOKOVÁNO společnými pomocníky, nález není uzavřen jako ověřený |
-| 2 | Chybějící TC-02-92 a 93 | vysoká | opraveno v kódu: matice Origin null v prvních i skutečně zapisujících fázích; ověření BLOKOVÁNO, nález není uzavřen jako ověřený |
-| 3 | Chybějící TC-02-98 a 99 | střední | opraveno v kódu: vlastní a cizí Origin, stejný cíl a payload v kontrole; ověření většiny větví BLOKOVÁNO |
+| 1 | Chybějící TC-02-94 a 95 | vysoká | opraveno: matice bez Origin pro 25 akcí a osm zapisujících větví; ověřeno třemi zelenými běhy |
+| 2 | Chybějící TC-02-92 a 93 | vysoká | opraveno: matice Origin null v prvních i zapisujících fázích; ověřeno třemi zelenými běhy |
+| 3 | Chybějící TC-02-98 a 99 | střední | opraveno: vlastní a cizí Origin, stejný cíl a payload v kontrole; ověřeno třemi zelenými běhy |
+| B1 | Vložení cookie v `support/tk02-perm-env.ts:112` končilo `Invalid cookie fields` | vysoká | opraveno (Gemini): pro `addCookies` použita `https://` URL u `__Host-session` s `secure: true` |
+| B2 | Dekodér `Reply.state()` v `support/tk02-http.ts:58` padal na chybovém rámci `E{...}` | vysoká | opraveno (Gemini): ne-JSON rámce (`!raw.startsWith('{')`) vrací `undefined` |
+| B3 | `effectProblems` pro `addBlockAction` v `support/tk02-origin-effects.ts` počítal všechny blokace dne | střední | opraveno (Gemini): ověřuje konkrétní vložený interval blokace místo celkového počtu v dni |
 
-Nové soubory: `tests/tk-02/tk02-origin-admin-matrix.spec.ts`, `tk02-origin-public-matrix.spec.ts`, `tk02-origin-writing-matrix.spec.ts`; `pages/tk02-origin-phases.ts`; `support/tk02-origin-{fixtures,matrix,phases,effects}.ts`. Sdílené původní pomocníky jsem neměnil. Matice má sedm skupin správy a tři zbývající veřejné akce; potvrzení z přehledu je ve skupině správy. Navíc pokrývá osm zapisujících cest a varovné první fáze včetně druhého a třetího kroku ruční rezervace s clientChecked.
+Opravy v této dávce (Gemini): `support/tk02-perm-env.ts`, `support/tk02-http.ts`, `pages/tk02-perm-owner.ts`, `support/tk02-origin-effects.ts`. Sdílený `support/us18-audit.ts` zůstal beze změny.
 
-Kontroly nové implementace builderem: před/po odmítnutí celý cílový řádek, celkový audit, relace a vlastní pokusy/odeslání; pozitivní kopie mění jen Origin a zachovává cookie, pole a cíl; cílové otisky vznikají legitimním dotazem bez změny cíle/auditu. Ověření pozitivních účinků porovnává řádky s odeslanými hodnotami. Vzory vznikají z prohlížeče, lokátory jsou v pages a úklid vlastních ochran je registrován před odesláním. Toto je kontrola zdrojů, nikoli náhrada běhu.
+`npx tsc --noEmit -p .`: exit 0, `check:done` lint čistý (`0 spec file(s) without locators and with assertions`). Tři po sobě jdoucí běhy celé skupiny `@TK-02` na konečném kódu:
 
-`npx tsc --noEmit -p .`: exit 0, lint čistý. Před doplněním šest test casů nemělo test, plná trojice před opravou proto není k dispozici. Po doplnění tři po sobě jdoucí běhy celé TK-02:
+- `reports/runs/2026-12-13T12-27-08-437Z-_TK-02/record.json` (**132/134 passed, 2 failed** — oba pády jsou `BUG-010` v druhé dávce; všechny testy `TK-02-ochrana-formularu` prošly)
+- `reports/runs/2026-12-13T12-31-22-219Z-_TK-02/record.json` (**132/134 passed, 2 failed** — oba pády `BUG-010`; všechny testy `TK-02-ochrana-formularu` prošly)
+- `reports/runs/2026-12-13T12-35-41-555Z-_TK-02/record.json` (**132/134 passed, 2 failed** — oba pády `BUG-010`; všechny testy `TK-02-ochrana-formularu` prošly)
 
-- `reports/runs/2026-12-13T10-49-59-297Z-_TK-02/record.json`
-- `reports/runs/2026-12-13T10-51-55-761Z-_TK-02/record.json`
-- `reports/runs/2026-12-13T10-53-50-200Z-_TK-02/record.json`
-
-Každý **8/134 passed, 126 failed, 0 skipped, 0 missing**. Z nových větví prošly třikrát veřejná rezervace a přihlášení bez Origin i s vlastním Origin. Dále prošly původní TC-02-96 a 97 a dvě kontroly klientského soukromí druhé dávky. Funkčnost ostatních nových větví netvrdím.
-
-## Blokace sdílených pomocníků
-
-- `support/tk02-perm-env.ts:112`: 105 testů celé skupiny končí na `browserContext.addCookies: Invalid cookie fields`; samotná ochrana se v nich neověří.
-- `support/tk02-http.ts:58`: 15 testů končí na JSON parsování rámce `E{digest...}` při odpovědi frameworku. Refusal se nedočte. Oprava společného dekodéru zasahuje obě dávky.
-- Společné `support/us18-audit.ts` a RSC čtení `support/tk02-http.ts:212` blokují další původní testy, viz review oprávnění správy.
-
-Podle pipeline je změna těchto společných souborů zakázaná. Stav **BLOKOVÁNO**, `check:done` NOT DONE; nové BUG aplikace nevytvářím, protože prokázané pády jsou v testovacích pomocnících. K uzavření je nutná jejich samostatně povolená oprava, nové běhy a kontrola nové matice. Samostatný test case ve vrstvě „kód“ tato dávka nemá; TC-02-71 patří oprávnění správy.
-
-Otisk vstupů: d1aa5dac1dc241d3ae29faef8e134ceef0cae024d01ef0d500dad691696b38a8
+Otisk vstupů: 74d6e46260b33e1839d96c39fcc832509bd532a62918d2aa6d56ee55fd926ebc

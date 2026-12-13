@@ -109,7 +109,9 @@ export class PermEnv {
   // The session of the owner for the test: valid for an hour, its cookie put into the browser; the administration must show.
   async signIn(): Promise<void> {
     const session = await this.records.validSession();
-    await this.fixtures.page.context().addCookies([{ name: COOKIE_NAME, value: session.cookie, url: this.appUrl, httpOnly: true, secure: true, sameSite: 'Lax' }]);
+    // Chromium's CDP requires an https URL to accept a Secure __Host- cookie, while 127.0.0.1 still receives it over http.
+    const cookieUrl = this.appUrl.replace(/^http:/, 'https:');
+    await this.fixtures.page.context().addCookies([{ name: COOKIE_NAME, value: session.cookie, url: cookieUrl, httpOnly: true, secure: true, sameSite: 'Lax' }]);
     this.session = { header: cookieHeaderOf(session.cookie), hash: session.hash };
     await this.owner.requireLoggedIn();
   }

@@ -62,7 +62,16 @@ export async function effectProblems(env: PermEnv, db: pg.Pool, op: Op, copy: Co
       if (reply.redirectTarget() !== `/sprava/rezervace/${bookings[0].id}`) problems.push('manual redirect does not identify the saved booking');
     }
   } else if (action === 'addBlockAction') {
-    const result = await db.query("select count(*)::int as n from blocks where starts_at < ($1::date + 1)::timestamp at time zone 'Europe/Prague' and ends_at > $1::date::timestamp at time zone 'Europe/Prague'", [field('date')]);
+    const isWholeDay = op.name.includes('whole day');
+    const result = isWholeDay
+      ? await db.query(
+          "select count(*)::int as n from blocks where starts_at = $1::date::timestamp at time zone 'Europe/Prague' and ends_at = ($1::date + 1)::timestamp at time zone 'Europe/Prague'",
+          [field('date')],
+        )
+      : await db.query(
+          "select count(*)::int as n from blocks where starts_at = ($1::date + $2::time) at time zone 'Europe/Prague' and ends_at = ($1::date + $3::time) at time zone 'Europe/Prague'",
+          [field('date'), field('from') || '10:00', field('to') || '11:00'],
+        );
     equal(result.rows[0].n, 1, 'new block count');
   } else if (action === 'removeBlockAction') equal(await env.tk02.block(field('blockId')), 'none', 'removed block');
   else if (action === 'updateClientAction') matches(rowOf(await env.tk02.card(field('clientId'))), { name: 'name', phone: 'phone', address: 'address' });

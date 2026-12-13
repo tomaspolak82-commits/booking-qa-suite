@@ -55,7 +55,10 @@ export class Reply {
     if (!pointer) return undefined;
     const valueLine = new RegExp(`^${pointer[1]}:(.*)$`, 'm').exec(this.text);
     if (!valueLine) return undefined;
-    const value: unknown = JSON.parse(valueLine[1]);
+    // Next.js Flight error chunks start with "E{...}" (e.g. aborted Server Action) and "$undefined" with "$"; only JSON objects start with "{".
+    const raw = valueLine[1].trim();
+    if (!raw.startsWith('{')) return undefined;
+    const value: unknown = JSON.parse(raw);
     return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
   }
 
@@ -195,7 +198,15 @@ export async function fetchPage(playwright: Playwright, url: string, input: { ad
   if (input.rsc) headers.rsc = '1';
   const context = await playwright.request.newContext();
   try {
-    const response = await context.get(url, { headers, maxRedirects: 0 });
+    let response = await context.get(url, { headers, maxRedirects: 0 });
+    // Next.js cacheComponents redirects `RSC: 1` requests without `?_rsc` to the canonical `?_rsc` URL (307).
+    // Follow only that self-canonicalization redirect so real auth/page redirects are still surfaced.
+    if (input.rsc && response.status() === 307) {
+      const location = response.headers().location;
+      if (location && /[?&]_rsc(?:=|$)/.test(location)) {
+        response = await context.get(new URL(location, url).toString(), { headers, maxRedirects: 0 });
+      }
+    }
     return await readReply(response);
   } finally {
     await context.dispose();
