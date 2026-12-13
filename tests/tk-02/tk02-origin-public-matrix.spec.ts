@@ -59,7 +59,7 @@ for (const scenario of cases) {
     expect(await tk02.auditCount('booking.created')).toBe(before + 1);
   });
 
-  test(`public login Origin ${scenario.mode}`, { tag: ['@TK-02', scenario.tc, scenario.ak, '@Z-3/AK1'] }, async ({ page, db, playwright, records, tk02, ownerPassword, extraHTTPHeaders }, testInfo) => {
+  test(`public login Origin ${scenario.mode}`, { tag: ['@TK-02', scenario.tc, scenario.mode === 'foreign' ? '@TK-02/AK15' : scenario.ak, '@Z-3/AK1'] }, async ({ page, db, playwright, records, tk02, ownerPassword, extraHTTPHeaders }, testInfo) => {
     // Arrange: capture the real login form once; the working copy carries the fixture password and no cookie.
     const address = clientAddressOf(extraHTTPHeaders);
     const login = new FormsLogin(page, address);
@@ -83,7 +83,7 @@ for (const scenario of cases) {
     expect(await tk02.auditCount()).toBe(audit);
   });
 
-  test(`logout Origin ${scenario.mode}`, { tag: ['@TK-02', scenario.tc, scenario.ak, '@Z-3/AK1'] }, async ({ page, db, playwright, baseURL, records, tk02, testSettings, testContact, extraHTTPHeaders }, testInfo) => {
+  test(`logout Origin ${scenario.mode}`, { tag: ['@TK-02', scenario.tc, scenario.mode === 'foreign' ? '@TK-02/AK16' : scenario.ak, '@Z-3/AK1'] }, async ({ page, db, playwright, baseURL, records, tk02, testSettings, testContact, extraHTTPHeaders }, testInfo) => {
     // Arrange: capture a genuine logout, then aim it at a different valid session owned by this test.
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 0);
     await env.signIn();

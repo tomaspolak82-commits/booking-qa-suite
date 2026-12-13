@@ -9,7 +9,7 @@ const cases = [
   { tc: '@TC-02-93', ak: '@TK-02/AK18', mode: 'null' },
   { tc: '@TC-02-95', ak: '@TK-02/AK19', mode: 'missing' },
   { tc: '@TC-02-98', ak: '@TK-02/AK20', mode: 'own' },
-  { tc: '@TC-02-99', ak: '@TK-02/AK14', mode: 'foreign' },
+  { tc: '@TC-02-99', ak: '@TK-02/AK17', mode: 'foreign' },
 ] as const;
 
 for (const scenario of cases) {

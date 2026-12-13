@@ -63,6 +63,12 @@ export async function effectProblems(env: PermEnv, db: pg.Pool, op: Op, copy: Co
     }
   } else if (action === 'addBlockAction') {
     const isWholeDay = op.name.includes('whole day');
+    const from = field('from');
+    const to = field('to');
+    if (!isWholeDay && (!from || !to)) {
+      problems.push('addBlockAction missing from/to field');
+      return problems;
+    }
     const result = isWholeDay
       ? await db.query(
           "select count(*)::int as n from blocks where starts_at = $1::date::timestamp at time zone 'Europe/Prague' and ends_at = ($1::date + 1)::timestamp at time zone 'Europe/Prague'",
@@ -70,7 +76,7 @@ export async function effectProblems(env: PermEnv, db: pg.Pool, op: Op, copy: Co
         )
       : await db.query(
           "select count(*)::int as n from blocks where starts_at = ($1::date + $2::time) at time zone 'Europe/Prague' and ends_at = ($1::date + $3::time) at time zone 'Europe/Prague'",
-          [field('date'), field('from') || '10:00', field('to') || '11:00'],
+          [field('date'), from, to],
         );
     equal(result.rows[0].n, 1, 'new block count');
   } else if (action === 'removeBlockAction') equal(await env.tk02.block(field('blockId')), 'none', 'removed block');
