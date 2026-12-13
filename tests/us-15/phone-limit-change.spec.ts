@@ -139,13 +139,10 @@ test(
     // Assert: exactly one new record, of the owner, about the rules, holding only the limit with the value before and after
     const added = await auditRowsAfter(db, lastBefore);
     expect(added).toHaveLength(1);
-    expect(added[0]).toMatchObject({
-      action: 'rules.updated',
-      actor: 'owner',
-      entityId: 'booking_rules',
-      before: { maxBookingsPerPhone: '2' },
-      after: { maxBookingsPerPhone: '5' },
-    });
+    expect(added[0]).toMatchObject({ action: 'rules.updated', actor: 'owner', entityId: 'booking_rules' });
+    // Exactly the limit and no other rule, in the audit log the values are texts
+    expect(added[0].before).toEqual({ maxBookingsPerPhone: '2' });
+    expect(added[0].after).toEqual({ maxBookingsPerPhone: '5' });
 
     // Step 3: the log of the owner shows the newest entry as a change of the rules with the line of the limit
     const audit = new OwnerAuditPage(page);

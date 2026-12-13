@@ -2,6 +2,7 @@
 // by the application and by the database. Test cases: docs/test-cases/US-15-pravidla-a-kontakt.md (TC-15-41, TC-15-42, TC-15-43).
 import { INVALID_INPUT_TEXT, SAVED_TEXT } from '../../data/us15';
 import { expect, openSettingsAsOwner, test } from '../../support/us15-fixtures';
+import { DEFAULT_RULES_ROW } from '../../support/us15-settings';
 
 // SQLSTATE 23514 = check_violation.
 const CHECK_VIOLATION = '23514';
@@ -16,18 +17,20 @@ test(
     // Arrange: both pauses 15 minutes
     await settingsGuard.useRules({ homePauseMinutes: 15, travelPauseMinutes: 15 });
     const settings = await openSettingsAsOwner(page, ownerPassword, testOwner);
+    const rulesBefore = { ...DEFAULT_RULES_ROW, homePauseMinutes: 15, travelPauseMinutes: 15 };
+    expect(await settingsGuard.rules()).toEqual(rulesBefore);
 
     // Step 2: at the studio 0, on the way 60 (the two different values show a swap of the fields)
     await settings.fillRules({ homePause: '0', travelPause: '60' });
     await settings.saveRules();
     await expect(settings.rulesStatus).toHaveText(SAVED_TEXT);
-    expect(await settingsGuard.rules()).toMatchObject({ homePauseMinutes: 0, travelPauseMinutes: 60 });
+    expect(await settingsGuard.rules()).toEqual({ ...rulesBefore, homePauseMinutes: 0, travelPauseMinutes: 60 });
 
     // Step 3: at the studio 60, on the way 0
     await settings.fillRules({ homePause: '60', travelPause: '0' });
     await settings.saveRules();
     await expect(settings.rulesStatus).toHaveText(SAVED_TEXT);
-    expect(await settingsGuard.rules()).toMatchObject({ homePauseMinutes: 60, travelPauseMinutes: 0 });
+    expect(await settingsGuard.rules()).toEqual({ ...rulesBefore, homePauseMinutes: 60, travelPauseMinutes: 0 });
   },
 );
 

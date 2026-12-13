@@ -3,6 +3,7 @@
 // Test cases: docs/test-cases/US-15-pravidla-a-kontakt.md (TC-15-44 to TC-15-50, TC-15-61, TC-15-62).
 import { CUTOFF_EXAMPLE_MIDNIGHT_TEXT, cutoffExampleText, INVALID_INPUT_TEXT, SAVED_TEXT, SLOT_INTERVALS } from '../../data/us15';
 import { expect, openSettingsAsOwner, test } from '../../support/us15-fixtures';
+import { DEFAULT_RULES_ROW } from '../../support/us15-settings';
 
 // SQLSTATE 23514 = check_violation, 22P02 = invalid_text_representation (a text that is not a number).
 const CHECK_VIOLATION = '23514';
@@ -25,7 +26,7 @@ test(
       await settings.chooseInterval(minutes);
       await settings.saveRules();
       await expect(settings.rulesStatus, `after ${minutes} minutes`).toHaveText(SAVED_TEXT);
-      expect((await settingsGuard.rules()).slotIntervalMinutes, `stored after ${minutes} minutes`).toBe(Number(minutes));
+      expect(await settingsGuard.rules(), `stored after ${minutes} minutes`).toEqual({ ...DEFAULT_RULES_ROW, slotIntervalMinutes: Number(minutes) });
     }
   },
 );
@@ -80,12 +81,12 @@ test(
     await settings.chooseCutoff('0');
     await settings.saveRules();
     await expect(settings.rulesStatus).toHaveText(SAVED_TEXT);
-    expect((await settingsGuard.rules()).cutoffHour).toBe(0);
+    expect(await settingsGuard.rules()).toEqual({ ...DEFAULT_RULES_ROW, cutoffHour: 0 });
 
     await settings.chooseCutoff('23');
     await settings.saveRules();
     await expect(settings.rulesStatus).toHaveText(SAVED_TEXT);
-    expect((await settingsGuard.rules()).cutoffHour).toBe(23);
+    expect(await settingsGuard.rules()).toEqual({ ...DEFAULT_RULES_ROW, cutoffHour: 23 });
   },
 );
 

@@ -176,7 +176,7 @@ test(
     // Step 3: "Přesto uložit": the day is closed and the bookings are unchanged
     await settings.saveScheduleAnyway();
     await expect(settings.scheduleStatus).toHaveText(SAVED_TEXT);
-    expect((await settingsGuard.weekday(weekday)).closed).toBe(true);
+    expect(await settingsGuard.weekday(weekday)).toEqual({ weekday, closed: true, opensAt: '09:00:00', closesAt: '17:00:00' });
     expect(await fullBookingRows(db, [r1.id, r2.id])).toEqual(before);
   },
 );

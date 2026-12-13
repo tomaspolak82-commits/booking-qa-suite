@@ -3,6 +3,7 @@
 // Test cases: docs/test-cases/US-15-pravidla-a-kontakt.md (TC-15-51 to TC-15-56).
 import { INVALID_INPUT_TEXT, SAVED_TEXT } from '../../data/us15';
 import { expect, openSettingsAsOwner, test } from '../../support/us15-fixtures';
+import { DEFAULT_RULES_ROW } from '../../support/us15-settings';
 
 // SQLSTATE 23514 = check_violation.
 const CHECK_VIOLATION = '23514';
@@ -20,7 +21,7 @@ test(
       await settings.fillRules({ maxDays: days });
       await settings.saveRules();
       await expect(settings.rulesStatus, `after ${days} days`).toHaveText(SAVED_TEXT);
-      expect((await settingsGuard.rules()).maxDaysAhead, `stored after ${days} days`).toBe(Number(days));
+      expect(await settingsGuard.rules(), `stored after ${days} days`).toEqual({ ...DEFAULT_RULES_ROW, maxDaysAhead: Number(days) });
     }
   },
 );
@@ -74,7 +75,7 @@ test(
       await settings.fillRules({ maxPerPhone: limit });
       await settings.saveRules();
       await expect(settings.rulesStatus, `after limit ${limit}`).toHaveText(SAVED_TEXT);
-      expect((await settingsGuard.rules()).maxBookingsPerPhone, `stored after limit ${limit}`).toBe(Number(limit));
+      expect(await settingsGuard.rules(), `stored after limit ${limit}`).toEqual({ ...DEFAULT_RULES_ROW, maxBookingsPerPhone: Number(limit) });
     }
   },
 );
