@@ -35,6 +35,7 @@ test(
     await race.sample(form, { label: 'sample', time: SAMPLE_TIME, service: serviceA });
 
     // Steps 3 to 5: two clients, each with a name, a phone, a form number and a solution of their own, both for 10:00, sent together
+    const auditBefore = await testAudit.bookingCreatedCount();
     const k1 = await race.plan(form, { label: 'K1', time: '10:00', service: serviceA });
     const k2 = await race.plan(form, { label: 'K2', time: '10:00', service: serviceA });
     const outcomes = await race.together([k1, k2]);
@@ -58,6 +59,7 @@ test(
     });
     expect(await testBookings.countOpenStartingAt(day.iso, '10:00')).toBe(1);
     expect(await testAudit.bookingCreatedFor(rows[0].id)).toBe(1);
+    expect(await testAudit.bookingCreatedCount()).toBe(auditBefore + 1);
   },
 );
 
@@ -68,7 +70,7 @@ test(
 test(
   'two clients sending the same start at once with another place and another service: exactly one booking is saved',
   { tag: ['@TK-04', '@TK-04/AK4', '@R-01/AK7', '@TC-04-68'] },
-  async ({ page, db, race, extraHTTPHeaders, serverClock, testServices, testSettings, testBookings }) => {
+  async ({ page, db, race, extraHTTPHeaders, serverClock, testServices, testSettings, testBookings, testAudit }) => {
     // Arrange: services "A" (60 minutes) and "B" (90 minutes), day D open 9:00 to 17:00 and empty, the clock of the server
     const { day, services } = await prepareSubmissionDay({ db, serverClock, testServices, testSettings }, { a: TEST_SERVICE, b: SERVICE_B });
     const { a: serviceA, b: serviceB } = services;
@@ -86,6 +88,7 @@ test(
     await race.sample(form, { label: 'sample B', time: STUDIO_SAMPLE_TIME_B, service: serviceB, location: 'studio' });
 
     // Steps 4 to 6: K1 is service "A" at the client's home, K2 service "B" at the studio, both at 10:00, sent together
+    const auditBefore = await testAudit.bookingCreatedCount();
     const k1 = await race.plan(form, { label: 'K1', time: '10:00', service: serviceA });
     const k2 = await race.plan(form, { label: 'K2', time: '10:00', service: serviceB, location: 'studio' });
     const outcomes = await race.together([k1, k2]);
@@ -112,6 +115,8 @@ test(
       endsAtTime: endAfter('10:00', (atHome ? serviceA : serviceB).durationMinutes),
     });
     expect(await testBookings.countOpenStartingAt(day.iso, '10:00')).toBe(1);
+    expect(await testAudit.bookingCreatedFor(rows[0].id)).toBe(1);
+    expect(await testAudit.bookingCreatedCount()).toBe(auditBefore + 1);
   },
 );
 
@@ -136,6 +141,7 @@ test(
 
     // Steps 3 to 7: twenty requests for 10:00, each with its own client; all written to the connection before the lock of writes is let
     // go, and none answered (checked inside), then the twenty answers
+    const auditBefore = await testAudit.bookingCreatedCount();
     const requests = await Promise.all(Array.from({ length: MANY_REQUESTS }, (_, index) => race.plan(form, { label: `K${index + 1}`, time: '10:00', service: serviceA })));
     const outcomes = await race.togetherMany(requests);
 
@@ -158,5 +164,6 @@ test(
     });
     expect(await idsStartingAt(db, day.iso, '10:00')).toEqual([rows[0].id]);
     expect(await testAudit.bookingCreatedFor(rows[0].id)).toBe(1);
+    expect(await testAudit.bookingCreatedCount()).toBe(auditBefore + 1);
   },
 );

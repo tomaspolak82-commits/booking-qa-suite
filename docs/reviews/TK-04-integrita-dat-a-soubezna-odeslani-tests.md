@@ -4,9 +4,9 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) 2026-12-13 nad po
 
 Žádný nález není vysoký. Podle `critic.md` opraveny nálezy 1 a 2; ostatní vědomě neřešeny. Opravu testu udělal `test-builder` (jen `tests/tk-04/simultaneous-same-time.spec.ts`), sdílené soubory beze změny.
 
-Tři běhy na opravené podobě 19/19: `reports/runs/2026-12-13T07-44-28-573Z-_TK-04`, `…07-44-57-914Z…`, `…07-45-28-203Z…`. Reviewer opravenou podobu znovu nekontroluje.
+Tři běhy na opravené podobě (krok 3, oprava nálezu #3 z `docs/agents/out/final-review.md` v `tests/tk-04/simultaneous-same-time.spec.ts`) 19/19: `reports/runs/2026-12-13T14-27-54-520Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-28-46-066Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-29-30-240Z-_TK-04/record.json`.
 
-Otisk vstupů: eb11f4336b02dbf9c4a5fb91b67a6a6656e73e0e0521742185ba2fe82916ebf8
+Otisk vstupů: 626604cceddc124ecdf6cd3838b17e6743cd999ab2a2b336c4c6a18f2835e3d0
 
 ## Nálezy a jak se s nimi naložilo
 
@@ -17,6 +17,7 @@ Otisk vstupů: eb11f4336b02dbf9c4a5fb91b67a6a6656e73e0e0521742185ba2fe82916ebf8
 | 3 | Souběh pauzy na přesun jen mezi „u klienta“ a „u nás“, ne mezi dvěma rezervacemi u klientů. | nízká | vědomě neřešeno: mimo schválené test casy, případně nový test case |
 | 4 | Úklid (`Tk04Race.finish`, `support/tk04-fixtures.ts:199-210`) čeká, až v celé DB nebude aktivní spojení `massage_runtime`. | nízká | vědomě neřešeno: sada běží s jedním workerem |
 | 5 | TC-04-66 nekontroluje časy zrušených Z0 a Z1. | nízká | vědomě neřešeno: test case chce jen stav, časy píše test sám |
+| F3 | `TC-04-68` nekontroloval `audit_log` a `TC-04-67`/`69` nekontrolovaly celkový přírůstek `booking.created` v `audit_log` (`final-review.md` #3). | nízká | opraveno (krok 3): `simultaneous-same-time.spec.ts` ověřuje celkový přírůstek `booking.created === 1` (a v `TC-04-68` i `bookingCreatedFor === 1`) |
 
 Bez výhrad podle reviewera: TC-04-61 až 66, 70 až 77, 79, 80; TC-04-67 až 69 s nálezem 2 (opraven).
 
