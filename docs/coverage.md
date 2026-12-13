@@ -1,16 +1,16 @@
-# Přehled pokrytí (13. 12. 2026 8:27:44)
+# Přehled pokrytí (13. 12. 2026 9:56:52)
 
-Kritéria (AK) celkem: 414. Uzavřeno: 165 (40 %). Testy napsané, dávka neuzavřená: 235 (57 %). Test casy schválené, bez testů: 7. Test casy v konceptu: 0. Bez dávky: 0 (0 %). Odloženo: 7.
+Kritéria (AK) celkem: 414. Uzavřeno: 206 (50 %). Testy napsané, dávka neuzavřená: 194 (47 %). Test casy schválené, bez testů: 7. Test casy v konceptu: 0. Bez dávky: 0 (0 %). Odloženo: 7.
 Test casy: 736 (automatizovaných 720, z nich s testem 714). Poslední běh celé sady (2026-12-12T18-41-17-342Z-gate-3): 211 testů, prošlo 209.
 
 | Položka | AK | Uzavřeno | Testy | Schváleno | Koncept | Bez dávky | Odloženo | Test casy |
 |---|---|---|---|---|---|---|---|---|
-| TK-01 | 14 | 0 | 14 | 0 | 0 | 0 | 0 | 28 |
+| TK-01 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 28 |
 | TK-02 | 20 | 0 | 13 | 7 | 0 | 0 | 0 | 39 |
 | TK-03 | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
-| TK-04 | 10 | 0 | 10 | 0 | 0 | 0 | 0 | 20 |
-| TK-05 | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 11 |
-| TK-06 | 23 | 0 | 17 | 0 | 0 | 0 | 6 | 22 |
+| TK-04 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 20 |
+| TK-05 | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 11 |
+| TK-06 | 23 | 9 | 8 | 0 | 0 | 0 | 6 | 22 |
 | TK-07 | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 37 |
 | TK-08 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 14 |
 | US-01 | 13 | 12 | 0 | 0 | 0 | 0 | 1 | 14 |
@@ -34,15 +34,15 @@ Test casy: 736 (automatizovaných 720, z nich s testem 714). Poslední běh cel�
 
 | Dávka | Test casy | Schválená | Automatizované s testem | Uzavřená (check:done) |
 |---|---|---|---|---|
-| TK-01-limit-pokusu | 14 | ano | 14/14 | ne |
-| TK-01-ochrana-prihlaseni | 14 | ano | 13/13 | ne |
+| TK-01-limit-pokusu | 14 | ano | 14/14 | ano |
+| TK-01-ochrana-prihlaseni | 14 | ano | 13/13 | ano |
 | TK-02-ochrana-formularu | 19 | ano | 13/19 | – |
 | TK-02-opravneni-spravy | 20 | ano | 19/19 | ne |
 | TK-03-ochrana-proti-robotum | 13 | ano | 13/13 | ano |
-| TK-04-integrita-dat-a-soubezna-odeslani | 20 | ano | 19/19 | ne |
-| TK-05-ukladani-a-zobrazeni-casu | 11 | ano | 11/11 | ne |
+| TK-04-integrita-dat-a-soubezna-odeslani | 20 | ano | 19/19 | ano |
+| TK-05-ukladani-a-zobrazeni-casu | 11 | ano | 11/11 | ano |
 | TK-06-uloziste-auditu-a-technicky-log | 7 | ano | 4/4 | ne |
-| TK-06-zapis-a-obsah-auditu | 15 | ano | 15/15 | ne |
+| TK-06-zapis-a-obsah-auditu | 15 | ano | 15/15 | ano |
 | TK-07-pristupnost | 20 | ano | 18/18 | ne |
 | TK-07-responzivita-a-uvodni-stranka | 17 | ano | 16/16 | ne |
 | TK-08-jazyk-paticka-repozitar | 14 | ano | 9/9 | ano |
