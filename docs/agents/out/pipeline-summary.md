@@ -108,3 +108,26 @@ Existující **BUG-002** je aktualizovaný novou trojicí důkazů a potřebuje 
 - `npx tsc --noEmit -p .`: exit 0.
 - Finální běhy `@TK-04` (`19/19 passed`): `reports/runs/2026-12-13T14-27-54-520Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-28-46-066Z-_TK-04/record.json`, `reports/runs/2026-12-13T14-29-30-240Z-_TK-04/record.json`.
 - Finální běhy `@TK-02` (`132/134 passed, 2 failed` na `BUG-010`): `reports/runs/2026-12-13T14-34-35-242Z-_TK-02/record.json`, `reports/runs/2026-12-13T14-38-51-856Z-_TK-02/record.json`, `reports/runs/2026-12-13T14-43-12-511Z-_TK-02/record.json`.
+
+
+## Opravy z kritiky (Gemini)
+
+| Dávka | Výsledek `check:done` | Tři běhy na konečném kódu | Otisk vstupů | Commit |
+|---|---|---|---|---|
+| US-17-poznamky-a-smazani-klienta | čeká na schválení `BUG-011` (lint čistý, 3 běhy i review OK) | `33/37 passed, 4 failed` (1× `BUG-002` v druhé dávce, 3× nový `BUG-011`) | `56a290883bd6f12524ebb8b112c0fc5f4026446779af28addd39d3496b4f7470` | `f42d613` |
+| TK-02-opravneni-spravy | DONE (`BUG-010` schválen) | `132/134 passed, 2 failed` (`BUG-010`) | `f10ba53fb635d42ef7c4aa8767789a066929567ac3cc96f505ed8e1522c63e99` | `ca15936` |
+| TK-02-ochrana-formularu | DONE | `132/134 passed, 2 failed` (`BUG-010` v druhé dávce; všechny testy dávky prošly) | `a987f8f04b02b3a67938271cdea4e1b60bc037fe803cb5747a9a36786ec5421c` | `0a039a8` |
+| US-18-vypis-a-obsah-zaznamu | DONE | `21/21 passed` | `9a594bc1360e86c2c29d434c01638a3ce767a555d8853623d023ea7b75fff8ea` | `3e57fd3` |
+
+- Opraveno podle `docs/agents/gemini-critic-fixes.md`:
+  1. **Nález #1** (`tests/us-17/delete-client-race.spec.ts`): ve větvi `else` u `TC-17-65` až `TC-17-67` doplněno ověření viditelné hlášky `card.deleteAlert` s `clientTexts.errors.hasBookings` (ověřeno v `app_src/src/texts/cs.ts:396`) a v obou větvích kontrola nepřítomnosti `clientTexts.errors.unexpected` na `card.deleteAlert`. Doplněná aserce odhalila chybu aplikace `docs/bugs/BUG-011-delete-client-race-hides-error-message.md`: `CardSection` (`app_src/src/app/sprava/klienti/[id]/card-section.tsx:81-85`) po přiřazení rezervace odpojí `<DeleteClientForm />` dříve, než se hláška `CLIENT_HAS_BOOKINGS` vykreslí.
+  2. **Nález #2** (`support/tk02-perm-pages.ts:75`): chybějící klíč v `markersOf` vyhodí `BLOKOVÁNO: missing markersOf entry for admin page "<name>"`.
+  3. **Nález #3** (`support/tk02-origin-effects.ts:11`): `field()` nahrazeno za `requireField` (přidá `chybí pole <název>` do `problems`) a `optionalField` s komentářem u volitelných polí (`serviceId` při přidání služby, `from`/`to` u celodenní blokace, `to` u jednodenního zrušení/smazání).
+  4. **Nález #10** (`tests/us-18/audit-entry-contents.spec.ts:233`): ověřeno v `app_src/src/modules/bookings/api.ts:390,403`, že `before` je `{}`; `row.before ?? {}` nahrazeno za `expect(row.before).toEqual({})`.
+  5. **Pád z brány 13. 12.** (`support/us18-audit.ts`, `tests/us-18/audit-list.spec.ts`): přidána nepovinná volba `agoMs` (`now() - agoMs` ms, nikdy v budoucnosti, `agoMinutes` beze změny) a použita v `TC-18-01` a `TC-18-07`.
+- `npx tsc --noEmit -p .`: exit 0.
+- Tři běhy `@US-17` (`33/37 passed, 4 failed` — `BUG-002`, 3× `BUG-011`): `reports/runs/2026-12-13T18-36-09-068Z-_US-17/record.json`, `reports/runs/2026-12-13T18-37-51-253Z-_US-17/record.json`, `reports/runs/2026-12-13T18-39-35-833Z-_US-17/record.json`.
+- Tři běhy `@TK-02` (`132/134 passed, 2 failed` — `BUG-010`): `reports/runs/2026-12-13T17-53-49-212Z-_TK-02/record.json`, `reports/runs/2026-12-13T17-58-06-235Z-_TK-02/record.json`, `reports/runs/2026-12-13T18-02-27-253Z-_TK-02/record.json`.
+- Tři běhy `@US-18` (`21/21 passed`): `reports/runs/2026-12-13T18-06-52-016Z-_US-18/record.json`, `reports/runs/2026-12-13T18-07-59-979Z-_US-18/record.json`, `reports/runs/2026-12-13T18-09-10-548Z-_US-18/record.json`.
+- Celá sada (`npm test`): `reports/runs/2026-12-13T18-10-17-180Z-all/record.json` (**848/864 passed, 16 failed** — všech 16 pádů jsou známé chyby aplikace `BUG-001` až `BUG-011`; všechny testy `US-18` včetně `TC-18-01` a `TC-18-07` v celé sadě prošly).
+- Nový report chyby: `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` (čeká na schválení Tomášem: `npm run approve -- docs/bugs/BUG-011-delete-client-race-hides-error-message.md`).
