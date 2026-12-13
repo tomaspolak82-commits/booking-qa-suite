@@ -18,7 +18,13 @@ foreach ($folder in $folders) {
   if ($done) { Write-Host "skip tests/$folder (already in $out)"; continue }
 
   Write-Host "$(Get-Date -Format HH:mm) tests/$folder ..."
-  $prompt = "Read docs/agents/gemini-critic-2.md, section Zadani, and follow it. Process only the folder tests/$folder, as the paragraph Jedna slozka na session says."
+  # Headless mode has no listing or search tool and denies every terminal command, so the script lists the files for it.
+  $specs = (Get-ChildItem "tests/$folder" -Filter *.spec.ts -Name | ForEach-Object { "tests/$folder/$_" }) -join ', '
+  $cases = (Get-ChildItem docs/test-cases -Filter *.md -Name | ForEach-Object { "docs/test-cases/$_" }) -join ', '
+  $stories = (Get-ChildItem docs/user-stories -Filter *.md -Name | ForEach-Object { "docs/user-stories/$_" }) -join ', '
+  $prompt = "Read docs/agents/gemini-critic-2.md, section Zadani, and follow it. Process only the folder tests/$folder, as the paragraph Jedna slozka na session says. " +
+    "Do not use the terminal (run_command): every command is denied in this mode. Use read_file with the paths below and the import paths you find in the code. " +
+    "Spec files of the folder: $specs. Test case files: $cases. User story files: $stories. Already reviewed by the first critic (skip): see docs/agents/out/critic-gemini.md."
   & $agy --model $model --mode accept-edits --print-timeout 90m -p $prompt *> "$logs/$folder.txt"
 
   $written = (Test-Path $out) -and (Select-String -Path $out -SimpleMatch -Pattern "## tests/$folder" -Quiet)
