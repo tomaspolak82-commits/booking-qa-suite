@@ -14,6 +14,13 @@ export async function serviceIsActive(db: pg.Pool, serviceId: string): Promise<b
   return result.rows[0].active;
 }
 
+// The scenario of TC-01-12 assumes service A is the first of the list; another order of this database is BLOKOVÁNO, never an edit of the expectation.
+export function requireFirstOffered(actualFirst: string, expectedFirst: string): void {
+  if (actualFirst !== expectedFirst) {
+    throw new Error(`BLOKOVÁNO: the first service of the list is "${actualFirst}", not "${expectedFirst}": the order of names of this database differs`);
+  }
+}
+
 export async function activeServiceCount(db: pg.Pool): Promise<number> {
   const result = await db.query('select count(*)::int as n from services where active');
   return result.rows[0].n;

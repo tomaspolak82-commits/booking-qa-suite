@@ -5,9 +5,19 @@
 import { serviceTexts } from '../../data/service-management';
 import { expect, test } from '../../support/service-fixtures';
 import { textOfLength } from '../../support/managed-services';
-import { uniqueName } from '../../support/services';
+import { uniqueName, type PreparedService } from '../../support/services';
 
 const INVALID = { status: 'error', code: 'INVALID_INPUT' };
+
+// The whole row of a prepared service as the database must still hold it after a refused edit.
+const rowOf = (service: PreparedService) => ({
+  id: service.id,
+  name: service.name,
+  description: service.description,
+  durationMinutes: service.durationMinutes,
+  priceCzk: service.priceCzk,
+  active: service.active,
+});
 
 // TC-14-03
 // US-14/AK3: Když majitelka zadá délku služby 15 nebo 240 minut, pak se uloží; délka 10, 245 nebo 17 minut se neuloží. (zdroj: M-7/AK2)
@@ -51,11 +61,14 @@ test(
 
     // Steps 1 to 3: below the range, above the range, inside the range but not in steps of 5
     for (const duration of ['10', '245', '17']) {
+      // A fresh load of the page before each step: a message of an earlier step stays on the page until a new answer comes and
+      // cannot be told from this one, so the message read below is this step's own.
+      expect(await ownerServices.open()).toBe(200);
       await area.fill({ durationMinutes: duration });
       const { answer } = await area.submit();
       expect(await answer.state(), `answer for ${duration}`).toEqual(INVALID);
       await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-      expect(await managedServices.rowById(service.id), `database after ${duration}`).toMatchObject({ durationMinutes: 60, name: service.name, priceCzk: 800 });
+      expect(await managedServices.rowById(service.id), `database after ${duration}`).toMatchObject(rowOf(service));
     }
   },
 );
@@ -104,12 +117,17 @@ test(
 
     // Steps 1 and 2: an edit with a negative price and with a price above the range
     for (const price of ['-1', '20001']) {
+      // A fresh load before each step, so the message read below cannot be left from the step before
+      expect(await ownerServices.open()).toBe(200);
       await area.fill({ priceCzk: price });
       const { answer } = await area.submit();
       expect(await answer.state(), `answer for ${price}`).toEqual(INVALID);
       await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-      expect(await managedServices.rowById(service.id), `database after ${price}`).toMatchObject({ priceCzk: 800, name: service.name, durationMinutes: 60 });
+      expect(await managedServices.rowById(service.id), `database after ${price}`).toMatchObject(rowOf(service));
     }
+
+    // Step 3 is a form of its own (its message is its own too); the fresh load keeps it apart from the steps above
+    expect(await ownerServices.open()).toBe(200);
 
     // Step 3: a new service with the price above the range; every other value is valid
     const form = ownerServices.newService;
@@ -176,24 +194,27 @@ test(
     expect(first.sent.fieldValue('name')).toBe(tooLong);
     expect(await first.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.name).toBe(service.name);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
 
     // Step 2: spaces only (the browser lets them through, the server trims them to nothing)
+    // (a fresh load first: the message of step 1 would stay on the page and could not be told from this step's own)
+    expect(await ownerServices.open()).toBe(200);
     await area.fill({ name: '   ' });
     const second = await area.submit();
     expect(second.sent.fieldValue('name')).toBe('   ');
     expect(await second.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.name).toBe(service.name);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
 
     // Step 3: nothing in the field; the check of the browser is switched off, so the refusal comes from the application
+    expect(await ownerServices.open()).toBe(200);
     await area.disableBrowserChecks();
     await area.fill({ name: '' });
     const third = await area.submit();
     expect(third.sent.fieldValue('name')).toBe('');
     expect(await third.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.name).toBe(service.name);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
   },
 );
 
@@ -253,23 +274,26 @@ test(
     expect(first.sent.fieldValue('description')).toBe(tooLong);
     expect(await first.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.description).toBe(service.description);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
 
     // Step 2: spaces only
+    // (a fresh load first: the message of step 1 would stay on the page and could not be told from this step's own)
+    expect(await ownerServices.open()).toBe(200);
     await area.fill({ description: '   ' });
     const second = await area.submit();
     expect(second.sent.fieldValue('description')).toBe('   ');
     expect(await second.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.description).toBe(service.description);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
 
     // Step 3: nothing in the field; the check of the browser is switched off, so the refusal comes from the application
+    expect(await ownerServices.open()).toBe(200);
     await area.disableBrowserChecks();
     await area.fill({ description: '' });
     const third = await area.submit();
     expect(third.sent.fieldValue('description')).toBe('');
     expect(await third.answer.state()).toEqual(INVALID);
     await expect(area.errorMessage).toHaveText(serviceTexts.invalidInput);
-    expect((await managedServices.rowById(service.id))?.description).toBe(service.description);
+    expect(await managedServices.rowById(service.id)).toMatchObject(rowOf(service));
   },
 );

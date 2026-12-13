@@ -170,7 +170,7 @@ test(
     await expect(area.scope).toHaveCount(1);
 
     // Assert: the database has S and the cancelled R as they were
-    expect(await managedServices.rowById(service.id)).toMatchObject({ name: service.name, durationMinutes: 60, priceCzk: 800, active: true });
+    expect(await managedServices.rowById(service.id)).toMatchObject({ name: service.name, description: service.description, durationMinutes: 60, priceCzk: 800, active: true });
     expect(await managedServices.bookingRow(bookingId)).toEqual({ id: bookingId, status: 'cancelled', serviceId: service.id });
   },
 );

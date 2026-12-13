@@ -14,7 +14,8 @@ import { signInOwner } from '../../support/overview-session';
 import { uniqueName } from '../../support/services';
 
 // TC-01-02
-// US-01/AK2: Když klient odešle rezervaci služby, jejíž cena nebo délka se liší od hodnot, které přišly s formulářem, pak se uloží a zobrazí délka a cena služby z evidence služeb, ne hodnoty z formuláře. (zdroj: F-1/AK1)
+// US-01/AK2: Když klient odešle rezervaci služby, jejíž cena nebo délka se liší od hodnot, které přišly s formulářem,
+// pak se uloží a zobrazí délka a cena služby z evidence služeb, ne hodnoty z formuláře. (zdroj: F-1/AK1)
 test(
   'a booking sent with another length and price in the form is saved with the length and price of the service',
   { tag: ['@US-01', '@US-01/AK2', '@F-1/AK1', '@TC-01-02'] },
@@ -59,7 +60,8 @@ test(
 );
 
 // TC-01-03
-// US-01/AK2: Když klient odešle rezervaci služby, jejíž cena nebo délka se liší od hodnot, které přišly s formulářem, pak se uloží a zobrazí délka a cena služby z evidence služeb, ne hodnoty z formuláře. (zdroj: F-1/AK1)
+// US-01/AK2: Když klient odešle rezervaci služby, jejíž cena nebo délka se liší od hodnot, které přišly s formulářem,
+// pak se uloží a zobrazí délka a cena služby z evidence služeb, ne hodnoty z formuláře. (zdroj: F-1/AK1)
 test(
   'a service changed between opening the page and sending is saved with its new length and price',
   { tag: ['@US-01', '@US-01/AK2', '@F-1/AK1', '@TC-01-03'] },

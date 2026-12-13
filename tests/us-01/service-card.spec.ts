@@ -36,8 +36,8 @@ test(
     const card = home.serviceCard(service.name);
     await expect(card).toHaveCount(1);
     await expect(card).toContainText(service.description);
-    await expect(card).toContainText('45 min');
-    await expect(card).toContainText('650 Kč');
+    // The line "45 min · 650 Kč" as a whole, not preceded by a digit (so "145 min" does not match)
+    await expect(card).toContainText(/(?<!\d)45 min · 650 Kč/);
   },
 );
 
@@ -73,7 +73,8 @@ test(
 );
 
 // TC-01-05
-// US-01/AK4: Když klient odešle formulář ze stránky načtené před vypnutím služby, pak odeslání neprojde, rezervace se neuloží a už existující rezervace na tuto službu zůstanou beze změny. (zdroj: R-15/AK1)
+// US-01/AK4: Když klient odešle formulář ze stránky načtené před vypnutím služby, pak odeslání neprojde, rezervace se neuloží
+// a už existující rezervace na tuto službu zůstanou beze změny. (zdroj: R-15/AK1)
 test(
   'a form opened before the service was switched off is refused and the existing booking stays as it was',
   { tag: ['@US-01', '@US-01/AK4', '@R-15/AK1', '@TC-01-05'] },

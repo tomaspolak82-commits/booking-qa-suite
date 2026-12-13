@@ -210,7 +210,7 @@ Story US-15 je rozdělená do tří dávek. Tady je to, co změna nastavení zp�
 - **AK:** US-15/AK33
 - **Typ:** pozitivní
 - **Vrstva:** E2E, databáze
-- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 15:30–16:30 (zčásti mimo novou dobu), R2 potvrzená 16:00–17:00 (celá mimo) a R3 čekající 09:00–10:00. Každá má jedinečné jméno klienta.
+- **Předpoklady:** Majitelka je přihlášená. Den D je první otevřený den od pozítří (9:00–17:00). Na dni D jsou tři rezervace: R1 čekající 15:30–16:30 (zčásti mimo novou dobu), R2 potvrzená 16:30–17:00 (celá mimo; navazuje na R1, protože dvě rezervace se v databázi nesmí překrývat) a R3 čekající 09:00–10:00. Každá má jedinečné jméno klienta.
 - **Kroky:**
   1. Majitelka otevře nastavení a u dne v týdnu dne D změní „Do“ na 16:00.
   2. Majitelka klikne na „Uložit“ u pracovní doby.
@@ -384,7 +384,7 @@ Oddíl je pro buildera. Test casy nahoře ho nepotřebují. Společné věci vš
 
 ### TC-15-82
 
-- Změna „Do“ na `16:00`. R1 15:30–16:30 zčásti, R2 16:00–17:00 celá mimo (začíná přesně v novém konci), R3 uvnitř.
+- Změna „Do“ na `16:00`. R1 15:30–16:30 zčásti, R2 16:30–17:00 celá mimo, R3 uvnitř. Původní R2 16:00–17:00 by se s R1 překrývala a databáze ji odmítne (`bookings_no_overlap`; oprava 2026-12-12 po prvním běhu).
 
 ### TC-15-83
 
