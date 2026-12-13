@@ -72,6 +72,11 @@ export async function preparePageFacts(env: PermEnv): Promise<PageFacts> {
     audit: [],
   };
   const ids = { bookingId: pending.id, clientId: card.id };
-  const pages = ADMIN_PAGES.map((page) => ({ name: page.name, path: page.path(ids), markers: markersOf[page.name] ?? [] }));
+  const pages = ADMIN_PAGES.map((page) => {
+    if (!Object.hasOwn(markersOf, page.name)) {
+      throw new Error(`BLOKOVÁNO: missing markersOf entry for admin page "${page.name}"`);
+    }
+    return { name: page.name, path: page.path(ids), markers: markersOf[page.name] };
+  });
   return { day, pending, confirmed, cancelled, card, noteText: note.text, contactPhone, needles, pages };
 }
