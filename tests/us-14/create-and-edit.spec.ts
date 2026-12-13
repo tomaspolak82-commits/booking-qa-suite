@@ -29,7 +29,7 @@ test(
 
     // Assert: the server saved it, and the owner's list shows the service as offered
     expect(await answer.state()).toEqual({ status: 'saved' });
-    await expect(form.savedMessage).toBeVisible();
+    await expect(form.savedMessage).toHaveText(serviceTexts.saved);
     const area = ownerServices.serviceByName(name);
     await expect(area.scope).toHaveCount(1);
     await expect(area.offeredLabel).toBeVisible();

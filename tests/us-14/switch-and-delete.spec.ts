@@ -32,11 +32,16 @@ test(
     });
     const before = await managedServices.bookingRow(bookingId);
     expect(before).toEqual({ id: bookingId, status: 'pending', serviceId: service.id });
+    // Arrange: a control service K, also offered, that the action must not touch
+    const control = await testServices.create({ name: uniqueName('QA Sluzba kontrolni'), description: 'Popis kontrolní služby.', durationMinutes: 45, priceCzk: 600, active: true });
+    const controlBefore = await managedServices.rowById(control.id);
+    expect(controlBefore).toMatchObject({ name: control.name, active: true });
 
-    // Step 1: the client sees S
+    // Step 1: the client sees S and K
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(1);
     await expect(clientServices.serviceOption(service.name)).toHaveCount(1);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(1);
 
     // Act: the owner clicks "Vypnout" at S
     expect(await ownerServices.open()).toBe(200);
@@ -53,10 +58,15 @@ test(
     expect((await managedServices.rowById(service.id))?.active).toBe(false);
     expect(await managedServices.bookingRow(bookingId)).toEqual(before);
 
-    // Step 3: the client does not see S on the home page, neither in the list nor in the choice of the service
+    // Assert: only S was switched off, the row of K is unchanged
+    expect(await managedServices.rowById(control.id)).toEqual(controlBefore);
+
+    // Step 3: the client does not see S on the home page, neither in the list nor in the choice of the service, but still sees K
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(0);
     await expect(clientServices.serviceOption(service.name)).toHaveCount(0);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(1);
+    await expect(clientServices.serviceOption(control.name)).toHaveCount(1);
 
     // Step 4: the detail of R still shows S
     expect(await ownerServices.openBookingDetail(bookingId)).toBe(200);
@@ -72,11 +82,16 @@ test(
   async ({ testServices, managedServices, ownerServices, clientServices }) => {
     // Arrange: a switched-off service S
     const service = await testServices.create({ name: uniqueName('QA Sluzba zapnout'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: false });
+    // Arrange: a control service K that is also switched off and must stay so
+    const control = await testServices.create({ name: uniqueName('QA Sluzba kontrolni'), description: 'Popis kontrolní služby.', durationMinutes: 45, priceCzk: 600, active: false });
+    const controlBefore = await managedServices.rowById(control.id);
+    expect(controlBefore).toMatchObject({ name: control.name, active: false });
 
-    // Step 1: the client does not see S
+    // Step 1: the client sees neither S nor K
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(0);
     await expect(clientServices.serviceOption(service.name)).toHaveCount(0);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(0);
 
     // Act: the owner clicks "Znovu zapnout" at S
     expect(await ownerServices.open()).toBe(200);
@@ -90,10 +105,16 @@ test(
     await expect(area.deactivateButton).toBeVisible();
     expect((await managedServices.rowById(service.id))?.active).toBe(true);
 
-    // Step 3: the client sees S and can choose it
+    // Assert: only S was switched on, K is still switched off and its row is unchanged
+    expect(await managedServices.rowById(control.id)).toEqual(controlBefore);
+    expect((await managedServices.rowById(control.id))?.active).toBe(false);
+
+    // Step 3: the client sees S and can choose it, K stays hidden
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(1);
     await expect(clientServices.serviceOption(service.name)).toHaveCount(1);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(0);
+    await expect(clientServices.serviceOption(control.name)).toHaveCount(0);
     await clientServices.choose(service.name);
     await expect(clientServices.serviceSelect).toHaveValue(service.id);
   },
@@ -181,12 +202,16 @@ test(
   'a service nobody booked is deleted and disappears',
   { tag: ['@US-14', '@US-14/AK12', '@R-15/AK2', '@TC-14-15'] },
   async ({ testServices, managedServices, ownerServices, clientServices }) => {
-    // Arrange: an offered service S with no booking
+    // Arrange: an offered service S with no booking, and a control service K, also offered and without a booking
     const service = await testServices.create({ name: uniqueName('QA Sluzba smazana'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: true });
+    const control = await testServices.create({ name: uniqueName('QA Sluzba kontrolni'), description: 'Popis kontrolní služby.', durationMinutes: 45, priceCzk: 600, active: true });
+    const controlBefore = await managedServices.rowById(control.id);
+    expect(controlBefore).toMatchObject({ name: control.name, active: true });
 
-    // Step 1: the client sees S
+    // Step 1: the client sees S and K
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(1);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(1);
 
     // Act: the owner clicks "Smazat" at S
     expect(await ownerServices.open()).toBe(200);
@@ -202,9 +227,15 @@ test(
     expect(await ownerServices.open()).toBe(200);
     await expect(ownerServices.serviceById(service.id).scope).toHaveCount(0);
 
-    // Step 4: the client does not see S
+    // Assert: only S was deleted, the row of K is unchanged and K is still in the owner's list
+    expect(await managedServices.rowById(control.id)).toEqual(controlBefore);
+    await expect(ownerServices.serviceById(control.id).scope).toHaveCount(1);
+
+    // Step 4: the client does not see S but still sees K
     await clientServices.open();
     await expect(clientServices.serviceCard(service.name)).toHaveCount(0);
     await expect(clientServices.serviceOption(service.name)).toHaveCount(0);
+    await expect(clientServices.serviceCard(control.name)).toHaveCount(1);
+    await expect(clientServices.serviceOption(control.name)).toHaveCount(1);
   },
 );
