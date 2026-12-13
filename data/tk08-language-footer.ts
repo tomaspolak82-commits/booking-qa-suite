@@ -49,6 +49,30 @@ export const ENGLISH_TERMS = [
   'Back',
   'Next',
   'Close',
+  // Common words of an interface (the search is by whole words, any letter case). Checked against app_src/src/texts/cs.ts and the
+  // pages of the application: none is a word of a Czech text. "Audit" is left out on purpose: the navigation link of the
+  // application is exactly "Audit" (texts.admin.nav.audit), so the term would fail on every page of the administration.
+  'Home',
+  'Search',
+  'Edit',
+  'Add',
+  'Settings',
+  'Services',
+  'Clients',
+  'Welcome',
+  'Select',
+  'Time',
+  'Date',
+  'Address',
+  'Price',
+  'Today',
+  'Yes',
+  'No',
+  'Cancelled',
+  'Pending',
+  'Confirmed',
+  'Blocks',
+  'Admin',
 ] as const;
 
 // Searched only on the page "nenalezeno": elsewhere it would match phone numbers and dates of other tests.

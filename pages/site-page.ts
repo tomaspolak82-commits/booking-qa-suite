@@ -16,6 +16,13 @@ export class SitePage {
     await expect(this.footer).toHaveCount(1);
     await expect(this.footer).toBeVisible();
     await expect(this.footer).toHaveText(sentence);
+    // The sentence appears exactly once on the whole page: a second footer inside <main> (no role contentinfo) would be seen.
+    await expect(this.footerSentence(sentence)).toHaveCount(1);
+  }
+
+  // Every element whose own text is this sentence, wherever it is on the page (row 4 of the locator order, exact text).
+  footerSentence(sentence: string): Locator {
+    return this.page.getByText(sentence, { exact: true });
   }
 
   // The heading of the page "nenalezeno" (the layout puts the page into the same document, so the footer is on it too).

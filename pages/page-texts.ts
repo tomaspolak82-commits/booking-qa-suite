@@ -16,6 +16,14 @@ export type ReadTexts = {
   names: string[];
   hints: string[];
   landmarks: string[];
+  // Table headers (th), options of selects, spans and small texts (pager, hints), summary/caption/figcaption,
+  // cells and list items that are not data, and the title of the document.
+  columns: string[];
+  options: string[];
+  inlines: string[];
+  captions: string[];
+  cells: string[];
+  titles: string[];
 };
 
 export const allTexts = (read: ReadTexts): string[] => [
@@ -29,12 +37,19 @@ export const allTexts = (read: ReadTexts): string[] => [
   ...read.names,
   ...read.hints,
   ...read.landmarks,
+  ...read.columns,
+  ...read.options,
+  ...read.inlines,
+  ...read.captions,
+  ...read.cells,
+  ...read.titles,
 ];
 
 // One line of counts for the report of a test, so a zero count cannot pass for "nothing found".
 export const countsOf = (read: ReadTexts): string =>
   `headings ${read.headings.length}, labels ${read.labels.length}, buttons ${read.buttons.length}, links ${read.links.length}, ` +
-  `alerts ${read.alerts.length}, notices ${read.notices.length}, terms ${read.terms.length}, names ${read.names.length}, hints ${read.hints.length}, landmarks ${read.landmarks.length}`;
+  `alerts ${read.alerts.length}, notices ${read.notices.length}, terms ${read.terms.length}, names ${read.names.length}, hints ${read.hints.length}, landmarks ${read.landmarks.length}, ` +
+  `columns ${read.columns.length}, options ${read.options.length}, inlines ${read.inlines.length}, captions ${read.captions.length}, cells ${read.cells.length}, titles ${read.titles.length}`;
 
 export class PageTexts {
   constructor(private readonly page: Page) {}
@@ -59,7 +74,12 @@ export class PageTexts {
         .map((id) => `[data-testid="${id}"]`)
         // The detail of a booking: its terms (dt) are the application's own and are read, its values (dd) are data of the test.
         .concat('[data-testid="booking-detail"] dd')
+        // The list of the affected bookings (time, name and phone of a client) in the warnings of the forms.
+        .concat('[data-testid="affected"] li')
         .join(',');
+      // Selects whose options are names of services or clients (data of the test): booking-section "sluzba", booking-fields
+      // "serviceId", client-select "client". Of them only the placeholder option with an empty value is the application's own.
+      const dataSelects = ['sluzba', 'serviceId', 'client'];
       const isVisible = (element: Element): boolean => {
         const checkable = element as Element & { checkVisibility?: () => boolean };
         if (typeof checkable.checkVisibility !== 'function') throw new Error('BLOKOVÁNO: the browser has no checkVisibility, hidden texts cannot be left out');
@@ -88,7 +108,8 @@ export class PageTexts {
         links: nonEmpty(visible('a').map(textOf)),
         alerts: nonEmpty(visible('[role="alert"], [role="status"]').map(textOf)),
         // The paragraphs of the page (the text of "nenalezeno", the cancelled note, the intros) and of the confirmation after sending.
-        notices: nonEmpty(visible('main p, [data-testid="confirmation"] p').map(textOf)),
+        // Also paragraphs outside <main>.
+        notices: nonEmpty(visible('p').map(textOf)),
         // The terms of the pairs (dt): the confirmation and the detail of a booking. Their values (dd) are not read.
         terms: nonEmpty(visible('dt').map(textOf)),
         // Accessible names given by attributes: aria-label of links, buttons and fields, and the placeholder of fields.
@@ -100,6 +121,24 @@ export class PageTexts {
         ),
         hints: nonEmpty(hintElements.map(textOf)),
         landmarks: nonEmpty(visible('nav[aria-label], section[aria-label], form[aria-label]').map((element) => (element.getAttribute('aria-label') ?? '').trim())),
+        // Column headers of the tables (audit).
+        columns: nonEmpty(visible('th').map(textOf)),
+        // Options of selects. An option is read when its select is visible (an option of a closed select has no box of its own).
+        options: nonEmpty(
+          Array.from(document.querySelectorAll('option'))
+            .filter((option) => {
+              const select = option.closest('select');
+              if (select === null || !isVisible(select) || inData(select)) return false;
+              return !dataSelects.includes(select.name) || option.value === '';
+            })
+            .map(textOf),
+        ),
+        // Spans and small texts: the pager of the audit ("Strana 1"), hints, the status of a booking.
+        inlines: nonEmpty(visible('span, small').map(textOf)),
+        captions: nonEmpty(visible('summary, caption, figcaption').map(textOf)),
+        // Table cells and list items that are not data rows (the navigation, the warnings of the forms).
+        cells: nonEmpty(visible('td, li').map(textOf)),
+        titles: nonEmpty([document.title.replace(/\s+/g, ' ').trim()]),
       };
     });
   }

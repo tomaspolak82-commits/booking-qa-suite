@@ -21,8 +21,12 @@ test('the home page has one footer with the demo sentence', { tag: ['@TK-08', '@
   const booking = new BookingPage(page);
   await booking.open();
 
-  // Assert: one footer, visible, with exactly the sentence
-  await new SitePage(page).expectFooter(FOOTER_SENTENCE);
+  // Assert: one footer, visible, with exactly the sentence, and the sentence appears once on the whole page
+  const site = new SitePage(page);
+  await expect(site.footer).toHaveCount(1);
+  await expect(site.footer).toBeVisible();
+  await expect(site.footer).toHaveText(FOOTER_SENTENCE);
+  await expect(site.footerSentence(FOOTER_SENTENCE)).toHaveCount(1);
 });
 
 // TC-08-62
@@ -76,7 +80,11 @@ test('the login page of the administration has the footer with the demo sentence
 
   // Assert: the login form is shown (heading "Přihlášení" and the field "Heslo"), then the footer
   await login.expectFormShown();
-  await new SitePage(page).expectFooter(FOOTER_SENTENCE);
+  const site = new SitePage(page);
+  await expect(site.footer).toHaveCount(1);
+  await expect(site.footer).toBeVisible();
+  await expect(site.footer).toHaveText(FOOTER_SENTENCE);
+  await expect(site.footerSentence(FOOTER_SENTENCE)).toHaveCount(1);
 });
 
 // TC-08-65
