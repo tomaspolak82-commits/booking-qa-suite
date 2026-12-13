@@ -5,7 +5,7 @@
 import { AuditLogPage } from '../../pages/audit-log-page';
 import { signInOwner } from '../../support/overview-session';
 import { newEntityId, numberedLines, numbersIn, oneTo } from '../../support/us18-audit';
-import { expect, test } from '../../support/us18-fixtures';
+import { expect, test } from '../../support/us18-pipeline-fixtures';
 
 const newestFirst = (count: number, upTo = 1): number[] => oneTo(count).reverse().filter((n) => n >= upTo);
 

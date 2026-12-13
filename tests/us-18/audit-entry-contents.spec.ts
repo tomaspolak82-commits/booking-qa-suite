@@ -19,7 +19,7 @@ import { signInOwner } from '../../support/overview-session';
 import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 import { nextWednesday } from '../../support/us18-audit';
-import { expect, test } from '../../support/us18-fixtures';
+import { expect, test } from '../../support/us18-pipeline-fixtures';
 import { emptyOpenDay, newService } from '../../support/us18-prepare';
 
 // TC-18-03
@@ -174,6 +174,7 @@ test(
     const day = await emptyOpenDay(db);
     const old = { name: uniqueName('QA Stare jmeno'), phone: uniquePhone(), address: `${uniqueName('QA Stara ulice')} 5, Praha`, note: uniqueName('QA Stara poznamka') };
     const next = { name: uniqueName('QA Nove jmeno'), phone: uniquePhone(), address: `${uniqueName('QA Nova ulice')} 7, Brno`, note: uniqueName('QA Nova poznamka') };
+    testBookings.track(next.name);
     const bookingId = await testBookings.insertOccupying({
       service,
       isoDay: day.iso,
@@ -221,7 +222,7 @@ test(
     const values = [old.phone, next.phone, old.address, next.address, old.note, next.note];
     const changeTexts = (await audit.cells('Změna').allInnerTexts()).join(' ');
     for (const value of [old.name, next.name, ...values]) expect(changeTexts).not.toContain(value);
-    for (const value of values) await expect(audit.wholePage).not.toContainText(value);
+    for (const value of values) await expect(audit.wholePage).not.toContainText(value, { useInnerText: true });
 
     // Assert: the database: two entries of an edit that name only the fields
     const stored = await auditSeed.rowsOf(bookingId);

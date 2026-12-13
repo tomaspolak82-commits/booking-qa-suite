@@ -6,7 +6,7 @@ import { OwnerBookingDetailPage } from '../../pages/owner-booking-detail-page';
 import { OwnerClientCardPage } from '../../pages/owner-client-card-page';
 import { signInOwner } from '../../support/overview-session';
 import { newEntityId, oneTo, whenPattern } from '../../support/us18-audit';
-import { expect, test } from '../../support/us18-fixtures';
+import { expect, test } from '../../support/us18-pipeline-fixtures';
 import { emptyOpenDay, newService } from '../../support/us18-prepare';
 
 const noteValues = (changed?: string): Record<string, string> => ({ noteId: newEntityId(), noteDate: '2026-12-01', ...(changed ? { changed } : {}) });

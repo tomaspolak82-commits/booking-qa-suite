@@ -8,7 +8,7 @@ import { signInOwner } from '../../support/overview-session';
 import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 import { daysWithoutClockChange, newEntityId, numberedLine, numberedLines, whenPatternOf } from '../../support/us18-audit';
-import { expect, test } from '../../support/us18-fixtures';
+import { expect, test } from '../../support/us18-pipeline-fixtures';
 import { emptyOpenDay, newService } from '../../support/us18-prepare';
 
 // TC-18-53
