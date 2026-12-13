@@ -19,7 +19,8 @@ export type Answer = {
 };
 
 function idsOf(value: unknown, field: string): string[] | undefined {
-  if (value === undefined) return undefined;
+  // React Flight encodes an explicit undefined property as "$undefined".
+  if (value === undefined || value === '$undefined') return undefined;
   if (!Array.isArray(value)) throw new Error(`"${field}" of the answer is not a list: ${JSON.stringify(value).slice(0, 200)}`);
   return value.map((item: unknown) => {
     const id = (item as { id?: unknown } | null)?.id;

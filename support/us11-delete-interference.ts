@@ -161,7 +161,10 @@ export class DeleteWriteLock {
   async releaseWhenTwoWait(answered: () => number): Promise<void> {
     try {
       await expect
-        .poll(async () => ({ waiting: (await this.waitingPids()).length, answered: answered() }), {
+        .poll(async () => {
+          if (answered() > 0) throw new Error('an answer arrived before the writing lock was released');
+          return { waiting: (await this.waitingPids()).length, answered: answered() };
+        }, {
           message: 'méně než dvě čekající žádosti o zámek zápisů (nebo přišla odpověď dřív, než byl zámek uvolněn): počet čekajících a odpovědí je v hodnotě níže',
         })
         .toEqual({ waiting: 2, answered: 0 });

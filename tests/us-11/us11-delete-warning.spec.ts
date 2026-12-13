@@ -143,7 +143,7 @@ test(
     expect(again.kept).toEqual([]);
     await expect(deletePage.count(3)).toBeVisible();
     expect(labelsOf(await deletePage.itemTexts(deletePage.listToDelete), all)).toEqual(['Z', 'P', 'C']);
-    await expect(deletePage.keptList(2)).toHaveCount(0);
+    await expect(deletePage.keptWarnings).toHaveCount(0);
 
     // Act 4: "Smazat natrvalo"
     const confirmed = await deletePage.confirmDelete();

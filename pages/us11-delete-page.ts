@@ -133,6 +133,10 @@ export class DeleteRangePage {
     return this.listWith(deleteTexts.keptHeadings[count]);
   }
 
+  get keptWarnings(): Locator {
+    return this.deleteForm.getByTestId('affected').filter({ has: this.page.getByText(deleteTexts.keptHint, { exact: true }) });
+  }
+
   // The sentence "Tyto rezervace smazání nezmění." closing the warning about the bookings that are not cancelled.
   keptHint(count: KeptCount): Locator {
     return this.keptList(count).getByText(deleteTexts.keptHint, { exact: true });
