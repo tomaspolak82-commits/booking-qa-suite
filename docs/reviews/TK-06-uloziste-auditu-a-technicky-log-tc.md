@@ -21,5 +21,7 @@ Schvaluje Claude jako seniorní tester (Tomáš 2026-12-12), 2026-12-12.
 - **Poznámka pro Tomáše:** story TK-06/AK23 má štítek vrstvy „API, kód“; test case je teď „API“. Story mění jen Tomáš.
 - **Verdikt:** každé AK v Rozsahu má test case, který ho ověřuje; `check:tc` formát bez výhrad.
 
+- **Změna 2026-12-13 (Claude):** v oddílu „Pro automatizaci“ u TC-06-82 padá požadavek na `test.setTimeout`: kontrola testů sady ho zakazuje a naměřená doba je 0,8 až 1,1 s (`docs/agents/out/TK-06-builder.md`). Kroky, očekávání ani AK se nemění; schváleno znovu s novým otiskem.
+
 Druhý názor: docs/reviews/tc-judges-addon-2026-12-12/critic-sonnet.md
-Schváleno: 550a001d9a0b846b9dee45c27ab70c054bba5d741d80e18793b9a99fd33c5aa5
+Schváleno: 1650857e31ec60f6af1d045643ac8e36ea2a61a54c32ca0357bc9f1c4313d37f

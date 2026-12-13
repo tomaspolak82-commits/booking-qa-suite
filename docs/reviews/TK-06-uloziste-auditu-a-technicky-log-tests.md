@@ -6,14 +6,18 @@ Kontroloval Gemini (gemini-4-hydrogen-medium, Antigravity CLI, čistý kontext) 
 
 Reviewer upozorňuje, že TC-06-87 padá podle kódu na polích `level` a `dbCode`, která aplikace zapisuje do technického logu navíc oproti AK23 (`app_src/src/shared/log.ts:16`); test zůstává, jak je, ověří běh.
 
-BĚHY_PO_OPRAVĚ (doplní Claude)
+Oprava (Codex): TC-06-82 dostal měřené kroky (`test.step`); `test.setTimeout`, o který test case žádal, odstraněn, protože ho kontrola testů sady zakazuje a naměřená doba je 0,8 až 1,1 s (test case upraven). Codex navíc našel a opravil chybu testu v TC-06-65 a 66 (řazení záznamů auditu podle `id` jako textu; nový `support/tk06-audit-order.ts`, sdílený `support/tk06-audit.ts` beze změny). Claude zkontroloval rozdíl a `tsc`. Záznam: `docs/agents/out/TK-06-builder.md`.
 
-Otisk vstupů: (doplní Claude po opravě)
+Tři běhy na opravené podobě 18/19, jediný pád TC-06-87 na řádku 78 = BUG-003 (`docs/bugs/BUG-003-technical-log-has-extra-fields.md`): `reports/runs/2026-12-13T08-44-17-365Z-_TK-06`, `…08-45-00-937Z…`, `…08-45-43-546Z…`. Reviewer opravenou podobu znovu nekontroluje.
+
+Kontroly kódu (Codex podle `docs/agents/reviewer.md` bod 6, `docs/agents/out/TK-06-code-checks.md`): TC-06-83 splněno, TC-06-85 splněno (v kódu, počet řádků neměřen), TC-06-86 nesplněno: technický log má navíc pole `level` a `dbCode` (týž rozdíl jako BUG-003; ochrana zprávy chyby je zachovaná).
+
+Otisk vstupů: ee7fbe789c524a0a511a3fa888cd5e6573ceccb116e76e940942b6ce2d745612
 
 ## Nálezy a jak se s nimi naložilo
 
 | # | Nález | Závažnost | Řešení |
 |---|---|---|---|
-| 1 | TC-06-82 (`tests/tk-06/audit-storage.spec.ts:49-112`) zakládá vedlejší databázi a pouští dvě vlny migrací, ale nemá `test.setTimeout(...)`, ačkoli ho test case výslovně žádá (`docs/test-cases/TK-06-uloziste-auditu-a-technicky-log.md:159`); výchozí limit je 30 s. | střední | opravit: změřit dobu `resetUpTo` + `migrateRest` + `drop` v běhu a nastavit `test.setTimeout(...)` s rezervou (aspoň dvojnásobek naměřené doby); naměřenou dobu zapsat do výstupu buildera |
+| 1 | TC-06-82 (`tests/tk-06/audit-storage.spec.ts:49-112`) zakládá vedlejší databázi a pouští dvě vlny migrací, ale nemá `test.setTimeout(...)`, ačkoli ho test case výslovně žádá (`docs/test-cases/TK-06-uloziste-auditu-a-technicky-log.md:159`); výchozí limit je 30 s. | střední | opraveno jinak: změřit dobu `resetUpTo` + `migrateRest` + `drop` v běhu a nastavit `test.setTimeout(...)` s rezervou (aspoň dvojnásobek naměřené doby); naměřenou dobu zapsat do výstupu buildera |
 
 Bez výhrad podle reviewera: TC-06-81, 84, 87. Vrstva kód (bez testu): TC-06-83, 85, 86.

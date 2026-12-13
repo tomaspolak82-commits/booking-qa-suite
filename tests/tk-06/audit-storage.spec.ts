@@ -53,7 +53,7 @@ test(
     const side = new SideDatabase(sideDatabaseServiceUrl, sideDatabaseUrl);
     try {
       // Steps 1 and 2: the side database in the state before the migration, and three old records written into it
-      const pool = await side.resetUpTo(MIGRATION_BEFORE_CLEANING);
+      const pool = await test.step('resetUpTo', () => side.resetUpTo(MIGRATION_BEFORE_CLEANING));
       const personal = {
         customerName: uniqueName('QA Stary Jmeno'),
         customerPhone: uniquePhone(),
@@ -92,7 +92,7 @@ test(
       expect(personalValuesIn((await read(changedId)).whole, stored)).toHaveLength(4);
 
       // Step 3: the remaining migrations run without an error (the answer of the service is an error otherwise)
-      await side.migrateRest();
+      await test.step('migrateRest', () => side.migrateRest());
 
       // Step 4 and the result: no personal value in the two records of bookings, the other values stay, the control record is the same
       const created = await read(createdId);
@@ -106,7 +106,7 @@ test(
       expect(await read(controlId)).toEqual(controlBefore);
     } finally {
       // Step 5: the side database is dropped, also when the test failed
-      await side.drop();
+      await test.step('drop', () => side.drop());
     }
   },
 );

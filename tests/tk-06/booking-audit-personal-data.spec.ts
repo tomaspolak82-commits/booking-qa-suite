@@ -9,6 +9,7 @@ import { signInOwner } from '../../support/overview-session';
 import { uniquePhone } from '../../support/phones';
 import { uniqueName } from '../../support/services';
 import { personalValuesIn, phoneForms } from '../../support/tk06-audit';
+import { orderedAuditEntries } from '../../support/tk06-audit-order';
 import { expect, test } from '../../support/tk06-fixtures';
 
 const PERSONAL_FIELDS = ['customerName', 'customerPhone', 'customerAddress', 'note'];
@@ -73,7 +74,7 @@ test(
     expect(await testBookings.findByCustomerName(fresh.name)).toHaveLength(0);
 
     // Assert: four records of R in this order, all of the owner
-    const entries = await auditTrail.afterFor(mark, bookingId);
+    const entries = orderedAuditEntries(await auditTrail.afterFor(mark, bookingId));
     expect(entries.map((entry) => entry.action)).toEqual(['booking.confirmed', 'booking.updated', 'booking.cancelled', 'booking.deleted']);
     expect(entries.map((entry) => entry.actor)).toEqual(['owner', 'owner', 'owner', 'owner']);
 
@@ -158,8 +159,9 @@ test(
     expect(ofPending[0].after).toMatchObject({ clientId: cardId });
 
     // Assert: C has two records of the assignment, the first without an earlier client, the second with K as the earlier client
-    const ofConfirmed = await auditTrail.afterFor(mark, confirmedId);
+    const ofConfirmed = orderedAuditEntries(await auditTrail.afterFor(mark, confirmedId));
     expect(ofConfirmed.map((entry) => entry.action)).toEqual(['booking.client_assigned', 'booking.client_assigned']);
+    expect(ofConfirmed.map((entry) => entry.actor)).toEqual(['owner', 'owner']);
     expect(ofConfirmed[0].before).toBeNull();
     expect(ofConfirmed[0].after).toEqual({ clientId: cardId });
     expect(ofConfirmed[1].before).toEqual({ clientId: cardId });
