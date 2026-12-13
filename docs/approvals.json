@@ -226,5 +226,13 @@
     "tests": {
       "tests/us-16/confirm-repeated.spec.ts": "2831594108ea4cb54ed07ba5a8839a3eb70252dc1b29b972649158d83799a046"
     }
+  },
+  "docs/bugs/BUG-010-unknown-owner-detail-returns-200.md": {
+    "sha256": "6a1a74b0d058fef755fad3071a254c3fc6e8a87840f05fbbb91c83161892a836",
+    "approvedAt": "2026-12-13T13:29:07.618Z",
+    "tests": {
+      "tests/tk-02/perm-owner-pages.spec.ts": "5964a0c4d808b6a434c0191309468dd1beb7615a8ae74cf25be63f4e213610da",
+      "tests/tk-02/perm-audit-and-card-pages.spec.ts": "a5ea67b37b95e4105055bc7f51c9af61061958aa39abd0fde68864f768a991fc"
+    }
   }
 }
