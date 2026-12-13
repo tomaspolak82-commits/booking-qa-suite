@@ -19,3 +19,7 @@ Po opravách konečné tři po sobě jdoucí běhy celé US-18, vždy **21/21 pa
 Samostatnou vrstvu „kód“ review neuvádí. Žádné nové chyby aplikace. Omezení: nezávislé review bylo statické a novou přípravu znovu nekontrolovalo; její funkčnost dokládají běhy buildera. Konečný stav ověřuje `check:done`.
 
 Otisk vstupů: 08daad8606995184f69f7395e725624aa2c9ccc9097f88c97c919bec441287a2
+
+2026-12-13 (Claude): otisk se změnil jen kvůli sdílenému `support/us18-audit.ts` (3e57fd3), kam přibyla nepovinná volba `agoMs` pro dávku US-18-vypis-a-obsah-zaznamu. Stávající volby se nezměnily a testy této dávky `agoMs` nepoužívají (ověřeno `git diff 1c6d4b0..HEAD -- support/us18-audit.ts`). Tři běhy na novém otisku prošly (`check:done`, část 4). Testy této dávky se neměnily, nové review proto není potřeba.
+
+Otisk vstupů: 9ba48099e033882fb1eaef7c22a1e0581bd86a43fad61fb23f5ada60c75f22ff
