@@ -42,7 +42,7 @@ async function prepare(
 // US-17/AK20: Když má klient aspoň jednu rezervaci (i zrušenou), pak ho smazat nejde, ani přímo v databázi pod účtem aplikace. (zdroj: M-6/AK3, M-6/AK8)
 test(
   'a client with a confirmed booking cannot be deleted, not even in the database as the account of the application',
-  { tag: ['@US-17', '@US-17/AK20', '@M-6/AK3', '@M-6/AK8', '@TC-17-63'] },
+  { tag: ['@US-17', '@US-17/AK20', '@M-6/AK3', '@M-6/AK8', '@TC-17-63', '@core'] },
   async ({ page, request, extraHTTPHeaders, ownerPassword, testOwner, testServices, clientCards }) => {
     // Arrange: the client with one confirmed booking, the captured sendings, the state of the booking before
     const { client, bookingId, captured } = await prepare({ page, extraHTTPHeaders, ownerPassword, testOwner, testServices, clientCards }, 'confirmed');

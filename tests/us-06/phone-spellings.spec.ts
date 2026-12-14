@@ -53,7 +53,7 @@ test(
 // Tady dvě rezervace vzniklé odesláním formuláře z různých zápisů a třetí z dalšího zápisu.
 test(
   'bookings sent with different spellings of one phone are stored in one form and counted together',
-  { tag: ['@US-06', '@US-06/AK4', '@R-06/AK2', '@TC-06-09'] },
+  { tag: ['@US-06', '@US-06/AK4', '@R-06/AK2', '@TC-06-09', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const { service, dayD, ownerPhone } = await prepareLimitDay({ db, serverClock, testServices, testSettings, testContact });
     const phone = uniquePhone();

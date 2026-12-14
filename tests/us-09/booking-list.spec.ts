@@ -16,7 +16,7 @@ function dayRowPattern(from: string, to: string, serviceName: string, place: str
 // US-09/AK4: Když majitelka otevře správu, pak vidí seznam rezervací a u každé její stav vyjádřený textem (čeká na potvrzení, potvrzená, zrušená). (zdroj: M-2/AK1)
 test(
   'the list shows each booking of the day with its status as text',
-  { tag: ['@US-09', '@US-09/AK4', '@M-2/AK1', '@TC-09-07'] },
+  { tag: ['@US-09', '@US-09/AK4', '@M-2/AK1', '@TC-09-07', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testBookings }) => {
     // Arrange: Q pending at the client's home, R confirmed at the studio, S cancelled at the studio, all on D0
     // Each booking has a service of its own, so a row proves it names its own service and no other

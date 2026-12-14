@@ -15,7 +15,9 @@ const groups: GroupName[] = ['bookings', 'removals', 'days', 'blocks', 'services
 
 for (const scenario of cases) {
   for (const group of groups) {
-    test(`administration Origin ${scenario.mode}: ${group}`, { tag: ['@TK-02', scenario.tc, scenario.ak, '@Z-3/AK1'] }, async ({ page, playwright, baseURL, records, tk02, testSettings, testContact, db, extraHTTPHeaders }, testInfo) => {
+    test(`administration Origin ${scenario.mode}: ${group}`, {
+      tag: ['@TK-02', scenario.tc, scenario.ak, '@Z-3/AK1', ...(group === 'bookings' && scenario.mode !== 'own' ? ['@core'] : [])],
+    }, async ({ page, playwright, baseURL, records, tk02, testSettings, testContact, db, extraHTTPHeaders }, testInfo) => {
       const fixtures = { page, playwright, baseURL, records, tk02, testSettings, testContact, db, extraHTTPHeaders };
       // Arrange: independent sample/target records, session and browser captures for every operation.
       const { env, ops } = await startGroup(fixtures, fixtures.extraHTTPHeaders, group);

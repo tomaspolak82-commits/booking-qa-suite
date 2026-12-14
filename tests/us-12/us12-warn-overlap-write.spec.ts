@@ -30,7 +30,7 @@ import {
 // US-12/AK24: Když se ručně zapsaná nebo upravená rezervace překrývá s jinou čekající nebo potvrzenou rezervací, nebo s blokací, pak se neuloží ani po potvrzení upozornění. (zdroj: R-07/AK2)
 test(
   'a booking that overlaps a pending booking is refused at once, also when it breaks the grid too',
-  { tag: ['@US-12', '@US-12/AK24', '@R-07/AK2', '@TC-12-49'] },
+  { tag: ['@US-12', '@US-12/AK24', '@R-07/AK2', '@TC-12-49', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: P is pending at the studio 10:00 to 11:00; the records of creation are counted before the first sending
     const env = { page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 };

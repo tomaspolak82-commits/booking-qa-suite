@@ -17,7 +17,7 @@ import { uniqueName } from '../../support/services';
 // US-01/AK9: Když klient odešle rezervaci s místem „U vás doma“, pak uložená rezervace má místo „u klienta“. (zdroj: F-2/AK2)
 test(
   'a booking sent for the client home is saved with the place "u klienta" and the overview says so',
-  { tag: ['@US-01', '@US-01/AK9', '@F-2/AK2', '@TC-01-09'] },
+  { tag: ['@US-01', '@US-01/AK9', '@F-2/AK2', '@TC-01-09', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, testSettings }) => {
     // Arrange: own service, an empty day D
     const day = gapDays().dayD;
@@ -53,7 +53,7 @@ test(
 // US-01/AK10: Když klient odešle rezervaci s místem „U nás“, pak uložená rezervace má místo „u nás“. (zdroj: F-2/AK2)
 test(
   'a booking sent for the studio is saved with the place "u nás" and the overview says so',
-  { tag: ['@US-01', '@US-01/AK10', '@F-2/AK2', '@TC-01-10'] },
+  { tag: ['@US-01', '@US-01/AK10', '@F-2/AK2', '@TC-01-10', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, testSettings }) => {
     // Arrange: own service, an empty day D
     const day = gapDays().dayD;

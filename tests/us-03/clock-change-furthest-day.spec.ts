@@ -14,7 +14,7 @@ import { uniqueName } from '../../support/services';
 // Tady přechod na letní čas, hodiny na dni X ve 12:00 a ve 23:30.
 test(
   'with the summer time starting inside the 90 days, day 90 is accepted and day 91 refused at noon and at 23:30',
-  { tag: ['@US-03', '@US-03/AK8', '@R-05/AK4', '@R-05/AK6', '@TC-03-15'] },
+  { tag: ['@US-03', '@US-03/AK8', '@R-05/AK4', '@R-05/AK6', '@TC-03-15', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const dayD = dayFromToday(2);

@@ -58,7 +58,7 @@ test(
 // US-16/AK9: Když majitelka zapíše rezervaci ručně a existuje klient se stejným telefonem nebo jménem, pak se rezervace neuloží, dokud majitelka klienta nezvolí. (zdroj: M-6/AK6)
 test(
   'a booking written by hand with a match in the card file is not saved until the owner chooses the client',
-  { tag: ['@US-16', '@US-16/AK9', '@M-6/AK6', '@TC-16-12'] },
+  { tag: ['@US-16', '@US-16/AK9', '@M-6/AK6', '@TC-16-12', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, assignData }) => {
     // Arrange: client M has the phone of the written booking and another name
     const { service, day } = await startManual({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

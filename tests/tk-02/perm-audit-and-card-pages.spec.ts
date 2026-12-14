@@ -18,7 +18,7 @@ const INVALID_FILTER = 'Filtr obsahuje chybný údaj';
 // TK-02/AK9: Když se bez přihlášení zavolá výpis auditního logu, pak server vrátí chybu nebo přihlašovací formulář a žádné auditní záznamy nevydá. (zdroj: Z-2)
 test(
   'the audit log without a login, also with a filter, shows the login form and no entry, no table and no message about the filter',
-  { tag: ['@TK-02', '@TK-02/AK9', '@Z-2', '@TC-02-76'] },
+  { tag: ['@TK-02', '@TK-02/AK9', '@Z-2', '@TC-02-76', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact, auditRows }) => {
     // Arrange: a row "service.created" with an invented name of a service, a card K1 and a row "client.updated" of it
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 0);

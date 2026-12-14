@@ -60,7 +60,7 @@ test(
 // Tady kopie požadavku: den(91) neprojde, den(90) (kontrolní větev) projde.
 test(
   'a copy of the request for day 91 is refused as too far ahead and for day 90 it is saved',
-  { tag: ['@US-03', '@US-03/AK4', '@R-05/AK4', '@TC-03-07'] },
+  { tag: ['@US-03', '@US-03/AK4', '@R-05/AK4', '@TC-03-07', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const dayD = dayFromToday(2);

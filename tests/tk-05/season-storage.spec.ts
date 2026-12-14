@@ -60,7 +60,7 @@ test(
 // (zdroj: R-16/AK1, R-16) Tady hranice: 00:30 pražského času je ve světovém čase ještě předchozí den.
 test(
   'a winter booking at 00:30 is stored as 23:30 UTC of the day before and shown on its own day',
-  { tag: ['@TK-05', '@TK-05/AK1', '@R-16/AK1', '@R-16', '@TC-05-62'] },
+  { tag: ['@TK-05', '@TK-05/AK1', '@R-16/AK1', '@R-16', '@TC-05-62', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact, testOwner, ownerPassword }) => {
     // Arrange: the same winter Thursday, open from 0:00 to 24:00 for this test (the fixture puts the weekday back)
     const week = clockChangeWeek('spring');

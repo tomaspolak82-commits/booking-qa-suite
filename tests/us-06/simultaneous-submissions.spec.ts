@@ -17,7 +17,7 @@ import { uniqueName } from '../../support/services';
 // US-06/AK5: Když dva klienti současně odešlou rezervaci na stejný telefon, každý na jiný volný čas, a do limitu zbývá místo jen pro jednu, pak se uloží právě jedna; jediný důvod odmítnutí druhé je limit na telefon, ne obsazený čas. (zdroj: R-06/AK3)
 test(
   'two simultaneous sends on a phone with room for one booking save exactly one and refuse the other by the limit',
-  { tag: ['@US-06', '@US-06/AK5', '@R-06/AK3', '@TC-06-11'] },
+  { tag: ['@US-06', '@US-06/AK5', '@R-06/AK3', '@TC-06-11', '@core'] },
   async ({ page, request, db, serverClock, testServices, testBookings, testSettings, testContact, writeLock }) => {
     // Arrange: limit 2, days D and E, clock of the server at today 12:00, own service
     const { service, dayD, dayE } = await prepareLimitDay({ db, serverClock, testServices, testSettings, testContact }, { secondDay: true });

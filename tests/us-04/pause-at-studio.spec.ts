@@ -88,7 +88,7 @@ test(
 // odeslání neprojde; od 10:30 projde. (zdroj: R-02/AK6) Tady hranice: mezera 15 minut projde, 14 minut ne.
 test(
   'with the pause at the studio 15 minutes a gap of 15 minutes is accepted and a gap of 14 minutes is refused',
-  { tag: ['@US-04', '@US-04/AK6', '@R-02/AK6', '@TC-04-12'] },
+  { tag: ['@US-04', '@US-04/AK6', '@R-02/AK6', '@TC-04-12', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const { dayD, dayD2 } = gapDays();
     await prepareGapDays(db, testSettings, [dayD, dayD2], { travelPauseMinutes: 30, homePauseMinutes: 15 });

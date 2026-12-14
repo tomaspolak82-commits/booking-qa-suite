@@ -49,7 +49,7 @@ test(
 // Kontrolní větev je TC-03-11: stejný den a postup, jiná minuta.
 test(
   'a booking for Monday sent at 18:00 on the day the summer time starts is refused',
-  { tag: ['@US-03', '@US-03/AK6', '@R-05/AK6', '@TC-03-12'] },
+  { tag: ['@US-03', '@US-03/AK6', '@R-05/AK6', '@TC-03-12', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const sunday = nextClockChange('spring');
     const monday = daysAfter(sunday, 1);
@@ -119,7 +119,7 @@ test(
 // Kontrolní větev je TC-03-13: stejný den a postup, jiná minuta.
 test(
   'a booking for Monday sent at 18:00 on the day the winter time starts is refused',
-  { tag: ['@US-03', '@US-03/AK7', '@R-05/AK6', '@TC-03-14'] },
+  { tag: ['@US-03', '@US-03/AK7', '@R-05/AK6', '@TC-03-14', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const sunday = nextClockChange('autumn');
     const monday = daysAfter(sunday, 1);

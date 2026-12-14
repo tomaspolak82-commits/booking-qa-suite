@@ -93,7 +93,7 @@ test(
 // US-15/AK33: Když majitelka uloží rozvrh, po kterém by čekající nebo potvrzená rezervace, která ještě neskončila (i právě probíhající), ležela celá nebo zčásti mimo pracovní dobu nebo ve dni označeném jako zavřený, pak aplikace před uložením vypíše dotčené rezervace a uloží rozvrh až po potvrzení; rezervace zůstanou beze změny. (zdroj: M-10, M-10/AK1)
 test(
   'bookings before the new start are listed, the schedule is saved only after the confirmation and the bookings stay',
-  { tag: ['@US-15', '@US-15/AK33', '@M-10', '@M-10/AK1', '@TC-15-81'] },
+  { tag: ['@US-15', '@US-15/AK33', '@M-10', '@M-10/AK1', '@TC-15-81', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, settingsGuard }) => {
     // Arrange: R1 pending 09:00-10:00 (outside), R2 confirmed 10:30-11:30 (partly outside), R3 pending 13:00-14:00 (inside)
     const { dayD, weekday } = await prepareDay(db, settingsGuard);

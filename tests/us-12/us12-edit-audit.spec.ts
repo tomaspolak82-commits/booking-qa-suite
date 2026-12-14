@@ -18,7 +18,7 @@ import { detailPath, newWritten, startOwnerDay } from '../../support/us12-start'
 // US-12/AK28: Když majitelka upraví rezervaci z detailu a uloží ji, pak se úprava zapíše do auditního logu. (zdroj: M-3/AK3)
 test(
   'an edit of the time, place, name, phone, address and note is audited with the names of the personal fields and none of their values',
-  { tag: ['@US-12', '@US-12/AK28', '@M-3/AK3', '@TC-12-30'] },
+  { tag: ['@US-12', '@US-12/AK28', '@M-3/AK3', '@TC-12-30', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: R at the studio on day D from 10:00 to 11:00 with a name, a phone and a note; the new values are unique
     const { day, service } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });

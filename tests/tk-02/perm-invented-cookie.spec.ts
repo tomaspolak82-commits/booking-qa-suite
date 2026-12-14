@@ -129,7 +129,7 @@ test(
 // Tady část o třech podobách cookie: platná hodnota s jedním změněným znakem, pod jiným názvem a prázdná; na výpis rezervací a potvrzení z detailu.
 test(
   'a valid cookie with a changed character, under another name or empty works like no login for the overview and the confirmation',
-  { tag: ['@TK-02', '@TK-02/AK3', '@Z-2', '@TC-02-65'] },
+  { tag: ['@TK-02', '@TK-02/AK3', '@Z-2', '@TC-02-65', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 2);
     await env.signIn();

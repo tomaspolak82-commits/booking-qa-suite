@@ -400,3 +400,11 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Test casy se nemění:** kroky i očekávání platí dál, mění se jen to, který test je automatizuje (značka `@TC-…`). Proto zůstává schválení test casů beze změny.
 - **Nechává se (skupina B):** podmnožiny na jiné vrstvě (server/prohlížeč, surové HTML/DOM, rychlá/zdržená ALTCHA) a ty, kde AK chce jinou hodnotu (TK-06/AK9 2 → 3). Rozhodnutí 2026-12-12 o TC-08-67/68 a TC-15-03/10 platí; TC-07-76/80 a jejich duplicitu řeší toto rozhodnutí.
 - **Neověřeno:** TK-02, starší testy cizího Origin proti maticím (skupina C); přehodnotit jen při úklidu TK-02.
+
+## 2026-12-14: Jádro `@core`, 148 testů (Tomáš schválil)
+
+- **Rozhodnuto:** jádro tvoří 148 testů z `docs/core-selection.md` (návrh Opus, druhý názor Gemini 4 Neon, ověřeno skriptem: všechny existují, žádný nepadá na schválenou chybu). Značka `@core` je v testech; u matic Origin podmíněně jen pro vybrané iterace.
+- **Proč tyto:** pět rizik z rozhodnutí „Vrstvy testů“ (zdvojená rezervace, čas, únik dat, správa bez přihlášení, průchod objednávky) plus hlavní operace majitelky, protože mutační test vkládá chybu kamkoli.
+- **Známá mezera:** stránky správy bez přihlášení (TC-02-62, TC-02-77) v jádru nejsou, padají na BUG-010; hlídá je jen TC-02-66 (stará cookie). Po opravě BUG-010 je přidat.
+- **Čeká:** povolení značky v soudcích (`docs/judges-brief-2026-12-14-core-tag.md`, provede Tomáš), potom tři běhy celé sady a `check:done` všech dávek (značky změnily otisk vstupů).
+- **Přehodnotit:** po změření délky jádra (cíl: pouštět ho opakovaně v Actions) a po prvních kolech mutačního testu (které chyby jádro nechytí).

@@ -11,7 +11,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK8: Když se bez přihlášení pošle ruční zápis rezervace, pak server vrátí chybu a žádná rezervace ani auditní záznam nevznikne. (zdroj: Z-2)
 test(
   'writing a booking by hand without a login is refused, at the first sending and at the second one after the warning, and nothing is made',
-  { tag: ['@TK-02', '@TK-02/AK8', '@Z-2', '@TC-02-75'] },
+  { tag: ['@TK-02', '@TK-02/AK8', '@Z-2', '@TC-02-75', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: an own service and two own open days; three invented clients V (sample), K (control) and N (target) with their own names and phones
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 2);

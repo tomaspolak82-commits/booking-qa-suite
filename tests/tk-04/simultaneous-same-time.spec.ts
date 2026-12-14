@@ -125,7 +125,7 @@ test(
 // tento čas. (zdroj: R-01/AK7)
 test(
   'twenty requests for the same time at once save exactly one booking and leave one row for that time',
-  { tag: ['@TK-04', '@TK-04/AK5', '@R-01/AK7', '@TC-04-69'] },
+  { tag: ['@TK-04', '@TK-04/AK5', '@R-01/AK7', '@TC-04-69', '@core'] },
   async ({ page, db, race, extraHTTPHeaders, serverClock, testServices, testSettings, testBookings, testAudit }) => {
     // Arrange: the default rules, day D open 9:00 to 17:00 and empty, own service "A", the clock of the server
     const { day, services } = await prepareSubmissionDay({ db, serverClock, testServices, testSettings }, { a: TEST_SERVICE });

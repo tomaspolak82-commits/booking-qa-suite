@@ -19,7 +19,7 @@ function needlesOf(label: string, cookieValue: string): Needle[] {
 
 // TC-01-69
 // TK-01/AK13: Když se majitelka úspěšně přihlásí, pak odpověď nastaví cookie __Host-session s příznaky HttpOnly, Secure a SameSite=Lax (a bez atributu Domain, s Path=/). (zdroj: Z-1/AK4)
-test('the cookie of the login has the safe flags', { tag: ['@TK-01', '@TK-01/AK13', '@Z-1/AK4', '@TC-01-69'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
+test('the cookie of the login has the safe flags', { tag: ['@TK-01', '@TK-01/AK13', '@Z-1/AK4', '@TC-01-69', '@core'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
   // Arrange: a copy of a login request, an address of the test that nobody used
   const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
   const address = await attempts.freshAddress();

@@ -107,7 +107,7 @@ test(
 // TK-03/AK7: Když se jedno řešení ALTCHA použije nejdřív pro rezervaci na jeden čas a potom pro nový formulář (jiný formToken) na jiný volný čas a s jiným telefonem, pak se uloží jen první a druhé odeslání se odmítne; opakování téhož formuláře (stejný formToken) do tohoto AK nepatří. (zdroj: R-18/AK2)
 test(
   'a solution that saved a booking is refused for a new form with another time and phone; a new solution saves that form',
-  { tag: ['@TK-03', '@TK-03/AK4', '@TK-03/AK7', '@R-18/AK1', '@R-18/AK2', '@TC-03-67'] },
+  { tag: ['@TK-03', '@TK-03/AK4', '@TK-03/AK7', '@R-18/AK1', '@R-18/AK2', '@TC-03-67', '@core'] },
   async ({ page, request, db, testServices, testSettings, testBookings, botRows, extraHTTPHeaders }) => {
     // Arrange: own service, day D; one solution; two different forms (time T1 and phone P1, time T2 and phone P2, form numbers of their own)
     const { service, day } = await prepareBotDay({ db, testServices, testSettings });

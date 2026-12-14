@@ -79,7 +79,7 @@ test(
 // a už existující rezervace na tuto službu zůstanou beze změny. (zdroj: R-15/AK1)
 test(
   'a form opened before the service was switched off is refused and the existing booking stays as it was',
-  { tag: ['@US-01', '@US-01/AK4', '@R-15/AK1', '@TC-01-05'] },
+  { tag: ['@US-01', '@US-01/AK4', '@R-15/AK1', '@TC-01-05', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     // Arrange: own service S, an empty day D, a pending booking R of somebody else at 09:00-10:00 at the studio
     const day = gapDays().dayD;

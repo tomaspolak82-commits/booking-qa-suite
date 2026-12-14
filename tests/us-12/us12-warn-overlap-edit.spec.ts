@@ -15,7 +15,7 @@ import { asksFor, confirmOf, fingerprintOf, lastSending, placeBooking, prepareDa
 // US-12/AK24: Když se ručně zapsaná nebo upravená rezervace překrývá s jinou čekající nebo potvrzenou rezervací, nebo s blokací, pak se neuloží ani po potvrzení upozornění. (zdroj: R-07/AK2)
 test(
   'an edit that would overlap another booking or a block is refused and the booking stays where it was',
-  { tag: ['@US-12', '@US-12/AK24', '@R-07/AK2', '@TC-12-51'] },
+  { tag: ['@US-12', '@US-12/AK24', '@R-07/AK2', '@TC-12-51', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, testBlocks, us12, extraHTTPHeaders }) => {
     // Arrange: R is pending 10:00 to 11:00, P is confirmed 13:00 to 14:00, the block is 15:00 to 16:00 (all at the studio on D)
     const env = { page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 };

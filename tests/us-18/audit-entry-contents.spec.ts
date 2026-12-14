@@ -117,7 +117,7 @@ test(
 // US-18/AK5: Když majitelka přidá, změní nebo smaže soukromou poznámku klienta, pak ve výpisu přibude srozumitelný český záznam o změně poznámky a text poznámky v něm není. (zdroj: L-1)
 test(
   'adding, changing and deleting a note is in the list without the text of the note',
-  { tag: ['@US-18', '@US-18/AK5', '@L-1', '@TC-18-05'] },
+  { tag: ['@US-18', '@US-18/AK5', '@L-1', '@TC-18-05', '@core'] },
   async ({ page, ownerPassword, testOwner, clientCards, auditSeed }) => {
     // Arrange: a card without notes, two unique sentences
     const client = await clientCards.create();
@@ -167,7 +167,7 @@ test(
 // US-18/AK6: Když se změní osobní údaj v rezervaci (jméno, telefon, adresa nebo poznámka klienta), pak záznam ve výpisu uvede jen, že se dané pole změnilo (např. „telefon změněn“), bez původní i nové hodnoty. (zdroj: L-1)
 test(
   'a changed personal value names the field and holds neither the old nor the new value',
-  { tag: ['@US-18', '@US-18/AK6', '@L-1', '@TC-18-06'] },
+  { tag: ['@US-18', '@US-18/AK6', '@L-1', '@TC-18-06', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, auditSeed }) => {
     // Arrange: a confirmed booking at the client's with name, phone, address and note; the new values are unique too
     const service = await newService(testServices);

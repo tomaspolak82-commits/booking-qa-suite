@@ -55,7 +55,7 @@ test(
 // US-12/AK32: Když majitelka uloží úpravu z formuláře otevřeného před tím, než se rezervace změnila, pak se nic nepřepíše a aplikace ukáže aktuální stav rezervace. (zdroj: M-3/AK8)
 test(
   'an edit sent from a form opened before the booking changed overwrites nothing and the form shows the current state',
-  { tag: ['@US-12', '@US-12/AK32', '@M-3/AK8', '@TC-12-37'] },
+  { tag: ['@US-12', '@US-12/AK32', '@M-3/AK8', '@TC-12-37', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: R at the studio on day D from 10:00 to 11:00 with phone P and the note "QA poznamka puvodni"; two tabs of the same browser
     const { day, service } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });
@@ -171,7 +171,7 @@ test(
 // US-12/AK33: Když majitelka posune rezervaci 10:00–11:00 o 30 minut na 10:30, pak se uloží bez chyby překryvu, protože rezervace nekoliduje sama se sebou. (zdroj: M-3/AK9)
 test(
   'moving a booking at the client by 30 minutes is saved without an overlap error and without a warning about the pause',
-  { tag: ['@US-12', '@US-12/AK33', '@M-3/AK9', '@TC-12-39'] },
+  { tag: ['@US-12', '@US-12/AK33', '@M-3/AK9', '@TC-12-39', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: R at the client's home (with an address) on day D from 10:00 to 11:00, service A, the pause of the travel 30 minutes, nothing else on the day
     const { day, service } = await startOwnerDay(

@@ -150,7 +150,7 @@ test(
 // TK-02/AK17: Když se potvrzení rezervace pošle s hlavičkou Origin cizího webu, pak se odmítne a rezervace zůstane čekající.
 test(
   'a confirmation sent with a foreign Origin, from the overview and from the detail, leaves the booking pending',
-  { tag: ['@TK-02', '@TK-02/AK17', '@Z-3/AK1', '@TC-02-91'] },
+  { tag: ['@TK-02', '@TK-02/AK17', '@Z-3/AK1', '@TC-02-91', '@core'] },
   async ({ page, context, playwright, extraHTTPHeaders, ownerPassword, testOwner, records, tdb }, testInfo) => {
     // Arrange: the samples V1 (overview) and V2 (detail) and the targets C1 (overview) and C2 (detail), all pending
     const [day] = await records.days(1);

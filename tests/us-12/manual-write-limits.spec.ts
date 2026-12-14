@@ -21,7 +21,7 @@ const MINUTE = 60_000;
 // US-12/AK21: Když majitelka zapíše na telefon, který už má 2 budoucí rezervace přes web, další rezervaci, pak se uloží bez ohledu na limit rezervací na telefon. (zdroj: R-07)
 test(
   'the owner writes a third booking for a phone that has used the web limit of two',
-  { tag: ['@US-12', '@US-12/AK21', '@R-07', '@TC-12-16'] },
+  { tag: ['@US-12', '@US-12/AK21', '@R-07', '@TC-12-16', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: the limit per phone is 2 (read back); phone P has two future bookings of the web on day D
     const { day, service, form } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 }, { rules: { maxBookingsPerPhone: 2 } });

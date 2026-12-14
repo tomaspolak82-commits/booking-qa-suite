@@ -64,7 +64,7 @@ test(
 // překrývají o 1 minutu, odeslání neprojde. (zdroj: R-01/AK5) Tady část o překryvu o jednu minutu.
 test(
   'an overlap of one minute is refused and the first start after the neighbour is saved',
-  { tag: ['@US-02', '@US-02/AK7', '@R-01/AK5', '@TC-02-12'] },
+  { tag: ['@US-02', '@US-02/AK7', '@R-01/AK5', '@TC-02-12', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules({ homePauseMinutes: 0 });

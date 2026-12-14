@@ -9,7 +9,7 @@ import { uniqueName } from '../../support/services';
 // US-14/AK1: Když majitelka přidá službu (název, popis, délka, cena), pak se nová služba hned nabízí klientům. (zdroj: M-7, M-7/AK1)
 test(
   'a service the owner adds is offered to the client at once',
-  { tag: ['@US-14', '@US-14/AK1', '@M-7/AK1', '@TC-14-01'] },
+  { tag: ['@US-14', '@US-14/AK1', '@M-7/AK1', '@TC-14-01', '@core'] },
   async ({ managedServices, ownerServices, clientServices }) => {
     // Arrange: a name nobody uses, registered for the cleanup before the form is sent
     const name = uniqueName('Nova sluzba');

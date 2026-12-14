@@ -29,7 +29,7 @@ async function afterRefusal(page: Page, booking: BookingPage, answer: string): P
 // Tady čas obsazený mezitím čekající rezervací u klienta doma, která končí mimo mřížku (10:10).
 test(
   'a time taken by a pending booking meanwhile is refused with a message that holds no data of that booking',
-  { tag: ['@US-02', '@US-02/AK11', '@R-12/AK2', '@TC-02-46'] },
+  { tag: ['@US-02', '@US-02/AK11', '@R-12/AK2', '@TC-02-46', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);

@@ -9,7 +9,7 @@ import { checkStored, formsOf, simpleDigestsOf } from '../../support/tk01-scrypt
 
 // TC-01-61
 // TK-01/AK1: Když je nastaveno heslo majitelky, pak sloupec s heslem v tabulce majitelky obsahuje jen otisk scrypt se solí a parametry odpovídajícími minimu OWASP, ne heslo ani jeho jednoduchý otisk. (zdroj: Z-1/AK1)
-test('the stored password is a salted scrypt hash with OWASP parameters', { tag: ['@TK-01', '@TK-01/AK1', '@Z-1/AK1', '@TC-01-61'] }, async ({ ownerRows }) => {
+test('the stored password is a salted scrypt hash with OWASP parameters', { tag: ['@TK-01', '@TK-01/AK1', '@Z-1/AK1', '@TC-01-61', '@core'] }, async ({ ownerRows }) => {
   // Arrange: the owner's row is remembered, a new password of 20 random characters
   await ownerRows.begin();
   const password = randomPassword(20);

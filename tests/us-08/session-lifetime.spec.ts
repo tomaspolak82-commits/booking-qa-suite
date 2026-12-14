@@ -62,7 +62,7 @@ test(
 // US-08/AK4: Když od přihlášení uplyne 12 hodin, pak přihlášení vyprší, i kdyby majitelka mezitím stále pracovala (doba se neprodlužuje). (zdroj: Z-1/AK5)
 test(
   'after 12 hours the login has expired although the owner kept working',
-  { tag: ['@US-08', '@US-08/AK4', '@Z-1/AK5', '@TC-08-07'] },
+  { tag: ['@US-08', '@US-08/AK4', '@Z-1/AK5', '@TC-08-07', '@core'] },
   async ({ page, ownerPassword, testOwner }) => {
     // Arrange: sign in and remember the times of the session
     const login = new OwnerLoginPage(page);

@@ -12,7 +12,7 @@ import { createService, farDay } from '../../support/us16-start';
 // US-16/AK10: Když majitelka otevře detail potvrzené rezervace, pak jde klienta přiřadit nebo změnit a změna se zapíše do auditu. (zdroj: M-6/AK6)
 test(
   'a client can be assigned and changed in the detail of a confirmed booking, the same client again changes nothing, the changes are in the audit',
-  { tag: ['@US-16', '@US-16/AK10', '@M-6/AK6', '@TC-16-15'] },
+  { tag: ['@US-16', '@US-16/AK10', '@M-6/AK6', '@TC-16-15', '@core'] },
   async ({ page, ownerPassword, testOwner, testServices, assignData }) => {
     // Arrange: a confirmed booking R without a client; clients E and F without a match
     const service = await createService(testServices);

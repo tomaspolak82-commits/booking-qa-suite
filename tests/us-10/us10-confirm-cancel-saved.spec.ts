@@ -60,7 +60,7 @@ test(
 // US-10/AK6: Když majitelka zruší rezervaci s volbou „Ruším já“, pak se uloží stav zrušená, údaj, že zrušila majitelka, a auditní záznam. (zdroj: M-3/AK5)
 test(
   'cancelling a pending booking by the owner saves the state, who cancelled and the audit record',
-  { tag: ['@US-10', '@US-10/AK6', '@M-3/AK5', '@TC-10-11'] },
+  { tag: ['@US-10', '@US-10/AK6', '@M-3/AK5', '@TC-10-11', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: a pending booking R
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

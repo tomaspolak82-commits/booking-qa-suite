@@ -183,7 +183,7 @@ test(
 // Stará stránka nese stejné číslo verze, takže o odmítnutí rozhoduje jen to, že je rezervace zrušená.
 test(
   'a cancelled booking cannot be confirmed, edited or cancelled again even when the old pages carry the same version',
-  { tag: ['@US-10', '@US-10/AK8', '@US-10/AK9', '@US-10/AK16', '@M-3/AK5', '@TC-10-32'] },
+  { tag: ['@US-10', '@US-10/AK8', '@US-10/AK9', '@US-10/AK16', '@M-3/AK5', '@TC-10-32', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, testBookings, confirmData }) => {
     // Arrange: a pending booking R with the note "QA poznamka puvodni"; three tabs on its detail: A (Potvrdit), B (Upravit), C (Zrušit)
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

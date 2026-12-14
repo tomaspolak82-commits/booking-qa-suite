@@ -23,7 +23,7 @@ import {
 // US-06/AK7: Když klient narazí na limit, pak rezervace neprojde a hláška neprozradí jméno, čas ani službu jiných rezervací na toto číslo. (zdroj: R-06/AK1)
 test(
   'the refusal by the limit holds no name, time, service, note or address of the other bookings on the phone',
-  { tag: ['@US-06', '@US-06/AK7', '@R-06/AK1', '@TC-06-15'] },
+  { tag: ['@US-06', '@US-06/AK7', '@R-06/AK1', '@TC-06-15', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     // Arrange: two foreign bookings on phone P: one at the client home 11:10-12:10 and one at the studio 13:25-14:25, each with its
     // own switched off service (its name is not on the page), with a name and a note of its own; the times are off the grid of 30 minutes

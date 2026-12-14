@@ -13,7 +13,7 @@ import { randomPassword } from '../../support/owner';
 // US-08/AK6: Když správce změní majitelce heslo, pak přestanou platit všechna její dosavadní přihlášení (např. i ve druhém prohlížeči) a musí se přihlásit novým heslem. (zdroj: Z-1/AK6)
 test(
   'changing the password ends all logins; the old password is refused and the new one signs in',
-  { tag: ['@US-08', '@US-08/AK6', '@Z-1/AK6', '@TC-08-10'] },
+  { tag: ['@US-08', '@US-08/AK6', '@Z-1/AK6', '@TC-08-10', '@core'] },
   async ({ page, browser, baseURL, ownerPassword, testOwner }) => {
     // Arrange: the owner is signed in in two browsers (A is the page of the test, B a second context with the same address)
     const contextB = await newOwnerContext(browser, baseURL, testOwner.address);

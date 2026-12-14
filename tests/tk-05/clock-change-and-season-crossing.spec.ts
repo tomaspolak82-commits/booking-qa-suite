@@ -82,7 +82,7 @@ test(
 // (zdroj: R-16/AK3)
 test(
   'a booking made in winter for a summer term is shown as 10:00, not 11:00, and stored as 08:00 UTC',
-  { tag: ['@TK-05', '@TK-05/AK5', '@R-16/AK3', '@TC-05-66'] },
+  { tag: ['@TK-05', '@TK-05/AK5', '@R-16/AK3', '@TC-05-66', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact, testOwner, ownerPassword }) => {
     // Arrange: the server clock is in winter (ten days before the March change), the term is the Thursday four days after the change
     const week = clockChangeWeek('spring');
@@ -114,7 +114,7 @@ test(
 // (zdroj: R-16/AK3)
 test(
   'a booking made in summer for a winter term is shown as 10:00, not 09:00, and stored as 09:00 UTC',
-  { tag: ['@TK-05', '@TK-05/AK6', '@R-16/AK3', '@TC-05-67'] },
+  { tag: ['@TK-05', '@TK-05/AK6', '@R-16/AK3', '@TC-05-67', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact, testOwner, ownerPassword }) => {
     // Arrange: the server clock is in summer (ten days before the October change), the term is the Thursday four days after the change
     const week = clockChangeWeek('autumn');

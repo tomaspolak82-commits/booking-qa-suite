@@ -155,7 +155,7 @@ test(
 // Tady dvě odeslání téhož formuláře najednou, každé s vlastním řešením ALTCHA, a pak třetí.
 test(
   'two sends of the same form at the same time, each with its own ALTCHA solution, save a single booking',
-  { tag: ['@US-05', '@US-05/AK18', '@F-6/AK3', '@TC-05-37'] },
+  { tag: ['@US-05', '@US-05/AK18', '@F-6/AK3', '@TC-05-37', '@core'] },
   async ({ page, request, extraHTTPHeaders, testServices, testBookings, testAudit }) => {
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');

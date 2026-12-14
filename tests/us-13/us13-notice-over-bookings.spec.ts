@@ -12,7 +12,7 @@ import { newClient, startNotice } from '../../support/us13-notice-start';
 // US-13/AK9: Když blokace zasahuje do čekající nebo potvrzené rezervace, pak aplikace před uložením upozorní a vypíše dotčené rezervace (jméno, čas, telefon); po potvrzení se blokace uloží a rezervace zůstanou beze změny. (zdroj: R-14, R-14/AK1)
 test(
   'a block over a pending and a confirmed booking saves nothing at first, lists both and is saved on confirmation with the bookings unchanged',
-  { tag: ['@US-13', '@US-13/AK9', '@R-14/AK1', '@TC-13-21'] },
+  { tag: ['@US-13', '@US-13/AK9', '@R-14/AK1', '@TC-13-21', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, notice }) => {
     // Arrange: R1 pending 13:00-14:00, R2 confirmed 14:00-15:00, R3 pending 15:00-16:00, each with a note; the block 13:30-14:30 reaches R1 and R2 only
     const { d, service, form } = await startNotice({ page, db, ownerPassword, testOwner, serverClock, rules, testServices });

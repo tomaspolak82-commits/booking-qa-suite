@@ -14,7 +14,7 @@ import { AttemptSender, kindsOf, wrongPasswords } from '../../support/tk01-sende
 
 // TC-01-81
 // TK-01/AK5: Když z jedné IP adresy proběhne 5 neúspěšných pokusů o přihlášení během 15 minut a šestý pokus pošle správné heslo, pak se přihlášení odmítne a žádná session nevznikne. (zdroj: Z-1/AK3)
-test('the sixth attempt with the right password is refused after five failed ones', { tag: ['@TK-01', '@TK-01/AK5', '@Z-1/AK3', '@TC-01-81'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
+test('the sixth attempt with the right password is refused after five failed ones', { tag: ['@TK-01', '@TK-01/AK5', '@Z-1/AK3', '@TC-01-81', '@core'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
   // Arrange: an address nobody used; the sessions that exist are remembered inside captureLoginCopies
   const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
   const sender = new AttemptSender(copies, attempts);
@@ -102,7 +102,7 @@ test('the lock applies only to the address that went over the limit', { tag: ['@
 
 // TC-01-84
 // TK-01/AK6: Když z jedné IP adresy proběhnou 4 neúspěšné pokusy během 15 minut a pátý pošle správné heslo, pak se přihlášení povede. (zdroj: Z-1/AK3)
-test('the fifth attempt with the right password succeeds after four failed ones', { tag: ['@TK-01', '@TK-01/AK6', '@Z-1/AK3', '@TC-01-84'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
+test('the fifth attempt with the right password succeeds after four failed ones', { tag: ['@TK-01', '@TK-01/AK6', '@Z-1/AK3', '@TC-01-84', '@core'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
   // Arrange
   const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
   const sender = new AttemptSender(copies, attempts);

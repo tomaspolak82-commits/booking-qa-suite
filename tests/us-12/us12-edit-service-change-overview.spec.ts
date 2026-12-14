@@ -19,7 +19,7 @@ import { newWritten, startOwnerDay } from '../../support/us12-start';
 // US-12/AK34: Když majitelka po vzniku rezervace upraví službu (název, délku nebo cenu), pak se existující rezervace v přehledu majitelky ani na potvrzení nezmění a drží původní název, délku a cenu. (zdroj: R-13, R-13/AK1)
 test(
   'after the owner changes the service the existing bookings keep the old name, length and price and a new booking gets the new ones',
-  { tag: ['@US-12', '@US-12/AK34', '@R-13/AK1', '@TC-12-40'] },
+  { tag: ['@US-12', '@US-12/AK34', '@R-13/AK1', '@TC-12-40', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12 }) => {
     // Arrange: service A (name NA, 60 minutes, 800 CZK); W pending at the studio on day D from 13:00 to 14:00 (a web booking written into the table)
     const { day, service, form: manual } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });

@@ -12,7 +12,7 @@ import { expect, test } from '../../support/bot-check-fixtures';
 // TK-03/AK5: Když dvě odeslání s týmž řešením ALTCHA ale různým formToken dorazí současně, pak se uloží právě jedna rezervace. (zdroj: R-18/AK2)
 test(
   'two simultaneous submissions with the same solution of the check against robots save exactly one booking',
-  { tag: ['@TK-03', '@TK-03/AK5', '@R-18/AK2', '@TC-03-65'] },
+  { tag: ['@TK-03', '@TK-03/AK5', '@R-18/AK2', '@TC-03-65', '@core'] },
   async ({ page, request, db, testServices, testSettings, testBookings, botRows, writeLock, extraHTTPHeaders }) => {
     // Arrange: own service, day D; one solution; two different forms (own form number, name, phone and time), both with that solution
     const { service, day } = await prepareBotDay({ db, testServices, testSettings });

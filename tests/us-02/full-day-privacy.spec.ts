@@ -25,7 +25,7 @@ const GRID_OF_THE_DAY = unofferedGridStarts(OPENS_AT, CLOSES_AT, DEFAULT_RULES.s
 // Tady den zaplněný osmi rezervacemi u klienta doma od 9:00 do 17:00.
 test(
   'a day full of bookings shows only the sentence, with no reason and no data of the bookings',
-  { tag: ['@US-02', '@US-02/AK10', '@R-12/AK2', '@TC-02-44'] },
+  { tag: ['@US-02', '@US-02/AK10', '@R-12/AK2', '@TC-02-44', '@core'] },
   async ({ page, request, baseURL, db, testServices, testBookings, testSettings }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);

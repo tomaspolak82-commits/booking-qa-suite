@@ -82,7 +82,7 @@ test(
 // Tady odeslání na neexistující 2:00 a 2:30 v den přechodu na letní čas.
 test(
   'a send for 02:00 or 02:30 on the day of the change to summer time is refused and saves nothing, 03:00 is saved',
-  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-33'] },
+  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-33', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const week = await prepareClockChangeWeek(db, testSettings, 'spring', ROUND_THE_CLOCK);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
@@ -115,7 +115,7 @@ test(
 // Tady odeslání na opakované 2:00 a 2:30 v den přechodu na zimní čas.
 test(
   'a send for 02:00 or 02:30 on the day of the change to winter time is refused and saves nothing, 03:00 is saved',
-  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-34'] },
+  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-34', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const week = await prepareClockChangeWeek(db, testSettings, 'autumn', ROUND_THE_CLOCK);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
@@ -148,7 +148,7 @@ test(
 // Tady 01:30 před skokem: nabídne se a konec se počítá ve skutečných minutách.
 test(
   'on the day of the change to summer time 01:30 is offered and the booking lasts 60 real minutes, ending at 03:30',
-  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-35'] },
+  { tag: ['@US-04', '@US-04/AK12', '@R-16/AK4', '@TC-04-35', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const week = await prepareClockChangeWeek(db, testSettings, 'spring', ROUND_THE_CLOCK);
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });

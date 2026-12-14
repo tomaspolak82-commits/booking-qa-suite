@@ -31,7 +31,7 @@ async function offeredToClient(browser: Browser, serviceName: string, day: strin
 // US-10/AK10: Když přijdou současně potvrzení, zrušení, úprava a smazání téže rezervace, pak platí právě jedno pořadí a výsledek i auditní záznamy odpovídají tomuto pořadí; nikdy nevznikne potvrzená zrušená rezervace. (zdroj: M-3/AK7)
 test(
   'four operations at once, clicked as confirm, cancel, edit, delete: one wins, the rest are refused and the audit matches',
-  { tag: ['@US-10', '@US-10/AK10', '@M-3/AK7', '@TC-10-18'] },
+  { tag: ['@US-10', '@US-10/AK10', '@M-3/AK7', '@TC-10-18', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData, writeLock }) => {
     const round = await playRound(
       { page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData, writeLock },

@@ -28,7 +28,7 @@ test.use({
 // v pražském čase. (zdroj: R-16)
 test(
   'with the server and the browser in New York time the confirmation, the overview and the audit log show Prague time',
-  { tag: ['@TK-05', '@TK-05/AK8', '@R-16', '@TC-05-71'] },
+  { tag: ['@TK-05', '@TK-05/AK8', '@R-16', '@TC-05-71', '@core'] },
   async ({ page, db, newYorkClock, testServices, testBookings, testSettings, testContact, testOwner, ownerPassword }) => {
     // Arrange: winter Thursday three days before the March change, open 9-17, empty; the clock of the second server only
     const week = clockChangeWeek('spring');

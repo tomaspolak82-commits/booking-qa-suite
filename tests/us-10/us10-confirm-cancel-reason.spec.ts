@@ -43,7 +43,7 @@ test(
 // Server hlídá totéž zvlášť: kopie požadavku bez volby, s prázdnou volbou a s neznámou volbou se odmítnou, nezměněná kopie projde.
 test(
   'the server refuses copies of the cancellation with a missing, empty or unknown reason and accepts the unchanged copy',
-  { tag: ['@US-10', '@US-10/AK4', '@M-3/AK5', '@TC-10-08'] },
+  { tag: ['@US-10', '@US-10/AK4', '@M-3/AK5', '@TC-10-08', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: a pending booking R
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

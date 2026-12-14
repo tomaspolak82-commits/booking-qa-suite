@@ -246,7 +246,7 @@ test(
 // US-11/AK6: Když majitelka vybere den nebo souvislé rozmezí dní (i minulé) na stránce zrušení dnů, pak aplikace ukáže počet a seznam zrušených rezervací, které v těch dnech začínají, a zeptá se. (zdroj: M-12/AK3; do potvrzení se nic nesmaže)
 test(
   'a request to delete without a valid confirmation deletes nothing, the original request deletes both',
-  { tag: ['@US-11', '@US-11/AK6', '@M-12/AK3', '@TC-11-46'] },
+  { tag: ['@US-11', '@US-11/AK6', '@M-12/AK3', '@TC-11-46', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, deleteData, extraHTTPHeaders }) => {
     // Arrange: Z1 and Z2 on X; the list is shown and the request of "Smazat natrvalo" is captured and not sent
     const x = firstDayOf(46);

@@ -10,7 +10,7 @@ import { addDays, firstDayOf, startDelete } from '../../support/us11-delete-star
 // US-11/AK9: Když majitelka smazání potvrdí, pak jsou všechny zrušené rezervace ze seznamu smazané natrvalo a každá má vlastní záznam `booking.deleted` bez osobních údajů. (zdroj: M-12/AK3)
 test(
   'the confirmation deletes all cancelled bookings of the list, each gets a record without personal data',
-  { tag: ['@US-11', '@US-11/AK9', '@M-12/AK3', '@TC-11-31'] },
+  { tag: ['@US-11', '@US-11/AK9', '@M-12/AK3', '@TC-11-31', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, deleteData, extraHTTPHeaders }) => {
     // Arrange: the range X to X+1 with Z1, Z2 (at the client's home, cancelled by the owner), Zk (cancelled by the client) and the pending P; Zout after the range
     const x = firstDayOf(31);

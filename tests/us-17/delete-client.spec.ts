@@ -23,7 +23,7 @@ function expectDeletionEntry(entries: AuditRow[], noteCount: number, forbidden: 
 // a zapíše se jeden záznam `client.deleted` s počtem poznámek, bez osobních údajů a bez textu poznámek. (zdroj: M-6/AK8)
 test(
   'deleting a client with two notes asks first, then removes the card and the notes and writes one audit entry',
-  { tag: ['@US-17', '@US-17/AK18', '@M-6/AK8', '@TC-17-60'] },
+  { tag: ['@US-17', '@US-17/AK18', '@M-6/AK8', '@TC-17-60', '@core'] },
   async ({ page, ownerPassword, testOwner, clientCards }) => {
     // Arrange: a client without a booking with two notes; another client, so the list is not empty when it is checked
     const client = await clientCards.create({ address: 'Stará 12, Praha' });

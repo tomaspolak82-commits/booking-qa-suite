@@ -18,7 +18,7 @@ const TIMES_AROUND_TEN_TO_ELEVEN = ['09:00', '11:00', '11:30', '12:00', '12:30',
 // neprojde. (zdroj: R-01, R-01/AK1) Tady část o nabídce.
 test(
   'a pending booking takes its time out of the offer',
-  { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-02'] },
+  { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-02', '@core'] },
   async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();
@@ -54,7 +54,7 @@ test(
 // neprojde. (zdroj: R-01, R-01/AK1) Tady část o odeslání: s nabídkou otevřenou před obsazením a s podvrženým časem.
 test(
   'a submission for the time of a pending booking is refused, with a stale offer and with a time never offered',
-  { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-03'] },
+  { tag: ['@US-02', '@US-02/AK2', '@R-01/AK1', '@TC-02-03', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();

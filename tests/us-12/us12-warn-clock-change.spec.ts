@@ -21,7 +21,7 @@ const GAP_COPIES = ['02:00', '02:55'];
 // US-12/AK27: Když majitelka zapíše čas, který v Praze neexistuje (v den přechodu na letní čas, poslední neděle v březnu, v 02:30) nebo se opakuje (v den přechodu na zimní čas, poslední neděle v říjnu, v 02:30), pak se rezervace neuloží ani po potvrzení upozornění. (zdroj: R-07/AK4)
 test(
   'a time that does not exist on the night of the change to summer time is refused at once and also after a confirmation, a write and an edit',
-  { tag: ['@US-12', '@US-12/AK27', '@R-07/AK4', '@TC-12-57'] },
+  { tag: ['@US-12', '@US-12/AK27', '@R-07/AK4', '@TC-12-57', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, testBookings, us12, extraHTTPHeaders }) => {
     // Arrange: day M is the last Sunday of March, open the whole day; the server shows 12:00 two days before; R is pending on D 10:00 to 11:00
     const env = { page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 };

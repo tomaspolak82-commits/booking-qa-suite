@@ -18,7 +18,7 @@ const PERSONAL_FIELDS = ['customerName', 'customerPhone', 'customerAddress', 'no
 // TK-06/AK10: Když se provedou akce s rezervací (vytvoření, potvrzení, úprava jména, telefonu, adresy a poznámky, zrušení a smazání), pak žádný auditní záznam `booking.*` neobsahuje jméno, telefon, adresu ani poznámku klienta, ani jako text uvnitř hodnoty. (zdroj: M-11/AK2)
 test(
   'confirming, editing, cancelling and deleting a booking write four records without any personal value',
-  { tag: ['@TK-06', '@TK-06/AK10', '@M-11/AK2', '@TC-06-65'] },
+  { tag: ['@TK-06', '@TK-06/AK10', '@M-11/AK2', '@TC-06-65', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, cards, auditTrail }) => {
     // Arrange: a pending booking R at the client home written by the test, with old values; and new values the owner will write
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });

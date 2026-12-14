@@ -13,7 +13,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK1: Když se bez platného přihlášení (bez cookie) zavolá operace správy pro výpis rezervací, pak server vrátí chybu nebo přihlašovací formulář a žádná data rezervací nevydá, i když se požadavek pošle přímo bez otevření stránky se skrytým tlačítkem. (zdroj: Z-2, Z-2/AK1)
 test(
   'the overview of a day without a login shows the login form and none of the bookings, as a page or as data of components',
-  { tag: ['@TK-02', '@TK-02/AK1', '@Z-2', '@Z-2/AK1', '@TC-02-61'] },
+  { tag: ['@TK-02', '@TK-02/AK1', '@Z-2', '@Z-2/AK1', '@TC-02-61', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: a pending, a confirmed and a cancelled booking of an own day, invented values
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 1);

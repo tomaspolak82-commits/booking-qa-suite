@@ -13,7 +13,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK4: Když se bez přihlášení pošle zrušení, úprava, smazání, přiřazení klienta, hromadné zrušení dnů nebo hromadné smazání rezervací, pak každá z operací vrátí chybu a rezervace v databázi zůstanou beze změny. (zdroj: R-10/AK1)
 test(
   'cancelling, editing and deleting a booking without a login (both steps of the deletion) are refused and the bookings stay as they were',
-  { tag: ['@TK-02', '@TK-02/AK4', '@R-10/AK1', '@TC-02-68'] },
+  { tag: ['@TK-02', '@TK-02/AK4', '@R-10/AK1', '@TC-02-68', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: three confirmed bookings of the test for the three operations, each with a sample and a control booking
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 3);
@@ -36,7 +36,7 @@ test(
 // TK-02/AK4: Když se bez přihlášení pošle zrušení, úprava, smazání, přiřazení klienta, hromadné zrušení dnů nebo hromadné smazání rezervací, pak každá z operací vrátí chybu a rezervace v databázi zůstanou beze změny. (zdroj: R-10/AK1)
 test(
   'assigning a client, cancelling days and deleting the bookings of days without a login are refused and answer neither with a list nor with a fingerprint',
-  { tag: ['@TK-02', '@TK-02/AK4', '@R-10/AK1', '@TC-02-69'] },
+  { tag: ['@TK-02', '@TK-02/AK4', '@R-10/AK1', '@TC-02-69', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: a confirmed booking with a card to assign, and own days with pending, confirmed and cancelled bookings
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 7);

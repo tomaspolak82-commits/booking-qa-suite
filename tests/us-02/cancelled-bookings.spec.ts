@@ -15,7 +15,7 @@ import { uniqueName } from '../../support/services';
 // US-02/AK5: Když majitelka rezervaci zruší, pak se její čas znovu nabízí, pokud ho neblokuje nic jiného. (zdroj: R-01/AK4)
 test(
   'after a pending and a confirmed booking are cancelled their times are offered again and a submission for one passes',
-  { tag: ['@US-02', '@US-02/AK5', '@R-01/AK4', '@TC-02-09'] },
+  { tag: ['@US-02', '@US-02/AK5', '@R-01/AK4', '@TC-02-09', '@core'] },
   async ({ page, db,testServices, testBookings, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();

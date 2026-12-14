@@ -156,7 +156,7 @@ test(
 // US-15/AK25: Když majitelka sníží limit pod počet rezervací, které už nějaký telefon má, pak se existující rezervace nezruší a další rezervace z toho telefonu přes web neprojde. (zdroj: R-06/AK4)
 test(
   'a limit lowered below the bookings of a phone cancels none of them and refuses the next one from that phone',
-  { tag: ['@US-15', '@US-15/AK25', '@R-06/AK4', '@TC-15-79'] },
+  { tag: ['@US-15', '@US-15/AK25', '@R-06/AK4', '@TC-15-79', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, testBookings, settingsGuard }) => {
     // Arrange: limit 2, phone P with a pending and a confirmed future booking, 13:00 is free
     const dayD = firstOpenDayFromDayAfterTomorrow();

@@ -15,7 +15,7 @@ import { createService, farDay } from '../../support/us16-start';
 // US-16/AK2: Když pro potvrzovanou rezervaci neexistuje žádný klient se stejným telefonem nebo jménem, pak je předvybraný „Nový klient“. (zdroj: M-6/AK1)
 test(
   'without a match "Nový klient" is chosen beforehand and confirming from the bar and from the detail creates a card from the booking',
-  { tag: ['@US-16', '@US-16/AK2', '@M-6/AK1', '@TC-16-03'] },
+  { tag: ['@US-16', '@US-16/AK2', '@M-6/AK1', '@TC-16-03', '@core'] },
   async ({ page, ownerPassword, testOwner, testServices, assignData }) => {
     // Arrange: R1 at the studio and R2 at the client's home (with an address), both with a unique name and phone; other clients exist
     const service = await createService(testServices);
@@ -106,7 +106,7 @@ test(
 // US-16/AK3: Když pro potvrzovanou rezervaci existuje klient se stejným telefonem nebo jménem, pak není nic předvybráno a majitelka musí klienta zvolit, aby potvrzení proběhlo. (zdroj: M-6/AK1)
 test(
   'the server refuses a confirmation without a client and with a client that does not exist, then confirms with the chosen client',
-  { tag: ['@US-16', '@US-16/AK3', '@M-6/AK1', '@TC-16-05'] },
+  { tag: ['@US-16', '@US-16/AK3', '@M-6/AK1', '@TC-16-05', '@core'] },
   async ({ page, extraHTTPHeaders, ownerPassword, testOwner, testServices, assignData }) => {
     // Arrange: R pending; M has the phone of R
     const service = await createService(testServices);

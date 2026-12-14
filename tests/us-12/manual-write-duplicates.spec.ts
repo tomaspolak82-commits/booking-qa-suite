@@ -73,7 +73,7 @@ test(
 // US-12/AK6: Když majitelka odešle týž formulář ručního zápisu dvakrát (dvojklik), pak se uloží jediná rezervace. (zdroj: M-4/AK1)
 test(
   'two simultaneous sendings of the same request save a single booking',
-  { tag: ['@US-12', '@US-12/AK6', '@M-4/AK1', '@TC-12-14'] },
+  { tag: ['@US-12', '@US-12/AK6', '@M-4/AK1', '@TC-12-14', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12, extraHTTPHeaders, writeLock }) => {
     // Arrange: step 1, the form is filled and the sending cancelled
     const start = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });

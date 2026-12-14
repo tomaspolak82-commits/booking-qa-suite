@@ -19,7 +19,7 @@ import { uniqueName } from '../../support/services';
 // US-07/AK3: Když se rezervace uloží, pak obrazovka ukáže větu „Rezervace čeká na potvrzení, ozveme se vám telefonicky“. (zdroj: F-6, F-6/AK2)
 test(
   'confirmation shows the summary of the booking and the sentence about waiting for confirmation',
-  { tag: ['@US-07', '@US-07/AK2', '@US-07/AK3', '@F-6/AK2', '@TC-05-05'] },
+  { tag: ['@US-07', '@US-07/AK2', '@US-07/AK3', '@F-6/AK2', '@TC-05-05', '@core'] },
   async ({ page, testServices, testBookings }) => {
     // Arrange
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });

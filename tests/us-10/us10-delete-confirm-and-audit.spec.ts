@@ -20,7 +20,7 @@ import { startDeleteDay, writeBooking } from '../../support/us10-delete-start';
 // US-10/AK11: Když majitelka u rezervace zvolí smazání a potvrdí otázku, pak rezervace zmizí natrvalo, její čas se znovu nabízí a zapíše se auditní záznam `booking.deleted` s datem a časem bez osobních údajů (např. „Smazána rezervace 12. 11. 10:00“). (zdroj: M-11, M-11/AK1)
 test(
   'deleting a pending booking after the question removes it for good, offers its time again and writes an audit record without personal data',
-  { tag: ['@US-10', '@US-10/AK11', '@M-11/AK1', '@TC-10-21'] },
+  { tag: ['@US-10', '@US-10/AK11', '@M-11/AK1', '@TC-10-21', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, serverClock, testServices, testSettings, testBookings, deleteData }) => {
     // Arrange: day D, own service, the owner signed in; the client's offer before the booking is written ("základ")
     const { service, day } = await startDeleteDay({ signIn: page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

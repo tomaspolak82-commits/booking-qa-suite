@@ -16,7 +16,7 @@ import { isoWeekdayOf, requireNoOpenFutureBookings } from '../../support/us15-se
 // US-15/AK2: Když majitelka změní pracovní dobu středy na 10:00–18:00 a uloží, pak se v nabídce klienta pro středu hned nabízejí časy v rozmezí 10:00–18:00 a čas 9:00 se nenabízí. (zdroj: M-8, M-8/AK1)
 test(
   'a Wednesday changed to 10:00-18:00 is offered from 10:00 to 17:00 at once and 9:00 is not offered',
-  { tag: ['@US-15', '@US-15/AK2', '@M-8', '@M-8/AK1', '@TC-15-02'] },
+  { tag: ['@US-15', '@US-15/AK2', '@M-8', '@M-8/AK1', '@TC-15-02', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, settingsGuard }) => {
     // Arrange: day S is the first Wednesday from the day after tomorrow, open 09:00-17:00, nothing of anybody else around it;
     // no open booking anywhere that the new hours could put outside them (otherwise BLOKOVÁNO)
@@ -57,7 +57,7 @@ test(
 // US-15/AK3: Když majitelka u dne zaškrtne „Zavřeno“ a uloží, pak nabídka toho dne zobrazí jen „V tento den není volný termín“. (zdroj: M-8/AK1, R-12/AK2)
 test(
   'a day marked closed shows the client only the sentence that no term is free',
-  { tag: ['@US-15', '@US-15/AK3', '@M-8/AK1', '@R-12/AK2', '@TC-15-03'] },
+  { tag: ['@US-15', '@US-15/AK3', '@M-8/AK1', '@R-12/AK2', '@TC-15-03', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, settingsGuard }) => {
     // Arrange: day S is the first open day from the day after tomorrow, nothing of anybody else around it
     const dayS = firstOpenDayFromDayAfterTomorrow();

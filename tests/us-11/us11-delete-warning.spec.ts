@@ -11,7 +11,7 @@ import { addDays, firstDayOf, startDelete } from '../../support/us11-delete-star
 // US-11/AK7: Když ve vybraných dnech zůstaly čekající nebo potvrzené rezervace, pak aplikace k seznamu mazaných přidá varování s jejich počtem a seznamem a s důvodem, že se musí nejdřív zrušit; zrušené ze stejných dnů jde smazat i tak a nezrušené zůstanou. (zdroj: M-12/AK3)
 test(
   'the bookings that are not cancelled are listed in a warning with their count and the reason and stay, the cancelled one is deleted',
-  { tag: ['@US-11', '@US-11/AK7', '@M-12/AK3', '@TC-11-26'] },
+  { tag: ['@US-11', '@US-11/AK7', '@M-12/AK3', '@TC-11-26', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, deleteData, extraHTTPHeaders }) => {
     // Arrange: day X with the cancelled Z1, the pending P and the confirmed C
     const x = firstDayOf(26);

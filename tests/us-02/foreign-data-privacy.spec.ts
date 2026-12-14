@@ -36,7 +36,7 @@ const CLOSES_AT = '17:00';
 // Tady část o stránce s nabídkou: HTML, data pro React, vykreslená stránka, data komponent a všechny odpovědi aplikace.
 test(
   'the page with the offer holds no data and no time of foreign bookings and blocks, not even hidden',
-  { tag: ['@US-02', '@US-02/AK9', '@R-12/AK1', '@TC-02-41'] },
+  { tag: ['@US-02', '@US-02/AK9', '@R-12/AK1', '@TC-02-41', '@core'] },
   async ({ page, request, baseURL, db, testServices, testBookings, testBlocks, testSettings }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);
@@ -127,7 +127,7 @@ test(
 // Tady část o odpovědi na odeslání: odmítnuté (neplatný telefon) i uložené.
 test(
   'the answers to a refused send and to a saved send hold no data and no time of foreign bookings and blocks',
-  { tag: ['@US-02', '@US-02/AK9', '@R-12/AK1', '@TC-02-43'] },
+  { tag: ['@US-02', '@US-02/AK9', '@R-12/AK1', '@TC-02-43', '@core'] },
   async ({ page, db, testServices, testBookings, testBlocks, testSettings }) => {
     const day = dayAfterTomorrow();
     await requireEmptyDays(db, [day.iso]);

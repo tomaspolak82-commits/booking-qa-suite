@@ -13,7 +13,7 @@ import { expect, test } from '../../support/bot-check-fixtures';
 // TK-03/AK1: Když se formulář rezervace odešle bez pole ALTCHA, pak server odešle odmítnutí a rezervace se neuloží. (zdroj: R-18/AK1)
 test(
   'a form sent without the field of the check against robots, or with an empty one, is refused and saves nothing; with a valid check it is saved',
-  { tag: ['@TK-03', '@TK-03/AK1', '@R-18/AK1', '@TC-03-61'] },
+  { tag: ['@TK-03', '@TK-03/AK1', '@R-18/AK1', '@TC-03-61', '@core'] },
   async ({ page, request, db, testServices, testSettings, testBookings, testAudit, botRows, extraHTTPHeaders }) => {
     // Arrange: own service and client, day D open 08:00 to 20:00; the form is filled in the browser and the sending is cancelled
     const { service, day } = await prepareBotDay({ db, testServices, testSettings });
@@ -58,7 +58,7 @@ test(
 // TK-03/AK2: Když se formulář odešle s pozměněným řešením ALTCHA (neplatný podpis nebo nesprávný výsledek výpočtu), pak server ho odmítne a rezervace se neuloží. (zdroj: R-18/AK1)
 test(
   'a form with a solution of the check against robots that was altered in its signature, its result or its task is refused; the unchanged solution is saved',
-  { tag: ['@TK-03', '@TK-03/AK2', '@R-18/AK1', '@TC-03-62'] },
+  { tag: ['@TK-03', '@TK-03/AK2', '@R-18/AK1', '@TC-03-62', '@core'] },
   async ({ page, request, db, testServices, testSettings, testBookings, testAudit, botRows, extraHTTPHeaders }) => {
     // Arrange: as TC-03-61
     const { service, day } = await prepareBotDay({ db, testServices, testSettings });

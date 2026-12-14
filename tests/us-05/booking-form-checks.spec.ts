@@ -24,7 +24,7 @@ import { uniqueName } from '../../support/services';
 // US-05/AK1: Když klient zvolí místo „U vás doma“, pak formulář obsahuje jméno, telefon, adresu a poznámku. (zdroj: F-4, F-4/AK1)
 test(
   'the form at the client home has name, phone, address and note, and the booking is saved with address and note',
-  { tag: ['@US-05', '@US-05/AK1', '@F-4/AK1', '@TC-05-10'] },
+  { tag: ['@US-05', '@US-05/AK1', '@F-4/AK1', '@TC-05-10', '@core'] },
   async ({ page, testServices, testBookings }) => {
     // Arrange: own service, own client, first open day from the day after tomorrow
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
@@ -185,7 +185,7 @@ for (const spelling of ACCEPTED_PHONE_SPELLINGS) {
 // nebo s písmeny, pak neprojde. (zdroj: R-08/AK1) Tady předvolba 00420, předvolba +421, první číslice 0 a písmena.
 test(
   'phone with the prefix 00420, with +421, with a leading 0 or with letters is refused; a valid phone then goes through',
-  { tag: ['@US-05', '@US-05/AK6', '@R-08/AK1', '@TC-05-14'] },
+  { tag: ['@US-05', '@US-05/AK6', '@R-08/AK1', '@TC-05-14', '@core'] },
   async ({ page, testServices, testBookings }) => {
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');

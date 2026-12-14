@@ -31,7 +31,7 @@ import { secondClientAddress } from '../../support/second-client';
 // TK-03/AK8: Když se z jedné IP adresy během hodiny uloží 10 rezervací (každé s novým řešením ALTCHA), pak se jedenácté odeslání odmítne s hláškou obsahující kontakt na majitelku a rezervace se neuloží. (zdroj: R-18/AK3)
 test(
   'the eleventh booking from one address within an hour is refused and the message shows the owner phone',
-  { tag: ['@TK-03', '@TK-03/AK8', '@R-18/AK3', '@TC-03-68'] },
+  { tag: ['@TK-03', '@TK-03/AK8', '@R-18/AK3', '@TC-03-68', '@core'] },
   async ({ page, request, db, testServices, testSettings, testBookings, testContact, testAudit, botRows, extraHTTPHeaders }) => {
     // Arrange: own service, day D, the owner's phone is a value of our own (the fixture puts the original back)
     await testContact.set(OWNER_CONTACT_PHONE);

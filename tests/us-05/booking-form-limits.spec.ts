@@ -75,7 +75,7 @@ test(
 // US-05/AK9: Když klient u místa „U vás doma“ zadá adresu o 4 znacích, pak odeslání neprojde; adresa o 5 znacích projde. (zdroj: R-09/AK1)
 test(
   'an address of 4 characters is refused at the client home and an address of 5 characters goes through',
-  { tag: ['@US-05', '@US-05/AK9', '@R-09/AK1', '@TC-05-18'] },
+  { tag: ['@US-05', '@US-05/AK9', '@R-09/AK1', '@TC-05-18', '@core'] },
   async ({ page, testServices, testBookings }) => {
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });
     const clientName = uniqueName('QA Klient');

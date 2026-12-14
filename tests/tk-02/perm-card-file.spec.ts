@@ -11,7 +11,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK11: Když se bez přihlášení zavolá výpis klientů, karta klienta, úprava karty, přidání, úprava nebo smazání poznámky nebo smazání klienta, pak server nevrátí žádná data a nic nezmění. (zdroj: M-6/AK7)
 test(
   'changing a card, adding, changing and deleting a note and deleting a client without a login are refused, give no data and change nothing',
-  { tag: ['@TK-02', '@TK-02/AK11', '@M-6/AK7', '@TC-02-78'] },
+  { tag: ['@TK-02', '@TK-02/AK11', '@M-6/AK7', '@TC-02-78', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: cards with notes of the test (a card to change, a card to delete and their sample and control cards)
     const { env, ops } = await startGroup({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 'clients');

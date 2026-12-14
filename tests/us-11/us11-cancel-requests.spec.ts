@@ -9,7 +9,7 @@ import { expect, test } from '../../support/us11-cancel-fixtures';
 // US-11/AK1: Když majitelka vybere den, pak aplikace ukáže počet a seznam čekajících a potvrzených rezervací toho dne a zeptá se; do potvrzení se nic nezruší. (zdroj: M-12, M-12/AK1)
 test(
   'a request to cancel without a valid confirmation cancels nothing and the server asks again',
-  { tag: ['@US-11', '@US-11/AK1', '@M-12/AK1', '@TC-11-02'] },
+  { tag: ['@US-11', '@US-11/AK1', '@M-12/AK1', '@TC-11-02', '@core'] },
   async ({ cancel }) => {
     // Arrange: P pending, C confirmed and Z cancelled on day X
     const x = blockDay(2, 0);

@@ -15,7 +15,7 @@ import { uniqueName } from '../../support/services';
 // Tady soused u klienta před novou masáží u klienta: konec 10:01 (mezera 29 minut), pak 10:00 (mezera 30 minut), nový začátek 10:30.
 test(
   'a gap of 29 minutes after a neighbour at the client is refused and a gap of 30 minutes is accepted',
-  { tag: ['@US-04', '@US-04/AK2', '@R-02/AK2', '@TC-04-03'] },
+  { tag: ['@US-04', '@US-04/AK2', '@R-02/AK2', '@TC-04-03', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const { dayD } = gapDays();
     await prepareGapDays(db, testSettings, [dayD], { travelPauseMinutes: 30 });
@@ -71,7 +71,7 @@ test(
 // Tady soused u nás po nové masáži u klienta: začátek 11:59 (mezera 29 minut), pak 12:00 (mezera 30 minut), nový začátek 10:30.
 test(
   'a gap of 29 minutes before a following neighbour at the studio is refused and a gap of 30 minutes is accepted',
-  { tag: ['@US-04', '@US-04/AK2', '@R-02/AK2', '@TC-04-04'] },
+  { tag: ['@US-04', '@US-04/AK2', '@R-02/AK2', '@TC-04-04', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const { dayD } = gapDays();
     await prepareGapDays(db, testSettings, [dayD], { travelPauseMinutes: 30 });

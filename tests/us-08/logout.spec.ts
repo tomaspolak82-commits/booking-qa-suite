@@ -7,7 +7,7 @@ import { getAdministrationPage, newOwnerContext } from '../../support/owner-brow
 
 // TC-08-08
 // US-08/AK5: Když se majitelka odhlásí, pak přihlášení přestane platit okamžitě. (zdroj: Z-1/AK5)
-test('after signing out the old cookie no longer signs in', { tag: ['@US-08', '@US-08/AK5', '@Z-1/AK5', '@TC-08-08'] }, async ({ page, request, ownerPassword, testOwner }) => {
+test('after signing out the old cookie no longer signs in', { tag: ['@US-08', '@US-08/AK5', '@Z-1/AK5', '@TC-08-08', '@core'] }, async ({ page, request, ownerPassword, testOwner }) => {
   // Arrange: sign in; the login has not ended by time
   const login = new OwnerLoginPage(page);
   const admin = new OwnerAdminPage(page);

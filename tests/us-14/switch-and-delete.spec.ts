@@ -13,7 +13,7 @@ import { uniqueName } from '../../support/services';
 // US-14/AK9: Když majitelka službu vypne, pak se klientům přestane nabízet, ale existující rezervace na ni zůstanou. (zdroj: R-15)
 test(
   'a service the owner switches off is not offered any more and its booking stays',
-  { tag: ['@US-14', '@US-14/AK9', '@R-15', '@TC-14-11'] },
+  { tag: ['@US-14', '@US-14/AK9', '@R-15', '@TC-14-11', '@core'] },
   async ({ db, testServices, testBookings, managedServices, ownerServices, clientServices }) => {
     // Arrange: an offered service S and a pending booking R of S on the first open day from the day after tomorrow
     const service = await testServices.create({ name: uniqueName('QA Sluzba vypnout'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: true });
@@ -124,7 +124,7 @@ test(
 // US-14/AK11: Když se majitelka pokusí smazat službu, která má jakoukoli rezervaci (i zrušenou), pak se služba nesmaže. (zdroj: R-15, R-15/AK2)
 test(
   'a service with a pending booking cannot be deleted',
-  { tag: ['@US-14', '@US-14/AK11', '@R-15/AK2', '@TC-14-13'] },
+  { tag: ['@US-14', '@US-14/AK11', '@R-15/AK2', '@TC-14-13', '@core'] },
   async ({ db, testServices, testBookings, managedServices, ownerServices }) => {
     // Arrange: an offered service S and a pending booking R of S
     const service = await testServices.create({ name: uniqueName('QA Sluzba smazat'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: true });
@@ -200,7 +200,7 @@ test(
 // US-14/AK12: Když majitelka smaže službu, která nemá žádnou rezervaci, pak služba zmizí z číselníku. (zdroj: R-15/AK2)
 test(
   'a service nobody booked is deleted and disappears',
-  { tag: ['@US-14', '@US-14/AK12', '@R-15/AK2', '@TC-14-15'] },
+  { tag: ['@US-14', '@US-14/AK12', '@R-15/AK2', '@TC-14-15', '@core'] },
   async ({ testServices, managedServices, ownerServices, clientServices }) => {
     // Arrange: an offered service S with no booking, and a control service K, also offered and without a booking
     const service = await testServices.create({ name: uniqueName('QA Sluzba smazana'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: true });

@@ -57,7 +57,7 @@ test(
 // Tady kopie požadavku v 00:30: pražský dnešek neprojde, pražský zítřek a pražský den(90) projdou.
 test(
   'at 00:30 in Prague a copy for the Prague today is refused, for tomorrow and for day 90 it is saved',
-  { tag: ['@US-03', '@US-03/AK9', '@R-05/AK6', '@TC-03-18'] },
+  { tag: ['@US-03', '@US-03/AK9', '@R-05/AK6', '@TC-03-18', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);

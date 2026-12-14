@@ -62,7 +62,7 @@ test(
 // Hraniční případ: týden dneška se určuje podle pražské půlnoci, ne podle UTC.
 test(
   'the week of today follows the Prague midnight, not UTC',
-  { tag: ['@US-09', '@US-09/AK6', '@M-2/AK3', '@TC-09-12'] },
+  { tag: ['@US-09', '@US-09/AK6', '@M-2/AK3', '@TC-09-12', '@core'] },
   async ({ page, ownerPassword, testOwner, serverClock }) => {
     // Arrange: M is the nearest Monday from today on; 00:30 Prague time on M is still Sunday in UTC
     const monday = nearestWeekdayFromToday(1);

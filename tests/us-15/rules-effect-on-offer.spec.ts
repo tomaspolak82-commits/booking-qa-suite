@@ -25,7 +25,7 @@ import type { SettingsGuard } from '../../support/us15-settings';
 // US-15/AK19: Když majitelka změní interval začátků na 15 minut, pak se v nabídce klienta nově nabízí i čas 9:15. (zdroj: R-03/AK3)
 test(
   'an interval of 15 minutes offers the time 09:15 that the interval of 30 minutes did not',
-  { tag: ['@US-15', '@US-15/AK19', '@R-03/AK3', '@TC-15-71'] },
+  { tag: ['@US-15', '@US-15/AK19', '@R-03/AK3', '@TC-15-71', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, settingsGuard }) => {
     // Arrange: interval 30, day D is the first open day from the day after tomorrow, 09:00-17:00 and empty
     const dayD = firstOpenDayFromDayAfterTomorrow();
@@ -124,7 +124,7 @@ test(
 // Kontrolní větev je TC-15-72: stejný postup a formulář, jiná minuta odeslání.
 test(
   'with the cutoff changed to 12:00 a booking for tomorrow sent at 12:00 is refused and nothing is stored',
-  { tag: ['@US-15', '@US-15/AK20', '@R-05/AK5', '@TC-15-73'] },
+  { tag: ['@US-15', '@US-15/AK20', '@R-05/AK5', '@TC-15-73', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, testBookings, serverClock, settingsGuard }) => {
     const { today, client, view } = await fillFormAfterCutoffChange({ page, clientPage, db, ownerPassword, testOwner, testServices, testBookings, serverClock, settingsGuard });
     const ownerPhone = await settingsGuard.phone();
@@ -146,7 +146,7 @@ test(
 // US-15/AK21: Když majitelka změní nejzazší termín na 30 dní, pak rezervace na 30. den projde a na 31. den neprojde. (zdroj: R-05/AK5)
 test(
   'with the furthest day changed to 30 days the 30th day is offered and a booking for it is accepted, the 31st day is not offered',
-  { tag: ['@US-15', '@US-15/AK21', '@R-05/AK5', '@TC-15-74'] },
+  { tag: ['@US-15', '@US-15/AK21', '@R-05/AK5', '@TC-15-74', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, testServices, testBookings, serverClock, settingsGuard }) => {
     // Arrange: P is the 30th and Q the 31st day from today (any weekday), both open 09:00-17:00 and empty
     const today = dayFromToday(0);

@@ -10,7 +10,7 @@ import { startUs10 } from '../../support/us10-confirm-start';
 // US-10/AK1: Když majitelka potvrdí čekající rezervaci, pak se stav změní na potvrzená a potvrzení se zapíše do auditního logu. (zdroj: M-3/AK1)
 test(
   'confirming a pending booking from its detail changes the state and writes one audit record',
-  { tag: ['@US-10', '@US-10/AK1', '@M-3/AK1', '@TC-10-01'] },
+  { tag: ['@US-10', '@US-10/AK1', '@M-3/AK1', '@TC-10-01', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: a pending booking R at the studio, 10:00 to 11:00, with a name and phone of its own
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

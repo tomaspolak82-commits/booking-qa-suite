@@ -96,7 +96,7 @@ test(
 // neprojde (chybí pauza) a v 10:30 projde. (zdroj: R-02/AK3) Tady pauza u nás 15: u smíšené dvojice platí pauza na přesun, ne součet ani menší.
 test(
   'a pair with one massage at the client needs the pause for the way, neither the sum with the pause at the studio nor the smaller one',
-  { tag: ['@US-04', '@US-04/AK4', '@R-02/AK3', '@TC-04-18'] },
+  { tag: ['@US-04', '@US-04/AK4', '@R-02/AK3', '@TC-04-18', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     const { dayD, dayD2 } = gapDays();
     await prepareGapDays(db, testSettings, [dayD, dayD2], { travelPauseMinutes: 30, homePauseMinutes: 15 });

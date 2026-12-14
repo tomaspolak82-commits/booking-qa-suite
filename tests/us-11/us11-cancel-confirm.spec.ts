@@ -10,7 +10,7 @@ import { expect, test } from '../../support/us11-cancel-fixtures';
 // US-11/AK3: Když majitelka zrušení potvrdí, pak jsou všechny rezervace ze seznamu zrušené (zrušila majitelka), každá má vlastní auditní záznam a aplikace vypíše jména a telefony dotčených klientů. (zdroj: M-12/AK1)
 test(
   'the confirmation cancels all bookings of the list by the owner, each with its own audit entry, and names the clients',
-  { tag: ['@US-11', '@US-11/AK3', '@M-12/AK1', '@TC-11-08'] },
+  { tag: ['@US-11', '@US-11/AK3', '@M-12/AK1', '@TC-11-08', '@core'] },
   async ({ cancel }) => {
     // Arrange: range X to X+2 with P1, C1 (at the client's home, with a note) and P2; Z1 (cancelled) and Pe (the day after) stay as they are
     const x = blockDay(8, 0);

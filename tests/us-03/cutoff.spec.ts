@@ -13,7 +13,7 @@ import { uniqueName } from '../../support/services';
 // US-03/AK1: Když klient dnes v 17:59 odešle rezervaci na zítřek, pak projde. (zdroj: R-05, R-05/AK1)
 test(
   'a booking for tomorrow sent at 17:59 is accepted and stored as pending',
-  { tag: ['@US-03', '@US-03/AK1', '@R-05/AK1', '@TC-03-01'] },
+  { tag: ['@US-03', '@US-03/AK1', '@R-05/AK1', '@TC-03-01', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);
@@ -48,7 +48,7 @@ test(
 // Kontrolní větev je TC-03-01: stejný postup a den, jiná minuta odeslání.
 test(
   'a booking for tomorrow sent at 18:00 is refused as closed and nothing is stored',
-  { tag: ['@US-03', '@US-03/AK2', '@R-05/AK2', '@TC-03-02'] },
+  { tag: ['@US-03', '@US-03/AK2', '@R-05/AK2', '@TC-03-02', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);

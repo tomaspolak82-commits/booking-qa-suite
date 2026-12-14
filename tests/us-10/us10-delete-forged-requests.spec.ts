@@ -16,7 +16,7 @@ import { ActionCopy } from '../../support/us12-copies';
 // Tady protějšek: požadavek bez platného otisku potvrzení rezervaci nesmaže.
 test(
   'a request to delete without the valid fingerprint of the confirmation deletes nothing and the valid one deletes',
-  { tag: ['@US-10', '@US-10/AK11', '@M-11/AK1', '@TC-10-24'] },
+  { tag: ['@US-10', '@US-10/AK11', '@M-11/AK1', '@TC-10-24', '@core'] },
   async ({ page, extraHTTPHeaders, db, ownerPassword, testOwner, serverClock, testServices, testSettings, testBookings, deleteData }) => {
     // Arrange: day D, two pending bookings R (10:00) and S (13:00) at the studio
     const { service, day } = await startDeleteDay({ signIn: page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

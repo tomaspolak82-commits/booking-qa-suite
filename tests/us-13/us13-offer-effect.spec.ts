@@ -23,7 +23,7 @@ import { startClockChange, startDay } from '../../support/us13-start';
 // Tady část o nabídce: blokace 13:00-15:00 vyřadí časy, které by do ní zasáhly; čas těsně před a těsně za zůstane.
 test(
   'a block 13:00-15:00 is saved and the client is not offered any time that would run into it',
-  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-01'] },
+  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-01', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testBookings, testContact, us13 }) => {
     // Arrange: day D, service A (60 minutes), the owner logged in, the clock of the server on today 12:00
     const { day, service, ownerPhone } = await startDay({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact });
@@ -88,7 +88,7 @@ test(
 // Tady běžný den: blokace D zruší nabídku celého dne a nepřeteče do dne D2.
 test(
   'a whole-day block removes every time of the day and does not run into the next open day',
-  { tag: ['@US-13', '@US-13/AK3', '@M-5/AK1', '@TC-13-06'] },
+  { tag: ['@US-13', '@US-13/AK3', '@M-5/AK1', '@TC-13-06', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testBookings, testContact, us13 }) => {
     const { day, day2, service, ownerPhone } = await startDay({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact });
     const client = new Us13Client(clientPage, testBookings, ownerPhone);

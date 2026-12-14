@@ -15,7 +15,7 @@ import { uniqueName } from '../../support/services';
 // tlačítka a obsazené ani nedostupné časy se nezobrazí. (zdroj: F-3, F-3/AK1)
 test(
   'the offer lists only the free times of the chosen service and day',
-  { tag: ['@US-02', '@US-02/AK1', '@F-3/AK1', '@TC-02-01'] },
+  { tag: ['@US-02', '@US-02/AK1', '@F-3/AK1', '@TC-02-01', '@core'] },
   async ({ page, db,testServices, testBookings, testSettings }) => {
     // Arrange: own services (60 and 90 minutes), one foreign pending booking on day D 11:00-12:00, nothing on day D2
     const day = firstOpenDayFromDayAfterTomorrow();

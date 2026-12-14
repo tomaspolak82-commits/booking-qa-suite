@@ -33,7 +33,7 @@ function needlesOfBooking(booking: Booking): Needle[] {
 // TK-02/AK13: Když klient otevře stránku s nabídkou nebo odešle rezervaci, pak v HTML ani v odpovědi není žádný údaj z karty jiného klienta (v testu rozlišitelné hodnoty jména, telefonu a adresy) ani žádná soukromá poznámka (rozlišitelný text); údaje, které klient sám právě odeslal (jeho jméno a telefon v potvrzení), se zobrazit smějí. (zdroj: M-6/AK7)
 test(
   'the page with the offer holds nothing of the cards of other clients, their notes or the booking linked to a card',
-  { tag: ['@TK-02', '@TK-02/AK13', '@M-6/AK7', '@TC-02-79'] },
+  { tag: ['@TK-02', '@TK-02/AK13', '@M-6/AK7', '@TC-02-79', '@core'] },
   async ({ page, request, baseURL, db, records, testServices, testSettings }) => {
     // Arrange: day D with an own service; the cards K1 and K2 with two notes each; K1 has a confirmed booking on D (its name and phone differ from the card)
     const day = firstOpenDayFromDayAfterTomorrow();
@@ -77,7 +77,7 @@ test(
 // TK-02/AK13: Když klient otevře stránku s nabídkou nebo odešle rezervaci, pak v HTML ani v odpovědi není žádný údaj z karty jiného klienta (v testu rozlišitelné hodnoty jména, telefonu a adresy) ani žádná soukromá poznámka (rozlišitelný text); údaje, které klient sám právě odeslal (jeho jméno a telefon v potvrzení), se zobrazit smějí. (zdroj: M-6/AK7)
 test(
   'the answers to the sending of a booking, also when the phone or the name matches a card, hold nothing of the card and no booking gets a card',
-  { tag: ['@TK-02', '@TK-02/AK13', '@M-6/AK7', '@TC-02-80'] },
+  { tag: ['@TK-02', '@TK-02/AK13', '@M-6/AK7', '@TC-02-80', '@core'] },
   async ({ page, request, baseURL, db, extraHTTPHeaders, records, tk02, testServices, testBookings, testSettings }) => {
     // Arrange: day D with an own service; the cards K3 (phone T3) and K4 with two notes each; K3 has a confirmed booking on another day
     const day = firstOpenDayFromDayAfterTomorrow();

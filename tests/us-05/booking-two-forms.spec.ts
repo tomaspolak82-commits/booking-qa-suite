@@ -15,7 +15,7 @@ import { uniqueName } from '../../support/services';
 // Tady protějšek: dva různé formuláře otevřené zvlášť uloží dvě rezervace, každou s údaji svého klienta.
 test(
   'two forms opened separately save two bookings, each with the data of its own client',
-  { tag: ['@US-05', '@US-05/AK18', '@F-6/AK3', '@TC-05-44'] },
+  { tag: ['@US-05', '@US-05/AK18', '@F-6/AK3', '@TC-05-44', '@core'] },
   async ({ page, browser, testServices, testBookings }) => {
     // Arrange: own service, two clients with own names and phones, the second one with an address of its own
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });

@@ -56,7 +56,7 @@ test(
 // Tady část o odeslání: 16:00 projde v prohlížeči, 16:30 (jiný den) pošle kopie požadavku a server ji odmítne.
 test(
   'a send for 16:00 is saved from 16:00 to 17:00 and a send for 16:30 is refused as outside the working hours',
-  { tag: ['@US-02', '@US-02/AK12', '@R-04/AK1', '@TC-02-50'] },
+  { tag: ['@US-02', '@US-02/AK12', '@R-04/AK1', '@TC-02-50', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, testServices, testBookings, testSettings }) => {
     const day = dayAfterTomorrow();
     const otherDay = daysAfter(day, 7);

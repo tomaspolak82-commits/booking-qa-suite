@@ -13,7 +13,7 @@ import { uniqueName } from '../../support/services';
 // US-07/AK1: Když klient odešle platnou rezervaci, pak se uloží ve stavu čeká na potvrzení. (zdroj: F-6, F-6/AK1)
 test(
   'booking at the studio without an address is saved as pending and confirmed to the client',
-  { tag: ['@US-05', '@US-07', '@US-05/AK11', '@US-05/AK15', '@US-07/AK1', '@R-09/AK1', '@R-11/AK1', '@F-6/AK1', '@TC-05-01'] },
+  { tag: ['@US-05', '@US-07', '@US-05/AK11', '@US-05/AK15', '@US-07/AK1', '@R-09/AK1', '@R-11/AK1', '@F-6/AK1', '@TC-05-01', '@core'] },
   async ({ page, testServices, testBookings }) => {
     // Arrange: own service, own client, first open day from the day after tomorrow
     const service = await testServices.create({ name: uniqueName('QA masáž'), ...TEST_SERVICE });

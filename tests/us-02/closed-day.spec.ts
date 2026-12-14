@@ -51,7 +51,7 @@ test(
 // Tady odeslání na zavřený den: kopie požadavku z otevřeného dne O s dnem D a časem 09:00.
 test(
   'a send for a closed day is refused as a day without work and nothing is saved on it',
-  { tag: ['@US-02', '@US-02/AK14', '@R-04/AK3', '@TC-02-54'] },
+  { tag: ['@US-02', '@US-02/AK14', '@R-04/AK3', '@TC-02-54', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, testServices, testBookings, testSettings }) => {
     const day = dayAfterTomorrow();
     // The open day O: the next day, another weekday than D

@@ -150,7 +150,7 @@ test(
 // Tady část o stránkách: všech deset, každá ve třech tvarech, s relací P i H.
 test(
   'with an expired session every page of the administration shows the login form and no data',
-  { tag: ['@TK-02', '@TK-02/AK3', '@Z-2', '@TC-02-66'] },
+  { tag: ['@TK-02', '@TK-02/AK3', '@Z-2', '@TC-02-66', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 1);
     const facts = await preparePageFacts(env);

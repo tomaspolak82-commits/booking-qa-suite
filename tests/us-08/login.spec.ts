@@ -113,7 +113,7 @@ test('a wrong password does not sign the owner in', { tag: ['@US-08', '@US-08/AK
 // Hraniční případ: hesla, která se správnému jen podobají, neprojdou; správné heslo po čtyřech neúspěších ano.
 test(
   'passwords that only resemble the right one do not sign in, the right one does afterwards',
-  { tag: ['@US-08', '@US-08/AK1', '@US-08/AK2', '@Z-1', '@Z-1/AK2', '@TC-08-04'] },
+  { tag: ['@US-08', '@US-08/AK1', '@US-08/AK2', '@Z-1', '@Z-1/AK2', '@TC-08-04', '@core'] },
   async ({ page, ownerPassword, testOwner }) => {
   // Arrange: the failed attempts of other addresses count in the limit of 20 per account; the four of this test must fit in
   if ((await testOwner.foreignRecentFailures()) > 15) {

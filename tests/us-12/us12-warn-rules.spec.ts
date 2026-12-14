@@ -18,7 +18,7 @@ const HOUR = 60;
 // US-12/AK7: Když majitelka zapíše čas mimo mřížku (9:15 při intervalu 30 minut), pak se rezervace neuloží hned, aplikace vyjmenuje porušené pravidlo a uloží ji až po potvrzení. (zdroj: R-07, R-07/AK1)
 test(
   'a start off the grid is warned about, saved only after "Přesto uložit", and the grid counts from the opening time',
-  { tag: ['@US-12', '@US-12/AK7', '@R-07', '@R-07/AK1', '@TC-12-41'] },
+  { tag: ['@US-12', '@US-12/AK7', '@R-07', '@R-07/AK1', '@TC-12-41', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 }) => {
     // Arrange: day D (9:00 to 17:00) and day D2 opened 9:15 to 17:15; the count of the records of creation before the first sending
     const env = { page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 };
@@ -133,7 +133,7 @@ test(
 // US-12/AK9: Když majitelka zapíše rezervaci na zítřek po uzávěrce (při výchozí uzávěrce zápis dnes v 18:00 na zítřejší 10:00), pak aplikace upozorní na porušené pravidlo (uzávěrka) a uloží rezervaci až po potvrzení. (zdroj: R-07/AK1)
 test(
   'tomorrow after the cutoff (18:00) is warned about, tomorrow one minute before the cutoff (17:59) is saved at once',
-  { tag: ['@US-12', '@US-12/AK9', '@R-07/AK1', '@TC-12-43'] },
+  { tag: ['@US-12', '@US-12/AK9', '@R-07/AK1', '@TC-12-43', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, serverClockUrl, rules, testServices, us12 }) => {
     // Arrange: tomorrow is open 9:00 to 17:00; the default cutoff is 18:00
     const env = { page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 };

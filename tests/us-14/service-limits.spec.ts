@@ -53,7 +53,7 @@ test(
 // US-14/AK3: Když majitelka zadá délku služby 15 nebo 240 minut, pak se uloží; délka 10, 245 nebo 17 minut (mimo rozsah nebo mimo krok 5 minut) se neuloží. (zdroj: M-7/AK2)
 test(
   'duration of 10, 245 and 17 minutes is not saved',
-  { tag: ['@US-14', '@US-14/AK3', '@M-7/AK2', '@TC-14-04'] },
+  { tag: ['@US-14', '@US-14/AK3', '@M-7/AK2', '@TC-14-04', '@core'] },
   async ({ testServices, managedServices, ownerServices }) => {
     const service = await testServices.create({ name: uniqueName('QA Sluzba delka'), description: 'Popis služby.', durationMinutes: 60, priceCzk: 800, active: true });
     expect(await ownerServices.open()).toBe(200);

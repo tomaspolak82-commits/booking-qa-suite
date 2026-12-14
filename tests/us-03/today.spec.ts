@@ -27,7 +27,7 @@ const HOURS: { clock: string; time: string }[] = [
 // Kontrolní větev: ve 12:00 projde kopie na den(2) v 13:00.
 test(
   'a booking for today is refused at every hour and nothing is stored',
-  { tag: ['@US-03', '@US-03/AK3', '@R-05/AK3', '@TC-03-04'] },
+  { tag: ['@US-03', '@US-03/AK3', '@R-05/AK3', '@TC-03-04', '@core'] },
   async ({ page, request, extraHTTPHeaders, db, serverClock, testServices, testBookings, testSettings }) => {
     const today = dayFromToday(0);
     const dayD = dayFromToday(2);

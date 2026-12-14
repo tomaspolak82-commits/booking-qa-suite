@@ -11,7 +11,7 @@ import { expectRefusedByLimit, expectSavedAnswer, occupyPhone, prepareLimitDay, 
 // US-06/AK2: Když je jedna z dřívějších rezervací na stejný telefon zrušená, pak se do limitu nepočítá a další rezervace projde. (zdroj: R-06/AK1)
 test(
   'a booking cancelled by the owner does not count to the limit, so the second active booking on the phone is saved',
-  { tag: ['@US-06', '@US-06/AK2', '@R-06/AK1', '@TC-06-04'] },
+  { tag: ['@US-06', '@US-06/AK2', '@R-06/AK1', '@TC-06-04', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     // Arrange: on phone P one booking cancelled by the owner (9:00-10:00) and one pending (10:00-11:00)
     const { service, dayD } = await prepareLimitDay({ db, serverClock, testServices, testSettings, testContact });

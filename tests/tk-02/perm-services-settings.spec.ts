@@ -12,7 +12,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK6: Když se bez přihlášení pošle přidání, úprava, vypnutí, zapnutí nebo smazání služby, nebo uložení rozvrhu, pravidel či kontaktu, pak server vrátí chybu a služby i nastavení zůstanou beze změny. (zdroj: M-7/AK3)
 test(
   'adding, editing, switching off and on and deleting a service without a login are refused and the services stay as they were',
-  { tag: ['@TK-02', '@TK-02/AK6', '@M-7/AK3', '@TC-02-72'] },
+  { tag: ['@TK-02', '@TK-02/AK6', '@M-7/AK3', '@TC-02-72', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: an offered service S1 (edit, switching off, delete), a switched off one S2 (switching on) and a service N that does not exist yet
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 0);
@@ -39,7 +39,7 @@ test(
 // TK-02/AK6: Když se bez přihlášení pošle přidání, úprava, vypnutí, zapnutí nebo smazání služby, nebo uložení rozvrhu, pravidel či kontaktu, pak server vrátí chybu a služby i nastavení zůstanou beze změny. (zdroj: M-7/AK3)
 test(
   'saving the schedule, the rules and the contact without a login is refused, also with invalid values, and the settings stay as they were',
-  { tag: ['@TK-02', '@TK-02/AK6', '@M-7/AK3', '@TC-02-73'] },
+  { tag: ['@TK-02', '@TK-02/AK6', '@M-7/AK3', '@TC-02-73', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: the copies bring values that differ from the stored ones (Monday 08:00 to 12:00, a step of 15 minutes, an invented phone)
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 2);
@@ -65,7 +65,7 @@ test(
 // TK-02/AK7: Když se bez přihlášení pošle vytvoření nebo odstranění blokace hodin či dne, pak server vrátí chybu a blokace v databázi zůstanou beze změny. (zdroj: Z-2)
 test(
   'adding and removing a block of hours and of a whole day without a login are refused and the blocks stay as they were',
-  { tag: ['@TK-02', '@TK-02/AK7', '@Z-2', '@TC-02-74'] },
+  { tag: ['@TK-02', '@TK-02/AK7', '@Z-2', '@TC-02-74', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: blocks B1 (hours) and B2 (a whole day) to remove, own days to add blocks to
     const { env, ops } = await startGroup({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 'blocks');

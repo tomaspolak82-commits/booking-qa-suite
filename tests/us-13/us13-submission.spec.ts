@@ -16,7 +16,7 @@ import { startDay } from '../../support/us13-start';
 // Tady část o odeslání: s nabídkou otevřenou před blokací, s podvrženým časem a s masáží, která do blokace zasahuje jen částí.
 test(
   'a send for a time inside the block is refused, the times right before and after the block are saved',
-  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-02'] },
+  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-02', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testBookings, testContact, us13 }) => {
     // Arrange: day D, the owner, one client of its own for every send
     const { day, service, ownerPhone } = await startDay({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact });
@@ -94,7 +94,7 @@ test(
 // Po odstranění blokace 13:00-15:00 se všech 15 časů nabízí a odeslání na 13:00 projde.
 test(
   'after the block is removed its times are offered again and a send for 13:00 is saved',
-  { tag: ['@US-13', '@US-13/AK4', '@M-5/AK1', '@TC-13-09'] },
+  { tag: ['@US-13', '@US-13/AK4', '@M-5/AK1', '@TC-13-09', '@core'] },
   async ({ page, clientPage, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testBookings, testContact, us13 }) => {
     const { day, service, ownerPhone } = await startDay({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact });
     const client = new Us13Client(clientPage, testBookings, ownerPhone);

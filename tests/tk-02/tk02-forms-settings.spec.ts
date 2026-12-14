@@ -69,7 +69,7 @@ test(
 // TK-02/AK10: Když se operace z AK6 pošle s hlavičkou Origin cizího webu, pak server vrátí chybu a nic se nezmění, i když je cookie platná.
 test(
   'Origins that only look like the site (another port, another host name, a suffix) are refused too',
-  { tag: ['@TK-02', '@TK-02/AK10', '@M-7/AK3', '@Z-3/AK1', '@TC-02-83'] },
+  { tag: ['@TK-02', '@TK-02/AK10', '@M-7/AK3', '@Z-3/AK1', '@TC-02-83', '@core'] },
   async ({ page, context, playwright, extraHTTPHeaders, ownerPassword, testOwner, tdb, testContact }, testInfo) => {
     // Arrange: the contact with the phone X (put back by the fixture testContact)
     const phoneX = uniquePhone();

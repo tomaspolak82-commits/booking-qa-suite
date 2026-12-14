@@ -17,7 +17,7 @@ const MINUTE = 60_000;
 // US-12/AK1: Když majitelka zapíše rezervaci (služba, místo, den, čas po 5 minutách, jméno, telefon, adresa u klienta, poznámka) bez porušení pravidel, pak se uloží rovnou jako potvrzená bez upozornění, s auditním záznamem, že ji zapsala majitelka, a bez ALTCHA. (zdroj: M-4/AK1)
 test(
   'an owner booking at the client with every field is saved as confirmed with the audit record and without the check against robots',
-  { tag: ['@US-12', '@US-12/AK1', '@M-4/AK1', '@TC-12-01'] },
+  { tag: ['@US-12', '@US-12/AK1', '@M-4/AK1', '@TC-12-01', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12, extraHTTPHeaders }) => {
     // Arrange: day D, service A, the owner logged in; the counts before the write (the audit and the protection tables are shared)
     const { day, service, form } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });
@@ -97,7 +97,7 @@ test(
 // US-12/AK1: Když majitelka zapíše rezervaci (služba, místo, den, čas po 5 minutách, jméno, telefon, adresa u klienta, poznámka) bez porušení pravidel, pak se uloží rovnou jako potvrzená bez upozornění, s auditním záznamem, že ji zapsala majitelka, a bez ALTCHA. (zdroj: M-4/AK1)
 test(
   'an owner booking at the studio at opening time without a note takes the length and the price of the chosen service',
-  { tag: ['@US-12', '@US-12/AK1', '@M-4/AK1', '@TC-12-02'] },
+  { tag: ['@US-12', '@US-12/AK1', '@M-4/AK1', '@TC-12-02', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 }) => {
     // Arrange: service B (90 minutes, 1 200 CZK) next to service A; 9:00 is the opening time of day D
     const { day, form } = await startOwnerDay({ page, db, ownerPassword, testOwner, serverClock, rules, testServices, us12 });

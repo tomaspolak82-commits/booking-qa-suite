@@ -12,7 +12,7 @@ import { startUs10 } from '../../support/us10-confirm-start';
 // US-10/AK3: Když majitelka zruší rezervaci z detailu, pak se její čas znovu nabízí klientům. (zdroj: M-3/AK2)
 test(
   'cancelling a booking at the studio offers its time again and does not free the time of the booking next to it',
-  { tag: ['@US-10', '@US-10/AK3', '@M-3/AK2', '@TC-10-05'] },
+  { tag: ['@US-10', '@US-10/AK3', '@M-3/AK2', '@TC-10-05', '@core'] },
   async ({ page, browser, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: B (13:00 to 14:00, stays) and R (10:00 to 11:00, will be cancelled), both pending at the studio; default rules
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });
@@ -61,7 +61,7 @@ test(
 // Rezervace u klienta doma zabírá i pauzu na přesun kolem sebe; zrušení vrátí celý blok.
 test(
   'cancelling a confirmed booking at the client home frees its time and the travel pause around it, for both places',
-  { tag: ['@US-10', '@US-10/AK3', '@M-3/AK2', '@TC-10-06'] },
+  { tag: ['@US-10', '@US-10/AK3', '@M-3/AK2', '@TC-10-06', '@core'] },
   async ({ page, browser, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: default rules (pause 30 minutes after a visit); a confirmed booking R at the client home, 10:00 to 11:00, is written below
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

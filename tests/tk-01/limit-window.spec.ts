@@ -45,7 +45,7 @@ test('refused attempts count as failed ones and the address stays locked', { tag
 
 // TC-01-87
 // TK-01/AK8: Když od neúspěšných pokusů z jedné IP adresy uplynulo víc než 15 minut, pak se tyto pokusy do limitu nepočítají a přihlášení se správným heslem projde. (zdroj: Z-1/AK3)
-test('failed attempts older than 15 minutes do not count', { tag: ['@TK-01', '@TK-01/AK8', '@Z-1/AK3', '@TC-01-87'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
+test('failed attempts older than 15 minutes do not count', { tag: ['@TK-01', '@TK-01/AK8', '@Z-1/AK3', '@TC-01-87', '@core'] }, async ({ page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
   // Arrange
   const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
   const sender = new AttemptSender(copies, attempts);

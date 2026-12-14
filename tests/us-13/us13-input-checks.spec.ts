@@ -105,7 +105,7 @@ test(
 // Konec před začátkem a stejný konec se odmítnou, konec o 5 minut později se uloží.
 test(
   'a block that ends before it starts or at the same minute is refused, one that ends 5 minutes later is saved',
-  { tag: ['@US-13', '@US-13/AK7', '@M-5/AK2', '@TC-13-14'] },
+  { tag: ['@US-13', '@US-13/AK7', '@M-5/AK2', '@TC-13-14', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact, us13 }) => {
     const { day } = await startDay({ page, db, ownerPassword, testOwner, serverClock, testSettings, testServices, testContact });
     const form = new BlockForm(page);
@@ -191,7 +191,7 @@ test(
 // Hraniční případ: den jarní změny času. Časy se počítají v pražském čase: blokace přes přeskočenou hodinu trvá 60 minut, neexistující čas se odmítne.
 test(
   'a block over the skipped hour of the change to summer time lasts 60 real minutes, a time that does not exist is refused',
-  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-19'] },
+  { tag: ['@US-13', '@US-13/AK1', '@M-5/AK1', '@TC-13-19', '@core'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testContact, us13 }) => {
     const { week } = await startClockChangeDay({ page, db, ownerPassword, testOwner, serverClock, testContact }, 'spring');
     const y = week.change.iso;

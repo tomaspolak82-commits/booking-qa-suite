@@ -12,7 +12,7 @@ import { expect, test } from '../../support/tk02-perm-fixtures';
 // TK-02/AK2: Když se bez platného přihlášení pošle potvrzení čekající rezervace, pak server vrátí chybu nebo přihlašovací formulář, rezervace zůstane ve stavu `čeká na potvrzení` a nevznikne žádný auditní záznam. (zdroj: Z-2/AK1)
 test(
   'a confirmation from the detail of a booking sent without a login is refused and changes nothing',
-  { tag: ['@TK-02', '@TK-02/AK2', '@Z-2/AK1', '@TC-02-63'] },
+  { tag: ['@TK-02', '@TK-02/AK2', '@Z-2/AK1', '@TC-02-63', '@core'] },
   async ({ page, playwright, baseURL, extraHTTPHeaders, records, tk02, testSettings, testContact }) => {
     // Arrange: the sample, the target C and the control K, all pending; no card exists for C
     const env = await PermEnv.start({ page, playwright, baseURL, records, tk02, testSettings, testContact }, extraHTTPHeaders, 1);

@@ -97,7 +97,7 @@ test(
 // Hraniční případ: blokace 12:10-12:20 uprostřed masáže, mimo mřížku začátků.
 test(
   'a short block inside a massage removes every time the massage would run into',
-  { tag: ['@US-02', '@US-02/AK4', '@R-01/AK3', '@TC-02-08'] },
+  { tag: ['@US-02', '@US-02/AK4', '@R-01/AK3', '@TC-02-08', '@core'] },
   async ({ page, db,testServices, testBlocks, testSettings }) => {
     const day = firstOpenDayFromDayAfterTomorrow();
     await testSettings.useRules();

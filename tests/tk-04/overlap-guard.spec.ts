@@ -14,7 +14,7 @@ import { uniqueName } from '../../support/services';
 // rezervací, pak databáze zápis odmítne chybou a v tabulce zůstane jen původní rezervace. (zdroj: R-01/AK6) Tady pět podob překryvu s čekající.
 test(
   'the table refuses five kinds of overlap with a pending booking and keeps only the original',
-  { tag: ['@TK-04', '@TK-04/AK1', '@R-01/AK6', '@TC-04-61'] },
+  { tag: ['@TK-04', '@TK-04/AK1', '@R-01/AK6', '@TC-04-61', '@core'] },
   async ({ db, testServices, testBookings }) => {
     // Arrange: own service, day D, nothing foreign between 8:00 and 12:00; the pending booking R0 at 9:00 to 10:00
     const service = await testServices.create({ name: uniqueName('QA masaz A'), ...TEST_SERVICE });
@@ -47,7 +47,7 @@ test(
 // rezervací, pak databáze zápis odmítne chybou a v tabulce zůstane jen původní rezervace. (zdroj: R-01/AK6) Tady potvrzená, jiné místo a služba.
 test(
   'the table refuses an overlap with a confirmed booking whatever the place and the service are',
-  { tag: ['@TK-04', '@TK-04/AK1', '@R-01/AK6', '@TC-04-62'] },
+  { tag: ['@TK-04', '@TK-04/AK1', '@R-01/AK6', '@TC-04-62', '@core'] },
   async ({ db, testServices, testBookings }) => {
     // Arrange: services "A" and "B", day D, nothing foreign between 8:00 and 12:00; the confirmed booking R0 at the client's home
     const serviceA = await testServices.create({ name: uniqueName('QA masaz A'), ...TEST_SERVICE });

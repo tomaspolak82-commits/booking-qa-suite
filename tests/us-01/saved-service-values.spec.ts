@@ -19,7 +19,7 @@ import { uniqueName } from '../../support/services';
 // pak se uloží a zobrazí délka a cena služby z evidence služeb, ne hodnoty z formuláře. (zdroj: F-1/AK1)
 test(
   'a booking sent with another length and price in the form is saved with the length and price of the service',
-  { tag: ['@US-01', '@US-01/AK2', '@F-1/AK1', '@TC-01-02'] },
+  { tag: ['@US-01', '@US-01/AK2', '@F-1/AK1', '@TC-01-02', '@core'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, testSettings }) => {
     // Arrange: own service of 60 minutes and 900 CZK, an empty day D
     const day = gapDays().dayD;

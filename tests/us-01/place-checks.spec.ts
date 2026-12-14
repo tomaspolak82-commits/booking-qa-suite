@@ -13,7 +13,7 @@ import { uniqueName } from '../../support/services';
 // US-01/AK8: Když klient odešle rezervaci bez vybraného místa nebo s místem, které neexistuje, pak odeslání neprojde a rezervace se neuloží. (zdroj: F-2/AK2)
 test(
   'a send without a place or with a place that does not exist is refused, the same send with the place is saved',
-  { tag: ['@US-01', '@US-01/AK8', '@F-2/AK2', '@TC-01-08'] },
+  { tag: ['@US-01', '@US-01/AK8', '@F-2/AK2', '@TC-01-08', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     // Arrange: own service, an empty day D, the owner's phone of the test, a client of its own for each of the three sends
     const day = gapDays().dayD;
@@ -63,7 +63,7 @@ test(
 // US-01/AK11: Když je čas nabídnutý pro místo „U nás“ a klient ho odešle s místem „U vás doma“, kde pauza na přesun nestačí, pak odeslání neprojde. (zdroj: F-2/AK2)
 test(
   'a time offered at the studio is refused when it is sent for the client home, where the travel pause is missing',
-  { tag: ['@US-01', '@US-01/AK11', '@F-2/AK2', '@TC-01-11'] },
+  { tag: ['@US-01', '@US-01/AK11', '@F-2/AK2', '@TC-01-11', '@core'] },
   async ({ page, db, testServices, testBookings, testSettings, testContact }) => {
     // Arrange: own service of 60 minutes, pause for the way 30 and at the studio 0, a confirmed foreign booking at the studio
     // 09:00-10:00 on an empty day D

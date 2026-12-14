@@ -14,7 +14,7 @@ import { expect, judge, prepareSubmissionDay, test } from '../../support/tk04-fi
 // pak se uloží právě jedna z nich. (zdroj: R-01/AK8) Tady první přijde u klienta.
 test(
   'a booking at the client 9:00 to 10:00 and one at the studio 10:00 to 11:00 sent at once: the first to arrive is saved',
-  { tag: ['@TK-04', '@TK-04/AK6', '@R-01/AK8', '@TC-04-70'] },
+  { tag: ['@TK-04', '@TK-04/AK6', '@R-01/AK8', '@TC-04-70', '@core'] },
   async ({ page, db, race, extraHTTPHeaders, serverClock, testServices, testSettings, testBookings }) => {
     // Arrange: travel pause 30, pause at the studio 0, day D open 9:00 to 17:00 and empty, own service "A", the clock of the server
     const { day, services } = await prepareSubmissionDay({ db, serverClock, testServices, testSettings }, { a: TEST_SERVICE });

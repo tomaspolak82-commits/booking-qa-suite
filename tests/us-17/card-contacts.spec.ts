@@ -16,7 +16,7 @@ const ORIGINAL_ADDRESS = 'Stará 12, Praha';
 // US-17/AK3: Když majitelka upraví na kartě jméno a telefon (např. `777 123 456`), pak se kontakty uloží; telefon o 8 číslicích nebo prázdné jméno se neuloží. (zdroj: M-6/AK4)
 test(
   'editing the name and the phone saves the contacts and keeps the address',
-  { tag: ['@US-17', '@US-17/AK3', '@M-6/AK4', '@TC-17-04'] },
+  { tag: ['@US-17', '@US-17/AK3', '@M-6/AK4', '@TC-17-04', '@core'] },
   async ({ page, ownerPassword, testOwner, clientCards }) => {
     // Arrange: a client with an address and the phone 602 111 222
     const client = await clientCards.create({ phone: ORIGINAL_PHONE, address: ORIGINAL_ADDRESS });

@@ -75,7 +75,7 @@ test(
 // Hraniční případ: čekající rezervace ze zobrazeného týdne je v liště a zároveň ve svém dni.
 test(
   'a pending booking of the shown week is in the bar and in its day, one of another week only in the bar',
-  { tag: ['@US-09', '@US-09/AK1', '@M-1/AK1', '@TC-09-02'] },
+  { tag: ['@US-09', '@US-09/AK1', '@M-1/AK1', '@TC-09-02', '@core'] },
   async ({ page, context, db, ownerPassword, testOwner, serverClock, testServices, testBookings }) => {
     // Arrange: G in the shown week (the Monday of D0, today or past), H two weeks later
     const { overview, service, d0 } = await startOverview({ page, db, ownerPassword, testOwner, serverClock, testServices });

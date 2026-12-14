@@ -71,7 +71,7 @@ test(
 // Tady čekající a potvrzená rezervace: počítají se oba stavy.
 test(
   'a third booking on a phone with a pending and a confirmed future booking is refused, and the same time passes with another phone',
-  { tag: ['@US-06', '@US-06/AK1', '@R-06/AK1', '@TC-06-02'] },
+  { tag: ['@US-06', '@US-06/AK1', '@R-06/AK1', '@TC-06-02', '@core'] },
   async ({ page, db, serverClock, testServices, testBookings, testSettings, testContact }) => {
     const { service, dayD, ownerPhone } = await prepareLimitDay({ db, serverClock, testServices, testSettings, testContact });
     const phone = uniquePhone();
