@@ -1,7 +1,7 @@
-# Přehled pokrytí (13. 12. 2026 15:50:52)
+# Přehled pokrytí (14. 12. 2026 13:23:21)
 
 Kritéria (AK) celkem: 414. Uzavřeno: 407 (98 %). Testy napsané, dávka neuzavřená: 0 (0 %). Test casy schválené, bez testů: 0. Test casy v konceptu: 0. Bez dávky: 0 (0 %). Odloženo: 7.
-Test casy: 736 (automatizovaných 720, z nich s testem 720). Poslední běh celé sady (2026-12-12T18-41-17-342Z-gate-3): 211 testů, prošlo 209.
+Test casy: 736 (automatizovaných 720, z nich s testem 720). Poslední běh celé sady (2026-12-14T08-31-30-972Z-gate-3): 864 testů, prošlo 848.
 
 | Položka | AK | Uzavřeno | Testy | Schváleno | Koncept | Bez dávky | Odloženo | Test casy |
 |---|---|---|---|---|---|---|---|---|
