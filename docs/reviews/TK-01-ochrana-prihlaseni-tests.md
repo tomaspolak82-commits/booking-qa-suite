@@ -17,6 +17,7 @@ Otisk vstupů: 37bbd24ccc6fc8155c94359fd4952eea8873a0ca03ff86926a981b04e67469d5
 | 6 | TC-01-71: `expect(hash).toBe(tokenHashOf(value))` je tautologie (`hash` už je výsledek `tokenHashOf`). | nízká | opraveno: řádek smazán, skutečnou kontrolu dělá řádek před ním (řádek `sessions` s otiskem) |
 | 7 | TC-01-61 nehlídá délku soli a otisku (sůl jen `> 0`). | nízká | vědomě neřešeno: TC ani AK délku nežádají |
 | — | TC-01-69 vyžaduje `Expires`, které AK13 nejmenuje (štítek `kód`); přechod aplikace na `Max-Age` by test shodil. | poznámka | vědomě neřešeno: test case to tak schválil |
+| K2-17 | `checkStored` (`support/tk01-scrypt.ts`) vracel `matches: true` i pro prázdný 0bajtový otisk; testy `TC-01-61`, `TC-01-62`, `TC-01-65`, `TC-01-67` nehlídaly plný tvar (`hashBytes > 0`, v `TC-01-62`/`65`/`67` také `algorithm`, `saltBytes > 0` a minima OWASP). | vysoká | opraveno (Gemini, opravy z kritiky 2): `checkStored` vrací `matches: false` při `hashBytes.length === 0`, `saltBytes.length === 0` nebo `algorithm !== 'scrypt'`; v `TC-01-61` a `TC-01-62` doplněno `hashBytes > 0` (v `TC-01-62` i `algorithm` a `saltBytes > 0`), v `TC-01-65` a `TC-01-67` plný tvar z `TC-01-61` včetně minim OWASP |
 
 Bez výhrad podle reviewera: TC-01-61 až 63, 65, 67, 69 až 72, 74; TC-01-64, 66, 68 jen s nálezem 4 (opraven).
 
@@ -32,3 +33,11 @@ Provedla hlavní relace 2026-12-13 nad `app_src` na zafixovaném commitu.
 6. `passwordProblem` (řádky 17–22) počítá `[...password].length` (body Unicode) a odmítá `< MIN_LENGTH` (12) a `> MAX_LENGTH` (256). Splněno.
 
 Výsledek: příkaz na serveru nastavuje heslo jen přes jádro, které hlídá délku; hranice zkoušejí TC-01-64 až 68 a 74 na tomto jádře. Ověřeno jen čtením kódu.
+
+Po opravě z kritiky 2 (#17) tři po sobě jdoucí běhy celé TK-01, pokaždé **27/27 passed, 0 failed, 0 skipped, 0 missing**:
+
+- `reports/runs/2026-12-14T06-26-50-798Z-_TK-01/record.json`
+- `reports/runs/2026-12-14T06-27-49-469Z-_TK-01/record.json`
+- `reports/runs/2026-12-14T06-28-50-180Z-_TK-01/record.json`
+
+Otisk vstupů: 61916ed7309f4579bf5f46c691fbba49feb47b041c038f5927a75616d498b8b0

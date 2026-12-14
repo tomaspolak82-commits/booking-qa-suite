@@ -2,7 +2,7 @@
 // docs/test-cases/TK-01-ochrana-prihlaseni.md (TC-01-64 to TC-01-68 and TC-01-74; TC-01-73 is a reading of the code and is not automated).
 // The password is set through the core of the command on the server (support/tk01-owner-password.ts); the wording of the refusal is
 // the application's own, so the tests read from it only the number of the limit. The owner's row is put back afterwards.
-import { EMOJI, PASSWORD_MAX, PASSWORD_MIN } from '../../data/tk01';
+import { EMOJI, OWASP_MINIMUM, PASSWORD_MAX, PASSWORD_MIN } from '../../data/tk01';
 import { randomPassword } from '../../support/owner';
 import { expect, test } from '../../support/tk01-fixtures';
 import { checkStored } from '../../support/tk01-scrypt';
@@ -43,6 +43,12 @@ test('a password of exactly 12 characters is accepted', { tag: ['@TK-01', '@TK-0
   // Assert: a new value in the shape of TC-01-61, and the hash the test worked out is the stored one, so this very password was stored
   expect(storedAfter).not.toBe(storedBefore);
   expect(check.parts, 'six parts scrypt$N$r$p$salt$hash').toHaveLength(6);
+  expect(check.algorithm).toBe('scrypt');
+  expect(check.saltBytes, 'the salt is not empty').toBeGreaterThan(0);
+  expect(check.hashBytes, 'the hash is not empty').toBeGreaterThan(0);
+  expect(check.N).toBeGreaterThanOrEqual(OWASP_MINIMUM.N);
+  expect(check.r).toBeGreaterThanOrEqual(OWASP_MINIMUM.r);
+  expect(check.p).toBeGreaterThanOrEqual(OWASP_MINIMUM.p);
   expect(check.matches).toBe(true);
 });
 
@@ -87,6 +93,12 @@ test('a password of exactly 256 characters is accepted and stored whole', { tag:
   // Assert: a new value in the shape of TC-01-61, and the hash worked out from the whole password is the stored one (not a cut one)
   expect(storedAfter).not.toBe(storedBefore);
   expect(check.parts, 'six parts scrypt$N$r$p$salt$hash').toHaveLength(6);
+  expect(check.algorithm).toBe('scrypt');
+  expect(check.saltBytes, 'the salt is not empty').toBeGreaterThan(0);
+  expect(check.hashBytes, 'the hash is not empty').toBeGreaterThan(0);
+  expect(check.N).toBeGreaterThanOrEqual(OWASP_MINIMUM.N);
+  expect(check.r).toBeGreaterThanOrEqual(OWASP_MINIMUM.r);
+  expect(check.p).toBeGreaterThanOrEqual(OWASP_MINIMUM.p);
   expect(check.matches).toBe(true);
 });
 

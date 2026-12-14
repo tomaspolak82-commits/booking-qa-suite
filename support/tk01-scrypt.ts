@@ -38,6 +38,18 @@ export async function checkStored(password: string, stored: string): Promise<Sto
   const params = { N: Number(n), r: Number(r), p: Number(p) };
   const saltBytes = Buffer.from(salt, 'base64');
   const hashBytes = Buffer.from(hash, 'base64');
+  if (algorithm !== 'scrypt' || saltBytes.length === 0 || hashBytes.length === 0) {
+    return {
+      parts,
+      algorithm,
+      ...params,
+      salt,
+      saltBytes: saltBytes.length,
+      hashBytes: hashBytes.length,
+      hash,
+      matches: false,
+    };
+  }
   const worked = await scryptOf(password, saltBytes, hashBytes.length, params);
   return {
     parts,

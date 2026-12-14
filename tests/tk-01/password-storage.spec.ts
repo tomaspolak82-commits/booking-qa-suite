@@ -24,6 +24,7 @@ test('the stored password is a salted scrypt hash with OWASP parameters', { tag:
   expect(check.parts, 'six parts scrypt$N$r$p$salt$hash').toHaveLength(6);
   expect(check.algorithm).toBe('scrypt');
   expect(check.saltBytes, 'the salt is not empty').toBeGreaterThan(0);
+  expect(check.hashBytes, 'the hash is not empty').toBeGreaterThan(0);
   expect(check.N).toBeGreaterThanOrEqual(OWASP_MINIMUM.N);
   expect(check.r).toBeGreaterThanOrEqual(OWASP_MINIMUM.r);
   expect(check.p).toBeGreaterThanOrEqual(OWASP_MINIMUM.p);
@@ -55,6 +56,9 @@ test('a password with a diacritic, an emoji and a dollar sign is stored alike', 
 
   // Assert: exactly six parts (the "$" of the password did not become a separator), parameters as in TC-01-61, the hash is the stored one
   expect(check.parts, 'six parts scrypt$N$r$p$salt$hash').toHaveLength(6);
+  expect(check.algorithm).toBe('scrypt');
+  expect(check.saltBytes, 'the salt is not empty').toBeGreaterThan(0);
+  expect(check.hashBytes, 'the hash is not empty').toBeGreaterThan(0);
   expect(check.N).toBeGreaterThanOrEqual(OWASP_MINIMUM.N);
   expect(check.r).toBeGreaterThanOrEqual(OWASP_MINIMUM.r);
   expect(check.p).toBeGreaterThanOrEqual(OWASP_MINIMUM.p);
