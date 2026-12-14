@@ -51,3 +51,7 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `eb
 Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
 
 Otisk vstupů: 064d6af4b8b445cd2a12b22859bb5f6e552be70bf537ba1545879c65000ebfd8
+
+2026-12-14 (Claude): otisk se změnil, testy dávky ne (`git diff --name-only bd8a6ce HEAD -- tests/us-05` je prázdný). Mezi soubory, které testy dávky importují přímo, žádný změněný není; který nepřímo importovaný soubor nebo soudce běhu otisk posunul, jsem neurčil. Review výše proto platí dál. Testy dávky prošly ve všech třech bězích celé sady v bráně 2026-12-14 (`2026-12-14T07-40-50-588Z-gate-1` až `gate-3`) a `check:done` uznává tři běhy na nových vstupech.
+
+Otisk vstupů: 65d90433dcad75466708990e29f1867d023ceb35806a5a60a7a0b025d2608dd1
