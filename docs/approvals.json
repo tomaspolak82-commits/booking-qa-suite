@@ -185,17 +185,17 @@
     }
   },
   "docs/bugs/BUG-004-empty-name-message-does-not-explain-missing-name.md": {
-    "sha256": "b180a8798af24b9e623a8d884dfd81111e2672f910d6a006ac489d4c9f3bc483",
-    "approvedAt": "2026-12-13T11:32:51.669Z",
+    "sha256": "920abd2c89fc3dd3954f1bbb143ef0724e523a3789052f72f3d67c82a122c983",
+    "approvedAt": "2026-12-14T13:12:29.858Z",
     "tests": {
-      "tests/tk-07/labels-and-messages.spec.ts": "1c1018ec04576d1181b35d51e0471e3d768a044c3e733e62209244d8fa3d5e12"
+      "tests/tk-07/labels-and-messages.spec.ts": "1c38971ebe6dcd9d4db1cc0bd00e9f41c09e9c5b0654f5ce2af520802e1c08dd"
     }
   },
   "docs/bugs/BUG-005-service-duration-message-does-not-name-the-field.md": {
-    "sha256": "f93d0a25547b9ebe0ed94572fd88fc538d9e34619f74a20471f50f8348d11d0e",
-    "approvedAt": "2026-12-13T11:32:53.689Z",
+    "sha256": "da1bf87c29c388cce28acc419f9e31728904bf879ed664181d759e13b0722dfc",
+    "approvedAt": "2026-12-14T13:12:29.858Z",
     "tests": {
-      "tests/tk-07/labels-and-messages.spec.ts": "1c1018ec04576d1181b35d51e0471e3d768a044c3e733e62209244d8fa3d5e12"
+      "tests/tk-07/labels-and-messages.spec.ts": "1c38971ebe6dcd9d4db1cc0bd00e9f41c09e9c5b0654f5ce2af520802e1c08dd"
     }
   },
   "docs/bugs/BUG-006-day-forms-keep-state-after-navigation.md": {
@@ -233,6 +233,13 @@
     "tests": {
       "tests/tk-02/perm-owner-pages.spec.ts": "5964a0c4d808b6a434c0191309468dd1beb7615a8ae74cf25be63f4e213610da",
       "tests/tk-02/perm-audit-and-card-pages.spec.ts": "a5ea67b37b95e4105055bc7f51c9af61061958aa39abd0fde68864f768a991fc"
+    }
+  },
+  "docs/bugs/BUG-011-delete-client-race-hides-error-message.md": {
+    "sha256": "49d9c3df809c9b997a9f250092c2b2f9fcd559fd3a887d9139750d373cbf7591",
+    "approvedAt": "2026-12-13T19:00:26.965Z",
+    "tests": {
+      "tests/us-17/delete-client-race.spec.ts": "d207809533cb168f4186bd345f8c27dbcbe56f61efb24e28ca0e5a158ddbb526"
     }
   }
 }
