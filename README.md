@@ -11,7 +11,7 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 **[Otevřít interaktivní přehled výsledků testů (GitHub Pages)](https://tomaspolak82-commits.github.io/booking-qa-suite/)** *(lokální výstup je také v [`site/index.html`](site/index.html))*
 
-[![Náhled interaktivního přehledu výsledků testů](docs/dashboard-screenshots/desktop-1440.png)](https://tomaspolak82-commits.github.io/booking-qa-suite/)
+[![Náhled přehledu výsledků testů: souhrnná čísla a trend běhů](docs/dashboard-screenshots/overview-1440.png)](https://tomaspolak82-commits.github.io/booking-qa-suite/)
 
 ---
 

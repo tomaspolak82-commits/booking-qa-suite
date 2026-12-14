@@ -131,9 +131,10 @@
     var plotH = H - padT - padB;
 
     var minPct = Math.min.apply(null, runs.map(function (r) { return r.passRatePct; }));
-    var yMin = Math.max(0, Math.floor(minPct - 1));
+    // Fixed 90-100 % axis so small differences are not visually exaggerated;
+    // widen it in steps of 10 only when a run drops below 90 %.
+    var yMin = Math.min(90, Math.floor(minPct / 10) * 10);
     var yMax = 100;
-    if (yMin === yMax) yMin = 95;
 
     function xFor(i) {
       if (runs.length === 1) return padL + plotW / 2;
