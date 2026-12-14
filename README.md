@@ -22,6 +22,17 @@ Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivé te
 - **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují testovací scénáře, píšou objekty stránek a testy a provádějí nezávislou kontrolu; člověk schvaluje požadavky, rozhoduje sporné případy a spouští finální bránu.
 - **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
 
+## Plán projektu
+
+| Krok | Co | Stav |
+|---|---|---|
+| 1. Testovací sada | user stories, test casy a automatizované testy pro celou aplikaci, reporty chyb, přehled výsledků | hotovo |
+| 2. Testy v GitHub Actions | jádro `@core` při každém pushi, celá sada jednou měsíčně a při každé změně aplikace | připravuje se |
+| 3. Automatické mutační testy | samostatný projekt booking-qa-evaluator: AI pravidelně vloží do kopie aplikace náhodnou chybu a měří se, jestli ji sada chytí; stejné chyby dostanou i původní testy aplikace pro srovnání | plánováno |
+| 4. Ukázka výsledků | jedna stránka s historií běhů a podílem chycených chyb | plánováno |
+
+Podrobný plán je v [`docs/plan.md`](docs/plan.md).
+
 ## Jak postupujeme
 
 ```mermaid
