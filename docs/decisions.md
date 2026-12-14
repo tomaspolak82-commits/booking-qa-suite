@@ -385,9 +385,10 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Nedělalo se:** `protect-judges` jako `PreToolUse` pro Codex (blokoval by i čtení cest a `protect-tests` by Codexu zakázal psát testy; nutná úprava `guard.mjs` v údržbě). Gemini hooky (`.gemini/settings.json`): neověřeno, zda je Antigravity CLI načítá.
 - **Návrh do údržby soudců:** přidat `.codex/` do `judges` v `guard.mjs` a do manifestu soudců, aby změnu hooku Codexu hlídala i brána.
 
-## 2026-12-14: Denně jen jádro, celá sada občas (Tomáš)
+## 2026-12-14: Vrstvy testů, běžný provoz jen jádro (Tomáš)
 
-- **Rozhodnuto:** testy se rozdělí podle rizika do vrstev a vrstvy se pouštějí odděleně: rychlá kontrola (asi 20 testů), jádro (asi 100 až 150 testů na hlavní rizika: zdvojená rezervace, správný čas a přechod času, únik cizích dat, přístup do správy bez přihlášení, průchod objednávky) a celá sada. Denně běží jádro, celá sada občas (návrh: jednou týdně a před vydáním). Mutační testy (booking-qa-evaluator) míří na jádro, na celou sadu jen občas.
-- **Proč:** 864 testů na malý systém je nad rámec rizika; celá sada běží asi 25 minut po jednom testu a denní běhy celé sady na GitHubu by spolu s ostatními repy vyčerpaly limit 2 000 minut měsíčně (spočítáno 2026-12-14 ze skutečných běhů: ostatní repa asi 200 min za 30 dní, v ustáleném stavu odhad asi 400).
-- **Mění:** bod (4) „Hotovo“ v `docs/plan.md` a krok D: denní zelený běh se týká jádra, celá sada musí být zelená při svém pravidelném běhu.
-- **Přehodnotit:** po prvních změřených bězích na GitHubu (skutečná délka jádra a přípravy).
+- **Rozhodnuto:** testy se rozdělí podle rizika do vrstev, které se pouštějí odděleně: rychlá kontrola (`@smoke`, asi 20 testů), jádro (`@core`, asi 100 až 150 testů na hlavní rizika: zdvojená rezervace, správný čas a přechod času, únik cizích dat, přístup do správy bez přihlášení, průchod objednávky) a celá sada (všechny testy, nic se nemaže).
+- **Kdy co běží:** aplikace se měnit nebude (slouží jen k testování). V běžném provozu běží jen jádro: v repu sady při pushi (mění se jen testy) a v booking-qa-evaluator v každém kole mutačního testu (čistý běh jádra a běh na kopii s vloženou chybou). Celá sada běží na GitHubu jednou měsíčně (testy citlivé na datum) a vždy kompletně při jakémkoli zásahu do aplikace. Mutační testy míří na jádro, na celou sadu jen občas.
+- **Proč:** 864 testů na malý systém je nad rámec rizika; celá sada běží asi 25 minut po jednom testu a denní běhy celé sady na GitHubu by spolu s ostatními repy vyčerpaly limit 2 000 minut měsíčně (spočítáno 2026-12-14 ze skutečných běhů: ostatní repa asi 200 min za 30 dní, v ustáleném stavu odhad asi 400). Nad neměnnou aplikací denní běh nic nového nenajde; smysl má jako čistý běh u mutačního testu. Odhad spotřeby s tímto nastavením asi 950 min měsíčně (neměřeno).
+- **Mění:** bod (4) „Hotovo“ a krok D v `docs/plan.md`.
+- **Přehodnotit:** po prvních změřených bězích na GitHubu (skutečná délka jádra a přípravy); placený GitHub Pro (asi 3 000 min) nebo rozpočet za minuty navíc až podle měřené spotřeby.
