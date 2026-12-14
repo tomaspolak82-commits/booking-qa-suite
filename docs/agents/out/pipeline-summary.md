@@ -131,3 +131,37 @@ Existující **BUG-002** je aktualizovaný novou trojicí důkazů a potřebuje 
 - Tři běhy `@US-18` (`21/21 passed`): `reports/runs/2026-12-13T18-06-52-016Z-_US-18/record.json`, `reports/runs/2026-12-13T18-07-59-979Z-_US-18/record.json`, `reports/runs/2026-12-13T18-09-10-548Z-_US-18/record.json`.
 - Celá sada (`npm test`): `reports/runs/2026-12-13T18-10-17-180Z-all/record.json` (**848/864 passed, 16 failed** — všech 16 pádů jsou známé chyby aplikace `BUG-001` až `BUG-011`; všechny testy `US-18` včetně `TC-18-01` a `TC-18-07` v celé sadě prošly).
 - Nový report chyby: `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` (čeká na schválení Tomášem: `npm run approve -- docs/bugs/BUG-011-delete-client-race-hides-error-message.md`).
+
+## Opravy z kritiky 2 (Gemini)
+
+| Dávka | Výsledek `check:done` | Tři běhy na konečném kódu | Otisk vstupů | Commit |
+|---|---|---|---|---|
+| US-18-vypis-a-obsah-zaznamu | DONE | `21/21 passed` | `d34352925eb8840f16ceb0a2a46eaa430377ffdfebf12ce730be3e7a9f25b420` | `83b0aab` |
+| US-18-strankovani-a-filtry | DONE (sdílený `us18-pipeline-fixtures.ts`) | `21/21 passed` | `cfb9ee04e980b4f68d91ab5ff76e829a9550f8391c29179ea8d92185b57d8f13` | `83b0aab` |
+| TK-01-ochrana-prihlaseni | DONE | `27/27 passed` | `61916ed7309f4579bf5f46c691fbba49feb47b041c038f5927a75616d498b8b0` | `fe4ca2b` |
+| US-17-poznamky-a-smazani-klienta | DONE (`BUG-011` schválen) | `33/37 passed, 4 failed` (1× `BUG-002` v druhé dávce, 3× `BUG-011`) | `342f8d5106b77b737a140b9f49472facffe71047fbe79db6fef0544a1e941dc7` | `eff75a0` |
+| TK-07-pristupnost | DONE (`BUG-004`, `BUG-005` schváleny) | `50/52 passed, 2 failed` (`BUG-004`, `BUG-005`) | `5a9dc2408cd62283005c91506ced4fc9c642d8c1e280e671bd124e75ed054a7b` | `708ac2f` |
+| TK-07-responzivita-a-uvodni-stranka | DONE (sdílené `tk07-tab-walk.ts`, `tk07-checks.ts`) | `50/52 passed, 2 failed` (`BUG-004`, `BUG-005` v druhé dávce; všechny testy dávky prošly) | `00fcff28c12c15a2a1a2d060d3d8114a9e964b4d8b15126b451dd4cc3bdbd186` | `708ac2f` |
+| US-12-rucni-zapis-nove-rezervace | DONE | `63/65 passed, 2 failed` (`BUG-007`, `BUG-008` v druhých dávkách; všechny testy dávky prošly) | `e2643613864c76f81ea336905590dd5e8a390120be6bb08b93431611d5ae447d` | `bfd68fb` |
+| US-16-prirazeni-rezervace-ke-klientovi | DONE (`BUG-009` schválen) | `20/21 passed, 1 failed` (`BUG-009`) | `8fbfb5fd3b0b4e11893db16925c0592a73fe41046bf48e4ee73a32c69a719325` | `3fd0bd1` |
+| US-15-pracovni-doba | DONE | `58/58 passed` | `6ec7e16d7d71d2d84da9ec6a6252729927f9ae3f16e8d994f323ad7a9aefbfa1` | `a0bd9b2` |
+
+- Opraveno přesně osm nálezů podle `docs/agents/gemini-critic-2-fixes.md`:
+  1. **#13** (`support/us18-pipeline-fixtures.ts`, `tests/us-18/audit-list.spec.ts`): do `ObjectAuditSeed.write` doplněna větev `agoMs` (včetně chyby pro záporné `agoMs`; sdílený `support/us18-audit.ts` nezměněn). V `TC-18-01` a `TC-18-07` se nejnovější řádek zapisuje dříve než starší (`agoMs: 0 / 2000 / 4000`, resp. `0 / 2000`, nikdy v budoucnosti), aby `id` šlo opačně než `occurred_at`, a oba testy ověřují pořadí vrácených `id` i `occurredAt`.
+  2. **#17** (`support/tk01-scrypt.ts`, `tests/tk-01/password-storage.spec.ts`, `tests/tk-01/password-length.spec.ts`): `checkStored` vrací `matches: false` při `algorithm !== 'scrypt'`, `saltBytes.length === 0` nebo `hashBytes.length === 0`. V `TC-01-61` a `TC-01-62` doplněno `hashBytes > 0` (v `TC-01-62` i `algorithm` a `saltBytes > 0`), v `TC-01-65` a `TC-01-67` ověřen plný tvar z `TC-01-61` včetně minim parametrů OWASP.
+  3. **#1** (`tests/us-17/delete-client.spec.ts`): ověřeno v `app_src/src/modules/clients/api.ts`, že `deleteClient` nezapisuje nic pod ID poznámek. `expectDeletionEntry` nyní ověřuje přesně `entries.map((entry) => entry.action)` = `['client.deleted']` a `TC-17-60` navíc kontroluje, že po značce `mark` nevznikl žádný záznam auditu ani pod ID smazaných poznámek.
+  4. **#25** (`pages/tk07-tab-walk.ts:50`): `TabWalk.markControls()` vynechává záporný `tabindex` jen u prvků, které nejsou `a[href], button, input, select, textarea`. Všechny testy `TC-07-69` i `TC-07-67` prošly bez přeskočeného ovládacího prvku.
+  5. **#26** (`support/tk07-checks.ts:62-67`): `expectOutlineContrast` před výpočtem kontrastu volá `expectVisibleOutlines(walk, label)` (ověřuje `outlineProblem(stop)` u každé zastávky a `skippedAndExtra(walk)`) a poté poměr `>= 3 : 1`.
+  6. **#9** (`tests/us-12/manual-write-limits.spec.ts`): v `TC-12-19` uloženo `us12.auditCount('client.created')` před odesláním, po kroku 3 ověřen nezměněný počet a po uložení v kroku 5 přírůstek `+1`.
+  7. **#11** (`tests/us-16/manual-booking-client.spec.ts`): v `TC-16-11` nahrazeno `auditActions(bookingId, 'client.created')` za kontrolu počtu `assignData.auditCount('client.created')` před/po uložení a `expect(await assignData.audit(clientE.id)).toEqual([])`.
+  8. **#18** (`tests/us-15/schedule-database-checks.spec.ts`): do pole `wrong` v `TC-15-11` přidány `{ closed: false, opensAt: '09:00', closesAt: '17:02' }` a `{ closed: false, opensAt: '09:00', closesAt: '17:00:30' }`.
+- `npx tsc --noEmit -p .`: exit 0.
+- Tři po sobě jdoucí běhy všech dotčených tagů na konečném kódu:
+  - `@US-18` (`21/21 passed`): `reports/runs/2026-12-14T06-21-12-360Z-_US-18/record.json`, `reports/runs/2026-12-14T06-22-37-223Z-_US-18/record.json`, `reports/runs/2026-12-14T06-23-53-411Z-_US-18/record.json`.
+  - `@TK-01` (`27/27 passed`): `reports/runs/2026-12-14T06-26-50-798Z-_TK-01/record.json`, `reports/runs/2026-12-14T06-27-49-469Z-_TK-01/record.json`, `reports/runs/2026-12-14T06-28-50-180Z-_TK-01/record.json`.
+  - `@US-17` (`33/37 passed, 4 failed` — známé `BUG-002`, 3× `BUG-011`): `reports/runs/2026-12-14T06-31-06-197Z-_US-17/record.json`, `reports/runs/2026-12-14T06-33-05-105Z-_US-17/record.json`, `reports/runs/2026-12-14T06-34-56-510Z-_US-17/record.json`.
+  - `@TK-07` (`50/52 passed, 2 failed` — známé `BUG-004`, `BUG-005`): `reports/runs/2026-12-14T06-38-23-667Z-_TK-07/record.json`, `reports/runs/2026-12-14T06-40-33-338Z-_TK-07/record.json`, `reports/runs/2026-12-14T06-42-43-909Z-_TK-07/record.json`.
+  - `@US-12` (`63/65 passed, 2 failed` — známé `BUG-007`, `BUG-008`): `reports/runs/2026-12-14T06-46-08-614Z-_US-12/record.json`, `reports/runs/2026-12-14T06-48-18-888Z-_US-12/record.json`, `reports/runs/2026-12-14T06-50-37-893Z-_US-12/record.json`.
+  - `@US-16` (`20/21 passed, 1 failed` — známý `BUG-009`): `reports/runs/2026-12-14T06-53-56-957Z-_US-16/record.json`, `reports/runs/2026-12-14T06-55-10-701Z-_US-16/record.json`, `reports/runs/2026-12-14T06-56-30-840Z-_US-16/record.json`.
+  - `@US-15` (`58/58 passed`): `reports/runs/2026-12-14T06-58-41-008Z-_US-15/record.json`, `reports/runs/2026-12-14T07-00-34-445Z-_US-15/record.json`, `reports/runs/2026-12-14T07-02-25-798Z-_US-15/record.json`.
+- Nové reporty chyb aplikace: žádné (všechny opravené testy prošly; zbývající pády odpovídají již schváleným známým chybám `BUG-002`, `BUG-004`, `BUG-005`, `BUG-007`, `BUG-008`, `BUG-009`, `BUG-011`).
