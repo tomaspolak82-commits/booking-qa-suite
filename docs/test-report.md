@@ -1,17 +1,18 @@
 # Závěrečná testovací zpráva: booking-qa-suite
 
-Stav k 13. 12. 2026. Aplikace pod testem: rezervační systém massage-booking (klon v `app_src/`, zafixovaný commit podle `docs/decisions.md`). Testy běží lokálně proti databázi `booking_qa_test`, nikdy proti nasazené ukázce.
+Stav k 14. 12. 2026. Aplikace pod testem: rezervační systém massage-booking (klon v `app_src/`, zafixovaný commit podle `docs/decisions.md`). Testy běží lokálně proti databázi `booking_qa_test`, nikdy proti nasazené ukázce.
 
-**Otevřené body této zprávy:** výsledek brány z 13. 12. a opravy z kritiky (`docs/agents/gemini-critic-fixes.md`) se doplní, až doběhnou. Sada zatím neběží v CI (viz Rizika).
+**Otevřený bod této zprávy:** běhy v GitHub Actions (tři běhy jádra po sobě a jeden běh celé sady, krok D v `docs/plan.md`) zatím neproběhly. Lokální část je uzavřená.
 
 ## Shrnutí
 
 - **Rozsah:** 18 user stories a 8 technických kritérií, celkem 414 akceptačních kritérií (AK), všechna odvozená z `app_src/docs/spec.md`.
 - **Pokrytí:** 407 AK (98 %) uzavřeno testem v dávce, která prošla kontrolou `check:done`; 7 AK vědomě odloženo, protože je ověřují testy jiných dávek (níže). Žádné AK bez dávky.
 - **Test casy:** 736, z toho 720 automatizovaných (všech 720 má test), 16 ověřených čtením kódu aplikace se záznamem soubor:řádek.
-- **Dávky:** 42 dávek test casů, všech 42 `RESULT: DONE` (`npm run check:done`, 13. 12. 2026).
-- **Nalezené chyby aplikace:** 10 (4 střední, 6 nízkých), všechny popsané v `docs/bugs/` a schválené Tomášem.
-- **Poslední běh celé sady:** brána 13. 12. 2026 (`reports/runs/2026-12-13T17-13-44-250Z-gate-3`), 864 testů za 25 minut, 849 prošlo. 13 pádů jsou schválené chyby aplikace, 2 pády jsou chyba testů US-18 (příprava dat auditu nepočítá s cizími záznamy z celé sady, v běhu jen US-18 testy procházejí); oprava v `docs/agents/gemini-critic-fixes.md`, bod 5. Brána proto zatím neprošla.
+- **Dávky:** 42 dávek test casů, všech 42 `RESULT: DONE` (`npm run check:done`, 14. 12. 2026).
+- **Nalezené chyby aplikace:** 11 (5 středních, 6 nízkých), všechny popsané v `docs/bugs/` a schválené Tomášem.
+- **Poslední brána:** 14. 12. 2026. Celá sada 3× (`reports/runs/2026-12-14T07-40-50-588Z-gate-1` až `gate-3`): 864 testů, pokaždé 848 prošlo a 16 pádů jsou testy schválených chyb aplikace. Nové a změněné testy 10× (`2026-12-14T08-56-46-312Z-gate-repeat`): 6389 z 6390 prošlo. Jediný pád (TC-01-90) je zapsaný jako ojedinělý pád pod zátěží (`docs/one-off-failures.md`); samostatně test prošel 13× z 13. Brána proto formálně neprošla; další se nepouští a stabilitu doloží běhy v GitHub Actions (`docs/decisions.md`, 2026-12-14).
+- **Kritika testů:** dvě kola nezávislé kritiky (Gemini) nad celou sadou; vysoké nálezy a vybrané další jsou opravené (`docs/agents/gemini-critic-fixes.md`, `docs/agents/gemini-critic-2-fixes.md`), zbytek je vědomě neřešený (`docs/agents/out/critic-gemini.md`, `docs/agents/out/critic-gemini-2.md`).
 
 ## Pokrytí podle položek
 
@@ -40,6 +41,7 @@ Zdroj: `docs/coverage.md` (generuje `npm run coverage`), stejná data v přehled
 | BUG-002 | střední | Adresa jen z mezer na kartě klienta smaže uloženou adresu, místo aby se neuložila. |
 | BUG-007 | střední | Audit změny služby vynechá nezměněnou délku a cenu služby. |
 | BUG-008 | střední | Úprava rezervace přijme neexistující pražský čas při přechodu na letní čas (02:30). |
+| BUG-011 | střední | Prohrané smazání klienta při souběhu nezobrazí hlášku odmítnutí. |
 | BUG-003 | nízká | Záznam chyby v technickém logu má navíc pole `level` a `dbCode`. |
 | BUG-004 | nízká | Hláška pro jméno z mezer nevysvětluje, že jméno chybí. |
 | BUG-005 | nízká | Hláška neplatné délky služby nepojmenuje délku ani povolené hodnoty. |
@@ -59,7 +61,9 @@ Testy, které chyby odhalily, zůstávají beze změny a padají, dokud chyba tr
 
 ## Rizika a technický dluh
 
-- **Sada neběží v CI.** Repozitář zatím není na GitHubu, workflow neexistuje (kroky B a D v `docs/plan.md`). Do té doby sada běží jen na Tomášově PC a spolehlivost mimo Windows (přihlášení k databázi účtem Windows) není ověřená.
+- **Sada zatím neběží v CI.** Repozitář zatím není na GitHubu, workflow neexistuje (krok D v `docs/plan.md`). Do té doby sada běží jen na Tomášově PC a spolehlivost mimo Windows (přihlášení k databázi účtem Windows, příkaz `sc.exe`) není ověřená; příprava databáze se pro Linux runner GitHubu musí upravit.
+- **Rozsah je vědomě úplný, ne úsporný.** 864 E2E testů na malý systém je nad rámec rizika: cílem bylo pokrýt každé AK. Velká část kontrol (mřížka časů při přechodu času, parametry ukládání hesla, tvar záznamu auditu, omezení v databázi) by v reálném projektu patřila do rychlejších testů nižší vrstvy (unit, API). Pro běžný provoz jsou proto testy rozdělené do vrstev: rychlá kontrola, jádro na hlavní rizika a celá sada, která běží jednou měsíčně a vždy při zásahu do aplikace (README, oddíl „Kdy které testy běží“; značky `@core` se doplní v kroku D).
+- **Ojedinělé pády** se zapisují do `docs/one-off-failures.md`; při druhém výskytu stejného testu se pátrá po příčině.
 - **Kontrolu dělaly převážně modely AI.** Testy psali subagenti Claude, Codex a Gemini Hydrogen, revidoval Gemini Hydrogen a kritikoval Gemini Neon; Claude výsledky ověřoval skriptem (`check:done`, otisky vstupů) a namátkovým čtením kódu. Revize Hydrogenu z 13. 12. měla 2 mylné nálezy z 10, kritik Neon je odhalil (kontrolní past prošla). Ruční namátková kontrola testů člověkem zatím neproběhla.
 - **Zdvojený kód v `support/`, `pages/` a `data/`** (kritika 13. 12., nálezy #4, #5, #6, #8, #9): zámek zápisů 4×, simulace selhání auditu 5×, lokátory detailu rezervace a auditu v 6 až 7 page objectech, hláška „Něco se pokazilo“ v 8 souborech, oprava kódování na 2 místech. Riziko: při změně aplikace se opraví jen část kopií. Vědomě neřešeno v této fázi; kandidát na úklidovou dávku.
 - **Jeden worker:** testy sdílí databázi a běží sériově (`workers: 1`), celý běh trvá desítky minut a poroste s počtem testů.
