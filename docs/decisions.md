@@ -384,3 +384,10 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Codex:** `.codex/hooks.json` spouští stejný `stop-dod.mjs` jako Claude Code (Codex nesmí skončit, dokud má poslední běh pád bez úplného reportu). Codex projektové hooky pustí, až je Tomáš schválí příkazem `/hooks`; po každé změně souboru znovu.
 - **Nedělalo se:** `protect-judges` jako `PreToolUse` pro Codex (blokoval by i čtení cest a `protect-tests` by Codexu zakázal psát testy; nutná úprava `guard.mjs` v údržbě). Gemini hooky (`.gemini/settings.json`): neověřeno, zda je Antigravity CLI načítá.
 - **Návrh do údržby soudců:** přidat `.codex/` do `judges` v `guard.mjs` a do manifestu soudců, aby změnu hooku Codexu hlídala i brána.
+
+## 2026-12-14: Denně jen jádro, celá sada občas (Tomáš)
+
+- **Rozhodnuto:** testy se rozdělí podle rizika do vrstev a vrstvy se pouštějí odděleně: rychlá kontrola (asi 20 testů), jádro (asi 100 až 150 testů na hlavní rizika: zdvojená rezervace, správný čas a přechod času, únik cizích dat, přístup do správy bez přihlášení, průchod objednávky) a celá sada. Denně běží jádro, celá sada občas (návrh: jednou týdně a před vydáním). Mutační testy (booking-qa-evaluator) míří na jádro, na celou sadu jen občas.
+- **Proč:** 864 testů na malý systém je nad rámec rizika; celá sada běží asi 25 minut po jednom testu a denní běhy celé sady na GitHubu by spolu s ostatními repy vyčerpaly limit 2 000 minut měsíčně (spočítáno 2026-12-14 ze skutečných běhů: ostatní repa asi 200 min za 30 dní, v ustáleném stavu odhad asi 400).
+- **Mění:** bod (4) „Hotovo“ v `docs/plan.md` a krok D: denní zelený běh se týká jádra, celá sada musí být zelená při svém pravidelném běhu.
+- **Přehodnotit:** po prvních změřených bězích na GitHubu (skutečná délka jádra a přípravy).
