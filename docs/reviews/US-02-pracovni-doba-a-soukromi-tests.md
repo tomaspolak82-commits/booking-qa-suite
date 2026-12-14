@@ -54,3 +54,7 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `af
 Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
 
 Otisk vstupů: 5f73e2e3d832371559c1f49e04b03483e8c4c7d7dd91f326bdb2ef478bad718d
+
+2026-12-14 (Claude): otisk se změnil jen kvůli sdílenému `pages/page-contents.ts`. Brána 13. 12. spadla v TC-02-80 (dávka TK-02, 1 z 6390 běhů) na `response.body: Target page, context or browser has been closed`. Příčiny byly dvě: posluchač odpovědí zůstal zapnutý i po `contents()` a sbíraly se i adresy `blob:` (mají stejný origin, ale objekt si vytvořil prohlížeč a mohl ho uvolnit dřív, než se tělo přečetlo). Oprava: `contents()` posluchač odpojí, sbírají se jen odpovědi `http:`/`https:` a chyba čtení těla se hlásí v `contents()` jako `BLOKOVÁNO` s adresou, ne jako neošetřený promise. Odpovědi serveru se sbírají stejně jako dřív. Nezávislé review (`test-reviewer`, Sonnet) potvrdilo, že TC-02-41 až 45, 79 a 80 ověřují totéž AK. Ověření: TC-02-80 20× po sobě bez pádu (předtím 2 pády z 12), pak tři běhy `@US-02` (32/32) a `@TK-02` (132/134; padají jen TC-02-62 a TC-02-77, známá chyba aplikace BUG-010).
+
+Otisk vstupů: 795ca85774ff837b8cc3060db00af942cc4cff2432aac6914999f5cf8fa1da18

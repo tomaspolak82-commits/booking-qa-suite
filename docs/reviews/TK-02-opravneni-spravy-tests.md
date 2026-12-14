@@ -26,3 +26,7 @@ Oba zbývající pády (`perm-owner-pages.spec.ts:67` v TC-02-62 a `perm-audit-a
 Bez Playwright testu. `npm run check:owner-guard`: exit 0, **59 exportů modulů zařazeno, 34 vyžaduje majitelku a volá requireOwner, 25 serverových akcí pokryto katalogem nebo schválenou výjimkou**. `npm run test:scripts`: exit 0, **104/104** (ověřeno v předchozím běhu pipeline, skripty ani moduly aplikace se nezměnily).
 
 Otisk vstupů: f10ba53fb635d42ef7c4aa8767789a066929567ac3cc96f505ed8e1522c63e99
+
+2026-12-14 (Claude): otisk se změnil jen kvůli sdílenému `pages/page-contents.ts`. Brána 13. 12. spadla v TC-02-80 (1 z 6390 běhů) na `response.body: Target page, context or browser has been closed`. Příčiny byly dvě: posluchač odpovědí zůstal zapnutý i po `contents()` a sbíraly se i adresy `blob:` (mají stejný origin, ale objekt si vytvořil prohlížeč a mohl ho uvolnit dřív, než se tělo přečetlo). Oprava: `contents()` posluchač odpojí, sbírají se jen odpovědi `http:`/`https:` a chyba čtení těla se hlásí v `contents()` jako `BLOKOVÁNO` s adresou, ne jako neošetřený promise. Odpovědi serveru se sbírají stejně jako dřív. Nezávislé review (`test-reviewer`, Sonnet) potvrdilo, že TC-02-41 až 45, 79 a 80 ověřují totéž AK. Ověření: TC-02-80 20× po sobě bez pádu (předtím 2 pády z 12), pak tři běhy `@TK-02` (132/134; padají jen TC-02-62 a TC-02-77, známá chyba aplikace BUG-010).
+
+Otisk vstupů: 3426b27798bccda8ca660da9128e33debd17941f6ca8c393159a972fd36a503a
