@@ -4,10 +4,10 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 ![Testy](https://img.shields.io/badge/testy-861-0ea5e9)
 ![Pokrytí AK](https://img.shields.io/badge/pokrytí%20AK-407%2F414%20(98%20%25)-22c55e)
-![Retries](https://img.shields.io/badge/retries-0-64748b)
+![Opakování](https://img.shields.io/badge/opakování-0-64748b)
 ![Nalezené chyby](https://img.shields.io/badge/nalezené%20chyby-11-f59e0b)
 
-**[Otevřít interaktivní dashboard výsledků testů (GitHub Pages)](https://tomaspolak82-commits.github.io/booking-qa-suite/)** *(lokální výstup je také v [`site/index.html`](site/index.html))*
+**[Otevřít interaktivní přehled výsledků testů (GitHub Pages)](https://tomaspolak82-commits.github.io/booking-qa-suite/)** *(lokální výstup je také v [`site/index.html`](site/index.html))*
 
 ---
 
@@ -15,28 +15,28 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivého QA portfolia bez toho, aby agenti „ohýbali“ testy k zelenému výsledku:
 
-- **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují test casy, píšou page objecty a testy a provádějí nezávislé review; člověk schvaluje user stories, rozhoduje sporné případy a spouští finální bránu.
+- **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují testovací scénáře, píšou objekty stránek a testy a provádějí nezávislou kontrolu; člověk schvaluje požadavky, rozhoduje sporné případy a spouští finální bránu.
 - **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
 
 ## Jak postupujeme
 
 ```mermaid
 flowchart LR
-    US["User story & AK\n(docs/user-stories/)"] --> TC["Test casy\n(docs/test-cases/)"]
+    US["Uživatelské příběhy a AK\n(docs/user-stories/)"] --> TC["Testovací scénáře\n(docs/test-cases/)"]
     TC --> AT["Automatizované testy\n(tests/, pages/)"]
-    AT --> REV["Nezávislé review\n(čistý kontext)"]
-    REV --> RUN3["3 běhy po sobě\n(retries: 0)"]
-    RUN3 --> GATE["Brána & schválení\n(npm run gate)"]
+    AT --> REV["Nezávislá kontrola\n(čistý kontext)"]
+    REV --> RUN3["3 běhy po sobě\n(bez opakování)"]
+    RUN3 --> GATE["Brána a schválení\n(npm run gate)"]
     GATE -->|pád = chyba aplikace| BUG["Záznam v docs/bugs/\n(test zůstává beze změny)"]
-    GATE -->|vše ověřeno| DONE["Uzavřená dávka\n(RESULT: DONE)"]
+    GATE -->|vše ověřeno| DONE["Uzavřená dávka\n(hotovo)"]
 ```
 
 ## Čím se sada liší
 
-- **Soudci chránění před změnou:** skripty v [`scripts/`](scripts/), konfigurace v [`.claude/`](.claude/), [`CLAUDE.md`](CLAUDE.md), [`package.json`](package.json) a [`playwright.config.ts`](playwright.config.ts) jsou pro agenty uzamčené hooky a manifestem otisků. Agent nemůže zmírnit kontrolu ani vypnout lint.
+- **Soudci chránění před změnou:** skripty v [`scripts/`](scripts/), konfigurace v [`.claude/`](.claude/), [`CLAUDE.md`](CLAUDE.md), [`package.json`](package.json) a [`playwright.config.ts`](playwright.config.ts) jsou pro agenty uzamčené hooky a manifestem otisků. Agent nemůže zmírnit kontrolu ani vypnout statickou kontrolu kódu.
 - **Žádné tiché náhrady:** pokud chybí data, lokátor nebo neběží prostředí, test nebo skript hlásí `BLOKOVÁNO` a skončí. Výchozí hodnoty ani potlačené chyby (`catch`) nejsou povolené.
 - **Chyba aplikace = nález, ne úprava testu:** když test odhalí odchylku od akceptačního kritéria, test se neupravuje na zelenou. Vznikne záznam v [`docs/bugs/`](docs/bugs/) a test dál padá jako evidovaná známá chyba.
-- **`retries: 0`:** stabilita se neřeší opakováním selhaného testu, ale třemi po sobě jdoucími běhy bez jediného opakování.
+- **Bez automatického opakování (`retries: 0`):** stabilita se neřeší opakováním selhaného testu, ale třemi po sobě jdoucími běhy bez jediného opakování.
 
 ## Výsledky v číslech
 
@@ -97,13 +97,13 @@ booking-qa-suite/
 │  ├─ decisions.md        architektonická a QA rozhodnutí
 │  └─ publish-audit.md    audit před zveřejněním repozitáře
 ├─ tests/                 861 E2E testů (Playwright, rozdělené po US/TK)
-├─ pages/                 page objecty — jediné místo s lokátory
+├─ pages/                 objekty stránek — jediné místo s lokátory
 ├─ data/                  testovací data
-├─ support/               fixtures (čistá DB pro každý běh, hodiny serveru, ALTCHA)
-├─ scripts/               spouštěč testů, lint, check:done, brána (npm run gate)
-├─ tools/dashboard/       generátor statického dashboardu (node tools/dashboard/build.mjs)
-├─ site/                  vygenerovaný dashboard pro GitHub Pages (index.html + data.json)
-├─ .github/workflows/     workflow pro nasazení dashboardu na GitHub Pages
+├─ support/               pomocné přípravy (čistá DB pro každý běh, hodiny serveru, ALTCHA)
+├─ scripts/               spouštěč testů, kontrola kódu, kontrola dávek, brána (npm run gate)
+├─ tools/dashboard/       generátor statického přehledu výsledků (node tools/dashboard/build.mjs)
+├─ site/                  vygenerovaný přehled pro GitHub Pages (index.html + data.json)
+├─ .github/workflows/     automatické nasazení přehledu na GitHub Pages
 └─ reports/               záznamy běhů (v .gitignore) a otisk poslední brány
 ```
 
@@ -128,16 +128,16 @@ npm test
 npm run check:stories
 npm run test:scripts
 
-# 5. Přegenerování statického dashboardu (bez npm, bez externích závislostí)
+# 5. Přegenerování statického přehledu výsledků (bez npm, bez externích závislostí)
 node tools/dashboard/build.mjs
 ```
 
 ## Technologie
 
 - **Testování:** Playwright (`1.65.2`), TypeScript (`7.0.2`), `@axe-core/playwright` (`4.14.1`)
-- **Prostředí a databáze:** Node.js (`type: module`), PostgreSQL 18 (`pg`), lokální preload pro posun serverových hodin (`NODE_OPTIONS`)
+- **Prostředí a databáze:** Node.js (`type: module`), PostgreSQL 18 (`pg`), lokální skript pro posun serverových hodin (`NODE_OPTIONS`)
 - **Kontrola kvality a AST:** `@babel/parser`, `node --test`
-- **Dashboard:** čisté HTML, CSS a vanilla JavaScript bez externích CDN (generuje Node.js skript)
+- **Přehled výsledků:** čisté HTML, CSS a JavaScript bez externích knihoven (generuje Node.js skript)
 
 ## Co je mimo rozsah a co bych udělal jinak v reálném projektu
 
