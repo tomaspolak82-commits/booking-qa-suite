@@ -179,7 +179,7 @@ Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí
 | 5 Rozšíření | další story podle rizika, jedna dávka po druhé, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
 | 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
 | 7 Záměrné chyby | zrušeno v tomto repu (Tomáš 2026-12-12): mutační měření dělá jen booking-qa-evaluator, nezávisle na téhle sadě | — |
-| 8 Zveřejnění | repo je zatím soukromé; veřejné bude s přehledem výsledků na GitHub Pages, až budou hotové mutační testy v booking-qa-evaluator (Tomáš 2026-12-14) | push a zveřejnění jen na Tomášův pokyn |
+| 8 Zveřejnění | repo je veřejné od 2026-12-14 (Tomáš), přehled výsledků na GitHub Pages se nasazuje při pushi změn v `site/` | push jen na Tomášův pokyn |
 
 User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0). Automatizuje se pak po jedné story. První automatizovaná story (Tomáš 2026-12-10) je rezervace termínu klientem; nácvik ve fázi 3 jen na jejím jádru (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení; uložení doloží pohled majitelky nebo kontrola dat), zbytek ve fázi 5. Neautomatizovaná AK se v pokrytí vedou jako odložená.
 
