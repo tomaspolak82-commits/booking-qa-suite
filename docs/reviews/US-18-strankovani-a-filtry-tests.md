@@ -23,3 +23,11 @@ Otisk vstupů: 08daad8606995184f69f7395e725624aa2c9ccc9097f88c97c919bec441287a2
 2026-12-13 (Claude): otisk se změnil jen kvůli sdílenému `support/us18-audit.ts` (3e57fd3), kam přibyla nepovinná volba `agoMs` pro dávku US-18-vypis-a-obsah-zaznamu. Stávající volby se nezměnily a testy této dávky `agoMs` nepoužívají (ověřeno `git diff 1c6d4b0..HEAD -- support/us18-audit.ts`). Tři běhy na novém otisku prošly (`check:done`, část 4). Testy této dávky se neměnily, nové review proto není potřeba.
 
 Otisk vstupů: 9ba48099e033882fb1eaef7c22a1e0581bd86a43fad61fb23f5ada60c75f22ff
+
+2026-12-14 (Gemini, opravy z kritiky 2): otisk se změnil kvůli sdílenému `support/us18-pipeline-fixtures.ts` (doplněná větev `agoMs` v `ObjectAuditSeed.write` pro nález #13 v dávce `US-18-vypis-a-obsah-zaznamu`). Testy této dávky se neměnily a `agoMs` nepoužívají. Tři po sobě jdoucí běhy celé US-18 (21/21 passed):
+
+- `reports/runs/2026-12-14T06-21-12-360Z-_US-18/record.json`
+- `reports/runs/2026-12-14T06-22-37-223Z-_US-18/record.json`
+- `reports/runs/2026-12-14T06-23-53-411Z-_US-18/record.json`
+
+Otisk vstupů: cfb9ee04e980b4f68d91ab5ff76e829a9550f8391c29179ea8d92185b57d8f13

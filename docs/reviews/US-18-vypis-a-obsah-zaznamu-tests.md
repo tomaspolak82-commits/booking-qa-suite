@@ -8,6 +8,7 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-18-vypis-a-obsah-
 | 2 | CSS lokátor hodnoty v AuditBookingEdit | nízká | vědomě neřešeno: je zapouzdřený v pages a odpovídá stabilní vazbě dt/dd; samotné review připouští ponechání, změna aplikace pro test-id je mimo rozsah |
 | K10 | `row.before ?? {}` v `tests/us-18/audit-entry-contents.spec.ts:233` nerozliší `null` a `{}` | nízká | opraveno (Gemini, opravy z kritiky): ověřeno v `app_src/src/modules/bookings/api.ts:390,403` (`before` je `{}`), změněno na přímé `expect(row.before).toEqual({})` |
 | G-3 | Pád `TC-18-01` a `TC-18-07` v bráně kvůli `agoMinutes` (odsunutí z první stránky při >50 záznamech předchozích testů) | vysoká | opraveno (Gemini, opravy z kritiky): přidán nepovinný `agoMs` do `AuditSeed.write` (`now() - agoMs` ms, nikdy v budoucnosti, `agoMinutes` beze změny) a použit v `TC-18-01` a `TC-18-07` |
+| K2-13 | `ObjectAuditSeed.write` v `support/us18-pipeline-fixtures.ts` přepisoval `write` bez větve `agoMs`, takže `TC-18-01` a `TC-18-07` zapisovaly všechny řádky se stejným časem `date_trunc('minute', now())` | vysoká | opraveno (Gemini, opravy z kritiky 2): doplněna větev `agoMs` (včetně chyby pro záporné `agoMs`) do `ObjectAuditSeed.write`; v `TC-18-01` a `TC-18-07` se nejnovější řádek zapisuje dříve než starší (`id` v opačném směru než `occurred_at`, `agoMs >= 0`) a ověřují se vrácená `id` i `occurredAt` |
 
 Opravy zjištěné během: nová `support/us18-pipeline-fixtures.ts` posílá chybějící hodnoty auditu jako skutečné SQL NULL (JSON null porušoval CHECK). Původní sdílený AuditSeed zůstal nezměněn. TC-18-06 registruje nové jméno rezervace před přejmenováním pro úklid a při kontrole viditelné stránky používá innerText, aby nečetl skrytou stránku detailu z mezipaměti Next.js. Žádné očekávání auditu ani AK nebylo oslabeno.
 
@@ -28,3 +29,11 @@ Po opravách z kritiky a brány tři po sobě jdoucí běhy celé US-18, pokažd
 - `reports/runs/2026-12-13T18-09-10-548Z-_US-18/record.json`
 
 Otisk vstupů: 9a594bc1360e86c2c29d434c01638a3ce767a555d8853623d023ea7b75fff8ea
+
+Po opravě z kritiky 2 (#13) tři po sobě jdoucí běhy celé US-18, pokaždé **21/21 passed, 0 failed, 0 skipped, 0 missing**:
+
+- `reports/runs/2026-12-14T06-21-12-360Z-_US-18/record.json`
+- `reports/runs/2026-12-14T06-22-37-223Z-_US-18/record.json`
+- `reports/runs/2026-12-14T06-23-53-411Z-_US-18/record.json`
+
+Otisk vstupů: d34352925eb8840f16ceb0a2a46eaa430377ffdfebf12ce730be3e7a9f25b420

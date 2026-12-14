@@ -21,6 +21,10 @@ class ObjectAuditSeed extends AuditSeed {
     } else if (input.atPrague) {
       params.push(input.atPrague.day, input.atPrague.time);
       when = "($6::date + $7::time) at time zone 'Europe/Prague'";
+    } else if (input.agoMs !== undefined) {
+      if (input.agoMs < 0) throw new Error('agoMs must be >= 0 (never in the future)');
+      params.push(input.agoMs);
+      when = "now() - ($6::double precision * interval '1 millisecond')";
     } else {
       params.push(input.agoMinutes ?? 0);
       when = "date_trunc('minute', now()) - make_interval(mins => $6::int)";

@@ -30,7 +30,7 @@ test(
   'the list has the columns when, who, what and change, and runs from the newest entry',
   { tag: ['@US-18', '@US-18/AK1', '@M-9/AK1', '@TC-18-01'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, auditSeed }) => {
-    // Arrange: a booking and three entries of the test, written 3, 2 and 1 minute ago
+    // Arrange: a booking and three entries with distinct times, written newest first so id order opposes occurred_at order
     const service = await newService(testServices);
     const day = await emptyOpenDay(db);
     const name = uniqueName('QA Audit klient');
@@ -48,21 +48,6 @@ test(
     const token = uniqueName('QA pravidla');
     const rulesEntity = newEntityId();
     const startsAt = pragueInstant(day.iso, '10:00').toISOString();
-    const created = await auditSeed.write({
-      action: 'booking.created',
-      actor: 'client',
-      entityId: bookingId,
-      after: { status: 'pending', startsAt, location: 'studio', source: 'web' },
-      agoMs: 2,
-    });
-    const confirmed = await auditSeed.write({
-      action: 'booking.confirmed',
-      actor: 'owner',
-      entityId: bookingId,
-      before: { status: 'pending' },
-      after: { status: 'confirmed' },
-      agoMs: 1,
-    });
     const rules = await auditSeed.write({
       action: 'rules.updated',
       actor: 'owner',
@@ -71,6 +56,25 @@ test(
       after: { cutoffHour: `17 ${token}` },
       agoMs: 0,
     });
+    const confirmed = await auditSeed.write({
+      action: 'booking.confirmed',
+      actor: 'owner',
+      entityId: bookingId,
+      before: { status: 'pending' },
+      after: { status: 'confirmed' },
+      agoMs: 2000,
+    });
+    const created = await auditSeed.write({
+      action: 'booking.created',
+      actor: 'client',
+      entityId: bookingId,
+      after: { status: 'pending', startsAt, location: 'studio', source: 'web' },
+      agoMs: 4000,
+    });
+    expect(rules.id).toBeLessThan(confirmed.id);
+    expect(confirmed.id).toBeLessThan(created.id);
+    expect(rules.occurredAt.getTime()).toBeGreaterThan(confirmed.occurredAt.getTime());
+    expect(confirmed.occurredAt.getTime()).toBeGreaterThan(created.occurredAt.getTime());
     await signInOwner(page, ownerPassword, testOwner);
     const audit = new AuditLogPage(page);
 
@@ -166,7 +170,7 @@ test(
   'an entry of an existing booking shows the name of the client of that booking',
   { tag: ['@US-18', '@US-18/AK7', '@L-1', '@TC-18-07'] },
   async ({ page, db, ownerPassword, testOwner, testServices, testBookings, auditSeed }) => {
-    // Arrange: two bookings with different names, "new" entry of the first 2 minutes ago, "confirmed" entry of the second 1 minute ago
+    // Arrange: two bookings with different names, newer entry of the second written before older entry of the first so id opposes time
     const service = await newService(testServices);
     const dayOne = await emptyOpenDay(db);
     const dayTwo = openDayAfter(dayOne);
@@ -176,8 +180,10 @@ test(
     const common = { service, from: '10:00', to: '11:00', location: 'studio', address: null } as const;
     const one = await testBookings.insertOccupying({ ...common, isoDay: dayOne.iso, status: 'pending', customerName: nameOne, customerPhone: uniquePhone() });
     const two = await testBookings.insertOccupying({ ...common, isoDay: dayTwo.iso, status: 'confirmed', customerName: nameTwo, customerPhone: uniquePhone() });
-    await auditSeed.write({ action: 'booking.created', actor: 'client', entityId: one, after: { status: 'pending' }, agoMs: 1 });
-    await auditSeed.write({ action: 'booking.confirmed', actor: 'owner', entityId: two, before: { status: 'pending' }, after: { status: 'confirmed' }, agoMs: 0 });
+    const twoEntry = await auditSeed.write({ action: 'booking.confirmed', actor: 'owner', entityId: two, before: { status: 'pending' }, after: { status: 'confirmed' }, agoMs: 0 });
+    const oneEntry = await auditSeed.write({ action: 'booking.created', actor: 'client', entityId: one, after: { status: 'pending' }, agoMs: 2000 });
+    expect(twoEntry.id).toBeLessThan(oneEntry.id);
+    expect(twoEntry.occurredAt.getTime()).toBeGreaterThan(oneEntry.occurredAt.getTime());
     await signInOwner(page, ownerPassword, testOwner);
 
     // Act: the owner opens the page Audit
