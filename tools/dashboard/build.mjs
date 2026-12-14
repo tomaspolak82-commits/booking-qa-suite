@@ -76,6 +76,7 @@ function buildData() {
   const specFiles = walkSpecFiles(ROOT, 'tests');
   const specSources = parseCurrentSpecTags(specFiles);
   const coreSelectionSet = parseCoreSelection(ROOT);
+  const variantsCs = readRequiredJson(ROOT, 'tools/dashboard/test-title-variants-cs.json');
 
   const lastFullRun = fullRuns.at(-1);
 
@@ -93,10 +94,19 @@ function buildData() {
     const tiers = resolveTierTags(t, specSources, coreSelectionSet);
     const status = requireString(t.status, `test status for ${t.file} :: ${t.title}`);
     const bugId = bugLookup.get(`${t.file}::${t.title}`) ?? null;
+    const rawTitle = requireString(t.title, `test title in ${t.file}`);
+    const tcTags = cleanTags.filter((tag) => /^TC-\d{2}-\d{2}$/.test(tag));
+    let csTitle = variantsCs[rawTitle];
+    if (!csTitle && tcTags.length > 0) {
+      csTitle = testCases.get(tcTags[0])?.title;
+    }
+    if (!csTitle) {
+      throw new Error(`Missing Czech title for test ${t.file} :: ${rawTitle}`);
+    }
     currentTests.push({
       file: `tests/${t.file}`,
       shortFile: t.file,
-      title: requireString(t.title, `test title in ${t.file}`),
+      title: csTitle,
       tags: cleanTags,
       tiers,
       status,
@@ -262,7 +272,7 @@ function main() {
   }
   const html = template.replace(
     marker,
-    `<script id="dashboard-data" type="application/json">${safeJsonForHtml}</script>`
+    () => `<script id="dashboard-data" type="application/json">${safeJsonForHtml}</script>`
   );
   writeFileSync(join(siteDir, 'index.html'), html, 'utf8');
 
