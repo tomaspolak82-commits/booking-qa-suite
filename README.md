@@ -7,7 +7,11 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 ![Opakování](https://img.shields.io/badge/opakování-0-64748b)
 ![Nalezené chyby](https://img.shields.io/badge/nalezené%20chyby-11-f59e0b)
 
+[![Otevřít dashboard výsledků](https://img.shields.io/badge/Dashboard%20výsledků-Otevřít%20živě-0ea5e9?style=for-the-badge)](https://tomaspolak82-commits.github.io/booking-qa-suite/)
+
 **[Otevřít interaktivní přehled výsledků testů (GitHub Pages)](https://tomaspolak82-commits.github.io/booking-qa-suite/)** *(lokální výstup je také v [`site/index.html`](site/index.html))*
+
+[![Náhled interaktivního přehledu výsledků testů](docs/dashboard-screenshots/desktop-1440.png)](https://tomaspolak82-commits.github.io/booking-qa-suite/)
 
 ---
 
