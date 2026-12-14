@@ -161,10 +161,18 @@ node tools/dashboard/build.mjs
 - **Kontrola kvality a AST:** `@babel/parser`, `node --test`
 - **Přehled výsledků:** čisté HTML, CSS a JavaScript bez externích knihoven (generuje Node.js skript)
 
-## Co je mimo rozsah a co bych udělal jinak v reálném projektu
+## Co se netestuje
 
-- **Mimo rozsah:** testování produkční nebo nasazené ukázky, výkonnostní/zátěžové testy (kromě limitu čekání na odpověď), vizuální regrese snímky obrazovky (měnící se termíny), změny zdrojového kódu aplikace (včetně doplnění `data-testid`), prohlížeče mimo Chromium a e-mailové/SMS notifikace (aplikace je neobsahuje).
-- **Co bych udělal jinak v reálném projektu:**
-  1. **Testovací pyramida:** 861 E2E testů na malý systém je záměrně úplné pokrytí pro ukázku metodiky. V běžné produkci by se ověřování mřížky časů, parametrů scryptu, schématu auditu a databázových omezení přesunulo do rychlých unit a integračních testů.
-  2. **CI běhy od prvního dne:** běh sady v GitHub Actions s PostgreSQL kontejnerem a paralelním rozdělením sady (izolované databáze a servery), místo sériového běhu (`workers: 1`) na lokálním stroji.
-  3. **Spolupráce s vývojem:** doplnění stabilních `data-testid` a sjednocení sdílených pomocníků v `support/` a `pages/`.
+- nasazená ukázka aplikace a provoz, testy běží jen lokálně;
+- rychlost a zátěž (sleduje se jen to, že odpověď přijde v rozumném čase);
+- porovnávání vzhledu podle snímků obrazovky, protože termíny na stránce se každý den mění;
+- jiné prohlížeče než Chromium;
+- e-maily a SMS, aplikace je neposílá.
+
+Kód aplikace sada nemění. Kde aplikaci chybí značky pro testy (`data-testid`), test najde prvek podle role a popisku, jak ho vidí uživatel.
+
+## Co bych v reálném projektu udělal jinak
+
+1. **Méně E2E testů, víc rychlých testů.** 861 E2E testů na malou aplikaci je záměrně úplné pokrytí, aby byl vidět celý postup. V běžném projektu bych část kontrol přesunul do rychlých testů přímo v kódu (unit a integrační testy): třeba které časy začátku rezervace se nabízejí, jak se ukládá heslo, jak vypadá záznam v auditním logu a pravidla databáze.
+2. **Testy v CI od začátku.** Sada by běžela v GitHub Actions s vlastní databází a rozdělená na několik částí najednou. Dnes běží na jednom počítači a testy jdou jeden po druhém.
+3. **Domluva s vývojem.** Požádal bych o stabilní značky `data-testid` v aplikaci a sjednotil opakující se pomocný kód v `support/` a `pages/`.
