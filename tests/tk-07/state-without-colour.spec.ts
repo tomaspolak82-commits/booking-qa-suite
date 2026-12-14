@@ -39,9 +39,10 @@ test(
 
 // TC-07-76
 // TK-07/AK14: (as above) Tady chybová hláška je věta a má roli alert.
+// Also TK-07/AK15 and TC-07-80 for the phone message (Czech, names the phone): the former TC-07-80 part 1, removed as a duplicate on 2026-12-14.
 test(
   'an error message is a sentence with the role alert, on the booking form and on the login',
-  { tag: ['@TK-07', '@TK-07/AK14', '@N-2/AK5', '@TC-07-76'] },
+  { tag: ['@TK-07', '@TK-07/AK14', '@TK-07/AK15', '@N-2/AK5', '@TC-07-76', '@TC-07-80'] },
   async ({ page, db, testServices, testBookings, ownerPassword, testOwner }) => {
     void testOwner;
     // Arrange: own service and free day D; the owner is not logged in
@@ -59,6 +60,7 @@ test(
     await booking.submitAndWaitForReply();
     await expect(booking.errorAlert).toBeVisible();
     await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_PHONE);
+    console.log(`message about the phone: ${await booking.errorAlert.innerText()}`);
 
     // Act and assert 2: a wrong password on the login; the message is a visible sentence in an element with the role alert
     const login = new OwnerLoginPage(page);

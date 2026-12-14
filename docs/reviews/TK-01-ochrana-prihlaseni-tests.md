@@ -41,3 +41,19 @@ Po opravě z kritiky 2 (#17) tři po sobě jdoucí běhy celé TK-01, pokaždé 
 - `reports/runs/2026-12-14T06-28-50-180Z-_TK-01/record.json`
 
 Otisk vstupů: 61916ed7309f4579bf5f46c691fbba49feb47b041c038f5927a75616d498b8b0
+
+## 2026-12-14: Smazání duplicitního testu TC-01-71
+
+Test TC-01-71 je smazaný jako podmnožina TC-01-72 (Tomáš schválil, `docs/decisions.md` 2026-12-14); TC-01-72 nese i značku `@TC-01-71`. Nezávislé review `test-reviewer` (čistý kontext) porovnalo smazaný test z `git show HEAD` se zbylým a test casem:
+
+| Nález | Závažnost | Jak naloženo |
+|---|---|---|
+| Ztratilo se ověření „otisk je jiný než hodnota cookie“ (`expect(hash).not.toBe(value)`) | nízká | doplněno do TC-01-72 pro obě přihlášení |
+
+Tři běhy po opravě, 26/26:
+
+- `reports/runs/2026-12-14T12-52-48-549Z-_TK-01/record.json`
+- `reports/runs/2026-12-14T12-53-22-059Z-_TK-01/record.json`
+- `reports/runs/2026-12-14T12-53-55-908Z-_TK-01/record.json`
+
+Otisk vstupů: d113ca3dfea6e1ba69df4792a406bd88ce7522dc4d270b22cdce0ed6fcf1ed26

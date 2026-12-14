@@ -1,6 +1,5 @@
 // TK-07 AK15: every field of the forms has a visible label tied to the field, and the error messages say in Czech what to correct.
 // Test cases: docs/test-cases/TK-07-pristupnost.md (TC-07-79, TC-07-80). The judgement of a person (TC-07-80, step 9) is manual.
-import { ERROR_TEXT } from '../../data/booking-data';
 import { adminErrorText } from '../../data/tk07-texts';
 import { BookingPage } from '../../pages/booking-page';
 import { OwnerLoginPage } from '../../pages/owner-login-page';
@@ -96,35 +95,7 @@ test(
   },
 );
 
-// TC-07-80 (1 of 4)
-// TK-07/AK15: (as above) Tady hláška o telefonu: česky a jmenuje telefon.
-test(
-  'the error message of a wrong phone is in Czech and names the phone',
-  { tag: ['@TK-07', '@TK-07/AK15', '@N-2', '@TC-07-80'] },
-  async ({ page, db, testServices, testBookings }) => {
-    // Arrange: own service and free day D
-    const { service, day } = await prepareClientDay({ db, testServices });
-    const clientName = uniqueName('QA Klient');
-    testBookings.track(clientName);
-    const booking = new BookingPage(page);
-    await new Tk07Pages(page).openHome(service.id, day.iso, 'studio');
-    await expect(booking.submitButton).toBeEnabled();
-
-    // Act: a valid name, the phone "123"
-    await booking.chooseFirstTime();
-    await booking.fillClient(clientName, '123');
-    await booking.submitAndWaitForReply();
-
-    // Assert: a Czech sentence that says it is about the phone
-    await expect(booking.errorAlert).toContainText(ERROR_TEXT.INVALID_PHONE);
-    const text = await booking.errorAlert.innerText();
-    console.log(`message about the phone: ${text}`);
-    expect(text).toMatch(/[áéíóúůýčďěňřšťž]/i);
-    expect(text).toMatch(/telefon/i);
-  },
-);
-
-// TC-07-80 (2 of 4)
+// TC-07-80 (1 of 3)
 // TK-07/AK15: (as above) Tady hláška o jménu z mezer: jmenuje jméno. Podle kódu aplikace hláška jméno nejmenuje (nález z docs/decisions.md).
 test(
   'the error message of a name of spaces says that the name is empty or missing',
@@ -152,7 +123,7 @@ test(
   },
 );
 
-// TC-07-80 (3 of 4)
+// TC-07-80 (2 of 3)
 // TK-07/AK15: (as above) Tady hláška o délce služby 17 minut: jmenuje délku a povolené hodnoty. Podle kódu aplikace je hláška obecná.
 test(
   'the error message of a service length of 17 minutes names the length and the allowed values',
@@ -180,7 +151,7 @@ test(
   },
 );
 
-// TC-07-80 (4 of 4)
+// TC-07-80 (3 of 3)
 // TK-07/AK15: (as above) Tady hláška o dnech: poslední den nesmí být dřív než první.
 test(
   'the error message of a last day before the first day says so',

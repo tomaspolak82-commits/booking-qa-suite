@@ -39,3 +39,20 @@ Po opravách z kritiky 2 (#25, #26) tři po sobě jdoucí běhy celé TK-07, pok
 - `reports/runs/2026-12-14T06-42-43-909Z-_TK-07/record.json`
 
 Otisk vstupů: 5a9dc2408cd62283005c91506ced4fc9c642d8c1e280e671bd124e75ed054a7b
+
+## 2026-12-14: Smazání duplicitní části TC-07-80 (hláška o telefonu)
+
+První část TC-07-80 (hláška o telefonu) je smazaná jako podmnožina části 1 testu TC-07-76 (Tomáš schválil, `docs/decisions.md` 2026-12-14); TC-07-76 nese i značky `@TK-07/AK15` a `@TC-07-80`. Nezávislé review `test-reviewer` (čistý kontext) porovnalo smazaný test z `git show HEAD` se zbylým a test casem:
+
+| Nález | Závažnost | Jak naloženo |
+|---|---|---|
+| TC-07-76 neměl značku `@TC-07-80`, `--tag @TC-07-80` by hlášku o telefonu nespustil | střední | značka doplněna |
+| Test case chce text každé hlášky v záznamu běhu, smazaný test ho vypisoval | nízká | `console.log` hlášky doplněn do TC-07-76 |
+
+Tři běhy po opravě, pokaždé 49/51; oba pády jsou schválené chyby BUG-004 (řádek 122) a BUG-005 (řádek 148), jen posunuté o smazaný test nad nimi (dřív 151 a 177):
+
+- `reports/runs/2026-12-14T13-00-15-143Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T13-01-57-851Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T13-03-43-278Z-_TK-07/record.json`
+
+Otisk vstupů: e251dbb7d5a00554e2f6d9b8cc474df9e25815506a141cd2387105df04c1260f

@@ -7,9 +7,10 @@ import { startUs10 } from '../../support/us10-confirm-start';
 
 // TC-10-20
 // US-10/AK16: Když majitelka zruší rezervaci, která už je zrušená, pak se druhé zrušení odmítne a nezapíše se další auditní záznam. (zdroj: M-3/AK5)
+// US-10/AK5 and TC-10-10: step 2 (tab A cancels at the wish of the client) is the former test of TC-10-10, removed as a duplicate on 2026-12-14.
 test(
   'a second and third cancellation of a cancelled booking are refused and keep the first reason and the one audit record',
-  { tag: ['@US-10', '@US-10/AK16', '@M-3/AK5', '@TC-10-20'] },
+  { tag: ['@US-10', '@US-10/AK16', '@US-10/AK5', '@M-3/AK5', '@TC-10-10', '@TC-10-20'] },
   async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
     // Arrange: a pending booking R; three tabs A, B and C show its detail with the form "Zrušit rezervaci"
     const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });

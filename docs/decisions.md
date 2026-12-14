@@ -392,3 +392,11 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Proč:** 864 testů na malý systém je nad rámec rizika; celá sada běží asi 25 minut po jednom testu a denní běhy celé sady na GitHubu by spolu s ostatními repy vyčerpaly limit 2 000 minut měsíčně (spočítáno 2026-12-14 ze skutečných běhů: ostatní repa asi 200 min za 30 dní, v ustáleném stavu odhad asi 400). Nad neměnnou aplikací denní běh nic nového nenajde; smysl má jako čistý běh u mutačního testu. Odhad spotřeby s tímto nastavením asi 950 min měsíčně (neměřeno).
 - **Mění:** bod (4) „Hotovo“ a krok D v `docs/plan.md`.
 - **Přehodnotit:** po prvních změřených bězích na GitHubu (skutečná délka jádra a přípravy); placený GitHub Pro (asi 3 000 min) nebo rozpočet za minuty navíc až podle měřené spotřeby.
+
+## 2026-12-14: Smazání duplicitních testů (Tomáš schválil)
+
+- **Rozhodnuto:** z hledání duplicit (`docs/agents/out/duplicates-2026-12-14.md`, skupina A) se mažou 3 testy, které jsou celé obsažené v jiném testu: TC-01-71 (zůstává TC-01-72), TC-10-10 (krok 2 TC-10-20) a TC-07-80 část 1 (TC-07-76 část 1), a prázdný soubor `tests/us-18/audit-list-and-content.spec.ts`. Značky test casu a AK smazaného testu se přesouvají na test, který zůstává; pokrytí tím zůstává stejné. Drobná ověření, která měl jen smazaný test (otisk se liší od hodnoty cookie; text hlášky o telefonu v záznamu běhu), se doplnila do zbylého testu podle nezávislého review.
+- **TC-02-11 zůstává** (původně ve skupině A): review našlo, že jeho test case chce sousední rezervaci zapsanou přímo do tabulky, kdežto TC-04-01 ji vytváří formulářem. Bez úpravy test casu to duplicita není.
+- **Test casy se nemění:** kroky i očekávání platí dál, mění se jen to, který test je automatizuje (značka `@TC-…`). Proto zůstává schválení test casů beze změny.
+- **Nechává se (skupina B):** podmnožiny na jiné vrstvě (server/prohlížeč, surové HTML/DOM, rychlá/zdržená ALTCHA) a ty, kde AK chce jinou hodnotu (TK-06/AK9 2 → 3). Rozhodnutí 2026-12-12 o TC-08-67/68 a TC-15-03/10 platí; TC-07-76/80 a jejich duplicitu řeší toto rozhodnutí.
+- **Neověřeno:** TK-02, starší testy cizího Origin proti maticím (skupina C); přehodnotit jen při úklidu TK-02.

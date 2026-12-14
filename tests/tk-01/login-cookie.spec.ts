@@ -73,31 +73,11 @@ test('a wrong password sets no cookie and creates no login', { tag: ['@TK-01', '
   expect(await attempts.counts([address])).toEqual({ [address]: { failed: 1, succeeded: 0 } });
 });
 
-// TC-01-71
-// TK-01/AK14: Když se majitelka úspěšně přihlásí, pak tabulka session obsahuje jen otisk obsahu cookie a samotná hodnota cookie se v databázi nenajde. (zdroj: Z-1/AK4)
-test('the database holds only the hash of the cookie', { tag: ['@TK-01', '@TK-01/AK14', '@Z-1/AK4', '@TC-01-71'] }, async ({ db, page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
-  // Arrange
-  const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
-  const address = await attempts.freshAddress();
-
-  // Act: the right password; the hash of the cookie (SHA-256, hex; a label of the code, the criterion says only "hash")
-  const reply = await copies.send({ address, password: ownerPassword });
-  const value = reply.cookieValue ?? '';
-  const hash = attempts.track(value);
-  expect(reply.kind).toBe('signedIn');
-  expect(hash).not.toBe(value);
-
-  // Assert: the value of the cookie is in no table (as text, hex and base64), also not in the column with the hash
-  expect(await findInDatabase(db, needlesOf('cookie', value))).toEqual([]);
-
-  // Assert: the session row with the hash of the cookie exists
-  expect(await attempts.session(hash), 'the session row of the hash').toBeDefined();
-});
-
 // TC-01-72
+// Also covers TC-01-71 (its test was removed as a duplicate, 2026-12-14).
 // TK-01/AK14: Když se majitelka úspěšně přihlásí, pak tabulka session obsahuje jen otisk obsahu cookie a samotná hodnota cookie se v databázi nenajde. (zdroj: Z-1/AK4)
 // Hraniční případ: dvě přihlášení dají dvě různé hodnoty cookie, dva různé otisky a žádná hodnota v databázi.
-test('two logins give two hashes and no cookie value', { tag: ['@TK-01', '@TK-01/AK14', '@Z-1/AK4', '@TC-01-72'] }, async ({ db, page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
+test('two logins give two hashes and no cookie value', { tag: ['@TK-01', '@TK-01/AK14', '@Z-1/AK4', '@TC-01-71', '@TC-01-72'] }, async ({ db, page, request, attempts, extraHTTPHeaders, ownerPassword }) => {
   // Arrange: one copy of the request, each login is its own request
   const copies = await captureLoginCopies({ page, request, attempts }, clientAddressOf(extraHTTPHeaders));
   const address = await attempts.freshAddress();
@@ -115,6 +95,8 @@ test('two logins give two hashes and no cookie value', { tag: ['@TK-01', '@TK-01
   expect(firstValue).not.toBe('');
   expect(secondValue).not.toBe(firstValue);
   expect(secondHash).not.toBe(firstHash);
+  expect(firstHash).not.toBe(firstValue);
+  expect(secondHash).not.toBe(secondValue);
   expect(await attempts.session(firstHash), 'the session row of the first login').toBeDefined();
   expect(await attempts.session(secondHash), 'the session row of the second login').toBeDefined();
 

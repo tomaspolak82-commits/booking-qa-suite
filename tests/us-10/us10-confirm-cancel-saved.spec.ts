@@ -56,37 +56,6 @@ test(
   },
 );
 
-// TC-10-10
-// US-10/AK5: Když majitelka zruší rezervaci s volbou „Na přání klienta“, pak se uloží stav zrušená, údaj, že zrušil klient, a auditní záznam. (zdroj: M-3/AK5)
-// Druhý výchozí stav: čekající rezervace; audit zapíše i původní stav.
-test(
-  'cancelling a pending booking at the wish of the client records the state before in the audit',
-  { tag: ['@US-10', '@US-10/AK5', '@M-3/AK5', '@TC-10-10'] },
-  async ({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings, confirmData }) => {
-    // Arrange: a pending booking R
-    const { service, day } = await startUs10({ page, db, ownerPassword, testOwner, serverClock, testServices, testSettings });
-    const booking = await confirmData.addBooking({ service, isoDay: day, from: '10:00', to: '11:00', status: 'pending' });
-
-    // Steps 1 and 2: "Na přání klienta", cancel; the detail shows "zrušená"
-    const detail = new Us10ConfirmDetail(page);
-    await detail.open(booking.id);
-    const answer = await detail.cancel('client');
-    expect(answer.status).toBe(200);
-    expect(await answer.state()).toEqual({ status: 'saved' });
-    await expect(detail.status).toHaveText(us10Texts.status.cancelled);
-
-    // Assert: the database. Cancelled by the client, version 2, one record with the state before "čekající"
-    const after = await confirmData.snapshot(booking.id);
-    expect(after.row).toMatchObject({ status: 'cancelled', cancelledBy: 'client', version: 2 });
-    expect(after.audit).toHaveLength(1);
-    expect(after.audit[0]).toMatchObject({
-      action: 'booking.cancelled',
-      before: { status: 'pending' },
-      after: { status: 'cancelled', cancelledBy: 'client' },
-    });
-  },
-);
-
 // TC-10-11
 // US-10/AK6: Když majitelka zruší rezervaci s volbou „Ruším já“, pak se uloží stav zrušená, údaj, že zrušila majitelka, a auditní záznam. (zdroj: M-3/AK5)
 test(

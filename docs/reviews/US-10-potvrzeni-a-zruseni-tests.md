@@ -15,3 +15,15 @@ Nezávislé review: podle pipeline Gemini, dodaný výstup `docs/agents/out/US-1
 Kód se před ani po vypořádání review neměnil; uvedená trojice je konečným ověřením stejné verze. Samostatná trojice před opravou není relevantní, protože žádná oprava nebyla. Review neuvádí žádný samostatný test case ve vrstvě „kód“. Omezení: reviewer testy nespouštěl, běhy provedl builder. Závěrečný stav ověřuje `check:done`.
 
 Otisk vstupů: ed4da47186826854a8c7de3b054ebcb7a6fa47dd21fa843e4bb6e9338bd90799
+
+## 2026-12-14: Smazání duplicitního testu TC-10-10
+
+Test TC-10-10 je smazaný jako podmnožina kroku 2 testu TC-10-20 (Tomáš schválil, `docs/decisions.md` 2026-12-14); TC-10-20 nese i značky `@US-10/AK5` a `@TC-10-10`. Nezávislé review `test-reviewer` (čistý kontext) porovnalo smazaný test z `git show HEAD` se zbylým a test casem: bez výhrad, všechna ověření smazaného testu jsou v kroku 2 beze změny, předpoklad je stejný.
+
+Tři běhy, 43/43:
+
+- `reports/runs/2026-12-14T12-54-29-028Z-_US-10/record.json`
+- `reports/runs/2026-12-14T12-56-23-981Z-_US-10/record.json`
+- `reports/runs/2026-12-14T12-58-17-052Z-_US-10/record.json`
+
+Otisk vstupů: a5aac65a29ed603d2135cd9dfb01ff420b5accc08715d589205f1d9e106e1208
