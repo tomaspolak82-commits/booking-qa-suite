@@ -1,5 +1,18 @@
 # Rozhodnutí
 
+Deník technických a testovacích rozhodnutí v pořadí, jak vznikala. Každý záznam říká, co se rozhodlo, proč, čím je to ověřené a kdy rozhodnutí přehodnotit. Novější záznam má přednost před starším. Podrobnosti zůstávají záměrně: dokládají, jak se sada vyvíjela, včetně slepých cest a nálezů ve vlastní práci.
+
+## Klíčová rozhodnutí v kostce
+
+- [Aplikace pod testem je zafixovaná na jednom commitu](#2026-12-10-aplikace-pod-testem), testy nikdy nemíří na nasazenou ukázku.
+- [Kde specifikace mlčí, rozhoduje kód](#2026-12-10-kde-spec-mlčí-rozhoduje-kód-tomáš), takové kritérium nese štítek `kód`; při rozporu platí specifikace a test chybu odhalí.
+- [Databáze bez uložených hesel](#2026-12-10-databáze-bez-uložených-hesel-tomáš): přístupové údaje testů vznikají pro každý běh a po něm neplatí.
+- [Čas serveru řídí test](#2026-12-10-řízení-času-aplikace), takže jde ověřit uzávěrky a přechody letního a zimního času.
+- [Hooky a skripty-soudci](#2026-12-11-fáze-4-hooky): agent nemůže změnit testy ani kontroly, které jeho práci hodnotí.
+- [Mutační testování patří do samostatného projektu](#2026-12-12-mutanti-z-této-sady-pryč-tomáš), tato sada dělá jen testy.
+- [Kratší brána s otiskem vstupů po dávkách](#2026-12-12-zadání-údržby-soudců-kratší-brána-a-otisk-vstupů-po-dávkách-tomáš-schválil).
+- [Vrstvy testů podle rizika](#2026-12-14-vrstvy-testů-běžný-provoz-jen-jádro-tomáš) a [jádro 148 testů `@core`](#2026-12-14-jádro-core-148-testů-tomáš-schválil).
+
 ## 2026-12-10: Aplikace pod testem
 
 - `app_src/` je klon `C:\git\projects\massage-booking` zafixovaný na commitu `2566264` (2026-12-07, poslední funkční stav před pauzou projektu). Git ho ignoruje (`.gitignore`). Obnova: `git clone C:/git/projects/massage-booking app_src` a `git -C app_src switch --detach 2566264`.
@@ -18,7 +31,7 @@
 
 ## 2026-12-10: Kde spec mlčí, rozhoduje kód (Tomáš)
 
-- Tomáš si podrobnosti aplikace už nepamatuje a otázky zadavatele delegoval: „koukni do kódu a na základě kódu udělej scénáře“. Platí od teď pro všechny otázky typu „kód dělá X, spec mlčí“.
+- Zadavatel delegoval otázky, na které specifikace neodpovídá, na rozbor kódu aplikace. Platí pro všechny otázky typu „kód dělá X, spec mlčí“.
 - Pravidla: (1) spec má přednost; když jí kód odporuje, AK zůstává podle spec a test chybu odhalí. (2) Kde spec mlčí, chování z kódu se bere jako záměr a zapíše se jako AK se štítkem `*(kód: cesta:řádek)*`, aby bylo vidět, že opora není ve spec. (3) Zjevná vada (chování, které uživateli škodí nebo ho mate) se jako požadované chování nezapíše; jde do oddílu Nálezy z kódu níže a při testech do reportu chyb.
 - Přehodnotit, kdyby Tomáš nebo jiný zadavatel chování z kódu rozporoval.
 
@@ -61,7 +74,7 @@
 
 ## 2026-12-10: Databáze bez uložených hesel (Tomáš)
 
-- **Cíl (Tomáš):** žádné heslo ani klíč v souboru na disku a žádná zmínka v repu o tom, kam se hesla vkládají. Nahrazuje dřívější `.env` a dřívější „hesla do Bitwardenu“ pro tuto databázi (výslovná výjimka z obecného pravidla: lokální databáze s vymyšlenými daty).
+- **Cíl (Tomáš):** žádné heslo ani klíč v souboru na disku a žádná zmínka v repu o tom, kam se hesla vkládají. Nahrazuje dřívější soubor `.env` (lokální databáze s vymyšlenými daty).
 - **Řešení (návrh Codexu, druhý názor 2026-12-10; Gemini navrhl `trust` pro superuživatele, odmítnuto):**
   - **Správce:** `postgres` se přihlašuje jen Tomášovým účtem Windows (SSPI, `pg_hba.conf` + mapa `qa_admin` v `pg_ident.conf`), a to jen přes `psql`, protože knihovna `pg` SSPI neumí (ověřeno v dokumentaci node-postgres). Heslo superuživatele existuje jen během instalace a pak se zruší (`password null`); únik z logu instalátoru proto nevadí. `trust` pro superuživatele odmítnut: kterýkoli program a účet na počítači by byl správcem a přes `COPY … PROGRAM` by spouštěl příkazy pod účtem služby.
   - **Testové role:** bez hesla; `npm test` (`scripts/lib/test-db.mjs`) jim před během nastaví nová náhodná hesla přes `psql` (SQL na vstupu, ne v příkazové řádce) a po běhu je zase zruší, i při chybě. Heslo majitelky a klíč ALTCHA vznikají také při každém běhu. Hodnoty žijí jen v paměti a jdou výslovně do Playwrightu (`QA_*`) a odtud do aplikace; migrace dostane jen adresu testové databáze.
@@ -99,7 +112,7 @@
 
 ## 2026-12-10: Fáze 2, strategie, CLAUDE.md a skilly
 
-- **Pořadí lokátorů:** výchozí pořadí z kurzu (test-id, role a název, stabilní id, text, CSS podle atributu, zúžení přes rodiče), bez XPath. Aplikace má `data-testid` jen na výpisech, proto je v praxi vzor „kontejner podle test-id, prvek uvnitř podle role“ (`docs/strategy.md`, oddíl 6). Text jako lokátor je přípustný, aplikace je jen česky. Přehodnotit, kdyby aplikace dostala další jazyk nebo test-id na tlačítka.
+- **Pořadí lokátorů:** výchozí pořadí sady (test-id, role a název, stabilní id, text, CSS podle atributu, zúžení přes rodiče), bez XPath. Aplikace má `data-testid` jen na výpisech, proto je v praxi vzor „kontejner podle test-id, prvek uvnitř podle role“ (`docs/strategy.md`, oddíl 6). Text jako lokátor je přípustný, aplikace je jen česky. Přehodnotit, kdyby aplikace dostala další jazyk nebo test-id na tlačítka.
 - **Porovnání snímků obrazovky:** do této verze ne (měnící se data a časy). Ve strategii jako mimo rozsah s přehodnocením ve fázi 5; potvrdí Tomáš schválením strategie.
 - **Skilly bez pole `paths`:** s `paths` se `locator-rules` v nové relaci vůbec neobjevil v seznamu skillů a agent ho nepoužil ani po přečtení souboru v `pages/` (ověřeno `claude -p`, 2026-12-10). Bez `paths` se spustil sám.
 - **Ověření, že se skill spustí sám (fáze 2):** `claude -p` v kořeni repa (model Sonnet, bez nástrojů pro zápis a terminál), zadání skill nejmenuje; v záznamu `stream-json` se hledá volání nástroje `Skill`. Výsledek 2026-12-10: dotaz na lokátor tlačítka Potvrdit spustil `locator-rules` (kontejner `booking-row` a role s názvem, bez pozice); padající test s jinou cenou spustil `playwright-test-writer` až po úpravě popisu (případ „test padá“ na začátek, pole `when_to_use` s Tomášovými frázemi) a odpověď test ani očekávání neměnila. Pozor: globální hook SessionStart na tomto PC vkládá do každé relace stav projektu, ve kterém jsou názvy skillů; zadání je tedy nejmenuje, kontext ano.
@@ -186,7 +199,7 @@ Podklad: nález o databázi a body (2), (3) a (5) druhého názoru Codexu výše
 
 ## 2026-12-11: Cíl je úplná sada (Tomáš)
 
-- **Závěrečný úkol kurzu** je kompletně automatizovaná sada testů rezervačního systému: všechny user stories a technická kritéria v `docs/user-stories/` (18 US a 8 TK, 414 AK k 2026-12-11), ne jen vybrané priority. Kritérium, které automatizovat nejde, se vede jako odložené s důvodem, jako dosud. Pořadí zůstává podle priorit `docs/strategy.md`. Termín odevzdání Tomáš neuvedl.
+- **Cíl projektu** je kompletně automatizovaná sada testů rezervačního systému: všechny user stories a technická kritéria v `docs/user-stories/` (18 US a 8 TK, 414 AK k 2026-12-11), ne jen vybrané priority. Kritérium, které automatizovat nejde, se vede jako odložené s důvodem, jako dosud. Pořadí zůstává podle priorit `docs/strategy.md`. Termín odevzdání Tomáš neuvedl.
 - **Návrh na průchodnost (Claude):** Tomášovo schválení test casů a bránu nejde nahradit, jsou to lidské kontroly sady. Aby na ně práce nečekala, píše analytik koncepty test casů dopředu (na více story, i přes noc). Tomáš je schvaluje po několika najednou a buildeři pak stavějí schválené dávky jednu po druhé. Brána se pouští po několika dávkách najednou, protože pokaždé znovu pustí všechny mutanty.
 - **Provedeno (2026-12-11):** běh mutanta je v `scripts/lib/mutant.mjs` (`runMutant`). `mutate.mjs` ho volá bez voleb (vždy s kontrolním během) a jiné argumenty než soubor mutanta odmítne. Brána ho volá ve vlastním procesu s ID tří běhů části 4. Výsledek z brány má `cleanRun: "covered by gate part 4"`, `cleanPassed: null` a `gateRuns`, takže ho `check:done` nebere jako důkaz (ten chce vlastní kontrolní běh). Navíc proti zadání brána u každého mutanta porovná vstupy testů s částí 4, ne jen na konci, aby neprošla změna vrácená před koncem části 5. Výstup Playwrightu u mutantů je teď vidět v terminálu brány (dřív ho zachytil podproces). Testy: `scripts/lib/mutant.test.mjs`.
 
@@ -278,7 +291,6 @@ Playwright hlásí místo pádu podle řádku `expect`, ne podle řádku testu, 
 - **Hned:** buildery nové mutanty nepíšou ani nespouštějí. Upraveny `docs/strategy.md` (oddíl 9 a 10, čeká na nové schválení) a `docs/plan.md` (fáze 7, oddíl 8).
 - **Údržba soudců (Tomáš spustí okno s `QA_JUDGES_UNLOCK=1`):** odstranit mutanty z `CLAUDE.md`, skillu `playwright-test-writer`, agentů `test-builder` a `test-reviewer`, hooků, `check:done` (`scripts/check-batch-done.mjs`, `scripts/lib/batch.mjs`), brány (část 5 a hlášení mutantů), `package.json` (`mutate`) a smazat `scripts/mutate.mjs`, `scripts/lib/mutant.mjs`, `scripts/lib/gate-mutants.mjs` s testy, složku `mutants/` a `reports/mutations/`. Zadání je v chatu 2026-12-12.
 - **Archiv (Tomáš: „dát to bokem, použijeme to potom“):** před smazáním je všech 179 mutantů sady, 30 nezávislých mutantů pilotu US-05, skript mutací a 882 výsledků zkopírováno do samostatného repa `C:\git\archived\booking-qa-suite-mutants` (commit 6912ade, README s upozorněním, že mutanty sady nevznikly naslepo).
-- **Kurz:** lekce 7 kurzu měla „mutanty v app_src“ (`.scratch\plan-lesson-map.md`); po změně ji pokryje až booking-qa-evaluator.
 - **Provedeno 2026-12-12 (údržba soudců):** `CLAUDE.md` db3020d; skill `playwright-test-writer` c803f1b; agenti `test-builder` a `test-reviewer` (bod 5 revieweru: věrohodné chyby v aplikaci, které by testy nechytily, s místem v `app_src`) fb26704; hooky (`app_src` jen pro čtení bez výjimky, subagent už nesmí `npm run mutate`, stop-dod počítá pády každého běhu) a jejich testy a4c8a26; `check:done` bez části s mutanty a bez pravidla o přesměrovaném mutantovi 83c1134; brána bez části 5, bez hlášení odebraných mutantů a bez režimu `QA_GATE_LEAN`, `run-suite` bez `allowDirtyApp`, `.gitignore` e8e7663; smazány `scripts/mutate.mjs`, `scripts/lib/mutant.mjs` s testy, skript `mutate` a všech 179 mutantů 60660b3 (obsah shodný s archivem, ověřeno porovnáním souborů). Ověřeno: `npm run test:scripts` 75/75, `tsc --noEmit` bez chyb, `check:done` na US-03 běží s částmi 1 až 5 bez mutantů. Otisk vstupů se změnil (`playwright.config.ts`, `package.json`), proto dávky potřebují nové tři běhy a review s novým otiskem. `reports/mutations/` (882 výsledků, shodných s archivem) smaže Tomáš: hook ho jako důkaz agentovi smazat nedovolí.
 
 ## 2026-12-12: Cílová čára, schvalování test casů Claudem a zrychlení brány
@@ -287,7 +299,7 @@ Playwright hlásí místo pádu podle řádku `expect`, ne podle řádku testu, 
 - **Schvalování test casů (Tomáš):** „TC nebudu schvalovat, uděláš je ty jako seniorní tester, vše velmi jednoduše, srozumitelně a česky“; po napsání test casů druhý názor Gemini Neon a podle něj rozhodne Claude o dalších krocích. Rozhodnutí, co je chyba aplikace, a otázky, kde si kód a specifikace odporují, zůstávají Tomášovi. Pilot jednoduchého stylu: dávka US-14 (technické poznámky v oddílu `## Pro automatizaci`). Dnešní `check-test-cases` vyžaduje schválení v `docs/approvals.json` (jen `npm run approve`, jen Tomáš), proto se mechanismus změní v údržbě soudců. Návrh: Claude zapíše `docs/reviews/<dávka>-tc.md` s posouzením, odkazem na druhý názor a řádkem `Schváleno: <hash souboru dávky>`; kontrola uzná tento soubor místo `approvals.json` a brána ho vypíše mezi schváleními od minulé brány, aby ho Tomáš viděl.
 - **Zrychlení brány (druhý názor Codex gpt-6.2-sol, medium; odpověď `docs/reviews/codex-gate-speedup-2026-12-12.md`):** dnes brána po každé dávce, 3× celá sada a 10× testy ze změněných spec souborů; při 800 testech sériově asi 27 min na běh, brána přes 80 min, asi 25krát. Návrh pro údržbu soudců (rozhodne Tomáš):
   1. **Brána méně často:** jednou denně na konci práce nebo po 3 až 5 dávkách; po každé dávce jen `check:done` (tři běhy dávky, lint, review). Ztráta: regrese v jiné dávce se ukáže až do dne.
-  2. **V bráně jedna celá sada místo tří** a 10× testy nové nebo změněné (část 4b). Tři běhy po sobě (pravidlo kurzu) zůstávají v `check:done` u každé dávky; nový test tak má 3 + 10 běhů (test s 10% nestabilitou zachytí asi v 75 %, dnes v bráně 3 běhy asi 27 %). Ztráta: starý nezměněný test má v jedné bráně 1 běh místo 3; vyrovnají to denní běhy (krok D).
+  2. **V bráně jedna celá sada místo tří** a 10× testy nové nebo změněné (část 4b). Tři běhy po sobě (pravidlo sady) zůstávají v `check:done` u každé dávky; nový test tak má 3 + 10 běhů (test s 10% nestabilitou zachytí asi v 75 %, dnes v bráně 3 běhy asi 27 %). Ztráta: starý nezměněný test má v jedné bráně 1 běh místo 3; vyrovnají to denní běhy (krok D).
   3. **Souběh izolovaných částí (prototyp):** 2, pak 4 části sady, každá s vlastním `next start`, portem hodin a databází, `workers: 1` uvnitř. Dnes sdílí jeden server, jedny hodiny a jednu databázi (`playwright.config.ts`, `scripts/lib/test-db.mjs`, `support/fixtures.ts` mění kontakt a pravidla), proto samotné `workers` nestačí. Odhad 7 až 10 min místo 27 min na celou sadu (domněnka, ověří porovnání 1, 2 a 4 částí na stejném seznamu testů). PC má 16 logických jader a 31 GB RAM. Je to i krok B prototypu z 2026-12-12 výše.
   4. **Otisk vstupů po dávkách (později):** otisk spec souboru i se soubory, které importuje, aby změna jedné dávky nezneplatnila ostatní a změna sdíleného souboru zneplatnila jen dotčené; část 4b by vybírala stejně (dnes změnu sdíleného souboru v `support/` mine). Dražší, po bodech 1 až 3.
   - **Tomáš schválil (2026-12-12): body 1 až 3 ano, „gate 1× denně, a nebo v případě nezbytné nutnosti“.** Body 1 a 2 udělá okno údržby soudců (`QA_JUDGES_UNLOCK=1`), bod 3 potom jako prototyp s porovnáním. Do téže údržby: schvalování test casů Claudem (oddíl výše), skript pokrytí do `scripts/` jako `npm run coverage`, hook `protect-tests` nemá blokovat cesty `data/…` v nástrojích artifactů (falešný poplach), knihovna `@axe-core/playwright` (TK-07/AK8, AK9; verzi ověřit `npm view`), druhý server v pásmu New York (TK-05/AK8).

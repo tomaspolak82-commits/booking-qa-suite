@@ -11,9 +11,9 @@ Tomáš 2026-12-12: cílem celku je ukázkový, opravdu funkční výrobek pro m
 | Krok | Co | Kdo | Hotovo, když |
 |---|---|---|---|
 | A Narovnání (hned) | údržba soudců: mutanti pryč ze sady (zadání `docs/judges-brief-2026-12-12-remove-mutants.md`, `docs/decisions.md` „Mutanti z této sady pryč“), nové schválení `docs/strategy.md`; opravy review mřížky US-04 hotové (729ed83) | Claude, údržbu spouští Tomáš | `npm run gate` projde bez mutantů; `check:done` DONE u US-03, US-04 obou dávek a US-05 |
-| B Tenký řez (hned po A) | B1 sada běží mimo Windows: založení databáze bez přihlášení účtem Windows (dnes SSPI v `scripts/lib/test-db.mjs`), PostgreSQL ve službě runneru, klon aplikace na zafixovaném commitu; B2 soukromé repo sady na GitHubu, workflow spouštěné na pokyn (`workflow_dispatch`) s pěti reprezentativními testy včetně ALTCHA, výstup `result.json` se stavem a nahraný HTML report; B3 n8n na vlastním serveru (Hostinger): spustí workflow, počká na výsledek, roztřídí stav, upozorní | Claude připraví lokálně; Tomáš schválí založení repa, push, klíč pro čtení repa aplikace a zapnutí workflow | pět běhů po sobě v Actions bez pádu; změřené minuty a doba ALTCHA; n8n doručí upozornění na uměle vyvolané selhání prostředí i na pád testu, každé jinak |
+| B Tenký řez (hned po A) | B1 sada běží mimo Windows: založení databáze bez přihlášení účtem Windows (dnes SSPI v `scripts/lib/test-db.mjs`), PostgreSQL ve službě runneru, klon aplikace na zafixovaném commitu; B2 soukromé repo sady na GitHubu, workflow spouštěné na pokyn (`workflow_dispatch`) s pěti reprezentativními testy včetně ALTCHA, výstup `result.json` se stavem a nahraný HTML report; B3 n8n na vlastním serveru: spustí workflow, počká na výsledek, roztřídí stav, upozorní | Claude připraví lokálně; Tomáš schválí založení repa, push, klíč pro čtení repa aplikace a zapnutí workflow | pět běhů po sobě v Actions bez pádu; změřené minuty a doba ALTCHA; n8n doručí upozornění na uměle vyvolané selhání prostředí i na pád testu, každé jinak |
 | C Zbytek testů (souběžně s B, lokálně) | dávky US-06, US-08, US-09, pak po schválení US-10 až US-13 a TK-01, TK-02, TK-04 | Claude a buildery | každá dávka: tři běhy, review, `check:done` DONE |
-| D Sada v Actions | vrstvy `@smoke`, `@core` a celá sada (864 testů); jádro při pushi, celá sada měsíčně a při zásahu do aplikace (`docs/decisions.md` 2026-12-14), výsledky do přehledu | Claude, zapnutí Tomáš | tři běhy jádra po sobě a jeden běh celé sady zelené mimo schválené chyby; minuty v limitu |
+| D Sada v Actions | vrstvy `@smoke`, `@core` a celá sada (861 testů); jádro při pushi, celá sada měsíčně a při zásahu do aplikace (`docs/decisions.md` 2026-12-14), výsledky do přehledu | Claude, zapnutí Tomáš | tři běhy jádra po sobě a jeden běh celé sady zelené mimo schválené chyby; minuty v limitu |
 | E booking-qa-evaluator | samostatné soukromé repo, neklonované na PC s agenty sady; postup v `10-projects/booking-qa-suite/README.md` znalostní databáze, oddíl „Náměty pro booking-qa-evaluator“ | po D, vlastní plán | první platné kolo slepé chyby vyhodnocené automaticky |
 | F Ukázka pro firmu | jedna stránka s historií běhů, skóre chycených chyb (nová sada proti 45 původním E2E testům, průnik), časem a cenou; pětiminutové demo od upozornění k důkazu | po E | demo projde podle scénáře |
 
@@ -29,7 +29,7 @@ Tomáš 2026-12-12: cílem celku je ukázkový, opravdu funkční výrobek pro m
 
 **Náklady (ověřeno 2026-12-12, docs.github.com Actions billing):** GitHub Free má pro soukromé repo zahrnuto 12 USD měsíčně, při 0,006 USD za minutu Linuxu asi 2 000 minut (přepočet). Spotřebu jednoho běhu změří krok B; denní běhy v kroku D jen tehdy, když se vejdou. n8n běží na už placeném serveru.
 
-**Z druhého názoru Neonu neplatí:** `retries: 2` (schovalo by nestabilitu), veřejné repo kvůli minutám (kurz chce soukromé odevzdání; rozhodne Tomáš podle naměřené spotřeby), zmrazení testů do konce tenkého řezu (testy se píšou lokálně a CI je neblokuje), zjednodušení brány teď (je součást kurzu, po odstranění mutantů klesne na tři běhy celé sady; Tomáš 2026-12-12 dál schválil bránu 1× denně s jednou celou sadou a 10× novými testy, `docs/decisions.md` „Cílová čára…“).
+**Z druhého názoru Neonu neplatí:** `retries: 2` (schovalo by nestabilitu), veřejné repo kvůli minutám (rozhodne Tomáš podle naměřené spotřeby), zmrazení testů do konce tenkého řezu (testy se píšou lokálně a CI je neblokuje), zjednodušení brány teď (po odstranění mutantů klesne na tři běhy celé sady; Tomáš 2026-12-12 dál schválil bránu 1× denně s jednou celou sadou a 10× novými testy, `docs/decisions.md` „Cílová čára…“).
 
 **Rizika kroku B:** klíč pro čtení soukromého repa massage-booking je tajný údaj (před vytvořením vysvětlit a čekat na Tomášovo OK); úprava `scripts/lib/test-db.mjs` a nový workflow jsou změny soudců; ALTCHA na slabším runneru může testy zpomalit (měří B2).
 
@@ -179,14 +179,14 @@ Schválení: Tomáš schvaluje story a test casy příkazem, který sám spustí
 | 5 Rozšíření | další story podle rizika, jedna dávka po druhé, postup 4 | obě nastražené chyby nalezeny, tři namátkové řádky „pokryto“ ručně ověřené |
 | 6 Přehled kvality | postup 5, subagent `quality-reporter`, hook Stop rozšířený o čerstvost přehledu | nastražený test nalezen, ruční přepočet souhlasí, nový záznam v `run.log` |
 | 7 Záměrné chyby | zrušeno v tomto repu (Tomáš 2026-12-12): mutační měření dělá jen booking-qa-evaluator, nezávisle na téhle sadě | — |
-| 8 Odevzdání | soukromé repo na GitHubu, lektor přidaný | push a založení jen na Tomášův pokyn |
+| 8 Zveřejnění | repo na GitHubu s přehledem výsledků na GitHub Pages | push a zveřejnění jen na Tomášův pokyn |
 
 User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0). Automatizuje se pak po jedné story. První automatizovaná story (Tomáš 2026-12-10) je rezervace termínu klientem; nácvik ve fázi 3 jen na jejím jádru (platná rezervace „U nás“ až po uložení ve stavu „čeká na potvrzení“ a obrazovku potvrzení; uložení doloží pohled majitelky nebo kontrola dat), zbytek ve fázi 5. Neautomatizovaná AK se v pokrytí vedou jako odložená.
 
 ## 8. Mimo rozsah této verze
 
 - Repo `booking-qa-evaluator` (slepé mutační měření přes Anthropic API a GitHub Actions) má vlastní plán po dokončení sady testů. Záměr (Tomáš 2026-12-12): testy této sady běží každý den automaticky a jednou za tři dny vloží Claude přes API do kopie aplikace náhodnou chybu; tahle sada o mutantech nic neví a nic se s ní nepropojuje kromě spuštění testů.
-- n8n, dashboard na GitHub Pages, AI soudce pro vyhodnocení, denní plánované běhy, CI tohoto repa.
+- n8n, AI soudce pro vyhodnocení, denní plánované běhy, CI tohoto repa.
 - Změny aplikace massage-booking (včetně doplnění `data-testid`): push na její `main` nasazuje do provozu. Chybějící lokátory se zapíšou jako nález pro vývoj.
 
 ## 9. Rizika
@@ -199,4 +199,3 @@ User stories pokrývají celou aplikaci z pohledu klienta i majitelky (fáze 0).
 | Lokální PostgreSQL a build aplikace | testy nepůjdou spustit | fáze 1 hned po user stories; při výpadku BLOKOVÁNO |
 | User stories od agentů domyslí pravidla nebo něco vynechají | chybný základ pro všechny testy | skript na pokrytí identifikátorů specifikace, nezávislý kontrolor, nastražené pravidlo, Tomášovo schválení |
 | Agent oslabí nebo obejde testy (na Windows bez sandboxu) | zelené testy, které nic neověřují | brána `npm run gate` pouštěná Tomášem, lint, manifest otisků, důkazy vázané na otisk testu |
-| Zadání závěrečného úkolu kurzu není známé | plán může minout hodnocení | fáze sledují pořadí a domácí úkoly kurzu; po upřesnění zadání plán upravit |

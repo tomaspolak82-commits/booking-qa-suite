@@ -17,7 +17,7 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 ## Proč tento projekt vznikl
 
-Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivého QA portfolia bez toho, aby agenti „ohýbali“ testy k zelenému výsledku:
+Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivé testovací sady bez toho, aby agenti „ohýbali“ testy k zelenému výsledku:
 
 - **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují testovací scénáře, píšou objekty stránek a testy a provádějí nezávislou kontrolu; člověk schvaluje požadavky, rozhoduje sporné případy a spouští finální bránu.
 - **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
@@ -26,13 +26,13 @@ Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivého 
 
 ```mermaid
 flowchart LR
-    US["Uživatelské příběhy a AK\n(docs/user-stories/)"] --> TC["Testovací scénáře\n(docs/test-cases/)"]
-    TC --> AT["Automatizované testy\n(tests/, pages/)"]
-    AT --> REV["Nezávislá kontrola\n(čistý kontext)"]
-    REV --> RUN3["3 běhy po sobě\n(bez opakování)"]
-    RUN3 --> GATE["Brána a schválení\n(npm run gate)"]
-    GATE -->|pád = chyba aplikace| BUG["Záznam v docs/bugs/\n(test zůstává beze změny)"]
-    GATE -->|vše ověřeno| DONE["Uzavřená dávka\n(hotovo)"]
+    US["User stories a AK<br/>(docs/user-stories/)"] --> TC["Test casy<br/>(docs/test-cases/)"]
+    TC --> AT["Automatizované testy<br/>(tests/, pages/)"]
+    AT --> REV["Nezávislá kontrola<br/>(čistý kontext)"]
+    REV --> RUN3["3 běhy po sobě<br/>(bez opakování)"]
+    RUN3 --> GATE["Brána a schválení<br/>(npm run gate)"]
+    GATE -->|pád = chyba aplikace| BUG["Záznam v docs/bugs/<br/>(test zůstává beze změny)"]
+    GATE -->|vše ověřeno| DONE["Uzavřená dávka<br/>(hotovo)"]
 ```
 
 ## Čím se sada liší
@@ -41,6 +41,17 @@ flowchart LR
 - **Žádné tiché náhrady:** pokud chybí data, lokátor nebo neběží prostředí, test nebo skript hlásí `BLOKOVÁNO` a skončí. Výchozí hodnoty ani potlačené chyby (`catch`) nejsou povolené.
 - **Chyba aplikace = nález, ne úprava testu:** když test odhalí odchylku od akceptačního kritéria, test se neupravuje na zelenou. Vznikne záznam v [`docs/bugs/`](docs/bugs/) a test dál padá jako evidovaná známá chyba.
 - **Bez automatického opakování (`retries: 0`):** stabilita se neřeší opakováním selhaného testu, ale třemi po sobě jdoucími běhy bez jediného opakování.
+
+## Nástroje a role
+
+| Kdo | Role |
+|---|---|
+| Člověk | zadavatel: schvaluje user stories, rozhoduje, co je chyba aplikace, spouští bránu a schvaluje změny kontrol |
+| Claude Code (Claude Opus) | orchestrátor: plán, rozhodnutí, rozdělení práce, ověření výstupů ostatních agentů skripty a čtením kódu |
+| Subagenti Claude Code | analytik test casů, autor testů a nezávislý kontrolor, každý s vlastními oprávněními |
+| Codex (OpenAI) a Gemini (Google) | druhý názor na test casy a rozhodnutí, nezávislá kritika celé sady; v závěrečné fázi také README, přehled výsledků a dokumentace aplikace |
+
+Codex a Gemini pracovaly podle zadání, která připravil Claude. Zadání do nich předával a spouštěl je člověk ručně, protože hooky a skripty-soudci jsou nastavené pro Claude Code a na jiné nástroje se nevztahují. Výstupy obou nástrojů proto Claude kontroloval zvlášť: rozdíl v souborech, čísla proti zdrojovým souborům a opakované sestavení přehledu výsledků se stejným výstupem.
 
 ## Výsledky v číslech
 
@@ -72,6 +83,14 @@ Zdroje: [`docs/coverage.md`](docs/coverage.md), [`docs/test-report.md`](docs/tes
 | BUG-009 | nízká | Opakované potvrzení z druhé záložky nezobrazí hlášku odmítnutí. | [BUG-009](docs/bugs/BUG-009-repeated-confirmation-has-no-visible-refusal-message.md) |
 | BUG-010 | nízká | Neexistující detail rezervace nebo karta klienta po přihlášení nevrátí HTTP 404. | [BUG-010](docs/bugs/BUG-010-unknown-owner-detail-returns-200.md) |
 
+## Známá omezení
+
+- **Poslední brána formálně neprošla.** Při desetinásobném opakování nových testů padl jeden test z 6 390 běhů (TC-01-90) pod zátěží; samostatně prošel 13× z 13. Pád je zapsaný v [`docs/one-off-failures.md`](docs/one-off-failures.md).
+- **Testy běží jen lokálně.** CI pro testy zatím není; přehled výsledků ukazuje stav posledního lokálního běhu k uvedenému datu.
+- **Rychlá kontrola `@smoke` má zatím jeden test.** Běžný provoz hlídá jádro `@core` (148 testů).
+- **Testy psali a kontrolovali převážně AI agenti.** Ruční namátková kontrola testů člověkem zatím neproběhla.
+- **Zdvojený kód v pomocných souborech** (`support/`, `pages/`, `data/`) je vědomý technický dluh, popsaný v [testovací zprávě](docs/test-report.md).
+
 ## Kdy které testy běží
 
 Testy jsou rozdělené podle rizika do tří vrstev:
@@ -89,7 +108,7 @@ Aplikace pod testem se nemění, slouží jen k testování. Celá sada je proto
 ```text
 booking-qa-suite/
 ├─ CLAUDE.md              pravidla pro agenty a práce se sadou
-├─ docs/
+├─ docs/                  dokumentace, rozcestník v docs/README.md
 │  ├─ user-stories/       schválené user stories (US-01–US-18) a technická kritéria (TK-01–TK-08)
 │  ├─ test-cases/         42 dávek test casů
 │  ├─ bugs/               11 schválených reportů chyb aplikace

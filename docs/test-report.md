@@ -16,7 +16,7 @@ Stav k 14. 12. 2026. Aplikace pod testem: rezervační systém massage-booking (
 
 ## Pokrytí podle položek
 
-Zdroj: `docs/coverage.md` (generuje `npm run coverage`), stejná data v přehledu Artifact.
+Zdroj: `docs/coverage.md` (generuje `npm run coverage`), stejná data v přehledu výsledků (`site/index.html`, GitHub Pages).
 
 | Položka | AK | Uzavřeno | Odloženo | Test casy |
 |---|---:|---:|---:|---:|
@@ -61,8 +61,8 @@ Testy, které chyby odhalily, zůstávají beze změny a padají, dokud chyba tr
 
 ## Rizika a technický dluh
 
-- **Sada zatím neběží v CI.** Repozitář zatím není na GitHubu, workflow neexistuje (krok D v `docs/plan.md`). Do té doby sada běží jen na Tomášově PC a spolehlivost mimo Windows (přihlášení k databázi účtem Windows, příkaz `sc.exe`) není ověřená; příprava databáze se pro Linux runner GitHubu musí upravit.
-- **Rozsah je vědomě úplný, ne úsporný.** 864 E2E testů na malý systém je nad rámec rizika: cílem bylo pokrýt každé AK. Velká část kontrol (mřížka časů při přechodu času, parametry ukládání hesla, tvar záznamu auditu, omezení v databázi) by v reálném projektu patřila do rychlejších testů nižší vrstvy (unit, API). Pro běžný provoz jsou proto testy rozdělené do vrstev: rychlá kontrola, jádro na hlavní rizika a celá sada, která běží jednou měsíčně a vždy při zásahu do aplikace (README, oddíl „Kdy které testy běží“; značky `@core` se doplní v kroku D).
+- **Sada zatím neběží v CI.** Workflow pro testy neexistuje (krok D v `docs/plan.md`); na GitHubu se nasazuje jen statický přehled výsledků. Do té doby sada běží jen lokálně a spolehlivost mimo Windows (přihlášení k databázi účtem Windows, příkaz `sc.exe`) není ověřená; příprava databáze se pro Linux runner GitHubu musí upravit.
+- **Rozsah je vědomě úplný, ne úsporný.** 861 E2E testů na malý systém je nad rámec rizika: cílem bylo pokrýt každé AK. Velká část kontrol (mřížka časů při přechodu času, parametry ukládání hesla, tvar záznamu auditu, omezení v databázi) by v reálném projektu patřila do rychlejších testů nižší vrstvy (unit, API). Pro běžný provoz jsou proto testy rozdělené do vrstev: rychlá kontrola, jádro na hlavní rizika a celá sada, která běží jednou měsíčně a vždy při zásahu do aplikace (README, oddíl „Kdy které testy běží“; jádro tvoří 148 testů se značkou `@core`).
 - **Ojedinělé pády** se zapisují do `docs/one-off-failures.md`; při druhém výskytu stejného testu se pátrá po příčině.
 - **Kontrolu dělaly převážně modely AI.** Testy psali subagenti Claude, Codex a Gemini Hydrogen, revidoval Gemini Hydrogen a kritikoval Gemini Neon; Claude výsledky ověřoval skriptem (`check:done`, otisky vstupů) a namátkovým čtením kódu. Revize Hydrogenu z 13. 12. měla 2 mylné nálezy z 10, kritik Neon je odhalil (kontrolní past prošla). Ruční namátková kontrola testů člověkem zatím neproběhla.
 - **Zdvojený kód v `support/`, `pages/` a `data/`** (kritika 13. 12., nálezy #4, #5, #6, #8, #9): zámek zápisů 4×, simulace selhání auditu 5×, lokátory detailu rezervace a auditu v 6 až 7 page objectech, hláška „Něco se pokazilo“ v 8 souborech, oprava kódování na 2 místech. Riziko: při změně aplikace se opraví jen část kopií. Vědomě neřešeno v této fázi; kandidát na úklidovou dávku.

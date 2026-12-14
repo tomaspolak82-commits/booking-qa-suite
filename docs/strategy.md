@@ -61,7 +61,7 @@ Jedna vrstva nenahrazuje druhou: že se rezervace uložila, dokáže pohled maji
 
 ## 6. Lokátory
 
-Výchozí pořadí (podle kurzu a dokumentace Playwrightu):
+Výchozí pořadí v této sadě:
 
 1. `data-testid`, kde ho aplikace má (`getByTestId`).
 2. Role s přístupným názvem, popisek pole, alternativní text (`getByRole`, `getByLabel`, `getByAltText`).

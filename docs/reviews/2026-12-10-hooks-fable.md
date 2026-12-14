@@ -35,7 +35,7 @@ Návrh hooků v plánu je dobrá první vrstva proti omylu a zkratce, ale jako t
 4. **Důkazy vázané na otisk.** Mutant a tři zelené běhy platí jen pro konkrétní otisk testu a page objectu; `forbidOnly: true` a lint zakázaných konstrukcí.
 5. **Mutant a schválení skriptem.** `scripts/mutate.mjs` místo ruční úpravy `app_src/`; `approve` s kontrolou TTY.
 
-Pořadí: fáze 1 runner s pevnými argumenty, lint a brána; fáze 4 hooky s `onFailure`, pak managed vrstva a ověření útoky z tabulky. Přehnané pro kurz: podpisy schválení, integrita `node_modules`, WSL2 nebo kontejner kvůli sandboxu, analýza `event-log`.
+Pořadí: fáze 1 runner s pevnými argumenty, lint a brána; fáze 4 hooky s `onFailure`, pak managed vrstva a ověření útoky z tabulky. Přehnané pro cvičný projekt: podpisy schválení, integrita `node_modules`, WSL2 nebo kontejner kvůli sandboxu, analýza `event-log`.
 
 ## Co Fable neověřil
 

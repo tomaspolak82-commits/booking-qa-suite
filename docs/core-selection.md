@@ -1,4 +1,4 @@
-# Návrh jádra (`@core`), 2026-12-14, ke schválení
+# Jádro (`@core`), schváleno 2026-12-14
 
 Zdroj: `tests.txt` (864 testů z posledního běhu), rozhodnutí 2026-12-14 „Vrstvy testů“, `docs/strategy.md` odd. 4, `docs/bugs/*.md`.
 Vyřazeno předem: 16 testů z `docs/bugs` (BUG-001 až BUG-011) a 3 smazané duplicity (TC-01-71, TC-10-10, TC-07-80). Žádný z nich v návrhu není.
