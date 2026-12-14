@@ -120,6 +120,7 @@ test(
     const written = newWritten(us12);
     await auditFailure.arm('booking.created', written.name);
     const createdBefore = await us12.auditCount('booking.created');
+    const clientCreatedBefore = await us12.auditCount('client.created');
 
     // Act: steps 2 and 3, the first sending while the audit write fails
     await form.open();
@@ -137,6 +138,7 @@ test(
     expect(await us12.cardsNamed(written.name)).toEqual([]);
     expect(await us12.cardsWithPhone(written.phone)).toEqual([]);
     expect(await us12.auditCount('booking.created')).toBe(createdBefore);
+    expect(await us12.auditCount('client.created')).toBe(clientCreatedBefore);
 
     // Act: steps 4 and 5, the cause is removed and the same form is sent again
     await auditFailure.disarm();
@@ -150,6 +152,7 @@ test(
     expect(row).toMatchObject({ id: bookingId, status: 'confirmed', source: 'owner' });
     expect((await us12.auditOf(row.id)).filter((entry) => entry.action === 'booking.created')).toHaveLength(1);
     expect(await us12.auditCount('booking.created')).toBe(createdBefore + 1);
+    expect(await us12.auditCount('client.created')).toBe(clientCreatedBefore + 1);
     await expect(new Us12Detail(page).status).toHaveText(DETAIL_TEXT.confirmed);
     expect(row.endsAtMs - row.startsAtMs).toBe(60 * MINUTE);
   },
