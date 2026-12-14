@@ -1,12 +1,9 @@
 name: Deploy QA Dashboard to GitHub Pages
 
+# Manual run only while the repository is private (GitHub Pages needs a public
+# repository on the free plan). Add the push trigger back when it goes public:
+#   push: { branches: [main], paths: ['site/**', '.github/workflows/pages.yml'] }
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'site/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
