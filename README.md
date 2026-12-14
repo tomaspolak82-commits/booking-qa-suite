@@ -2,8 +2,6 @@
 
 Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační systém [massage-booking](https://github.com/tomaspolak82-commits/massage-booking), kde testy navrhují, píšou a kontrolují AI agenti pod pevnými pravidly, hooky a deterministickými skripty-soudci, zatímco člověk řídí priority, schvaluje požadavky a rozhoduje o chybách.
 
-**Cíl:** sadu nejen napsat, ale i změřit, jak dobře chyby opravdu odhaluje. Automatizovaný workflow bude pravidelně vkládat do kopie aplikace náhodné chyby (mutační testování) a vyhodnocovat, kolik jich sada chytí. Viz [plán projektu](#plán-projektu).
-
 ![Testy](https://img.shields.io/badge/testy-861-0ea5e9)
 ![Pokrytí AK](https://img.shields.io/badge/pokrytí%20AK-407%2F414%20(98%20%25)-22c55e)
 ![Opakování](https://img.shields.io/badge/opakování-0-64748b)
@@ -23,6 +21,7 @@ Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivé te
 
 - **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují testovací scénáře, píšou objekty stránek a testy a provádějí nezávislou kontrolu; člověk schvaluje požadavky, rozhoduje sporné případy a spouští finální bránu.
 - **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
+- **Změřit, jak dobře sada chyby odhaluje:** automatizovaný workflow bude pravidelně vkládat do kopie aplikace náhodné chyby (mutační testování) a vyhodnocovat, kolik jich sada chytí. Postup je v [plánu projektu](#plán-projektu).
 
 ## Plán projektu
 
