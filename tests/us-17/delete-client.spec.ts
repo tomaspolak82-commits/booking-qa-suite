@@ -12,11 +12,10 @@ import { uniqueName } from '../../support/services';
 
 // The one entry `client.deleted` of the card: the number of notes as text, no value after the deletion, and nothing personal in the row.
 function expectDeletionEntry(entries: AuditRow[], noteCount: number, forbidden: string[]): void {
-  const deleted = entries.filter((entry) => entry.action === 'client.deleted');
-  expect(deleted).toHaveLength(1);
-  expect(deleted[0].before).toEqual({ noteCount: String(noteCount) });
-  expect(deleted[0].after).toBeNull();
-  for (const value of forbidden) expect(deleted[0].content, `the entry client.deleted must not hold "${value}"`).not.toContain(value);
+  expect(entries.map((entry) => entry.action)).toEqual(['client.deleted']);
+  expect(entries[0].before).toEqual({ noteCount: String(noteCount) });
+  expect(entries[0].after).toBeNull();
+  for (const value of forbidden) expect(entries[0].content, `the entry client.deleted must not hold "${value}"`).not.toContain(value);
 }
 
 // TC-17-60
@@ -30,8 +29,10 @@ test(
     const client = await clientCards.create({ address: 'Stará 12, Praha' });
     const witness = await clientCards.create();
     const texts = [uniqueName('QA Poznamka jedna'), uniqueName('QA Poznamka dve')];
-    await clientCards.addNote(client.id, { noteDate: dayFromToday(-3).iso, text: texts[0] });
-    await clientCards.addNote(client.id, { noteDate: dayFromToday(-2).iso, text: texts[1] });
+    const noteIds = [
+      await clientCards.addNote(client.id, { noteDate: dayFromToday(-3).iso, text: texts[0] }),
+      await clientCards.addNote(client.id, { noteDate: dayFromToday(-2).iso, text: texts[1] }),
+    ];
     await signInOwner(page, ownerPassword, testOwner);
     const card = new OwnerClientCardPage(page);
     await card.open(client.id);
@@ -55,6 +56,9 @@ test(
     expect(await clientCards.countCards([client.id])).toBe(0);
     expect(await clientCards.noteCount(client.id)).toBe(0);
     expectDeletionEntry(await clientCards.auditAfter(mark, client.id), 2, [client.name, client.phone, 'Stará 12', ...texts]);
+    for (const noteId of noteIds) {
+      expect(await clientCards.auditAfter(mark, noteId), `no audit entry may be written under note id ${noteId}`).toEqual([]);
+    }
   },
 );
 

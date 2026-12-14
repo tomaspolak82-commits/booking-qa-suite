@@ -6,6 +6,7 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-17-poznamky-a-sma
 |---|---|---|---|
 | 1 | TC-17-68 po smazání karty ověřuje kód odmítnutého přidání poznámky bez UI hlášky | nízká | vědomě neřešeno: po smazání formulář neexistuje; přesný `error/CLIENT_NOT_FOUND` a stav databáze jsou ověřeny, omezení UI popisuje zdrojové review |
 | 2 | TC-17-65 až 67 nekontrolují nepřítomnost obecné chyby také na okně karty | nízká | opraveno (Gemini, opravy z kritiky, nález #1): ve větvi `else` doplněna kontrola viditelné hlášky `card.deleteAlert` (`CLIENT_HAS_BOOKINGS`) a v obou větvích kontrola nepřítomnosti `unexpected` na `card.deleteAlert`; odhalilo chybu aplikace `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` |
+| K2-1 | `expectDeletionEntry` v `tests/us-17/delete-client.spec.ts` filtrovala audit klienta jen na `client.deleted` a ignorovala případné další záznamy karty nebo jejích poznámek | vysoká | opraveno (Gemini, opravy z kritiky 2): ověřeno v `app_src/src/modules/clients/api.ts`, že smazání klienta nezapisuje nic pod ID poznámek; `expectDeletionEntry` nyní vyžaduje přesně `['client.deleted']` a `TC-17-60` navíc ověřuje, že po značce `mark` nevznikl žádný auditní záznam ani pod ID smazaných poznámek |
 
 Testy této dávky se neměnily. `npx tsc --noEmit -p .`: exit 0. Před opravami společné US-17 běželo 36/37: `reports/runs/2026-12-13T10-27-37-663Z-_US-17/record.json`, `reports/runs/2026-12-13T10-28-49-135Z-_US-17/record.json`, `reports/runs/2026-12-13T10-30-05-269Z-_US-17/record.json`.
 
@@ -24,3 +25,11 @@ Po opravě z kritiky (nález #1) běželo celé US-17 třikrát 33/37 passed, 4 
 Samostatnou vrstvu „kód“ review neuvádí. Pro `DONE` dávky zbývá schválení `docs/bugs/BUG-011-delete-client-race-hides-error-message.md` Tomášem (`npm run approve`).
 
 Otisk vstupů: 56a290883bd6f12524ebb8b112c0fc5f4026446779af28addd39d3496b4f7470
+
+Po opravě z kritiky 2 (#1) běželo celé US-17 třikrát **33/37 passed, 4 failed** (1× `BUG-002` v druhé dávce, 3× schválený `BUG-011` v `TC-17-65` až `TC-17-67`), 0 skipped, 0 missing:
+
+- `reports/runs/2026-12-14T06-31-06-197Z-_US-17/record.json`
+- `reports/runs/2026-12-14T06-33-05-105Z-_US-17/record.json`
+- `reports/runs/2026-12-14T06-34-56-510Z-_US-17/record.json`
+
+Otisk vstupů: 342f8d5106b77b737a140b9f49472facffe71047fbe79db6fef0544a1e941dc7
