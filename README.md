@@ -1,8 +1,72 @@
 # booking-qa-suite
 
-Automatizované testy rezervačního systému [massage-booking](https://github.com/tomaspolak82-commits/massage-booking) (Playwright + TypeScript), které navrhují, píšou a kontrolují AI agenti v Claude Code podle pevných pravidel, hooků a skriptů. Člověk řídí, schvaluje požadavky a ověřuje výsledky.
+Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační systém [massage-booking](https://github.com/tomaspolak82-commits/massage-booking), kde testy navrhují, píšou a kontrolují AI agenti pod pevnými pravidly, hooky a deterministickými skripty-soudci, zatímco člověk řídí priority, schvaluje požadavky a rozhoduje o chybách.
 
-Stav: zakládá se (2026-12-10). Struktura, agenti, skilly a hooky přibudou podle plánu.
+![Testy](https://img.shields.io/badge/testy-861-0ea5e9)
+![Pokrytí AK](https://img.shields.io/badge/pokrytí%20AK-407%2F414%20(98%20%25)-22c55e)
+![Retries](https://img.shields.io/badge/retries-0-64748b)
+![Nalezené chyby](https://img.shields.io/badge/nalezené%20chyby-11-f59e0b)
+
+**[Otevřít interaktivní dashboard výsledků testů (GitHub Pages)](https://tomaspolak82-commits.github.io/booking-qa-suite/)** *(lokální výstup je také v [`site/index.html`](site/index.html))*
+
+---
+
+## Proč tento projekt vznikl
+
+Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivého QA portfolia bez toho, aby agenti „ohýbali“ testy k zelenému výsledku:
+
+- **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují test casy, píšou page objecty a testy a provádějí nezávislé review; člověk schvaluje user stories, rozhoduje sporné případy a spouští finální bránu.
+- **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
+
+## Jak postupujeme
+
+```mermaid
+flowchart LR
+    US["User story & AK\n(docs/user-stories/)"] --> TC["Test casy\n(docs/test-cases/)"]
+    TC --> AT["Automatizované testy\n(tests/, pages/)"]
+    AT --> REV["Nezávislé review\n(čistý kontext)"]
+    REV --> RUN3["3 běhy po sobě\n(retries: 0)"]
+    RUN3 --> GATE["Brána & schválení\n(npm run gate)"]
+    GATE -->|pád = chyba aplikace| BUG["Záznam v docs/bugs/\n(test zůstává beze změny)"]
+    GATE -->|vše ověřeno| DONE["Uzavřená dávka\n(RESULT: DONE)"]
+```
+
+## Čím se sada liší
+
+- **Soudci chránění před změnou:** skripty v [`scripts/`](scripts/), konfigurace v [`.claude/`](.claude/), [`CLAUDE.md`](CLAUDE.md), [`package.json`](package.json) a [`playwright.config.ts`](playwright.config.ts) jsou pro agenty uzamčené hooky a manifestem otisků. Agent nemůže zmírnit kontrolu ani vypnout lint.
+- **Žádné tiché náhrady:** pokud chybí data, lokátor nebo neběží prostředí, test nebo skript hlásí `BLOKOVÁNO` a skončí. Výchozí hodnoty ani potlačené chyby (`catch`) nejsou povolené.
+- **Chyba aplikace = nález, ne úprava testu:** když test odhalí odchylku od akceptačního kritéria, test se neupravuje na zelenou. Vznikne záznam v [`docs/bugs/`](docs/bugs/) a test dál padá jako evidovaná známá chyba.
+- **`retries: 0`:** stabilita se neřeší opakováním selhaného testu, ale třemi po sobě jdoucími běhy bez jediného opakování.
+
+## Výsledky v číslech
+
+Zdroje: [`docs/coverage.md`](docs/coverage.md), [`docs/test-report.md`](docs/test-report.md), [`docs/core-selection.md`](docs/core-selection.md), [`docs/decisions.md`](docs/decisions.md).
+
+| Metrika | Hodnota | Poznámka |
+|---|---:|---|
+| Akceptační kritéria (AK) | 414 | 18 user stories + 8 technických kritérií ze specifikace |
+| Uzavřená kritéria | 407 (98 %) | 42 ze 42 dávek uzavřeno (`RESULT: DONE`), 7 AK vědomě odloženo |
+| Test casy | 736 | 720 automatizovaných (všech 720 má test) + 16 ověřených kontrolou kódu |
+| Automatizované testy | 861 | Aktuální počet v `tests/` (po smazání 3 duplicit po posledním běhu celé sady) |
+| Vrstvy testů | 1 / 148 / 861 | `@smoke` (1) / `@core` (148) / celá sada (861) |
+| Poslední běh celé sady | 848 / 864 prošlo | Běh `2026-12-14T08-31-30-972Z-gate-3` (14. 12. 2026); všech 16 pádů jsou známé chyby aplikace |
+| Nalezené chyby aplikace | 11 | 5 středních, 6 nízkých — přehled v [`docs/bugs/`](docs/bugs/) |
+
+### Nalezené chyby aplikace
+
+| ID | Závažnost | Stručný popis | Záznam |
+|---|---|---|---|
+| BUG-001 | střední | Bez JavaScriptu stránka ukáže jen „Načítám…“, chybí výběr rezervace i telefon majitelky. | [BUG-001](docs/bugs/BUG-001-booking-section-hidden-without-javascript.md) |
+| BUG-002 | střední | Adresa jen z mezer na kartě klienta smaže uloženou adresu, místo aby se neuložila. | [BUG-002](docs/bugs/BUG-002-address-of-spaces-only-clears-client-address.md) |
+| BUG-007 | střední | Audit změny služby vynechá nezměněnou délku a cenu služby. | [BUG-007](docs/bugs/BUG-007-service-change-audit-omits-unchanged-snapshot-values.md) |
+| BUG-008 | střední | Úprava rezervace přijme neexistující pražský čas při přechodu na letní čas (`02:30`). | [BUG-008](docs/bugs/BUG-008-edit-accepts-nonexistent-prague-time.md) |
+| BUG-011 | střední | Prohrané smazání klienta při souběhu nezobrazí hlášku odmítnutí. | [BUG-011](docs/bugs/BUG-011-delete-client-race-hides-error-message.md) |
+| BUG-003 | nízká | Záznam chyby v technickém logu má navíc pole `level` a `dbCode`. | [BUG-003](docs/bugs/BUG-003-technical-log-has-extra-fields.md) |
+| BUG-004 | nízká | Hláška pro jméno z mezer nevysvětluje, že jméno chybí. | [BUG-004](docs/bugs/BUG-004-empty-name-message-does-not-explain-missing-name.md) |
+| BUG-005 | nízká | Hláška neplatné délky služby nepojmenuje délku ani povolené hodnoty. | [BUG-005](docs/bugs/BUG-005-service-duration-message-does-not-name-the-field.md) |
+| BUG-006 | nízká | Po odchodu a návratu zůstávají formuláře dnů vyplněné. | [BUG-006](docs/bugs/BUG-006-day-forms-keep-state-after-navigation.md) |
+| BUG-009 | nízká | Opakované potvrzení z druhé záložky nezobrazí hlášku odmítnutí. | [BUG-009](docs/bugs/BUG-009-repeated-confirmation-has-no-visible-refusal-message.md) |
+| BUG-010 | nízká | Neexistující detail rezervace nebo karta klienta po přihlášení nevrátí HTTP 404. | [BUG-010](docs/bugs/BUG-010-unknown-owner-detail-returns-200.md) |
 
 ## Kdy které testy běží
 
@@ -10,14 +74,75 @@ Testy jsou rozdělené podle rizika do tří vrstev:
 
 | Vrstva | Co obsahuje | Kdy běží |
 |---|---|---|
-| Rychlá kontrola (`@smoke`) | asi 20 testů: aplikace se spustí a hlavní cesta funguje | při každé změně testů |
-| Jádro (`@core`) | asi 100 až 150 testů na hlavní rizika: zdvojená rezervace, správný čas a přechod času, únik cizích dat, přístup do správy bez přihlášení, průchod objednávky | v běžném provozu: při změně testů a v každém kole mutačního testu |
-| Celá sada | všech 864 testů | jednou měsíčně a vždy kompletně při jakémkoli zásahu do aplikace |
+| Rychlá kontrola (`@smoke`) | 1 test (`tests/smoke/home-shows-active-service.spec.ts`): aplikace se spustí, databáze funguje a hlavní cesta zobrazí aktivní službu | při každé změně testů jako rychlá pojistka prostředí |
+| Jádro (`@core`) | 148 testů na hlavní rizika ([`docs/core-selection.md`](docs/core-selection.md)): zdvojená rezervace, správný čas a přechod času, únik cizích dat, přístup do správy bez přihlášení, průchod objednávky | v běžném provozu: při změně testů a v každém kole mutačního testu |
+| Celá sada | všech 861 testů | jednou měsíčně a vždy kompletně při jakémkoli zásahu do aplikace |
 
 Aplikace pod testem se nemění, slouží jen k testování. Celá sada je proto pojistka pro případ, že se do aplikace zasáhne; běžný provoz hlídá jádro. V reálném projektu, kde se aplikace mění denně, by celá sada běžela při každém sloučení do `main` nebo každou noc a část kontrol by se přesunula do rychlejších testů nižší vrstvy (unit, API).
 
-## Repozitář
+## Struktura repozitáře
 
-- Lokálně: `C:\git\projects\booking-qa-suite`
-- GitHub: zatím jen lokálně
-- Zdrojový kód testované aplikace se klonuje do `app_src/` (jen pro čtení, mimo Git).
+```text
+booking-qa-suite/
+├─ CLAUDE.md              pravidla pro agenty a práce se sadou
+├─ docs/
+│  ├─ user-stories/       schválené user stories (US-01–US-18) a technická kritéria (TK-01–TK-08)
+│  ├─ test-cases/         42 dávek test casů
+│  ├─ bugs/               11 schválených reportů chyb aplikace
+│  ├─ coverage.md         přehled pokrytí AK (generuje npm run coverage)
+│  ├─ test-report.md      závěrečná testovací zpráva
+│  ├─ core-selection.md   výběr 148 testů jádra (@core)
+│  ├─ strategy.md         testovací strategie (rozsah, rizika, vrstvy, lokátory)
+│  ├─ plan.md             plán fází projektu
+│  ├─ decisions.md        architektonická a QA rozhodnutí
+│  └─ publish-audit.md    audit před zveřejněním repozitáře
+├─ tests/                 861 E2E testů (Playwright, rozdělené po US/TK)
+├─ pages/                 page objecty — jediné místo s lokátory
+├─ data/                  testovací data
+├─ support/               fixtures (čistá DB pro každý běh, hodiny serveru, ALTCHA)
+├─ scripts/               spouštěč testů, lint, check:done, brána (npm run gate)
+├─ tools/dashboard/       generátor statického dashboardu (node tools/dashboard/build.mjs)
+├─ site/                  vygenerovaný dashboard pro GitHub Pages (index.html + data.json)
+├─ .github/workflows/     workflow pro nasazení dashboardu na GitHub Pages
+└─ reports/               záznamy běhů (v .gitignore) a otisk poslední brány
+```
+
+## Jak spustit lokálně
+
+Testy běží výhradně lokálně proti naklonované testované aplikaci v `app_src/` (mimo Git, zafixovaná na commitu `2566264`) a lokální testové databázi PostgreSQL `booking_qa_test` (nikdy proti nasazené ukázce).
+
+```bash
+# 1. Instalace závislostí
+npm install
+
+# 2. Příprava lokální testovací databáze PostgreSQL
+npm run db:install
+npm run db:setup
+
+# 3. Spuštění testů (přímé `npx playwright test` konfigurace odmítne)
+npm test -- --tag @smoke
+npm test -- --tag @core
+npm test
+
+# 4. Kontroly dokumentace a skriptů (bez spuštění aplikace)
+npm run check:stories
+npm run test:scripts
+
+# 5. Přegenerování statického dashboardu (bez npm, bez externích závislostí)
+node tools/dashboard/build.mjs
+```
+
+## Technologie
+
+- **Testování:** Playwright (`1.65.2`), TypeScript (`7.0.2`), `@axe-core/playwright` (`4.14.1`)
+- **Prostředí a databáze:** Node.js (`type: module`), PostgreSQL 18 (`pg`), lokální preload pro posun serverových hodin (`NODE_OPTIONS`)
+- **Kontrola kvality a AST:** `@babel/parser`, `node --test`
+- **Dashboard:** čisté HTML, CSS a vanilla JavaScript bez externích CDN (generuje Node.js skript)
+
+## Co je mimo rozsah a co bych udělal jinak v reálném projektu
+
+- **Mimo rozsah:** testování produkční nebo nasazené ukázky, výkonnostní/zátěžové testy (kromě limitu čekání na odpověď), vizuální regrese snímky obrazovky (měnící se termíny), změny zdrojového kódu aplikace (včetně doplnění `data-testid`), prohlížeče mimo Chromium a e-mailové/SMS notifikace (aplikace je neobsahuje).
+- **Co bych udělal jinak v reálném projektu:**
+  1. **Testovací pyramida:** 861 E2E testů na malý systém je záměrně úplné pokrytí pro ukázku metodiky. V běžné produkci by se ověřování mřížky časů, parametrů scryptu, schématu auditu a databázových omezení přesunulo do rychlých unit a integračních testů.
+  2. **CI běhy od prvního dne:** běh sady v GitHub Actions s PostgreSQL kontejnerem a paralelním rozdělením sady (izolované databáze a servery), místo sériového běhu (`workers: 1`) na lokálním stroji.
+  3. **Spolupráce s vývojem:** doplnění stabilních `data-testid` a sjednocení sdílených pomocníků v `support/` a `pages/`.
