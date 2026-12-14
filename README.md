@@ -98,8 +98,7 @@ booking-qa-suite/
 │  ├─ core-selection.md   výběr 148 testů jádra (@core)
 │  ├─ strategy.md         testovací strategie (rozsah, rizika, vrstvy, lokátory)
 │  ├─ plan.md             plán fází projektu
-│  ├─ decisions.md        architektonická a QA rozhodnutí
-│  └─ publish-audit.md    audit před zveřejněním repozitáře
+│  └─ decisions.md        architektonická a QA rozhodnutí
 ├─ tests/                 861 E2E testů (Playwright, rozdělené po US/TK)
 ├─ pages/                 objekty stránek — jediné místo s lokátory
 ├─ data/                  testovací data
