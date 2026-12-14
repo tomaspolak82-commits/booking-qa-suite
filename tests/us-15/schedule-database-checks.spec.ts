@@ -28,6 +28,8 @@ test(
       { title: 'the end before the start', day: { closed: false, opensAt: '17:00', closesAt: '09:00' } },
       { title: 'a start off the five minute step', day: { closed: false, opensAt: '09:03', closesAt: '17:00' } },
       { title: 'a start with seconds', day: { closed: false, opensAt: '09:00:30', closesAt: '17:00' } },
+      { title: 'an end off the five minute step', day: { closed: false, opensAt: '09:00', closesAt: '17:02' } },
+      { title: 'an end with seconds', day: { closed: false, opensAt: '09:00', closesAt: '17:00:30' } },
     ];
     for (const { title, day } of wrong) {
       await expect(settingsGuard.writeWeekday(WEDNESDAY, day), `the write of ${title} was not refused`).rejects.toMatchObject({ code: CHECK_VIOLATION });
