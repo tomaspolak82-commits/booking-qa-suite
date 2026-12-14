@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>booking-qa-suite — Dashboard výsledků testů</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./coverage-tree.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Přeskočit na obsah</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 class="brand-title">
+          <span>booking-qa-suite</span>
+          <span class="badge-accent">Playwright E2E</span>
+        </h1>
+        <p class="local-note" id="local-note">Načítání dat…</p>
+      </div>
+      <div class="meta-pills" id="meta-pills"></div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section aria-labelledby="kpi-heading">
+      <h2 id="kpi-heading" class="section-title">Přehled sady</h2>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
+
+    <section aria-labelledby="trend-heading">
+      <h2 id="trend-heading" class="section-title">Trend úspěšnosti posledních běhů celé sady</h2>
+      <p class="section-desc">
+        Každý bod představuje kompletní běh celé sady bez opakování (<code>retries: 0</code>).
+        Zbývající pády jsou evidované chyby aplikace.
+      </p>
+      <div class="panel">
+        <div class="trend-wrap" id="trend-wrap"></div>
+        <div class="trend-legend">
+          <span id="trend-range"></span>
+          <span class="trend-readout" id="trend-readout">Najeďte nebo vyberte bod grafu pro detail běhu.</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="coverage-heading">
+      <h2 id="coverage-heading" class="section-title">Interaktivní mapa pokrytí</h2>
+      <p class="section-desc">
+        Oblasti → user stories a technická kritéria → akceptační kritéria → automatizované testy.
+        Vyhledávejte podle ID (<code>US-05</code>, <code>AK3</code>, <code>TC-05-01</code>, <code>BUG-001</code>) nebo názvu.
+      </p>
+      <div class="panel">
+        <div class="controls-bar">
+          <div class="search-box">
+            <label for="search-input" class="skip-link">Hledat v mapě pokrytí</label>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Hledat ID nebo text (např. US-05, AK3, TC-05-01, BUG-001)…"
+              autocomplete="off"
+            >
+          </div>
+          <div class="filter-group" role="group" aria-label="Filtry stavu a vrstvy">
+            <button type="button" class="btn" data-filter="all" aria-pressed="true">Vše</button>
+            <button type="button" class="btn" data-filter="failed" aria-pressed="false">Chyby aplikace</button>
+            <button type="button" class="btn" data-filter="core" aria-pressed="false">@core</button>
+            <button type="button" class="btn" data-filter="deferred" aria-pressed="false">Odložené</button>
+            <button type="button" class="btn" id="btn-expand-all">Rozbalit vše</button>
+            <button type="button" class="btn" id="btn-collapse-all">Sbalit vše</button>
+          </div>
+        </div>
+        <div class="search-status" id="search-status" aria-live="polite"></div>
+        <div class="area-list" id="coverage-tree"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="bugs-heading">
+      <h2 id="bugs-heading" class="section-title">Nalezené chyby aplikace (padající testy)</h2>
+      <p class="section-desc">
+        Testy odhalující odchylku od akceptačního kritéria se neupravují na zelenou.
+        Každý nález má vlastní report v repozitáři.
+      </p>
+      <div class="bugs-grid" id="bugs-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footer-source"></span>
+      <a id="footer-repo-link" href="https://github.com/tomaspolak82-commits/booking-qa-suite">
+        Zpět na repozitář na GitHubu
+      </a>
+    </div>
+  </footer>
+
+  <!--DASHBOARD_DATA-->
+  <script src="./app.js" defer></script>
+</body>
+</html>
