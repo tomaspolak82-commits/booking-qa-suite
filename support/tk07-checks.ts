@@ -58,8 +58,9 @@ export async function expectVisibleOutlines(walk: Walk, label: string): Promise<
   expect(extra, `${label}: stops that are no control of the list`).toEqual([]);
 }
 
-// The outline of every stop has at least 3 : 1 against the background round the element.
+// Every stop has a visible outline, no control was skipped, and the outline has at least 3 : 1 against the background round the element.
 export async function expectOutlineContrast(walk: Walk, label: string): Promise<void> {
+  await expectVisibleOutlines(walk, label);
   const rows = walk.stops.map((stop) => ({ stop, ratio: ratioOnLayers(stop.outline, stop.layers) }));
   await note(`${label}: contrast of the outline`, [`stops ${rows.length}`, ...rows.map((row) => `${round2(row.ratio)} : 1  ${row.stop.label}`)]);
   expect(rows.length, `${label}: no stop was measured`).toBeGreaterThan(0);

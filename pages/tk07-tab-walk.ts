@@ -47,7 +47,7 @@ export class TabWalk {
       const selector = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]';
       let counter = 0;
       for (const element of Array.from(document.querySelectorAll<HTMLElement>(selector))) {
-        if (element.matches(':disabled') || element.getAttribute('tabindex') === '-1') continue;
+        if (element.matches(':disabled') || (element.tabIndex < 0 && !element.matches('a[href], button, input, select, textarea'))) continue;
         if (!element.checkVisibility({ checkVisibilityCSS: true })) continue;
         const box = element.getBoundingClientRect();
         if (box.width <= 1.5 || box.height <= 1.5) continue;

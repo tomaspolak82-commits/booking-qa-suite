@@ -20,3 +20,11 @@ Otisk vstupů: 291e3ee5ef9b646434a15b1ee34d94f3e744f09aa11ce7b78af1f3e328875b33
 Kontroly kódu: TC-07-93 (vrstva `E2E, kód`) zdrojová část viz `docs/agents/out/TK-07-review.md`. TC-07-97 je ruční (bez testu).
 
 Nález 4 je vědomě neřešen kvůli limitu tří vybraných nevysokých oprav ve společném review TK-07 (1, 8 a 9). Kontrola skutečné viditelnosti pseudoprvku zůstává známým omezením. Závěrečný `check:done`: `RESULT: DONE`.
+
+2026-12-14 (Gemini, opravy z kritiky 2): otisk se změnil kvůli sdíleným pomocníkům `pages/tk07-tab-walk.ts` (#25) a `support/tk07-checks.ts` (#26) upraveným pro dávku `TK-07-pristupnost`. Testy této dávky se neměnily. Tři po sobě jdoucí běhy celé TK-07 (vždy 50/52 passed, všechny testy této dávky prošly):
+
+- `reports/runs/2026-12-14T06-38-23-667Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T06-40-33-338Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T06-42-43-909Z-_TK-07/record.json`
+
+Otisk vstupů: 00fcff28c12c15a2a1a2d060d3d8114a9e964b4d8b15126b451dd4cc3bdbd186

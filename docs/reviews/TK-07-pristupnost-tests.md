@@ -23,9 +23,19 @@ Otisk vstupů: eae75072f0630995deeb1f4ac663f097a3a779998736b1a1d78a1f3d92724b6d
 | 6 | TC-07-72, 73 (`pages/tk07-measure.ts:120`) nekontrolují překrytí řádků uvnitř téhož prvku. | střední | vědomě neřešeno |
 | 7 | TC-07-79 (`pages/tk07-measure.ts:147`) kliká na popisek přes `label.click()` v `page.evaluate`, ne skutečným kliknutím. | střední | vědomě neřešeno |
 | 8 | TC-07-76: neúspěšný přihlašovací pokus neměl zajištěný úklid. | nízká | opraveno: test žádá fixturu `testOwner`, která uklidí pokus i při pádu |
+| K2-25 | `TabWalk.markControls()` (`pages/tk07-tab-walk.ts:50`) vyřazoval z očekávaných prvků každý prvek s `tabindex="-1"`, včetně skutečných ovládacích prvků (`a[href], button, input, select, textarea`). | vysoká | opraveno (Gemini, opravy z kritiky 2): záporný `tabindex` se vynechává jen u neinteraktivních prvků (`element.tabIndex < 0 && !element.matches('a[href], button, input, select, textarea')`); všechny testy `TC-07-69` a `TC-07-67` procházejí bez přeskočených prvků |
+| K2-26 | `expectOutlineContrast` (`support/tk07-checks.ts:62-67`) měřil barvu obrysu bez ověření, že se obrys vykresluje a že `Tab` žádný prvek nepřeskočil. | vysoká | opraveno (Gemini, opravy z kritiky 2): `expectOutlineContrast` před výpočtem kontrastu volá `expectVisibleOutlines(walk, label)` (ověřuje `outlineProblem` u každé zastávky a `skippedAndExtra`) a až poté poměr `>= 3 : 1` |
 
 Kontroly kódu: TC-07-66, 67 (vrstva `E2E, kód`) zdrojová část splněna (deklarované barvy a výpočty), viz `docs/agents/out/TK-07-review.md`. TC-07-74, 78 jsou ruční (bez testu).
 
 Důvod ponechání nálezů 2, 3, 5, 6 a 7: limit tří oprav nevysokých nálezů podle pipeline byl využit pro 1, 8 a 9; ty opravují blokující přípravu, úklid a falešně pozitivní hraniční kontrast. Rozšíření modelu vykreslení, textových řádků a klávesnicové dostupnosti ponechává toto review jako známá omezení.
 
 Závěrečný `check:done`: lint čistý, aktuální review uznáno, zbývají pouze dvě chybějící schválení BUG-004 a BUG-005.
+
+Po opravách z kritiky 2 (#25, #26) tři po sobě jdoucí běhy celé TK-07, pokaždé **50/52 passed, 2 failed** (oba schválené `BUG-004` a `BUG-005` v `TC-07-80`), 0 skipped, 0 missing:
+
+- `reports/runs/2026-12-14T06-38-23-667Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T06-40-33-338Z-_TK-07/record.json`
+- `reports/runs/2026-12-14T06-42-43-909Z-_TK-07/record.json`
+
+Otisk vstupů: 5a9dc2408cd62283005c91506ced4fc9c642d8c1e280e671bd124e75ed054a7b
