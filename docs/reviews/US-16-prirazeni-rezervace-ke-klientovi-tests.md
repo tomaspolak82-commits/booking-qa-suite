@@ -6,6 +6,7 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-16-prirazeni-reze
 |---|---|---|---|
 | 1 | TC-16-09 neuklízel vlastní booking_submissions a altcha_used_challenges | střední | opraveno: nová místní fixtura `support/us16-client-fixtures.ts` registruje adresu i řešení před odesláním a uklízí je ve finally i při pádu |
 | 2 | TC-16-09 nepřipravoval pravidla, prázdný den, otevírací dobu a hodiny | nízká | opraveno: explicitní nastavení pravidel, kontrola dne a hodin, serverové poledne před nabídkou |
+| K2-11 | `TC-16-11` (`tests/us-16/manual-booking-client.spec.ts:50`) hledal `client.created` pod ID rezervace (`bookingId`), takže ověření procházelo vždy | nízká | opraveno (Gemini, opravy z kritiky 2): nahrazeno počtem `assignData.auditCount('client.created')` před a po uložení a ověřením, že k `clientE.id` nepřibyl žádný záznam (`assignData.audit(clientE.id)`) |
 
 Navíc TC-16-08 nyní obsahuje přímou aserci pro lint (`expect(...).resolves.toBeUndefined()`), podrobné aserce závodu zůstaly v pomocníku. Sdílené fixtury se neměnily. `npx tsc --noEmit -p .`: exit 0; lint čistý.
 
@@ -22,3 +23,11 @@ Mezilehlé běhy `2026-12-13T10-40-49-845Z-_US-16`, `2026-12-13T10-41-44-615Z-_U
 Jediný pád: TC-16-07, vždy `failed` na řádku 57; server odmítne opakované potvrzení, ale UI neukáže požadovanou hlášku (BUG-009). `check:done` čeká pouze na schválení tohoto reportu. Samostatnou vrstvu „kód“ review neuvádí. Nezávislé review bylo statické, opravy a běhy provedl builder.
 
 Otisk vstupů: 58dc40b776823971fa9830fa1a9bf2b2b9c25d940289793c150586372469632c
+
+Po opravě z kritiky 2 (#11) tři po sobě jdoucí běhy celé US-16, pokaždé **20/21 passed, 1 failed** (schválený `BUG-009` v `TC-16-07`), 0 skipped, 0 missing:
+
+- `reports/runs/2026-12-14T06-53-56-957Z-_US-16/record.json`
+- `reports/runs/2026-12-14T06-55-10-701Z-_US-16/record.json`
+- `reports/runs/2026-12-14T06-56-30-840Z-_US-16/record.json`
+
+Otisk vstupů: 8fbfb5fd3b0b4e11893db16925c0592a73fe41046bf48e4ee73a32c69a719325

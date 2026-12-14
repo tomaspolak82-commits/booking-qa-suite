@@ -33,6 +33,7 @@ test(
     // Steps 3 to 5: the values, E chosen, "Zapsat rezervaci"
     await manual.fill({ serviceName: service.name, place: 'u nás', isoDay: day, time: '10:00', name, phone });
     await manual.choice.choose(cardLabel(clientE));
+    const clientCreatedBefore = await assignData.auditCount('client.created');
     const answer = await manual.submit();
     expect(answer.status).toBe(200);
     const bookingId = await manual.waitForSavedBooking();
@@ -47,7 +48,8 @@ test(
     const created = await assignData.auditActions(bookingId, 'booking.created');
     expect(created).toHaveLength(1);
     expect(created[0].after).toMatchObject({ status: 'confirmed', clientId: clientE.id });
-    expect(await assignData.auditActions(bookingId, 'client.created')).toEqual([]);
+    expect(await assignData.auditCount('client.created')).toBe(clientCreatedBefore);
+    expect(await assignData.audit(clientE.id)).toEqual([]);
     await expect(new Us16Detail(page).client).toHaveText(cardLabel(clientE));
   },
 );
