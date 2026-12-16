@@ -420,3 +420,9 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Známá mezera:** stránky správy bez přihlášení (TC-02-62, TC-02-77) v jádru nejsou, padají na BUG-010; hlídá je jen TC-02-66 (stará cookie). Po opravě BUG-010 je přidat.
 - **Čeká:** povolení značky v soudcích (`docs/judges-brief-2026-12-14-core-tag.md`, provede Tomáš), potom tři běhy celé sady a `check:done` všech dávek (značky změnily otisk vstupů).
 - **Přehodnotit:** po změření délky jádra (cíl: pouštět ho opakovaně v Actions) a po prvních kolech mutačního testu (které chyby jádro nechytí).
+
+## 2026-12-16: Krok B bez n8n, veřejná repa (Tomáš)
+
+- **Rozhodnuto** (v projektu booking-qa-evaluator, spec schválená): krok B3 (n8n) se v sadě ruší. O padlém běhu dá vědět GitHub e-mailem, krátké výpadky prostředí řeší workflow opakováním kroků přípravy (databáze, instalace). Testy se neopakují (`retries: 0`).
+- **Fakt:** repo sady i massage-booking jsou veřejná, klíč pro čtení repa aplikace potřeba není.
+- **Přehodnotit:** kdyby e-mail o padlém běhu nestačil (sám nerozliší výpadek prostředí od pádu testu; stav je v `result.json` a v souhrnu běhu).
