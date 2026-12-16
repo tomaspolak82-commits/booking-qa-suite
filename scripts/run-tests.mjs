@@ -1,6 +1,6 @@
 // The only way to run the tests (plan, section 3). Fixed settings; the only argument is an optional tag.
 //   npm test                    whole suite
-//   npm test -- --tag @US-01    one story (or @US-01/AK1, @TK-03, @smoke)
+//   npm test -- --tag @US-01    one story (or @US-01/AK1, @TK-03, @smoke, @core)
 // Exit codes: 0 all passed, 1 failed, 2 refused (wrong argument, app_src changed), 3 BLOKOVÁNO (environment).
 import { EXIT, runSuite } from './lib/run-suite.mjs';
 

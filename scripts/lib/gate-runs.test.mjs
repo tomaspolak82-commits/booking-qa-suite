@@ -53,8 +53,8 @@ test('gate options of runSuite are checked: the list of part 4, entries of it, a
   assert.match(gateOptionsProblem({ listed: LISTED, only: [LISTED[0]], repeatEach: 1 }), /at least 2/);
 });
 
-test('npm test accepts story, criterion, test case and smoke tags, nothing else', () => {
-  for (const tag of ['@US-05', '@TK-02/AK5', '@TC-05-01', '@smoke']) assert.match(tag, TAG_PATTERN);
+test('npm test accepts story, criterion, test case, smoke and core tags, nothing else', () => {
+  for (const tag of ['@US-05', '@TK-02/AK5', '@TC-05-01', '@smoke', '@core']) assert.match(tag, TAG_PATTERN);
   for (const tag of ['@TC-5-1', '@TC-05-01/AK1', '@TC-05', 'TC-05-01', '@US-05|@US-06']) assert.doesNotMatch(tag, TAG_PATTERN);
 });
 

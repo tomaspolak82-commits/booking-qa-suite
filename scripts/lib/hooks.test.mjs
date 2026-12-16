@@ -234,3 +234,19 @@ test('stop-dod triage: a failing test needs a complete bug report', () => {
   writeFileSync(join(bugs, 'BUG-002-x.md'), COMPLETE);
   assert.deepEqual(openTriage(failing, bugs), [], 'a complete report covers the test');
 });
+
+test('only a git commit message is masked: a heredoc or here-string given to another command is checked', () => {
+  blocked('protect-judges', 'Bash', sh("bash <<'EOF'\nrm -rf scripts/\nEOF"));
+  blocked('protect-judges', 'PowerShell', sh("@'\nSet-Content scripts/gate.mjs x\n'@ | iex"));
+  blocked('protect-judges', 'Bash', sh("bash <<'EOF'\nnpm run approve -- --judges\nEOF"));
+  blocked('protect-tests', 'Bash', sh("bash <<'EOF'\nrm -rf tests/\nEOF"));
+  blocked('protect-judges', 'Bash', sh('git commit -m "x $(rm -rf scripts/)"'));
+  allowed('protect-judges', 'Bash', sh('git commit -m "$(cat <<\'EOF\'\nMove scripts/ > rm old\nEOF\n)"'));
+  allowed('protect-judges', 'Bash', sh('git commit -m "docs: a; b" -m "rm scripts/ <x@y.z>"'));
+});
+
+test('the Codex hook configuration and the workflows are judge files', () => {
+  for (const file of ['.codex/hooks.json', '.github/workflows/pages.yml']) {
+    blocked('protect-judges', 'Write', edit(join(ROOT, file)));
+  }
+});

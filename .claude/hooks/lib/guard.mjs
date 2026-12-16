@@ -17,7 +17,7 @@ export const isUnlocked = (env = process.env) => env[UNLOCK_VAR] === '1';
 const AREAS = {
   testCode: ['tests/', 'pages/', 'data/', 'support/'],
   judges: [
-    'scripts/', '.claude/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
+    'scripts/', '.claude/', '.codex/', '.github/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules/',
   ],
   app: ['app_src/'],
@@ -110,20 +110,37 @@ const mention = (names) => new RegExp(`${LEAD}(?:${names.map(pattern).join('|')}
 export const MENTIONS = {
   testCode: mention(['tests', 'pages', 'data', 'support']),
   judges: mention([
-    'scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
+    'scripts', '.claude', '.codex', '.github', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules',
   ]),
   app: mention(['app_src']),
   evidence: mention(['reports', 'test-results', 'playwright-report']),
 };
 
-// Text that is only a message, not a command: commit messages and here-strings. Masked before the checks, so a commit
-// message that says "move tests" is not taken for a command.
+// Text that is only a commit message, not a command. Masked before the checks, so a message that says "move tests" or
+// names a secrets file is not taken for a command. Only messages of `git commit`: a heredoc or here-string given to
+// any other command is code that runs (critic finding 2026-12-12, audit 2026-12-16). Double-quoted text that expands
+// something ($(…), ${…}, backticks) runs as well and stays checked.
+const COMMIT = String.raw`\bgit(?:\s+-[Cc]\s+\S+)*\s+commit\b(?:"[^"]*"|'[^']*'|[^\n;&|"'])*?`;
+// A heredoc body that cannot run past its first closing line.
+const body = (group) => {
+  const delimiter = `\\${group}`; // backreference to the delimiter captured by that group
+  return String.raw`\n(?:(?!${delimiter}(?:\n|$))[^\n]*\n)*${delimiter}`;
+};
+const MESSAGE_FLAG = String.raw`\s(?:-[a-z]*m|--message)[= ]?\s*`;
+const CAT_HEREDOC = new RegExp(String.raw`(?<=${COMMIT}${MESSAGE_FLAG})"\$\(cat <<-?\s*'(\w+)'${body(1)}\n\s*\)"`, 'g');
+const STDIN_HEREDOC = new RegExp(String.raw`(${COMMIT}\s-F\s*-[^\n;&|]*?<<-?\s*('?)(\w+)\2)${body(3)}(?=\n|$)`, 'g');
+const MESSAGE = new RegExp(
+  String.raw`(?<=${COMMIT}${MESSAGE_FLAG})(?:@'[\s\S]*?'@|@"[\s\S]*?"@|'[^']*'|"(?:[^"\\]|\\.)*")`,
+  'g',
+);
+const EXPANDS = /\$\(|\$\{|`/;
+
 export function maskMessages(command) {
   return command
-    .replace(/(\s(?:-m|--message)[= ]?\s*)("(?:[^"\\]|\\.)*"|'[^']*')/g, '$1""')
-    .replace(/@'[\s\S]*?'@|@"[\s\S]*?"@/g, '""')
-    .replace(/<<-?\s*'?(\w+)'?\n[\s\S]*?\n\1(?=\n|$)/g, '');
+    .replace(CAT_HEREDOC, '""')
+    .replace(STDIN_HEREDOC, (all, lead, quote) => (quote || !EXPANDS.test(all) ? lead : all))
+    .replace(MESSAGE, (text) => (/^@?"/.test(text) && EXPANDS.test(text) ? text : '""'));
 }
 
 // Operations that change files: redirection, shell and PowerShell commands, file APIs of scripts, Git commands that
@@ -183,7 +200,7 @@ export function commandProblem(hook, rawCommand, actor, unlocked) {
 const SAFE_ARG = String.raw`[A-Za-z0-9._@/~^:,-]+`;
 const GIT_READ = String.raw`^git (?:status|diff|log|show)(?: (?!--output|-o\b)${SAFE_ARG}| --format="[^"$\x60]*")*$`;
 const SUBAGENT_COMMANDS = [
-  /^npm test(?: -- --tag @(?:(?:US|TK)-\d{2}(?:\/AK\d+)?|TC-\d{2}-\d{2}|smoke))?$/,
+  /^npm test(?: -- --tag @(?:(?:US|TK)-\d{2}(?:\/AK\d+)?|TC-\d{2}-\d{2}|smoke|core))?$/,
   /^npm run (?:check:done|check:tc) -- docs[\\/]test-cases[\\/][A-Za-z0-9._-]+\.md$/,
   /^npm run (?:check:tc|check:stories|check:inventory|test:scripts)$/,
   new RegExp(GIT_READ),

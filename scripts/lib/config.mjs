@@ -46,7 +46,7 @@ export const SHARED_CODE_DIRS = ['pages', 'data', 'support'];
 export const RUN_INPUTS = [...TEST_CODE_DIRS, ...RUN_JUDGES];
 
 // Judge files: whatever decides "done". Compared by the gate against the manifest Tomáš approved.
-export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];
+export const JUDGES = ['scripts', '.claude', '.codex', '.github', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];
 // Never part of the manifest: written while working (logs) or the manifest itself.
 export const JUDGES_EXCLUDED = ['.claude/logs', 'docs/judges-manifest.json'];
 export const JUDGES_MANIFEST = 'docs/judges-manifest.json';
