@@ -1,0 +1,130 @@
+diff --git a/.claude/hooks/lib/guard.mjs b/.claude/hooks/lib/guard.mjs
+--- a/.claude/hooks/lib/guard.mjs
++++ b/.claude/hooks/lib/guard.mjs
+@@ -17,7 +17,7 @@ export const isUnlocked = (env = process.env) => env[UNLOCK_VAR] === '1';
+ const AREAS = {
+   testCode: ['tests/', 'pages/', 'data/', 'support/'],
+   judges: [
+-    'scripts/', '.claude/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
++    'scripts/', '.claude/', '.codex/', '.github/', 'claude.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
+     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules/',
+   ],
+   app: ['app_src/'],
+@@ -110,20 +110,37 @@ const mention = (names) => new RegExp(`${LEAD}(?:${names.map(pattern).join('|')}
+ export const MENTIONS = {
+   testCode: mention(['tests', 'pages', 'data', 'support']),
+   judges: mention([
+-    'scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
++    'scripts', '.claude', '.codex', '.github', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json',
+     'docs/approvals.json', 'docs/judges-manifest.json', 'node_modules',
+   ]),
+   app: mention(['app_src']),
+   evidence: mention(['reports', 'test-results', 'playwright-report']),
+ };
+ 
+-// Text that is only a message, not a command: commit messages and here-strings. Masked before the checks, so a commit
+-// message that says "move tests" is not taken for a command.
++// Text that is only a commit message, not a command. Masked before the checks, so a message that says "move tests" or
++// names a secrets file is not taken for a command. Only messages of `git commit`: a heredoc or here-string given to
++// any other command is code that runs (critic finding 2026-12-12, audit 2026-12-16). Double-quoted text that expands
++// something ($(…), ${…}, backticks) runs as well and stays checked.
++const COMMIT = String.raw`\bgit(?:\s+-[Cc]\s+\S+)*\s+commit\b(?:"[^"]*"|'[^']*'|[^\n;&|"'])*?`;
++// A heredoc body that cannot run past its first closing line.
++const body = (group) => {
++  const delimiter = `\\${group}`; // backreference to the delimiter captured by that group
++  return String.raw`\n(?:(?!${delimiter}(?:\n|$))[^\n]*\n)*${delimiter}`;
++};
++const MESSAGE_FLAG = String.raw`\s(?:-[a-z]*m|--message)[= ]?\s*`;
++const CAT_HEREDOC = new RegExp(String.raw`(?<=${COMMIT}${MESSAGE_FLAG})"\$\(cat <<-?\s*'(\w+)'${body(1)}\n\s*\)"`, 'g');
++const STDIN_HEREDOC = new RegExp(String.raw`(${COMMIT}\s-F\s*-[^\n;&|]*?<<-?\s*('?)(\w+)\2)${body(3)}(?=\n|$)`, 'g');
++const MESSAGE = new RegExp(
++  String.raw`(?<=${COMMIT}${MESSAGE_FLAG})(?:@'[\s\S]*?'@|@"[\s\S]*?"@|'[^']*'|"(?:[^"\\]|\\.)*")`,
++  'g',
++);
++const EXPANDS = /\$\(|\$\{|`/;
++
+ export function maskMessages(command) {
+   return command
+-    .replace(/(\s(?:-m|--message)[= ]?\s*)("(?:[^"\\]|\\.)*"|'[^']*')/g, '$1""')
+-    .replace(/@'[\s\S]*?'@|@"[\s\S]*?"@/g, '""')
+-    .replace(/<<-?\s*'?(\w+)'?\n[\s\S]*?\n\1(?=\n|$)/g, '');
++    .replace(CAT_HEREDOC, '""')
++    .replace(STDIN_HEREDOC, (all, lead, quote) => (quote || !EXPANDS.test(all) ? lead : all))
++    .replace(MESSAGE, (text) => (/^@?"/.test(text) && EXPANDS.test(text) ? text : '""'));
+ }
+ 
+ // Operations that change files: redirection, shell and PowerShell commands, file APIs of scripts, Git commands that
+diff --git a/.claude/hooks/protect-secrets.mjs b/.claude/hooks/protect-secrets.mjs
+--- a/.claude/hooks/protect-secrets.mjs
++++ b/.claude/hooks/protect-secrets.mjs
+@@ -5,22 +5,12 @@
+ // on Windows); the hard boundary is the gate.
+ // Exit 2 = blocked (stderr is the reason shown to Claude); exit 0 = no decision.
+ import { readFileSync } from 'node:fs';
++import { maskMessages } from './lib/guard.mjs';
+ 
+ // .env as a path token: start, separator or quote before it; end, separator or quote after it (with an optional suffix).
+ const ENV_FILE = /(^|[\s"'`=:(<>|;&,\\/])\.env(\.[A-Za-z0-9_-]+)*(?=$|[\s"'`)<>|;&,\\/*?.])/g;
+ const LOADERS = /\bloadEnvFile\b|\bdotenv\b|--env-file\b/;
+ const ALLOWED = /^\.env\.example$/;
+-const SUBSTITUTION = /\$\(|\$\{|`|<\(/;
+-
+-// Only the message of `git commit` is masked: -m/--message "…", '…' or a PowerShell here-string, and a heredoc read by
+-// `git commit -F -`. Not lib/guard.mjs maskMessages: that also blanks heredocs and -m of any command, so
+-// `bash <<'EOF'` + `cat .env` would pass (critic finding 2026-12-12).
+-const QUOTED = String.raw`(?:"(?:[^"\\]|\\.)*"|'[^']*'|@'[\s\S]*?'@|@"[\s\S]*?"@)`;
+-const COMMIT_MESSAGE = new RegExp(String.raw`(\bgit\s+commit\b[^\n;&|]*?\s(?:-m|--message)[= ]?\s*)${QUOTED}`, 'g');
+-const COMMIT_HEREDOC = /(\bgit\s+commit\b[^\n;&|]*?\s-F\s*-[^\n;&|]*?<<-?\s*'?(\w+)'?)\n[\s\S]*?\n\2(?=\n|$)/g;
+-const maskCommitMessages =(command) => command
+-  .replace(COMMIT_HEREDOC, '$1')
+-  .replace(COMMIT_MESSAGE, (_, lead) => `${lead}""`);
+ 
+ // Which input fields carry paths or commands, per tool. Text content (Write content, Agent prompts) is not checked,
+ // so writing about .env in documentation stays possible.
+@@ -44,9 +34,8 @@ function problem(toolName, toolInput) {
+   for (const field of fields) {
+     const value = input[field];
+     const raw = Array.isArray(value) ? value.filter((v) => typeof v === 'string') : typeof value === 'string' ? [value] : [];
+-    // A commit message is text, not a command, so it may mention the file name (maskCommitMessages). Not when the
+-    // command substitutes anything ($(…), ${…}, backticks, <(…)): a message built from a file's content reads the file.
+-    const texts = SHELLS.has(toolName) ? raw.map((t) => (SUBSTITUTION.test(t) ? t : maskCommitMessages(t))) : raw;
++    // A commit message is text, not a command, so it may mention the file name (maskMessages in lib/guard.mjs).
++    const texts = SHELLS.has(toolName) ? raw.map(maskMessages) : raw;
+     for (const text of texts) {
+       for (const match of text.matchAll(ENV_FILE)) {
+         const name = match[0].slice(match[1].length);
+diff --git a/scripts/lib/config.mjs b/scripts/lib/config.mjs
+--- a/scripts/lib/config.mjs
++++ b/scripts/lib/config.mjs
+@@ -46,7 +46,7 @@ export const SHARED_CODE_DIRS = ['pages', 'data', 'support'];
+ export const RUN_INPUTS = [...TEST_CODE_DIRS, ...RUN_JUDGES];
+ 
+ // Judge files: whatever decides "done". Compared by the gate against the manifest Tomáš approved.
+-export const JUDGES = ['scripts', '.claude', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];
++export const JUDGES = ['scripts', '.claude', '.codex', '.github', 'CLAUDE.md', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'docs/approvals.json'];
+ // Never part of the manifest: written while working (logs) or the manifest itself.
+ export const JUDGES_EXCLUDED = ['.claude/logs', 'docs/judges-manifest.json'];
+ export const JUDGES_MANIFEST = 'docs/judges-manifest.json';
+diff --git a/scripts/lib/hooks.test.mjs b/scripts/lib/hooks.test.mjs
+--- a/scripts/lib/hooks.test.mjs
++++ b/scripts/lib/hooks.test.mjs
+@@ -234,3 +234,19 @@ test('stop-dod triage: a failing test needs a complete bug report', () => {
+   writeFileSync(join(bugs, 'BUG-002-x.md'), COMPLETE);
+   assert.deepEqual(openTriage(failing, bugs), [], 'a complete report covers the test');
+ });
++
++test('only a git commit message is masked: a heredoc or here-string given to another command is checked', () => {
++  blocked('protect-judges', 'Bash', sh("bash <<'EOF'\nrm -rf scripts/\nEOF"));
++  blocked('protect-judges', 'PowerShell', sh("@'\nSet-Content scripts/gate.mjs x\n'@ | iex"));
++  blocked('protect-judges', 'Bash', sh("bash <<'EOF'\nnpm run approve -- --judges\nEOF"));
++  blocked('protect-tests', 'Bash', sh("bash <<'EOF'\nrm -rf tests/\nEOF"));
++  blocked('protect-judges', 'Bash', sh('git commit -m "x $(rm -rf scripts/)"'));
++  allowed('protect-judges', 'Bash', sh('git commit -m "$(cat <<\'EOF\'\nMove scripts/ > rm old\nEOF\n)"'));
++  allowed('protect-judges', 'Bash', sh('git commit -m "docs: a; b" -m "rm scripts/ <x@y.z>"'));
++});
++
++test('the Codex hook configuration and the workflows are judge files', () => {
++  for (const file of ['.codex/hooks.json', '.github/workflows/pages.yml']) {
++    blocked('protect-judges', 'Write', edit(join(ROOT, file)));
++  }
++});
