@@ -37,3 +37,15 @@ Kontroloval subagent `test-reviewer` (Sonnet, čistý kontext) nad rozdílem `d6
 Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
 
 Otisk vstupů: a686b8ad8e6ceef315c10c73e44466935e5f450b0ecf9e86fdbfae059ab1e60c
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: e114bc799ec1406bc8655f95d2277a5359f94c27cefe6e2f84a00dce0a3f6342

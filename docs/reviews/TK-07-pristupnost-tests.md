@@ -56,3 +56,15 @@ Tři běhy po opravě, pokaždé 49/51; oba pády jsou schválené chyby BUG-004
 - `reports/runs/2026-12-14T13-03-43-278Z-_TK-07/record.json`
 
 Otisk vstupů: e251dbb7d5a00554e2f6d9b8cc474df9e25815506a141cd2387105df04c1260f
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od posledního zápisu přibyly v testech značky `@core` a opravil se `TC-07-68` (`tests/tk-07/keyboard.spec.ts`): test čekal, že D2 leží v nabídce dnů hned po D, což ve středu neplatí (mezi pátkem a pondělím je víkend). Šipka dolů se teď stiskne tolikrát, kolik položek dělí D od D2. Nezávislé review `test-reviewer`: žádné oslabené ověření; test case (krok 3 a technická poznámka) stále předpokládá D2 hned po D (střední, čeká na Tomáše).
+
+Tři po sobě jdoucí běhy `--tag @TK-07`, pokaždé 49 prošlo a 2 spadly (`TC-07-80`, `BUG-004` a `BUG-005`):
+
+- `reports/runs/2026-12-16T13-58-54-772Z-_TK-07/record.json`
+- `reports/runs/2026-12-16T14-00-38-765Z-_TK-07/record.json`
+- `reports/runs/2026-12-16T14-02-22-185Z-_TK-07/record.json`
+
+Otisk vstupů: 056fd97406863b1e0a3a289933ca01f3e0444e40b6abf635e44ccfa9a5429df4

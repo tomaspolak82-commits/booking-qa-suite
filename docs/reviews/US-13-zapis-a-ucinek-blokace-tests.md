@@ -15,3 +15,15 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-13-zapis-a-ucinek
 Samostatné test casy ve vrstvě „kód“ review neuvádí. Žádné nové chyby aplikace. Omezení: nezávislé review je statické, běhy provedl builder.
 
 Otisk vstupů: 7003c9b4b3ac58149d8480be4b8d331a31d6de323820bdc77290ec4307cc7a56
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 6a102dcd043249ba2d8974e80c806b6c8c82f00d8fa6457de711757aa96aa028

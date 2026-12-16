@@ -21,3 +21,15 @@ Po opravě tři po sobě jdoucí běhy, vždy 50/52 passed, 2 failed, 0 skipped,
 Z této dávky zůstává TC-11-21 `failed` na řádku 50: pole po návratu navigací není prázdné. BUG-006 čeká na schválení. Samostatnou vrstvu „kód“ review neuvádí. Omezení: reviewer prováděl jen statickou kontrolu, běhy provedl builder. `check:done` čeká pouze na schválení BUG-006.
 
 Otisk vstupů: 80a525846a2df05d4b800be33efd707393b55c8349687058640662929a99a2da
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: b111ca27d6adb50788babbcae4121692f1471edb7886a83f573bfce8da7a9d06

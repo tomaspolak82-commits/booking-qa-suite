@@ -18,3 +18,15 @@ Otisk vstupů: 0c1d00cc0195a292000fda1fd116efd3abb5c7fccfd1ff77aad6ac74246a6ca7
 | 4 | Rezervace jen ve studiu, ve dni, mimo půlnoc; větve `insideHours` pro 24:00 a dům klienta netestované. | nízká | vědomě neřešeno: test casy to neslibují, námět na nový test case |
 
 Bez výhrad podle reviewera: TC-15-71 až 74, 76, 77, 79 až 82, 84 až 89.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 6597ccd05d3e89e9fefb15103acb8884f38042e5baddbcdea56c8c8d9d2807c7

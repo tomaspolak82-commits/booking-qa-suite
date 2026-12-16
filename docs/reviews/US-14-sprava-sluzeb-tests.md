@@ -19,3 +19,15 @@ Otisk vstupů: 845e2feae1d8ea8dd3d1f74e798e56e8885432cf331f350b102e33c7c6699da5
 | 7 | `pages/owner-services-page.ts:37` používá CSS podle `name` a `value`. | nízká | vědomě neřešeno: v souladu s `docs/strategy.md` oddíl 6 (řada 5), zdůvodněno měnícím se názvem služby |
 
 Bez výhrad podle reviewera: TC-14-03, 05, 07, 09, 12, 13, 14, 16 a 17.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: e6086c49e75e29fa4dc08e2871d7a9c7c274468d44f126ae9c7ffca9c179e7cf

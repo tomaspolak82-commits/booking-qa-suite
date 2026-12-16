@@ -21,3 +21,15 @@ Otisk vstupů: e2aa18d93509be3fbf4a80f57811aaf27fd6a578961bba18c8a243ae67a64d24
 | 7 | Souběh TC-03-65 a 71 dokazuje překryv jen dvou transakcí (pool aplikace má 2 spojení). | nízká | vědomě neřešeno: test casy to uvádějí |
 
 Bez výhrad podle reviewera: TC-03-61, 62, 64, 66, 67, 70 a 72.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 6351bab932e46acf32c197ceba2105fa2045eeb4c21893d454d0df2265df7dbe

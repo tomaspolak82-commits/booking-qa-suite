@@ -20,3 +20,15 @@ Otisk vstupů: 0563cc58a213635053584fd06728287492033c7e4b9a368a4e7c334972f25fbb
 | — | Zbylý cizí neúspěšný řádek v `login_attempts` (přerušený test jiné dávky) dá `BLOKOVÁNO`. | poznámka | záměr podle `docs/decisions.md` (2026-12-12, „TK-01, výchozí stav `login_attempts`“) |
 
 Bez výhrad podle reviewera: TC-01-81, 83 až 92; TC-01-82 s nálezy 3 a 5, TC-01-93 a 94 s nálezem 1.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 753f2defc84047c1bc3e8675644568a9ec0c5a3f43fafb05be452e1ece47b665

@@ -33,3 +33,15 @@ Po opravě z kritiky 2 (#1) běželo celé US-17 třikrát **33/37 passed, 4 fai
 - `reports/runs/2026-12-14T06-34-56-510Z-_US-17/record.json`
 
 Otisk vstupů: 342f8d5106b77b737a140b9f49472facffe71047fbe79db6fef0544a1e941dc7
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 6eafe9a45b72642971ba00f72ab69519969efe030aecfaf1fdf0cc347e9b5652

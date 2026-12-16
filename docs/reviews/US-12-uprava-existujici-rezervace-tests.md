@@ -15,3 +15,15 @@ Nezávislé review podle pipeline: Gemini, `docs/agents/out/US-12-uprava-existuj
 TC-12-33 pokaždé `failed` na řádku 97: v auditu změny služby chybí nezměněná délka a cena (BUG-007, čeká na schválení). Druhý pád je mimo tuto dávku. Samostatnou vrstvu „kód“ review neuvádí. Omezení: reviewer prováděl jen statickou kontrolu, běhy provedl builder.
 
 Otisk vstupů: ed179c56f4dbe909fa7592dc42d48f169658061586a84752c01b856df3505648
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 0b18423cf66ecab24770ce1d27135931a3037afe727cfe860add0ee5bb551237

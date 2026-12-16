@@ -27,3 +27,15 @@ Tři běhy, 43/43:
 - `reports/runs/2026-12-14T12-58-17-052Z-_US-10/record.json`
 
 Otisk vstupů: a5aac65a29ed603d2135cd9dfb01ff420b5accc08715d589205f1d9e106e1208
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: db261d4318435211b20193f215b37073fc71ac7f5b3f9f916f99d6ebbde3cc8b

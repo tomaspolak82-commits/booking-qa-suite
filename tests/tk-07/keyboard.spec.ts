@@ -17,7 +17,7 @@ test(
   'the client finishes a whole booking with the keyboard only',
   { tag: ['@TK-07', '@TK-07/AK11', '@N-2/AK3', '@TC-07-68'] },
   async ({ page, db, testServices, testBookings }) => {
-    // Arrange: own service, two free open days D and D2 (D2 comes right after D in the select), own names and phone
+    // Arrange: own service, two free open days D and D2 (D2 comes after D in the select), own names and phone
     const { service, day, day2 } = await prepareTwoClientDays({ db, testServices });
     const firstName = uniqueName('QA Prvni');
     const lastName = uniqueName('QA Posledni');
@@ -31,7 +31,9 @@ test(
     await page.goto(`/?sluzba=${service.id}&den=${day.iso}`);
     await expect(booking.sectionHeading).toBeVisible();
     const days = await keys.dayValues();
-    expect(days.indexOf(day2.iso), 'D2 is the day right after D in the select').toBe(days.indexOf(day.iso) + 1);
+    // The select lists every calendar day, so closed days (a weekend) can sit between D and D2.
+    expect(days.indexOf(day.iso), 'D is in the select').toBeGreaterThanOrEqual(0);
+    expect(days.indexOf(day2.iso), 'D2 comes after D in the select').toBeGreaterThan(days.indexOf(day.iso));
 
     // Act 2: Tab to the group of places, Space on the first choice "U nás"
     await keys.tabTo({ tag: 'input', name: 'misto' });
@@ -41,7 +43,7 @@ test(
     // Act 3: Tab over the service (nothing changes) to the day, the arrow down changes D to D2
     await keys.tabTo({ tag: 'select', id: 'sluzba' });
     await keys.tabTo({ tag: 'select', id: 'den' });
-    await keys.press('ArrowDown');
+    for (let i = days.indexOf(day.iso); i < days.indexOf(day2.iso); i++) await keys.press('ArrowDown');
     await expect(keys.daySelect).toHaveValue(day2.iso);
 
     // Act 4: Tab to "Zobrazit volné časy", Enter; the page shows the form with the times of D2

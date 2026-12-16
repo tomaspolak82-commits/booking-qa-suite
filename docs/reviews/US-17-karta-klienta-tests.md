@@ -18,3 +18,15 @@ Po opravě tři po sobě jdoucí běhy, vždy 36/37 passed, 1 failed, 0 skipped,
 Jediný pád: TC-17-11, vždy `failed` na nezměněném řádku 248, existující BUG-002. Doplněny důkazy do stejného reportu; nový BUG se neduplikuje. Kvůli změně souboru testů je potřeba aktuální schválení reportu. `check:done` čeká pouze na toto schválení. Samostatnou vrstvu „kód“ review neuvádí. Nezávislé review bylo statické; opravu ověřil builder uvedenými běhy.
 
 Otisk vstupů: 6f68b2f42e8712d22cb5a474efed5a2053be138d38d7f0f6296672ca71bf4ed9
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 5837256724579bfd191234d8ed0067d838549a5fa4198ab2eadd3f7ee44a2ba9

@@ -30,3 +30,15 @@ Otisk vstupů: f10ba53fb635d42ef7c4aa8767789a066929567ac3cc96f505ed8e1522c63e99
 2026-12-14 (Claude): otisk se změnil jen kvůli sdílenému `pages/page-contents.ts`. Brána 13. 12. spadla v TC-02-80 (1 z 6390 běhů) na `response.body: Target page, context or browser has been closed`. Příčiny byly dvě: posluchač odpovědí zůstal zapnutý i po `contents()` a sbíraly se i adresy `blob:` (mají stejný origin, ale objekt si vytvořil prohlížeč a mohl ho uvolnit dřív, než se tělo přečetlo). Oprava: `contents()` posluchač odpojí, sbírají se jen odpovědi `http:`/`https:` a chyba čtení těla se hlásí v `contents()` jako `BLOKOVÁNO` s adresou, ne jako neošetřený promise. Odpovědi serveru se sbírají stejně jako dřív. Nezávislé review (`test-reviewer`, Sonnet) potvrdilo, že TC-02-41 až 45, 79 a 80 ověřují totéž AK. Ověření: TC-02-80 20× po sobě bez pádu (předtím 2 pády z 12), pak tři běhy `@TK-02` (132/134; padají jen TC-02-62 a TC-02-77, známá chyba aplikace BUG-010).
 
 Otisk vstupů: 3426b27798bccda8ca660da9128e33debd17941f6ca8c393159a972fd36a503a
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: e611370890cd22f8376c5c6430ef33e42c86ac025bdb6274e279608db3d8ffaf

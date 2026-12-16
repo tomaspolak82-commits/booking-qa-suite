@@ -28,3 +28,15 @@ Bez výhrad podle reviewera: TC-06-01, 02, 03, 05, 06, 07, 08, 09, 11, 12, 13, 1
 Review výše platí i pro aktuální vstupy: testy dávky se nezměnily, změnili se soudci běhu a sdílená fixtura, která se v dávce nepoužívá (podrobně `docs/reviews/delta-2026-12-12-run-judges.md`). Tři běhy na těchto vstupech prošly.
 
 Otisk vstupů: ac2c336f212c61c31d8fc71d5e6d95b4cb9c03bf18fe5dd9584a7b6790c189a9
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: b383e1148b96f6a3c98b5dc45e19b11623b3eed0c44f1620cc6ae4f2add4b7b4

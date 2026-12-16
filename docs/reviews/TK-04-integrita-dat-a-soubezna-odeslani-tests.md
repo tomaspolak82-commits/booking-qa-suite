@@ -32,3 +32,15 @@ Provedla hlavní relace 2026-12-13 nad `app_src` na zafixovaném commitu.
 5. `actions.ts:63-66`: výjimka po potvrzení by skončila jako `UNEXPECTED`; to je rizikové místo, které AK10 hlídá, a mezi potvrzením a `return` dnes žádné čtení není. Splněno.
 
 Výsledek: po potvrzení uložení akce nic z databáze nečte. Ověřeno jen čtením kódu.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 1d5b00cf998c844f07b7134a2c94fc9897de612b22c404fbf36fa0939e2fc047

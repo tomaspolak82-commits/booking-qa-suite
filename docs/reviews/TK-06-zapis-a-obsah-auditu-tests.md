@@ -17,3 +17,15 @@ Otisk vstupů: ae3fe28db608981d2ab040e2a92913f4d436bf58ab9c4d5d67233c001eec2f36
 | 2 | TC-06-66 (`tests/tk-06/booking-audit-personal-data.spec.ts:161-166`) u záznamů `booking.client_assigned` neověřuje `actor: 'owner'` (u `booking.confirmed` na řádku 157 ano). | nízká | opraveno: doplnit ověření, že oba záznamy mají `actor` rovné `'owner'` |
 
 Bez výhrad podle reviewera: TC-06-61 až 65, 67 až 75.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 689788f417719bdd4ea355fb47242c48824e53e03c54f8425444fd74821f9959

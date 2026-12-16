@@ -57,3 +57,15 @@ Tři běhy po opravě, 26/26:
 - `reports/runs/2026-12-14T12-53-55-908Z-_TK-01/record.json`
 
 Otisk vstupů: d113ca3dfea6e1ba69df4792a406bd88ce7522dc4d270b22cdce0ed6fcf1ed26
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 549c303e921a422e954b6b53621f49d3cf19aa989d6373038fc9d55296c6f004

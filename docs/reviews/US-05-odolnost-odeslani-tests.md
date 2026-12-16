@@ -55,3 +55,15 @@ Otisk vstupů: 064d6af4b8b445cd2a12b22859bb5f6e552be70bf537ba1545879c65000ebfd8
 2026-12-14 (Claude): otisk se změnil, testy dávky ne (`git diff --name-only bd8a6ce HEAD -- tests/us-05` je prázdný). Mezi soubory, které testy dávky importují přímo, žádný změněný není; který nepřímo importovaný soubor nebo soudce běhu otisk posunul, jsem neurčil. Review výše proto platí dál. Testy dávky prošly ve všech třech bězích celé sady v bráně 2026-12-14 (`2026-12-14T07-40-50-588Z-gate-1` až `gate-3`) a `check:done` uznává tři běhy na nových vstupech.
 
 Otisk vstupů: 65d90433dcad75466708990e29f1867d023ceb35806a5a60a7a0b025d2608dd1
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: d71a52e934b79b532f27c3613fcf225e45fe470c2fc70d651c31c0f567df3a85

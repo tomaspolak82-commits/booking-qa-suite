@@ -25,3 +25,15 @@ Otisk vstupů: 9b4954e7246f21fc50d20c8a8076a97eaea25d7f002200521cb01f2ec97e0829
 | 9 | AK7 nemá štítek `@US-01/AK7` (pokrývá TC-04-07), smoke nemá `@TC-01-01`. | nízká | vědomě neřešeno: štítek by změnil uzavřenou dávku US-04 |
 
 Bez výhrad podle reviewera: TC-01-01, 03, 04, 05, 08, 12 a 14.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 9c2e9ce578b9d4e9dc297e489f0da6cc0707dcc857015a3324b535eb897774cd

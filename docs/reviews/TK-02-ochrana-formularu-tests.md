@@ -25,3 +25,15 @@ Opravy v této dávce (Gemini): `support/tk02-perm-env.ts`, `support/tk02-http.t
 - `reports/runs/2026-12-13T18-02-27-253Z-_TK-02/record.json` (**132/134 passed, 2 failed** — oba pády `BUG-010`; všechny testy `TK-02-ochrana-formularu` prošly)
 
 Otisk vstupů: a987f8f04b02b3a67938271cdea4e1b60bc037fe803cb5747a9a36786ec5421c
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 32ccff34608f0e3afa01c59440f8ba3acbd5f704d8a792c965b2e702c414db1b

@@ -24,3 +24,15 @@ Otisk vstupů: 53044bb3b39f3f364d7fbace8bbf19e6238b046325f1cc5b047d53a334d0ddbf
 | 8 | Čtení HTML regexem (`support/tk05-overview-html.ts:8`). | nízká | vědomě neřešeno: při chybě test padá, nezezelená |
 
 Bez výhrad podle reviewera: TC-05-61 až 67 a 71.
+
+## 2026-12-16: Běhy po značkách `@core`
+
+Od commitu před značkováním jádra se v testech, page objectech, datech a přípravě dávky nezměnilo nic kromě značek `@core` (ověřeno skriptem nad celým kódem testů; jediná další změna je `TC-07-68` v dávce `TK-07-pristupnost`).
+
+Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž testy:
+
+- `reports/runs/2026-12-16T12-26-51-071Z-all/record.json`
+- `reports/runs/2026-12-16T13-01-28-801Z-all/record.json`
+- `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
+
+Otisk vstupů: 84dc38562d532777cf9737d6a59e4baff6e2664086be5c0eca1b6bae8ba9be27
