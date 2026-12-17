@@ -31,6 +31,11 @@ const LAYERS = ['E2E', 'API', 'databáze', 'kód', 'ruční'];
 const OUT_OF_SCOPE = 'MIMO';
 
 // ---------- spec ----------
+// A clone without the application is not a failed check: exit 3 = blocked, as in run-tests.mjs.
+if (!existsSync(specPath)) {
+  console.log(`BLOKOVÁNO: chybí ${specPath} (klon aplikace app_src/)`);
+  process.exit(3);
+}
 const { ids: specIds, duplicates } = readSpecIds(specPath);
 for (const id of duplicates) fail(`spec: identifier ${id} is defined more than once`);
 

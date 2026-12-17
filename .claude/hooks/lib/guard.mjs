@@ -135,12 +135,19 @@ const MESSAGE = new RegExp(
   'g',
 );
 const EXPANDS = /\$\(|\$\{|`/;
+// Quoting that Bash and PowerShell read differently: \" does not escape in PowerShell, and typographic quotes close a
+// string there. The end of such a "message" is not certain, so it stays checked.
+const AMBIGUOUS_QUOTE = /\\"|[\u2018-\u201E]/;
+const maskMessage = (text) => {
+  if (/^["']/.test(text) && AMBIGUOUS_QUOTE.test(text)) return text;
+  return /^@?"/.test(text) && EXPANDS.test(text) ? text : '""';
+};
 
 export function maskMessages(command) {
   return command
     .replace(CAT_HEREDOC, '""')
     .replace(STDIN_HEREDOC, (all, lead, quote) => (quote || !EXPANDS.test(all) ? lead : all))
-    .replace(MESSAGE, (text) => (/^@?"/.test(text) && EXPANDS.test(text) ? text : '""'));
+    .replace(MESSAGE, maskMessage);
 }
 
 // Operations that change files: redirection, shell and PowerShell commands, file APIs of scripts, Git commands that

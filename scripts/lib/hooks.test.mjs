@@ -245,6 +245,12 @@ test('only a git commit message is masked: a heredoc or here-string given to ano
   allowed('protect-judges', 'Bash', sh('git commit -m "docs: a; b" -m "rm scripts/ <x@y.z>"'));
 });
 
+test('a message whose end Bash and PowerShell read differently stays checked', () => {
+  blocked('protect-judges', 'PowerShell', sh('git commit -m "a\\" ; Set-Content scripts/gate.mjs x ; \\"b"'));
+  blocked('protect-judges', 'PowerShell', sh('git commit -m "a\u201D ; Set-Content scripts/gate.mjs x ; \u201Cb"'));
+  allowed('protect-judges', 'Bash', sh('git commit -m "docs: say \\"done\\""'));
+});
+
 test('the Codex hook configuration and the workflows are judge files', () => {
   for (const file of ['.codex/hooks.json', '.github/workflows/pages.yml']) {
     blocked('protect-judges', 'Write', edit(join(ROOT, file)));
