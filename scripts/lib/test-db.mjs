@@ -1,6 +1,7 @@
 // Test database without stored passwords (docs/decisions.md, 2026-12-10: Databáze bez uložených hesel).
-// - Administration: psql signs in as postgres with Tomáš's Windows account (SSPI); node-postgres cannot do SSPI,
-//   so every admin statement goes through psql, with the SQL on stdin (never on the command line).
+// - Administration: on Windows psql signs in as postgres with Tomáš's Windows account (SSPI); node-postgres cannot
+//   do SSPI, so every admin statement goes through psql, with the SQL on stdin (never on the command line). On Linux
+//   (GitHub Actions) the server is a throwaway container and psql takes its one-job password from PGPASSWORD.
 // - Every run: new random passwords for the two test roles, owner password and ALTCHA key, kept only in memory and
 //   passed to child processes explicitly; at the end the role passwords are removed (PASSWORD NULL).
 // - Before the first connection every address is checked: this computer, the fixed port, exactly PG.database.
@@ -86,25 +87,58 @@ function recreateDatabase() {
   if (!result.ok) throw new Error(`could not recreate database ${PG.database}: ${result.error.split('\n')[0]}`);
 }
 
-// Runs SQL as postgres through psql with Windows sign-in. Returns { ok, error }. -w: never ask for a password.
+// Environment of the administrator's psql. Windows: sign-in with the Windows account, so no password and no password
+// file. Elsewhere (GitHub Actions): PGPASSWORD of the throwaway PostgreSQL container, created by the workflow for one
+// job; no password file.
+export function adminEnv(env = process.env, platform = process.platform) {
+  return platform === 'win32' ? { ...env, PGPASSWORD: '', PGPASSFILE: 'NUL' } : { ...env, PGPASSFILE: '/dev/null' };
+}
+
+// Runs SQL as postgres through psql. Returns { ok, error }. -w: never ask for a password.
 export function psqlAdmin(sql, database = 'postgres') {
   const result = spawnSync(PG.psql, ['-h', PG.host, '-p', String(PG.port), '-U', 'postgres', '-d', database, '-X', '-q', '-w', '-v', 'ON_ERROR_STOP=1', '-f', '-'], {
     input: sql,
     encoding: 'utf8',
-    env: { ...process.env, PGPASSWORD: '', PGPASSFILE: 'NUL' },
+    env: adminEnv(),
   });
   if (result.error) return { ok: false, error: result.error.message };
   return result.status === 0 ? { ok: true, out: result.stdout } : { ok: false, error: (result.stderr || result.stdout).trim() };
 }
 
+// SQL that creates the two test roles (without a password) and the test database when they are missing.
+export function rolesSql() {
+  return `
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = '${PG.ownerRole}') then create role ${PG.ownerRole} login createdb password null; end if;
+  if not exists (select 1 from pg_roles where rolname = '${PG.runtimeRole}') then create role ${PG.runtimeRole} login password null; end if;
+end $$;
+grant ${PG.runtimeRole} to ${PG.ownerRole};
+select 'create database ${PG.database} owner ${PG.ownerRole}' where not exists (select 1 from pg_database where datname = '${PG.database}')
+\\gexec
+`;
+}
+
 const serviceRunning = () => /RUNNING/.test(spawnSync('sc.exe', ['query', PG.service], { encoding: 'utf8' }).stdout ?? '');
+
+// Why psql or the server cannot be used at all, or undefined. The Windows service is checked only on Windows; on
+// Linux the server is a container and the sign-in probe in adminProblem shows whether it answers.
+function serverProblem() {
+  if (process.platform === 'win32') {
+    if (!existsSync(PG.psql)) return `PostgreSQL 18 is not installed (${PG.psql} missing): see docs/setup-postgres.md`;
+    if (!serviceRunning()) return `service ${PG.service} is not running: start it (Services, or Start-Service ${PG.service} as administrator)`;
+    return undefined;
+  }
+  if (spawnSync(PG.psql, ['--version']).error) return 'psql is not installed (PostgreSQL client)';
+  if (!process.env.PGPASSWORD) return 'PGPASSWORD is not set: outside Windows the administrator signs in with the password of the PostgreSQL server';
+  return undefined;
+}
 
 // Reason why the test database cannot be used (an environment problem: BLOKOVÁNO), or undefined.
 export function adminProblem() {
-  if (!existsSync(PG.psql)) return `PostgreSQL 18 is not installed (${PG.psql} missing): see docs/setup-postgres.md`;
-  if (!serviceRunning()) return `service ${PG.service} is not running: start it (Services, or Start-Service ${PG.service} as administrator)`;
+  const server = serverProblem();
+  if (server) return server;
   const probe = psqlAdmin(`select 1 from pg_database where datname = '${PG.database}'`);
-  if (!probe.ok) return `administrator sign-in with your Windows account failed: ${probe.error.split('\n')[0]} (docs/setup-postgres.md)`;
+  if (!probe.ok) return `administrator sign-in to PostgreSQL failed: ${probe.error.split('\n')[0]} (docs/setup-postgres.md)`;
   const appEnv = readdirSync(APP_DIR).filter((entry) => entry.startsWith('.env'));
   if (appEnv.length > 0) return `app_src must not contain ${appEnv.join(', ')}: the app would read it instead of the suite's values`;
   return undefined;

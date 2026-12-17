@@ -24,7 +24,8 @@ export const PG = {
   sideDatabase: 'booking_qa_side_test',
   ownerRole: 'massage_app', // owns the test database: migrations, data preparation in tests
   runtimeRole: 'massage_runtime', // restricted role the app server runs with, as in production
-  psql: 'C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe',
+  // Windows: the installed PostgreSQL 18; elsewhere (GitHub Actions) the client on PATH.
+  psql: process.platform === 'win32' ? 'C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe' : 'psql',
   adminMap: 'qa_admin', // pg_ident.conf map: Windows account -> postgres
 };
 

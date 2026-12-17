@@ -12,7 +12,11 @@
       "Read(.env)",
       "Read(.env.*)",
       "Read(**/.env)",
-      "Read(**/.env.*)"
+      "Read(**/.env.*)",
+      "Read(//c/git/projects/booking-qa-evaluator/**)",
+      "Read(~/.claude/projects/*booking-qa-evaluator*/**)",
+      "Bash(*booking-qa-evaluator*)",
+      "PowerShell(*booking-qa-evaluator*)" 
     ]
   },
   "hooks": {

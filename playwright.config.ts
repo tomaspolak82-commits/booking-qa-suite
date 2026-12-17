@@ -68,7 +68,12 @@ export default defineConfig<object, SuiteOptions & RunJudgeOptions>({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   outputDir: `test-results/${runId}`,
-  reporter: [['list'], ['json', { outputFile: resultsFile }]],
+  // QA_HTML_REPORT: the GitHub Actions workflow also keeps an HTML report as an artifact.
+  reporter: [
+    ['list'],
+    ['json', { outputFile: resultsFile }],
+    ...(process.env.QA_HTML_REPORT ? [['html', { open: 'never', outputFolder: 'playwright-report' }] as const] : []),
+  ],
   use: {
     baseURL,
     locale: 'cs-CZ',

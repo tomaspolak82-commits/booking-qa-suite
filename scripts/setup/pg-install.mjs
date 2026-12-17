@@ -14,7 +14,7 @@ import { userInfo } from 'node:os';
 import pg from 'pg';
 import { PG } from '../lib/config.mjs';
 import { copyToFileSql, hbaLines, identLines } from '../lib/pg-auth-files.mjs';
-import { psqlAdmin, secret, withTestDatabase } from '../lib/test-db.mjs';
+import { psqlAdmin, rolesSql, secret, withTestDatabase } from '../lib/test-db.mjs';
 
 const PACKAGE = 'PostgreSQL.PostgreSQL.18';
 
@@ -99,15 +99,7 @@ if (serviceState() === 'missing') {
 }
 
 console.log(`4/5 Roles ${PG.ownerRole}, ${PG.runtimeRole} and database ${PG.database} ...`);
-const roles = psqlAdmin(`
-do $$ begin
-  if not exists (select 1 from pg_roles where rolname = '${PG.ownerRole}') then create role ${PG.ownerRole} login createdb password null; end if;
-  if not exists (select 1 from pg_roles where rolname = '${PG.runtimeRole}') then create role ${PG.runtimeRole} login password null; end if;
-end $$;
-grant ${PG.runtimeRole} to ${PG.ownerRole};
-select 'create database ${PG.database} owner ${PG.ownerRole}' where not exists (select 1 from pg_database where datname = '${PG.database}')
-\\gexec
-`);
+const roles = psqlAdmin(rolesSql());
 if (!roles.ok) stop(`creating roles or database failed: ${roles.error}`);
 console.log('✔ roles and database exist');
 

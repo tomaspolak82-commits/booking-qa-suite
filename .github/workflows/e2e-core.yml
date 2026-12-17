@@ -1,0 +1,86 @@
+name: E2E core
+
+# Started by hand only (docs/plan.md, step B). Preparation steps are repeated after short outages, the tests never.
+# A failed run is reported by GitHub's own e-mail to whoever started it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-core
+  cancel-in-progress: false
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      QA_HTML_REPORT: '1'
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the pinned app commit
+        id: app
+        run: node -e "import('./scripts/lib/config.mjs').then((c) => console.log('commit=' + c.APP_COMMIT))" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the application
+        uses: actions/checkout@v7
+        with:
+          repository: tomaspolak82-commits/massage-booking
+          ref: ${{ steps.app.outputs.commit }}
+          path: app_src
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.16.0'
+
+      - name: Install the suite
+        run: bash scripts/ci/retry.sh npm ci
+
+      - name: Install the application
+        working-directory: app_src
+        run: bash "$GITHUB_WORKSPACE/scripts/ci/retry.sh" npm ci
+
+      - name: Install the browser
+        run: bash scripts/ci/retry.sh node node_modules/@playwright/test/cli.js install --with-deps chromium
+
+      - name: Start the database
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "PGPASSWORD=$password" >> "$GITHUB_ENV"
+          PGPASSWORD="$password" bash scripts/ci/retry.sh bash scripts/ci/db-up.sh
+
+      - name: Create roles and database
+        run: bash scripts/ci/retry.sh node scripts/ci-setup-db.mjs
+
+      - name: Run the core tests
+        run: node scripts/ci-run.mjs
+
+      - name: Write result.json when preparation failed
+        if: always()
+        run: |
+          mkdir -p reports
+          test -f reports/result.json || echo '{"status":"infra_fail","message":"preparation failed before the tests ran"}' > reports/result.json
+          cat reports/result.json
+
+      - name: Upload the result and the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-core
+          path: |
+            reports/result.json
+            reports/runs/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

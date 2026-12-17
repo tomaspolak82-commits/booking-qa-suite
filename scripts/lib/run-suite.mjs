@@ -66,7 +66,7 @@ export function gateOptionsProblem(gate, tag) {
 }
 
 // options: { tag?: string, label?: string, gate?: see gateOptionsProblem }
-// Returns { exit, record, message, listed? }. listed: the listed tests ({ id, file, line, tags, title }) when this run
+// Returns { exit, record, message, listed?, stage? }. stage 'build': the app did not build. listed: the listed tests ({ id, file, line, tags, title }) when this run
 // listed them. Never throws for expected problems; prints progress.
 export async function runSuite({ tag, label = 'run', gate } = {}) {
   if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @TC-05-01, @smoke, @core)` };
@@ -90,7 +90,7 @@ export async function runSuite({ tag, label = 'run', gate } = {}) {
   console.log('- building app_src (pinned commit) ...');
   const build = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], { cwd: APP_DIR, env: buildEnv, encoding: 'utf8' });
   writeFileSync(join(runDir, 'build.log'), `${build.stdout}\n${build.stderr}`);
-  if (build.status !== 0) return { exit: EXIT.FAILED, message: `app build failed, see ${relative(ROOT, join(runDir, 'build.log'))}` };
+  if (build.status !== 0) return { exit: EXIT.FAILED, stage: 'build', message:`app build failed, see ${relative(ROOT, join(runDir, 'build.log'))}` };
 
   const prepared = await withTestDatabase(({ urls, secrets }) => runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }));
   if (prepared.blocked) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${prepared.blocked}` };

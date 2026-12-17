@@ -172,9 +172,9 @@
   },
   "docs/bugs/BUG-002-address-of-spaces-only-clears-client-address.md": {
     "sha256": "6ce191a849c51ced6ab8ee8d23b7fcb9ed118c0830a60c8885c9157888266b96",
-    "approvedAt": "2026-12-13T11:32:46.077Z",
+    "approvedAt": "2026-12-16T14:35:03.191Z",
     "tests": {
-      "tests/us-17/card-contacts.spec.ts": "1ab59045fcdb2803bc8aa3eb2963ae0e32f08ddefba144dfe2bff68e4493e858"
+      "tests/us-17/card-contacts.spec.ts": "9dbde4a16b832449bce4f1c5c9c3edd4974050d9ac4869fb5f46d08b30f50c32"
     }
   },
   "docs/bugs/BUG-003-technical-log-has-extra-fields.md": {
@@ -200,10 +200,10 @@
   },
   "docs/bugs/BUG-006-day-forms-keep-state-after-navigation.md": {
     "sha256": "cb0b8a19f17f03906ce7ee884741ae13794d8183b629cd972b057b010e996d9e",
-    "approvedAt": "2026-12-13T11:32:57.340Z",
+    "approvedAt": "2026-12-16T14:35:03.191Z",
     "tests": {
       "tests/us-11/us11-cancel-list.spec.ts": "76e2bd08c2d027e6cbb2be49f36b137b545e4f6cc5fa1cbc860c4fec969a20bd",
-      "tests/us-11/us11-delete-choice.spec.ts": "0ca726b747e0cf0c58b18facce495522ed62a2782bb20e70720bef09e0208e39"
+      "tests/us-11/us11-delete-choice.spec.ts": "843f21eda580b2933060ea348738b784effdb439a9aee6e0d9c1ede164e87660"
     }
   },
   "docs/bugs/BUG-007-service-change-audit-omits-unchanged-snapshot-values.md": {
@@ -215,9 +215,9 @@
   },
   "docs/bugs/BUG-008-edit-accepts-nonexistent-prague-time.md": {
     "sha256": "6f9ee510f4ea0c61357fbf3bceb1a3ac2b2f0387ab0f3eaaa6a5e35f25bbda5c",
-    "approvedAt": "2026-12-13T11:33:01.969Z",
+    "approvedAt": "2026-12-16T14:35:03.191Z",
     "tests": {
-      "tests/us-12/us12-warn-clock-change.spec.ts": "a324ccda96df499caf29c4b038cd00901215df237db7517f09f3682466889e4b"
+      "tests/us-12/us12-warn-clock-change.spec.ts": "194c9e7d63dbc568c74f151ff6865daf3316031234bab7decf8110f660a9fe3f"
     }
   },
   "docs/bugs/BUG-009-repeated-confirmation-has-no-visible-refusal-message.md": {
@@ -229,10 +229,10 @@
   },
   "docs/bugs/BUG-010-unknown-owner-detail-returns-200.md": {
     "sha256": "6a1a74b0d058fef755fad3071a254c3fc6e8a87840f05fbbb91c83161892a836",
-    "approvedAt": "2026-12-13T13:29:07.618Z",
+    "approvedAt": "2026-12-16T14:35:03.191Z",
     "tests": {
-      "tests/tk-02/perm-owner-pages.spec.ts": "5964a0c4d808b6a434c0191309468dd1beb7615a8ae74cf25be63f4e213610da",
-      "tests/tk-02/perm-audit-and-card-pages.spec.ts": "a5ea67b37b95e4105055bc7f51c9af61061958aa39abd0fde68864f768a991fc"
+      "tests/tk-02/perm-owner-pages.spec.ts": "441f718d69fe317501af9ea7b567f242f021d71b13f9887d209676fe98d4f4bd",
+      "tests/tk-02/perm-audit-and-card-pages.spec.ts": "0072e87c64b0c22415e4f9f24e2819467a5c0b073e874221a8585506d07e5cf9"
     }
   },
   "docs/bugs/BUG-011-delete-client-race-hides-error-message.md": {
