@@ -1,0 +1,90 @@
+diff --git a/.claude/hooks/lib/guard.mjs b/.claude/hooks/lib/guard.mjs
+index 0686836..3a92510 100644
+--- a/.claude/hooks/lib/guard.mjs
++++ b/.claude/hooks/lib/guard.mjs
+@@ -135,12 +135,19 @@ const MESSAGE = new RegExp(
+   'g',
+ );
+ const EXPANDS = /\$\(|\$\{|`/;
++// Quoting that Bash and PowerShell read differently: \" does not escape in PowerShell, and typographic quotes close a
++// string there. The end of such a "message" is not certain, so it stays checked.
++const AMBIGUOUS_QUOTE = /\\"|[\u2018-\u201E]/;
++const maskMessage = (text) => {
++  if (/^["']/.test(text) && AMBIGUOUS_QUOTE.test(text)) return text;
++  return /^@?"/.test(text) && EXPANDS.test(text) ? text : '""';
++};
+ 
+ export function maskMessages(command) {
+   return command
+     .replace(CAT_HEREDOC, '""')
+     .replace(STDIN_HEREDOC, (all, lead, quote) => (quote || !EXPANDS.test(all) ? lead : all))
+-    .replace(MESSAGE, (text) => (/^@?"/.test(text) && EXPANDS.test(text) ? text : '""'));
++    .replace(MESSAGE, maskMessage);
+ }
+ 
+ // Operations that change files: redirection, shell and PowerShell commands, file APIs of scripts, Git commands that
+diff --git a/scripts/check-owner-guard.mjs b/scripts/check-owner-guard.mjs
+index 4a4438f..42c76ce 100644
+--- a/scripts/check-owner-guard.mjs
++++ b/scripts/check-owner-guard.mjs
+@@ -1,8 +1,24 @@
+ // TK-02/AK5 on its own (the gate runs the same check in part 2): every value export of app_src/src/modules/*/api.ts is
+ // classified, owner operations call requireOwner from @/modules/auth, and every server action is covered by the HTTP
+-// tests of TK-02 (data/tk02-http-actions.ts) or is an approved exception. Exit 0 passed, 1 failed.
+-import { formatOwnerGuard } from './lib/owner-guard-report.mjs';
+-import { checkOwnerGuard } from './lib/owner-guard.mjs';
++// tests of TK-02 (data/tk02-http-actions.ts) or is an approved exception. Exit 0 passed, 1 failed, 3 blocked.
++import { existsSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++// A clone without the application or the installed packages is not a failed check.
++function blocked(reason) {
++  console.log(`BLOKOVÁNO: ${reason}`);
++  process.exit(3);
++}
++
++if (!existsSync(new URL('../app_src/src/modules', import.meta.url))) blocked('chybí app_src/ (klon aplikace)');
++const require = createRequire(import.meta.url);
++if (!require.resolve.paths('@babel/parser').some((dir) => existsSync(`${dir}/@babel/parser`))) {
++  blocked('chybí závislosti (npm ci)');
++}
++
++// Imported only now: owner-guard.mjs needs @babel/parser as soon as it is loaded.
++const { formatOwnerGuard } = await import('./lib/owner-guard-report.mjs');
++const { checkOwnerGuard } = await import('./lib/owner-guard.mjs');
+ 
+ const result = checkOwnerGuard();
+ for (const line of formatOwnerGuard(result, { verbose: true })) console.log(line);
+diff --git a/scripts/check-stories.mjs b/scripts/check-stories.mjs
+index 143e31d..7788624 100644
+--- a/scripts/check-stories.mjs
++++ b/scripts/check-stories.mjs
+@@ -31,6 +31,11 @@ const LAYERS = ['E2E', 'API', 'databáze', 'kód', 'ruční'];
+ const OUT_OF_SCOPE = 'MIMO';
+ 
+ // ---------- spec ----------
++// A clone without the application is not a failed check: exit 3 = blocked, as in run-tests.mjs.
++if (!existsSync(specPath)) {
++  console.log(`BLOKOVÁNO: chybí ${specPath} (klon aplikace app_src/)`);
++  process.exit(3);
++}
+ const { ids: specIds, duplicates } = readSpecIds(specPath);
+ for (const id of duplicates) fail(`spec: identifier ${id} is defined more than once`);
+ 
+diff --git a/scripts/lib/hooks.test.mjs b/scripts/lib/hooks.test.mjs
+index 8165fa0..bcc9a40 100644
+--- a/scripts/lib/hooks.test.mjs
++++ b/scripts/lib/hooks.test.mjs
+@@ -245,6 +245,12 @@ test('only a git commit message is masked: a heredoc or here-string given to ano
+   allowed('protect-judges', 'Bash', sh('git commit -m "docs: a; b" -m "rm scripts/ <x@y.z>"'));
+ });
+ 
++test('a message whose end Bash and PowerShell read differently stays checked', () => {
++  blocked('protect-judges', 'PowerShell', sh('git commit -m "a\\" ; Set-Content scripts/gate.mjs x ; \\"b"'));
++  blocked('protect-judges', 'PowerShell', sh('git commit -m "a\u201D ; Set-Content scripts/gate.mjs x ; \u201Cb"'));
++  allowed('protect-judges', 'Bash', sh('git commit -m "docs: say \\"done\\""'));
++});
++
+ test('the Codex hook configuration and the workflows are judge files', () => {
+   for (const file of ['.codex/hooks.json', '.github/workflows/pages.yml']) {
+     blocked('protect-judges', 'Write', edit(join(ROOT, file)));

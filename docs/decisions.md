@@ -426,3 +426,12 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Rozhodnuto** (v projektu booking-qa-evaluator, spec schválená): krok B3 (n8n) se v sadě ruší. O padlém běhu dá vědět GitHub e-mailem, krátké výpadky prostředí řeší workflow opakováním kroků přípravy (databáze, instalace). Testy se neopakují (`retries: 0`).
 - **Fakt:** repo sady i massage-booking jsou veřejná, klíč pro čtení repa aplikace potřeba není.
 - **Přehodnotit:** kdyby e-mail o padlém běhu nestačil (sám nerozliší výpadek prostředí od pádu testu; stav je v `result.json` a v souhrnu běhu).
+
+## 2026-12-17: Nálezy auditu, které se vědomě neřeší (Tomáš)
+
+- **Skript mimo chráněné složky spuštěný přes `node` projde hooky (P1-2).** Hook čte jen text příkazu; hooky chrání před omylem, hranicí je brána proti manifestu soudců.
+- **`.codex/hooks.json` má pro Windows pevnou cestu k tomuto PC (P1-1).** Codex tento projekt jinde nespouští.
+- **Codex nemá `PreToolUse` (P1-1).** Viz „Ochrany i pro Codex a Gemini“.
+- **`npm run test:scripts` bez `node_modules` padá.** Testy závislosti potřebují; před nimi je `npm ci`.
+- **Nízké nálezy kritika 2** (#4, #5, #7, #10, #12, #16, #19–#24, #29, #30 v `docs/agents/out/critic-gemini-2.md`): neopravují se. Střední (#2, #3, #6, #8, #14, #15, #27, #28) se opravují.
+- **Přehodnotit:** kdyby Codex nebo sada běžely na jiném PC, nebo kdyby některý z nízkých nálezů propustil skutečnou chybu.
