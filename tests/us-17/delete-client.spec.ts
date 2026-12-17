@@ -18,6 +18,14 @@ function expectDeletionEntry(entries: AuditRow[], noteCount: number, forbidden: 
   for (const value of forbidden) expect(entries[0].content, `the entry client.deleted must not hold "${value}"`).not.toContain(value);
 }
 
+// The question is on the card again: the button is visible and enabled and carries a non-empty fingerprint other than the old one.
+async function expectNewQuestion(card: OwnerClientCardPage, oldFingerprint: string): Promise<void> {
+  await expect(card.deleteForGoodButton).toBeVisible();
+  await expect(card.deleteForGoodButton).toBeEnabled();
+  await expect(card.deleteForGoodButton).not.toHaveAttribute('value', oldFingerprint);
+  expect(await card.fingerprintOfConfirmation(), 'the fingerprint of the new question').not.toBe('');
+}
+
 // TC-17-60
 // US-17/AK18: Když majitelka u klienta bez jakékoli rezervace (ani zrušené) vybere smazání, pak aplikace ukáže otázku s počtem jeho poznámek; po potvrzení se smaže karta i poznámky
 // a zapíše se jeden záznam `client.deleted` s počtem poznámek, bez osobních údajů a bez textu poznámek. (zdroj: M-6/AK8)
@@ -128,7 +136,7 @@ test(
     // Assert: the server answered with the question again (no move to the list), and the fingerprint of the new question is another one
     expect((await answer.state())?.status).toBe('confirm');
     expect(answer.redirectTarget()).toBeUndefined();
-    await expect(first.deleteForGoodButton).not.toHaveAttribute('value', oldFingerprint);
+    await expectNewQuestion(first, oldFingerprint);
     await expect(first.deleteAlert).toHaveText(clientTexts.deleteWarning(1));
     await expect(page).toHaveURL(new RegExp(`/sprava/klienti/${client.id}$`));
 
@@ -171,7 +179,7 @@ test(
     // Assert: the question again with a new fingerprint, nothing deleted
     expect((await answer.state())?.status).toBe('confirm');
     expect(answer.redirectTarget()).toBeUndefined();
-    await expect(first.deleteForGoodButton).not.toHaveAttribute('value', oldFingerprint);
+    await expectNewQuestion(first, oldFingerprint);
     await expect(first.deleteAlert).toHaveText(clientTexts.deleteWarning(1));
     await expect(page).toHaveURL(new RegExp(`/sprava/klienti/${client.id}$`));
 

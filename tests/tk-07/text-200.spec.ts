@@ -3,6 +3,7 @@
 // The enlargement is the base font of the page doubled before every load (pages/tk07-measure.ts, doubleTheText). The manual check TC-07-74 is
 // not automated (layer "ruční").
 import { textOfLength } from '../../data/booking-data';
+import { MIN_BASE_FONT_PX } from '../../data/tk07-texts';
 import { BookingPage } from '../../pages/booking-page';
 import { Tk07Pages, type AdminPageName } from '../../pages/tk07-admin-pages';
 import { doubleTheText, Tk07Measure } from '../../pages/tk07-measure';
@@ -18,6 +19,11 @@ async function expectReadable(measure: Tk07Measure, label: string, width: number
   const info = width === 1280 ? `; the page ${scroll.contentWidth > scroll.windowWidth ? 'can' : 'cannot'} be moved sideways (${scroll.contentWidth} / ${scroll.windowWidth})` : '';
   console.log(`${label} at ${width} px: ${problems.texts} text lines measured${info}`);
   expect(problems.texts, `${label} at ${width} px: no text was measured`).toBeGreaterThan(0);
+  // The text really is twice as large; a size fixed in pixels would stay and nothing would be proved
+  const sizes = await measure.fontSizes();
+  expect(sizes.count, `${label} at ${width} px: no font size was measured`).toBeGreaterThan(0);
+  expect(sizes.base, `${label} at ${width} px: the font of the body`).toBeGreaterThanOrEqual(MIN_BASE_FONT_PX * 2);
+  expect(sizes.smallest.size, `${label} at ${width} px: the smallest font (${sizes.smallest.label})`).toBeGreaterThanOrEqual(MIN_BASE_FONT_PX * 2);
   expect(problems.cutOff, `${label} at ${width} px: cut-off texts`).toEqual([]);
   expect(problems.overlapping, `${label} at ${width} px: overlapping texts`).toEqual([]);
 }

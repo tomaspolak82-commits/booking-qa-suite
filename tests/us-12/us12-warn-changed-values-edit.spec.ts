@@ -3,7 +3,7 @@
 // Test cases: docs/test-cases/US-12-upozorneni-a-potvrzeni-pravidel.md (TC-12-60).
 // The page is read only after the answer of the sending (the form keeps the message of the last sending until a new answer comes).
 import { VIOLATION } from '../../data/us12';
-import { AUDIT_ACTION, NOTE } from '../../data/us12-warn';
+import { AUDIT_ACTION, NOTE, VIOLATION_TEXT } from '../../data/us12-warn';
 import { WarnEditForm } from '../../pages/us12-warn-forms';
 import { expect, test } from '../../support/us12-fixtures';
 import { newWritten, startOwnerDay } from '../../support/us12-start';
@@ -32,7 +32,9 @@ test(
 
     // Assert: the warning is about the grid, R is untouched
     expect(shapeOf(warned)).toEqual(asksFor(VIOLATION.notOnGrid));
-    await expect(form.saveAnywayButton).toBeVisible();
+    await expect(form.warning).toBeVisible();
+    await expect(form.saveAnywayButton).toBeEnabled();
+    await expect(form.warningItems).toHaveText([VIOLATION_TEXT.NOT_ON_GRID]);
     expect(await us12.booking(booking.id)).toEqual(before);
     expect(await us12.auditOf(booking.id)).toEqual([]);
     const fingerprints = [fingerprintOf(warned)];
@@ -57,7 +59,10 @@ test(
       const reply = await form.submitAnyway();
       expect(confirmOf(lastSending(sendings)), change.what).toBe(fingerprints.at(-1));
       expect(shapeOf(reply), change.what).toEqual(asksFor(...change.violations));
-      await expect(form.warningItems, change.what).toHaveCount(change.violations.length);
+      // The button is disabled while the sending runs, so enabled again means that the page shows this answer
+      await expect(form.saveAnywayButton, change.what).toBeEnabled();
+      await expect(form.warning, change.what).toBeVisible();
+      await expect(form.warningItems, change.what).toHaveText(change.violations.map((violation) => VIOLATION_TEXT[violation]));
       fingerprints.push(fingerprintOf(reply));
       expect(await us12.booking(booking.id), change.what).toEqual(before);
       expect(await us12.auditOf(booking.id), change.what).toEqual([]);

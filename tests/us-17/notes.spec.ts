@@ -214,8 +214,12 @@ test(
     // Act: "Smazat poznámku" of the first note
     await card.deleteNote(firstId);
 
-    // Assert 1: it disappears from the card
+    // Assert 1: it disappears from the card; the owner stays on the card and the other note is on it (an empty or another page does not pass)
+    await expect(card.notes).toHaveCount(1);
     await expect(card.note(firstId)).toHaveCount(0);
+    await expect(card.noteTextField(secondId)).toHaveValue(secondText);
+    await expect(card.heading).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/sprava/klienti/${client.id}$`));
 
     // Assert 2: it stays away after the card is opened again; the other note is as it was
     await card.open(client.id);

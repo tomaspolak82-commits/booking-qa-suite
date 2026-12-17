@@ -30,6 +30,7 @@ test(
       const colours = await hero.readShade();
 
       // Assert: there is a shade over the photo (otherwise nothing was measured); the texts lie on the shade over a white point
+      expect(colours.shadeDrawn, `width ${width}: the shade over the photo is painted`).toBe(true);
       expect(colours.shade[3], `width ${width}: the shade has a colour that is not fully transparent`).toBeGreaterThan(0);
       const headingRatio = ratioOnLayers(colours.heading, [colours.shade]);
       const subtitleRatio = ratioOnLayers(colours.subtitle, [colours.shade]);

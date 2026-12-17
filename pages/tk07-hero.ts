@@ -50,8 +50,9 @@ export class Tk07Hero {
   }
 
   // The colours the white text and the shade over the photo really have: the text of the heading, of the subtitle, and the colour (with its
-  // transparency) of the pseudo-element ::before of the band that lies over the photo. Every colour goes through a canvas.
-  async readShade(): Promise<{ heading: Rgba; subtitle: Rgba; shade: Rgba }> {
+  // transparency) of the pseudo-element ::before of the band that lies over the photo. Every colour goes through a canvas, its
+  // transparency is multiplied by the property opacity. shadeDrawn says whether the pseudo-element is painted at all.
+  async readShade(): Promise<{ heading: Rgba; subtitle: Rgba; shade: Rgba; shadeDrawn: boolean }> {
     return this.band.evaluate((band) => {
       const canvas = document.createElement('canvas');
       canvas.width = 1;
@@ -69,10 +70,19 @@ export class Tk07Hero {
       const heading = band.querySelector('h1');
       const subtitle = band.querySelector('p');
       if (!heading || !subtitle) throw new Error('the band has no heading or no subtitle');
+      const faded = (colour: number[], opacity: number): number[] => [colour[0], colour[1], colour[2], colour[3] * opacity];
+      // The opacity of the text and of every box between it and the band.
+      const textColour = (element: Element): number[] => {
+        let opacity = 1;
+        for (let box: Element | null = element; box && box !== band; box = box.parentElement) opacity *= parseFloat(getComputedStyle(box).opacity);
+        return faded(rgba(getComputedStyle(element).color), opacity);
+      };
+      const before = getComputedStyle(band, '::before');
       return {
-        heading: rgba(getComputedStyle(heading).color) as Rgba,
-        subtitle: rgba(getComputedStyle(subtitle).color) as Rgba,
-        shade: rgba(getComputedStyle(band, '::before').backgroundColor) as Rgba,
+        heading: textColour(heading) as Rgba,
+        subtitle: textColour(subtitle) as Rgba,
+        shade: faded(rgba(before.backgroundColor), parseFloat(before.opacity)) as Rgba,
+        shadeDrawn: before.content !== 'none' && before.content !== 'normal' && before.display !== 'none' && before.visibility !== 'hidden',
       };
     });
   }

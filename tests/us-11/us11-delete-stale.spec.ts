@@ -80,6 +80,9 @@ test(
       const own: Own[] = [z1, z2];
       let listedAfter: Own[] = [];
       let versions: Record<string, number> = {};
+      // Round 3 has a pending P from the start: it is only in the warning about the bookings that are not cancelled
+      const p = round === 3 ? await deleteData.add({ label: 'P', service, status: 'pending', ...span(day, '13:00', '14:00') }) : undefined;
+      if (p) own.push(p);
 
       // Act 1: the tab A shows the list for the day
       await deletePage.fill(day);
@@ -87,6 +90,10 @@ test(
       expect(shown.status, `round ${round}`).toBe('confirm');
       expect(await deleteData.listed(shown.affected, day, day), `round ${round}`).toEqual(idsOf([z1, z2]));
       await expect(deletePage.deleteButton).toBeVisible();
+      if (p) {
+        expect(requiredIds(shown.kept, 'kept'), 'round 3: P is in the warning').toEqual(idsOf([p]));
+        await expect(deletePage.keptList(1)).toBeVisible();
+      }
 
       // Act 2: the list changes
       if (round === 1) {
@@ -102,8 +109,7 @@ test(
         await expect(tabBPage).toHaveURL(/\/sprava$/);
         listedAfter = [z1];
       } else {
-        const p = await deleteData.add({ label: 'P', service, status: 'pending', ...span(day, '13:00', '14:00') });
-        own.push(p);
+        if (!p) throw new Error('round 3 has no pending booking P');
         await tabB.open(p.id);
         const cancelled = await tabB.cancelByOwner();
         expect(cancelled.status, 'round 3: the cancelling in the tab B').toBe(200);
@@ -126,6 +132,11 @@ test(
       await expect(deletePage.count(listedAfter.length)).toBeVisible();
       expect(labelsOf(await deletePage.itemTexts(deletePage.listToDelete), own), `round ${round}`).toEqual(listedAfter.map((item) => item.label));
       expect(await deleteData.states(own), `round ${round}: nothing changed in the database by the stale confirmation`).toEqual(before);
+      if (round === 3) {
+        // P is cancelled now, so it is in the list to delete and no longer in the warning
+        expect(stale.kept, 'round 3: nothing is left in the warning').toEqual([]);
+        await expect(deletePage.keptWarnings).toHaveCount(0);
+      }
 
       // Act 4: the new "Smazat natrvalo"
       const confirmed = await deletePage.confirmDelete();

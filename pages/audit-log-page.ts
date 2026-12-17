@@ -165,6 +165,11 @@ export class AuditLogPage {
     return row.locator(`td[data-label="${column}"]`);
   }
 
+  // The cells "Co" and "Změna" of a row: what the entry says, without the time of the cell "Kdy" (it holds a name of a day too).
+  contentCells(row: Locator): Locator {
+    return row.locator('td[data-label="Co"], td[data-label="Změna"]');
+  }
+
   // The cells of one column of all rows, in the order of the page.
   cells(column: Column): Locator {
     return this.rows.locator(`td[data-label="${column}"]`);

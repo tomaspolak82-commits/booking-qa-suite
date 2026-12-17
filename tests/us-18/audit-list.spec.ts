@@ -149,6 +149,10 @@ test(
     expect(texts).toHaveLength(22);
     expect(new Set(texts).size).toBe(22);
     for (const text of texts) expect(text, `the text "${text}" is a code`).not.toMatch(CODE_LIKE);
+    // The name of the type without the subject in brackets behind it: present and no two types alike
+    const typeNames = texts.map((text) => text.replace(/\s*\([^()]*\)\s*$/, '').trim());
+    for (const [index, name] of typeNames.entries()) expect(name, `the entry "${texts[index]}" has no name of its type`).not.toBe('');
+    expect(new Set(typeNames).size, `the names of the types: ${typeNames.join(' | ')}`).toBe(22);
     expect(texts.some((text) => text.includes(ACTION_TEXT['booking.confirmed']))).toBe(true);
     expect(texts.some((text) => text.includes(ACTION_TEXT['service.deactivated']))).toBe(true);
 
@@ -157,6 +161,9 @@ test(
     expect(options).toHaveLength(23);
     expect(options).toContain(ANY_ACTION_TEXT);
     for (const option of options) expect(option, `the option "${option}" is a code`).not.toMatch(CODE_LIKE);
+    // The 22 offered names are exactly the 22 names of the types in the table (so none is empty or offered twice)
+    const offered = options.filter((option) => option !== ANY_ACTION_TEXT).map((option) => option.trim());
+    expect(offered.sort()).toEqual([...typeNames].sort());
 
     // Assert: the database holds 22 rows, each of another type
     const stored = await auditSeed.rowsOf(thing);

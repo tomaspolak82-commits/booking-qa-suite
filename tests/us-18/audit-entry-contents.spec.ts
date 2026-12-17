@@ -99,13 +99,17 @@ test(
     await audit.openFromNav();
     await audit.filterByActionOnly(ACTION_TEXT['schedule.updated']);
 
-    // Assert: the newest entry of Wednesday (the list runs from the newest) has the day and both changes, and no other day
-    const row = audit.rowWith(WEEKDAY_NAMES[2]).first();
+    // Assert: the newest entry of the working hours (the list runs from the newest) has the day and both changes, and no other day.
+    // Wednesday is looked for in "Co" (where the test case puts the day), other days in "Co" and "Změna":
+    // the time in "Kdy" names the day of the run.
+    await expect(page).toHaveURL(/[?&]typ=schedule\.updated/);
+    const row = audit.rows.first();
     await expect(row).toBeVisible();
     await expect(audit.cell(row, 'Co')).toContainText(ACTION_TEXT['schedule.updated']);
+    await expect(audit.cell(row, 'Co')).toContainText(new RegExp(WEEKDAY_NAMES[2], 'i'));
     await expect(audit.changeLine(row, /(?<![\d:])0?9:00(:00)? → 0?10:00(:00)?(?![\d:])/)).toHaveCount(1);
     await expect(audit.changeLine(row, /(?<![\d:])17:00(:00)? → 18:00(:00)?(?![\d:])/)).toHaveCount(1);
-    await expect(row).not.toContainText(/Pondělí|Úterý|Čtvrtek|Pátek|Sobota|Neděle/);
+    await expect(audit.contentCells(row).filter({ hasText: /pondělí|úterý|čtvrtek|pátek|sobota|neděle/i })).toHaveCount(0);
 
     // Assert: the database: Wednesday has the new hours and the only new entry of the schedule is the one of Wednesday
     expect(await auditSeed.weekday(3)).toEqual({ closed: false, opensAt: '10:00', closesAt: '18:00' });

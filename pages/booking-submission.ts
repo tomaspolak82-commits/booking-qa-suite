@@ -94,7 +94,16 @@ export class SubmissionTraffic {
     const request = new Promise<Request>((resolve) => {
       seen = resolve;
     });
+    // Diagnostics only: TC-06-11 hung once in CI (run 50029385182) with no POST reaching the route, cause unknown.
+    // The log shows which requests the page made and which of them entered the route handler.
+    const log = (event: string, sent: Request): void => {
+      console.log(`${new Date().toISOString()} ${event} ${sent.method()} ${new URL(sent.url()).pathname}`);
+    };
+    this.page.on('request', (sent) => log('request', sent));
+    this.page.on('requestfinished', (sent) => log('requestfinished', sent));
+    this.page.on('requestfailed', (sent) => log('requestfailed', sent));
     await this.page.route('**/*', async (route) => {
+      log('route', route.request());
       if (!isSubmission(route.request())) {
         await route.fallback();
         return;

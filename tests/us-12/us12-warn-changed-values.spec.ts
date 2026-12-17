@@ -115,7 +115,9 @@ test(
     expect(confirmOf(lastSending(sendings))).toBe(fingerprintOf(warnedA));
     expect(shapeOf(newListA)).toEqual(asksFor(VIOLATION.notOnGrid, VIOLATION.pause));
     expect(fingerprintOf(newListA)).not.toBe(fingerprintOf(warnedA));
-    await expect(form.warningItems).toHaveCount(2);
+    // The button is disabled while the sending runs, so enabled again means that the page shows this answer
+    await expect(form.saveAnywayButton).toBeEnabled();
+    await expect(form.warningItems).toHaveText([VIOLATION_TEXT.NOT_ON_GRID, VIOLATION_TEXT.PAUSE]);
     expect(await savedOf(us12, partA)).toEqual(NOTHING);
     expect(await us12.auditCount(AUDIT_ACTION.created)).toBe(createdBefore);
 
@@ -145,6 +147,8 @@ test(
     expect(confirmOf(lastSending(sendings))).toBe(fingerprintOf(warnedB));
     expect(shapeOf(newServiceB)).toEqual(asksFor(VIOLATION.notOnGrid));
     expect(fingerprintOf(newServiceB)).not.toBe(fingerprintOf(warnedB));
+    await expect(form.saveAnywayButton).toBeEnabled();
+    await expect(form.warningItems).toHaveText([VIOLATION_TEXT.NOT_ON_GRID]);
     expect(await savedOf(us12, partB)).toEqual(NOTHING);
 
     // Act: part B, step 8 (the confirmation, then the service gets its name back)
