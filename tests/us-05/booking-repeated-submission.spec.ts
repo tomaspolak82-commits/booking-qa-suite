@@ -167,9 +167,10 @@ test(
 
     // Act: the browser makes a valid request (the widget solves ALTCHA) but it is cancelled before it reaches the server
     const booking = new BookingPage(page);
+    // Registered before the page loads (booking-submission.ts, abortSubmissions)
+    const cancelled = await booking.abortSubmissions();
     await booking.open();
     await booking.chooseOffer('U nás', service.name, day.iso);
-    const cancelled = await booking.abortSubmissions();
     await booking.chooseFirstTime();
     await booking.fillClient(clientName, phone);
     await booking.clickSubmit();

@@ -59,6 +59,8 @@ export class SubmissionTraffic {
   // Holds the answer to the widget's request for a challenge (GET /api/altcha) until the returned function is called, so
   // the check stays "verifying" as long as the test needs (the widget enters that state before it asks for the challenge).
   // After the release (and for every later request) the request goes to the server unchanged.
+  // Call it before the first navigation of the page, so interception is on from the start (see abortSubmissions); the
+  // widget asks for the challenge only on submit, so loading the page is not held.
   async holdAltchaChallenge(): Promise<() => void> {
     let release: () => void = () => undefined;
     const released = new Promise<void>((resolve) => {
@@ -94,8 +96,12 @@ export class SubmissionTraffic {
     const request = new Promise<Request>((resolve) => {
       seen = resolve;
     });
-    // Diagnostics only: TC-06-11 hung once in CI (run 50029385182) with no POST reaching the route, cause unknown.
-    // The log shows which requests the page made and which of them entered the route handler.
+    // Call it before the first navigation of the page. TC-06-11 (CI run 50029385182) and TC-05-37 (CI run 50080396722)
+    // hung once each with no POST reaching the route. In TC-05-37 the log below showed only "requestfinished GET /"
+    // after the route was registered (then in the middle of the flow) and no further request until the timeout; the
+    // submission completed during teardown. Hypothesis, not proven: interception switched on while a navigation was
+    // still finishing left a request stuck in it, so it is switched on before the page loads anything.
+    // Diagnostics only: the log shows which requests the page made and which of them entered the route handler.
     const log = (event: string, sent: Request): void => {
       console.log(`${new Date().toISOString()} ${event} ${sent.method()} ${new URL(sent.url()).pathname}`);
     };

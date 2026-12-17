@@ -19,9 +19,10 @@ export async function captureForm(
   const booking = new BookingPage(page);
   const offer = new BookingOffer(page);
   const client = newClient(env.testBookings);
+  // Registered before the page loads (booking-submission.ts, abortSubmissions)
+  const cancelled = await booking.abortSubmissions();
   await booking.open();
   await booking.chooseOffer(input.place, input.serviceName, input.isoDay);
-  const cancelled = await booking.abortSubmissions();
   await offer.chooseTime(input.time);
   await booking.fillClient(client.name, client.phone);
   if (input.address !== undefined) await booking.fillAddress(input.address);

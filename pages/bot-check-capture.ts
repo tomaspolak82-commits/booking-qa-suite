@@ -23,9 +23,10 @@ export async function captureFormCopies(
 ): Promise<{ copies: FormCopies; template: FormCopy; address: string }> {
   const client = newClient(env.testBookings);
   const booking = new BookingPage(env.page);
+  // Registered before the page loads (booking-submission.ts, abortSubmissions)
+  const cancelled = await booking.abortSubmissions();
   await booking.open();
   await booking.chooseOffer('U nás', input.serviceName, input.isoDay);
-  const cancelled = await booking.abortSubmissions();
   const time = await booking.chooseFirstTime();
   // The test cases expect day D open from 08:00 and empty, so the first time offered is the first start of the day; another one
   // means the preparation is not what the batch needs.

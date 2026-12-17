@@ -87,10 +87,10 @@ test(
     const day = firstOpenDayFromDayAfterTomorrow();
 
     const booking = new BookingPage(page);
-    await booking.open();
-    await booking.chooseOffer('U nás', service.name, day.iso);
     // The network is slow: the answer to the widget's request for a challenge is held, so the check lasts until released.
     const releaseChallenge = await booking.holdAltchaChallenge();
+    await booking.open();
+    await booking.chooseOffer('U nás', service.name, day.iso);
     const requests = booking.watchSubmissionAnswers();
     await booking.chooseFirstTime();
     await booking.fillClient(clientName, phone);
@@ -130,9 +130,9 @@ test(
     const day = firstOpenDayFromDayAfterTomorrow();
 
     const booking = new BookingPage(page);
+    const releaseChallenge = await booking.holdAltchaChallenge();
     await booking.open();
     await booking.chooseOffer('U nás', service.name, day.iso);
-    const releaseChallenge = await booking.holdAltchaChallenge();
     await booking.chooseFirstTime();
     await booking.fillClient(clientName, PHONE_WITH_LETTERS);
     await booking.clickSubmit();

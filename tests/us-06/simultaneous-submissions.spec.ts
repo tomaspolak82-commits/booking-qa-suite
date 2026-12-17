@@ -26,9 +26,10 @@ test(
     const booking = new BookingPage(page);
     const offer = new BookingOffer(page);
     const browserClient = newClient(testBookings);
+    // Registered before the page loads (booking-submission.ts, abortSubmissions)
+    const cancelled = await booking.abortSubmissions();
     await booking.open();
     await booking.chooseOffer('U nás', service.name, dayE.iso);
-    const cancelled = await booking.abortSubmissions();
     await offer.chooseTime(COPY_TIMES[0]);
     await booking.fillClient(browserClient.name, browserClient.phone);
     await booking.clickSubmit();
@@ -90,9 +91,10 @@ test(
     const booking = new BookingPage(page);
     const offer = new BookingOffer(page);
     const browserClient = newClient(testBookings);
+    // Registered before the page loads (booking-submission.ts, abortSubmissions)
+    const cancelled = await booking.abortSubmissions();
     await booking.open();
     await booking.chooseOffer('U nás', service.name, dayE.iso);
-    const cancelled = await booking.abortSubmissions();
     await offer.chooseTime(COPY_TIMES[0]);
     await booking.fillClient(browserClient.name, browserClient.phone);
     await booking.clickSubmit();

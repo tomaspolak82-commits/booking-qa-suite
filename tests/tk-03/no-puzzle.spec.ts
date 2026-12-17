@@ -23,6 +23,9 @@ test(
     const booking = new BookingPage(page);
     const contents = new BookingFormContents(page);
 
+    // The hold for step 4 is registered before the page loads (booking-submission.ts, holdAltchaChallenge)
+    const releaseChallenge = await booking.holdAltchaChallenge();
+
     // Step 1: the client chooses the place "U nás", the service and the day
     await booking.open();
     await booking.chooseOffer('U nás', service.name, day.iso);
@@ -37,7 +40,6 @@ test(
     await expect(booking.visibleCheckboxes).toHaveCount(0);
 
     // Step 4: the client fills in the form and clicks "Odeslat rezervaci"; the answer of the server to the widget is held, so the check runs
-    const releaseChallenge = await booking.holdAltchaChallenge();
     const time = await booking.chooseFirstTime();
     expect(time).toBe(START_TIMES[0]);
     await booking.fillClient(client.name, client.phone);
