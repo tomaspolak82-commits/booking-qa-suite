@@ -22,6 +22,21 @@ export function appState() {
   return { commit: head, pinned: head === APP_COMMIT, dirty: status !== '', status, diffHash: sha256(diff) };
 }
 
+// Environment variable that lets GitHub Actions test a changed app_src (docs/decisions.md, 2026-12-18).
+export const ALLOW_DIRTY_APP = 'QA_ALLOW_DIRTY_APP';
+
+// Why the app must not be tested, or null. app: what appState returned; env: the environment of the process.
+// The commit must always be the pinned one. Changes in the working copy are refused unless GITHUB_ACTIONS is 'true'
+// and QA_ALLOW_DIRTY_APP is '1'. Untracked files are refused even then: git diff HEAD leaves them out, so diffHash in
+// the record would not show them.
+export function appProblem(app, env) {
+  if (!app.pinned) return `app_src is at ${app.commit}, expected ${APP_COMMIT}`;
+  if (!app.dirty) return null;
+  if (env.GITHUB_ACTIONS !== 'true' || env[ALLOW_DIRTY_APP] !== '1') return `app_src has changes, the run needs the clean pinned app:\n${app.status}`;
+  if (/^\?\? /m.test(app.status)) return `app_src has untracked files, which diffHash does not cover; add them with git add:\n${app.status}`;
+  return null;
+}
+
 export function inputsFingerprint(app) {
   const files = hashFiles(RUN_INPUTS);
   return { files, hash: combinedHash({ ...files, '<app commit>': app.commit, '<app diff>': app.diffHash }) };
@@ -81,8 +96,9 @@ export async function runSuite({ tag, label = 'run', gate } = {}) {
   if (gateProblem) throw new TypeError(gateProblem);
 
   const app = appState();
-  if (!app.pinned) return { exit: EXIT.REFUSED, message: `app_src is at ${app.commit}, expected ${APP_COMMIT}` };
-  if (app.dirty) return { exit: EXIT.REFUSED, message: `app_src has changes, the run needs the clean pinned app:\n${app.status}` };
+  const refused = appProblem(app, process.env);
+  if (refused) return { exit: EXIT.REFUSED, message: refused };
+  if (app.dirty) console.log(`- ${ALLOW_DIRTY_APP}=1: testing app_src WITH CHANGES (diffHash ${app.diffHash}):\n${app.status}`);
 
   const problem = adminProblem();
   if (problem) return { exit: EXIT.BLOCKED, message: `BLOKOVÁNO: ${problem}` };
@@ -94,7 +110,7 @@ export async function runSuite({ tag, label = 'run', gate } = {}) {
   // Fresh build every run: a stale or tampered .next must never be what gets tested.
   const buildEnv = { ...process.env };
   delete buildEnv.NODE_OPTIONS;
-  console.log('- building app_src (pinned commit) ...');
+  console.log(`- building app_src (pinned commit${app.dirty ? ' with changes' : ''}) ...`);
   const build = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], { cwd: APP_DIR, env: buildEnv, encoding: 'utf8' });
   writeFileSync(join(runDir, 'build.log'), `${build.stdout}\n${build.stderr}`);
   if (build.status !== 0) return { exit: EXIT.FAILED, stage: 'build', message:`app build failed, see ${relative(ROOT, join(runDir, 'build.log'))}` };

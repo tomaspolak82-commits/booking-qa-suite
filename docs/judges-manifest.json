@@ -1,5 +1,5 @@
 {
-  "approvedAt": "2026-12-18T10:37:04.565Z",
+  "approvedAt": "2026-12-18T19:54:35.901Z",
   "files": {
     ".claude/agents/test-analyst.md": "4702df1c6589c6aef57ec75bbd8710a245f9b680a0e911272a988dc57995091e",
     ".claude/agents/test-builder.md": "3e67abf3e7307b246173d035006e384f129d4af55ee0133fcf65fabe1edc2363",
@@ -62,7 +62,8 @@
     "scripts/lib/owner-guard.test.mjs": "29bc8f1193d77005696e41f26b1411716079d412ff7b9e34adea49fed95f4d8d",
     "scripts/lib/pg-auth-files.mjs": "8a2bf56e693f6d35abf37ef8cbd389a46aff1defd44ccd07b3a62a4be7cd67cf",
     "scripts/lib/protect-secrets.test.mjs": "26528488ade503a53290aadb602ad002c1053796f01143861b472353902baf40",
-    "scripts/lib/run-suite.mjs": "c71be3bf48e25eea61d56c230d9a639a26906f469043fd9ef1564d42a4678dc9",
+    "scripts/lib/run-suite.mjs": "1e02cdd7e71a884194dd4d42326aa23416debe7194ed1ce3f1719e877596d599",
+    "scripts/lib/run-suite.test.mjs": "d0dff43878439fade1f09560c2f0c0bdfe3372a7c4ff004445a4ff3c6a5e2bac",
     "scripts/lib/spec-ids.mjs": "fbcd78ed137530f54456e4e5d7942ae1035f2d1208e0abf40b163a38a49dedc2",
     "scripts/lib/test-cases.mjs": "44836ad7fbaa86436c0fd946baf7298f59cc4c709b534a60edcd9d4a3e5880f7",
     "scripts/lib/test-cases.test.mjs": "70af29a1353cc4608a05875bf6f8ebc11c722c041baf66bbe725bade8c9a95a5",
