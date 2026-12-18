@@ -441,3 +441,16 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **Rozhodnuto:** tři nízké výhrady z review commitů 5234223 a baded74 (zapsané v `docs/reviews/<dávka>-tests.md`, oddíl 2026-12-18) se neopravují: US-12 (`tests/us-12/us12-warn-changed-values-edit.spec.ts:63-65`, neobnovené upozornění se stejným seznamem porušení), US-18 (`tests/us-18/audit-entry-contents.spec.ts:106`, nejnovější záznam celé databáze; testy běží s `workers: 1`, souběh nehrozí), TK-07 (`pages/tk07-hero.ts:79-85`, velikost a poloha ztmavení).
 - **Proč:** žádná není chyba aplikace ani nepropustí pravděpodobnou chybu; oprava by vyžadovala nové tři běhy a review před bránou.
 - **Přehodnotit:** kdyby aplikace měnila vykreslování upozornění US-12, sada přešla na víc workerů, nebo se měnil pás úvodní fotky.
+
+## 2026-12-18: Běh se změněnou aplikací jen v GitHub Actions (Tomáš schválil)
+
+- **Rozhodnuto:** `scripts/lib/run-suite.mjs` pustí testy na změněné `app_src`, jen když `GITHUB_ACTIONS=true` a zároveň `QA_ALLOW_DIRTY_APP=1`. Commit aplikace se vždy musí rovnat `APP_COMMIT`. Bez proměnné se nic nemění.
+- **Proč:** navazující projekt potřebuje v jednom jobu pustit jádro na čisté aplikaci a podruhé s jednou změnou.
+- **Nepřidané soubory:** odmítnou se i s povolením, protože `diffHash` (otisk `git diff HEAD`) je nevidí a záznam by vypadal jako běh čisté aplikace. Nový soubor je potřeba nejdřív přidat přes `git add`.
+- **Brána:** kvůli této změně se nepouští. Soubor není v `RUN_JUDGES` a brána i `check:done` běhy se změněnou aplikací odmítají samy.
+- **Přehodnotit:** kdyby navazující projekt povolení přestal potřebovat; pak ho odebrat.
+
+## 2026-12-18: Žádné cesty z počítače ve veřejném repu (Tomáš)
+
+- **Rozhodnuto:** do repa už nepřijde žádná cesta z počítače (disk, složka uživatele). Zadání pro údržbu soudců se necommitují.
+- **Staré soubory:** odebrány jen ty, na které nic neodkazuje (9 souborů zadání a 2 záznamy z ověřování hooků). Soubory s vazbami zůstávají i s cestami, historie se nepřepisuje.
