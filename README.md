@@ -57,6 +57,15 @@ flowchart LR
 - **Chyba aplikace = nález, ne úprava testu:** když test odhalí odchylku od akceptačního kritéria, test se neupravuje na zelenou. Vznikne záznam v [`docs/bugs/`](docs/bugs/) a test dál padá jako evidovaná známá chyba.
 - **Bez automatického opakování (`retries: 0`):** stabilita se neřeší opakováním selhaného testu, ale třemi po sobě jdoucími běhy bez jediného opakování.
 
+### Slovníček pojmů
+
+- **Soudci:** soubory, které rozhodují, jestli je práce AI hotová a v pořádku (kontrolní skripty, nastavení Playwrightu, pravidla pro agenty, hooky). Mění je jen člověk. Seznam: [`scripts/lib/config.mjs`](scripts/lib/config.mjs) (`JUDGES`).
+- **Manifest soudců:** seznam otisků (SHA-256) všech soudců v [`docs/judges-manifest.json`](docs/judges-manifest.json). Změna souboru změní jeho otisk. Manifest vzniká jen příkazem `npm run approve -- --judges` v terminálu člověka.
+- **Brána:** závěrečná kontrola `npm run gate` (asi 5 hodin), kterou spouští jen člověk. Kromě testů porovná soudce s manifestem, takže potají změněnou kontrolu odhalí i po lokálním commitu.
+- **Hooky:** skripty, které Claude Code spouští před každou akcí agenta a které mohou akci zastavit ([`.claude/hooks/`](.claude/hooks/)). Chrání před omylem; skutečnou hranicí je brána.
+- **Schválení:** podpis člověka pod user stories a test casy, uložený jako otisk v [`docs/approvals.json`](docs/approvals.json). Když se schválený text změní, schválení propadne.
+- **Údržba soudců:** jediný povolený způsob, jak soudce změnit. Člověk odemkne ochranu (`QA_JUDGES_UNLOCK=1`), změnu provede, znovu podepíše manifest a ochranu zamkne.
+
 ## Nástroje a role
 
 | Kdo | Role |
