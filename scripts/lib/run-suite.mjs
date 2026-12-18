@@ -27,16 +27,17 @@ export function inputsFingerprint(app) {
   return { files, hash: combinedHash({ ...files, '<app commit>': app.commit, '<app diff>': app.diffHash }) };
 }
 
-// Flattens Playwright's JSON report into one entry per test.
+// Flattens Playwright's JSON report into one entry per test. titlePath: describe titles and the test title (no file).
 export function testsFromReport(report) {
   const tests = [];
-  const visit = (suite) => {
+  const visit = (suite, describes = []) => {
     for (const spec of suite.specs ?? []) {
       for (const t of spec.tests ?? []) {
         const last = t.results?.at(-1);
         tests.push({
           id: `${spec.id}:${t.projectName}`,
           title: spec.title,
+          titlePath: [...describes, spec.title],
           file: spec.file,
           line: spec.line,
           tags: spec.tags ?? [],
@@ -46,10 +47,16 @@ export function testsFromReport(report) {
         });
       }
     }
-    for (const child of suite.suites ?? []) visit(child);
+    for (const child of suite.suites ?? []) visit(child, [...describes, child.title]);
   };
   for (const suite of report.suites ?? []) visit(suite);
   return tests;
+}
+
+// Text of a Playwright test list (--test-list): one line per test, path relative to testDir › describes › title.
+// Line numbers are ignored there, the title path selects the test.
+export function testListText(tests) {
+  return `${tests.map((t) => [t.file, ...(t.titlePath ?? [t.title])].join(' › ')).join('\n')}\n`;
 }
 
 // Problem with the gate's internal options, or null. gate: { listed, only?, repeatEach? } (lib/gate-runs.mjs):
@@ -66,7 +73,7 @@ export function gateOptionsProblem(gate, tag) {
 }
 
 // options: { tag?: string, label?: string, gate?: see gateOptionsProblem }
-// Returns { exit, record, message, listed?, stage? }. stage 'build': the app did not build. listed: the listed tests ({ id, file, line, tags, title }) when this run
+// Returns { exit, record, message, listed?, stage? }. stage 'build': the app did not build. listed: the listed tests ({ id, file, line, tags, title, titlePath }) when this run
 // listed them. Never throws for expected problems; prints progress.
 export async function runSuite({ tag, label = 'run', gate } = {}) {
   if (tag !== undefined && !TAG_PATTERN.test(tag)) return { exit: EXIT.REFUSED, message: `tag ${tag} is not allowed (e.g. @US-01, @US-01/AK1, @TC-05-01, @smoke, @core)` };
@@ -116,8 +123,16 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
   delete pwEnv.NODE_OPTIONS;
   // The tag must end there: @US-01/AK1 must not also select @US-01/AK10.
   const grep = tag ? ['--grep', `${tag}(?=\\s|$)`] : [];
-  // The gate selects tests by their declaration line (Playwright's file:line filter), relative to the project root.
+  // The gate selects tests through a test list file, not file:line arguments: Windows limits a command line to 32,767
+  // characters and 780 tests in the repeat run of 2026-12-18 needed 33,763 (ENAMETOOLONG, nothing ran).
+  // locations stay in the run record only.
   const locations = gate?.only ? gate.only.map((t) => `tests/${t.file}:${t.line}`) : [];
+  const testList = [];
+  if (gate?.only) {
+    const listFile = join(runDir, 'test-list.txt');
+    writeFileSync(listFile, testListText(gate.only));
+    testList.push('--test-list', listFile);
+  }
   const repeat = gate?.repeatEach ? ['--repeat-each', String(gate.repeatEach)] : [];
 
   let listed = null;
@@ -128,13 +143,15 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
   } else {
     const list = spawnSync(process.execPath, [PLAYWRIGHT_CLI, 'test', '--list', '--reporter=json', ...grep], { cwd: ROOT, env: pwEnv, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (list.status !== 0) return { exit: EXIT.FAILED, message: `listing tests failed:\n${list.stderr || list.stdout}` };
-    listed = testsFromReport(JSON.parse(list.stdout)).map(({ id, file, line, tags, title }) => ({ id, file, line, tags, title }));
+    listed = testsFromReport(JSON.parse(list.stdout)).map(({ id, file, line, tags, title, titlePath }) => ({ id, file, line, tags, title, titlePath }));
     expected = listed.map((t) => t.id);
   }
   if (expected.length === 0) return { exit: EXIT.REFUSED, message: `no tests match ${tag ?? 'the suite'}` };
 
   const startedAt = new Date().toISOString();
-  const run = spawnSync(process.execPath, [PLAYWRIGHT_CLI, 'test', ...grep, ...repeat, ...locations], { cwd: ROOT, env: pwEnv, stdio: 'inherit' });
+  const run = spawnSync(process.execPath, [PLAYWRIGHT_CLI, 'test', ...grep, ...repeat, ...testList], { cwd: ROOT, env: pwEnv, stdio: 'inherit' });
+  // Playwright that never started prints nothing; say why.
+  if (run.error) console.error(`Playwright did not start: ${run.error.code ?? ''} ${run.error.message}`);
   const finishedAt = new Date().toISOString();
 
   const report = existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')) : null;
@@ -148,9 +165,12 @@ function runPlaywright({ tag, gate, app, runId, runDir, urls, secrets }) {
     skipped: tests.filter((t) => t.status === 'skipped').length,
     notExpectedToPass: tests.filter((t) => t.expectedStatus !== 'passed').map((t) => t.id),
     missing: expected.filter((id) => !executed.some((t) => t.id === id)),
-    // Tests that ran without being expected (a file:line filter matching more than the gate meant).
+    // Tests that ran without being expected (a test list matching more than the gate meant).
     extra: [...new Set(executed.filter((t) => !expected.includes(t.id)).map((t) => t.id))],
-    reportErrors: (report?.errors ?? []).map((e) => e.message?.split('\n')[0]),
+    reportErrors: [
+      ...(run.error ? [`Playwright did not start: ${run.error.code ?? run.error.message}`] : []),
+      ...(report?.errors ?? []).map((e) => e.message?.split('\n')[0]),
+    ],
   };
   const ok =
     run.status === 0 &&

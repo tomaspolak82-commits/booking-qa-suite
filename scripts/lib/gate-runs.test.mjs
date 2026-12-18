@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runProblems } from './batch.mjs';
 import { repeatProblems, specFingerprints, testsToRepeat } from './gate-runs.mjs';
-import { gateOptionsProblem, TAG_PATTERN } from './run-suite.mjs';
+import { gateOptionsProblem, TAG_PATTERN, testListText, testsFromReport } from './run-suite.mjs';
 
 const t = (id, file, line, tags, title = id) => ({ id, file, line, tags, title });
 const LISTED = [
@@ -51,6 +51,16 @@ test('gate options of runSuite are checked: the list of part 4, entries of it, a
   assert.match(gateOptionsProblem({ listed: LISTED }, '@US-03'), /tag cannot be combined/);
   assert.match(gateOptionsProblem({ listed: LISTED, only: [t('x', 'f', 1, [])] }), /entries of gate.listed/);
   assert.match(gateOptionsProblem({ listed: LISTED, only: [LISTED[0]], repeatEach: 1 }), /at least 2/);
+});
+
+test('the repeat run selects tests by a test list: file › describes › title, from the report or the listing', () => {
+  const spec = (title, line) => ({ id: title, title, file: 'us-03/cutoff.spec.ts', line, tags: [], tests: [{ projectName: 'chromium', expectedStatus: 'passed', results: [] }] });
+  const report = { suites: [{ title: 'us-03/cutoff.spec.ts', specs: [spec('top', 3)], suites: [{ title: 'group', specs: [spec('inner', 9)] }] }] };
+  const tests = testsFromReport(report);
+  assert.deepEqual(tests.map((x) => x.titlePath), [['top'], ['group', 'inner']]);
+  assert.equal(testListText(tests), 'us-03/cutoff.spec.ts › top\nus-03/cutoff.spec.ts › group › inner\n');
+  // A listing kept before titlePath existed still gives a list (tests without describes).
+  assert.equal(testListText([LISTED[0]]), 'us-03/cutoff.spec.ts › a1\n');
 });
 
 test('npm test accepts story, criterion, test case, smoke and core tags, nothing else', () => {
