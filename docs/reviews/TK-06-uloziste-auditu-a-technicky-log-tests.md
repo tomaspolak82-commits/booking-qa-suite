@@ -21,3 +21,15 @@ Otisk vstupů: ee7fbe789c524a0a511a3fa888cd5e6573ceccb116e76e940942b6ce2d745612
 | 1 | TC-06-82 (`tests/tk-06/audit-storage.spec.ts:49-112`) zakládá vedlejší databázi a pouští dvě vlny migrací, ale nemá `test.setTimeout(...)`, ačkoli ho test case výslovně žádá (`docs/test-cases/TK-06-uloziste-auditu-a-technicky-log.md:159`); výchozí limit je 30 s. | střední | opraveno jinak: změřit dobu `resetUpTo` + `migrateRest` + `drop` v běhu a nastavit `test.setTimeout(...)` s rezervou (aspoň dvojnásobek naměřené doby); naměřenou dobu zapsat do výstupu buildera |
 
 Bez výhrad podle reviewera: TC-06-81, 84, 87. Vrstva kód (bez testu): TC-06-83, 85, 86.
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: Testy dávky se od posledního zápisu nezměnily; změnili se jen soudci běhu (362a08a) a sdílené page objecty (5234223, baded74), jejichž review je bez výhrad k této dávce.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: b0e88e1018801541b72b3b82df12529f76c9fdbef486a017360f97b9b48f5db5

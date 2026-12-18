@@ -91,3 +91,15 @@ Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž test
 - `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
 
 Otisk vstupů: 56635edf88b52dbff1f1f16247baf23e7b1e886e0eb1e644a0a6397a468bfef1
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: Testy dávky se od posledního zápisu nezměnily; změnili se jen soudci běhu (362a08a) a sdílené page objecty (5234223, baded74), jejichž review je bez výhrad k této dávce.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: ff9b6ca39334505ef297eee243f12dbcf288d7b9e2b6bb8be2f37532aa01efcc

@@ -68,3 +68,15 @@ Tři po sobě jdoucí běhy `--tag @TK-07`, pokaždé 49 prošlo a 2 spadly (`TC
 - `reports/runs/2026-12-16T14-02-22-185Z-_TK-07/record.json`
 
 Otisk vstupů: 056fd97406863b1e0a3a289933ca01f3e0444e40b6abf635e44ccfa9a5429df4
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: Změny sdílených page objectů TK-07 jsou bez výhrad.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: 74bbb68445b2a882dc13d271403e1ee6e8eda554749ddffe87bfb8467b814b70

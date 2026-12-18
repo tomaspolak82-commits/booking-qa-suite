@@ -29,3 +29,15 @@ Výsledky kódových kontrol hlavní relace 2026-12-13 (pro záznam TC-08-71, 73
 - TC-08-71: `app_src/README.md:15` předepisuje gitleaks 8.30.1, nainstalovaná `gitleaks version` 8.30.1; `gitleaks git --redact app_src`: 176 commitů, bez nálezu, exit 0; zkušební složka mimo repozitář s vymyšleným klíčem AWS: 1 nález, exit 1 (složka smazána); aplikace nemá `.gitleaksignore` ani `.gitleaks.toml`. Krok 2 (verze v automatickém ověření) neověřen.
 
 Bez výhrad podle reviewera: TC-08-61 až 66 a 68.
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: Testy dávky se od posledního zápisu nezměnily; změnili se jen soudci běhu (362a08a) a sdílené page objecty (5234223, baded74), jejichž review je bez výhrad k této dávce.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: f6ac11b6f2771b551e0d41563903395a54dbc6cdb61a572fe7c4a7d6df8f6b27

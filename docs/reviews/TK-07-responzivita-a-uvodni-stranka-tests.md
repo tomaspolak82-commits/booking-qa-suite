@@ -28,3 +28,15 @@ Nález 4 je vědomě neřešen kvůli limitu tří vybraných nevysokých oprav 
 - `reports/runs/2026-12-14T06-42-43-909Z-_TK-07/record.json`
 
 Otisk vstupů: 00fcff28c12c15a2a1a2d060d3d8114a9e964b4d8b15126b451dd4cc3bdbd186
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-07-72, TC-07-73 a TC-07-93 (nálezy kritika 2 #27 a #28) jsou uzavřené. Výhrada (nízká): `pages/tk07-hero.ts:79-85` neověřuje velikost, polohu ani vrstvu ztmavení `::before`, takže ztmavení s nulovou plochou nebo pod fotkou projde. Zatím neřešeno, rozhodne Tomáš.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: 9a1185e06b12e395f233d152518c0595b7ff7e6db029c96b11f53e63037649ef

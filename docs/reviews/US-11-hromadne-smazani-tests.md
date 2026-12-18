@@ -33,3 +33,15 @@ Tři běhy celé sady, pokaždé 844 prošlo a 17 spadlo, pokaždé tytéž test
 - `reports/runs/2026-12-16T13-27-04-378Z-all/record.json`
 
 Otisk vstupů: b111ca27d6adb50788babbcae4121692f1471edb7886a83f573bfce8da7a9d06
+
+## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
+
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-11-38 (nález kritika 2 #6) je uzavřený, bez výhrad.
+
+Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
+
+- `reports/runs/2026-12-17T18-23-53-595Z-all/record.json`
+- `reports/runs/2026-12-18T06-12-45-953Z-all/record.json`
+- `reports/runs/2026-12-18T06-38-44-975Z-all/record.json`
+
+Otisk vstupů: 64d07dc923e2e39def41cae4b288e3a0cf1e2ea4a2bb5b3d017755f66305c466
