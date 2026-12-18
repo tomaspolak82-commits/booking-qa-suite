@@ -57,8 +57,8 @@ Story: US-12
   1. Majitelka otevře „Zapsat rezervaci“ z navigace správy.
   2. Majitelka vyplní službu A, místo „u klienta“, den D, čas 10:00, jméno, telefon, adresu `QA Ulice 12, Praha` a poznámku.
   3. Majitelka klikne na „Zapsat rezervaci“.
-- **Očekávaný výsledek:** Formulář nemá žádné ověření „Nejsem robot“. Rezervace se uloží rovnou jako potvrzená, bez upozornění. Majitelka skončí na detailu rezervace, který ukazuje stav „potvrzená“, zapsáno „majitelkou“, místo „u klienta“, adresu a poznámku. V auditu je záznam, že rezervaci vytvořila majitelka.
-- **Důkaz:** Databáze: jedna potvrzená rezervace od majitelky na den D 10:00 až 11:00 se zadanými údaji a se službou A, jeden auditní záznam o vzniku rezervace od majitelky. Pohled majitelky: detail rezervace. Počet záznamů o ověření ALTCHA a o odeslaných rezervacích adresy se nezměnil.
+- **Očekávaný výsledek:** Formulář nemá žádné ověření „Nejsem robot“. Rezervace se uloží rovnou jako potvrzená, bez upozornění. Majitelka skončí na detailu rezervace, který ukazuje stav „potvrzená“, zapsáno „majitelkou“, místo „u klienta“, adresu a poznámku. V auditu je záznam, že rezervaci vytvořila majitelka; záznam neobsahuje jméno, telefon, adresu ani poznámku klienta.
+- **Důkaz:** Databáze: jedna potvrzená rezervace od majitelky na den D 10:00 až 11:00 se zadanými údaji a se službou A, jeden auditní záznam o vzniku rezervace od majitelky, jehož obsah po změně je přesně stav, zdroj, služba, začátek, místo a karta klienta (bez osobních údajů). Pohled majitelky: detail rezervace. Počet záznamů o ověření ALTCHA a o odeslaných rezervacích adresy se nezměnil.
 
 ## TC-12-02: Zápis u nás bez poznámky v 9:00 se uloží rovnou, s délkou a cenou zvolené služby
 
