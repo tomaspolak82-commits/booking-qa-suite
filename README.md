@@ -66,7 +66,7 @@ flowchart LR
 | Subagenti Claude Code | analytik test casů, autor testů a nezávislý kontrolor, každý s vlastními oprávněními |
 | Codex (OpenAI) a Gemini (Google) | druhý názor na test casy a rozhodnutí, nezávislá kritika celé sady; v závěrečné fázi také README, přehled výsledků a dokumentace aplikace |
 
-Codex a Gemini pracovaly podle zadání, která připravil Claude. Zadání do nich předával a spouštěl je člověk ručně, protože hooky a skripty-soudci jsou nastavené pro Claude Code a na jiné nástroje se nevztahují. Výstupy obou nástrojů proto Claude kontroloval zvlášť: rozdíl v souborech, čísla proti zdrojovým souborům a opakované sestavení přehledu výsledků se stejným výstupem.
+Codex a Gemini pracovaly podle zadání, která připravil Claude. Zadání do nich předával a spouštěl je člověk ručně. Psaní README, přehledu výsledků a dokumentace aplikace převzaly v závěrečné fázi, protože došel limit předplatného Claude; do té doby sloužily jen jako druhý názor. Hooky Claude Code se na jiné nástroje nevztahují (rozhodnutí 2026-12-13 v `docs/decisions.md`). Změnu soudců u nich zastavil globální Git hook `pre-commit` a kontrola soudců proti manifestu v bráně a jejich výstupy Claude kontroloval zvlášť: rozdíl v souborech, čísla proti zdrojovým souborům a opakované sestavení přehledu výsledků se stejným výstupem.
 
 ## Výsledky v číslech
 
