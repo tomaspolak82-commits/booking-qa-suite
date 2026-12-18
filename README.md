@@ -4,6 +4,8 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 **Cíl:** sadu nejen napsat, ale i změřit, jak dobře chyby opravdu odhaluje. Automatizovaný workflow bude pravidelně vkládat do kopie aplikace náhodné chyby (mutační testování) a vyhodnocovat, kolik jich sada chytí. Viz [plán projektu](#plán-projektu).
 
+**Proč převážně E2E testy:** sada testuje hotovou aplikaci zvenku jako samostatný QA tým. Kód aplikace (`app_src/`) je pro ni jen pro čtení a unit testy patří k jejímu vlastnímu vývoji. Cílem není učebnicová pyramida testů, ale ukázat řízení AI agentů při testování a v dalším kroku mutačním testováním porovnat účinnost této sady s původními testy aplikace. Co bych v běžném projektu rozdělil jinak, shrnuje oddíl [Co bych v reálném projektu udělal jinak](#co-bych-v-reálném-projektu-udělal-jinak).
+
 ![Testy](https://img.shields.io/badge/testy-861-0ea5e9)
 ![Pokrytí AK](https://img.shields.io/badge/pokrytí%20AK-407%2F414%20(98%20%25)-22c55e)
 ![Opakování](https://img.shields.io/badge/opakování-0-64748b)
@@ -59,10 +61,10 @@ flowchart LR
 
 ### Slovníček pojmů
 
-- **Soudci:** soubory, které rozhodují, jestli je práce AI hotová a v pořádku (kontrolní skripty, nastavení Playwrightu, pravidla pro agenty, hooky). Mění je jen člověk. Seznam: [`scripts/lib/config.mjs`](scripts/lib/config.mjs) (`JUDGES`).
-- **Manifest soudců:** seznam otisků (SHA-256) všech soudců v [`docs/judges-manifest.json`](docs/judges-manifest.json). Změna souboru změní jeho otisk. Manifest vzniká jen příkazem `npm run approve -- --judges` v terminálu člověka.
-- **Brána:** závěrečná kontrola `npm run gate` (asi 5 hodin), kterou spouští jen člověk. Kromě testů porovná soudce s manifestem, takže potají změněnou kontrolu odhalí i po lokálním commitu.
-- **Hooky:** skripty, které Claude Code spouští před každou akcí agenta a které mohou akci zastavit ([`.claude/hooks/`](.claude/hooks/)). Chrání před omylem; skutečnou hranicí je brána.
+- **Soudci:** soubory, které ověřují, zda práce AI splňuje pravidla (kontrolní skripty, nastavení Playwrightu, pravidla pro agenty, hooky). Mění je jen člověk. Seznam: [`scripts/lib/config.mjs`](scripts/lib/config.mjs) (`JUDGES`).
+- **Manifest soudců:** seznam kontrolních otisků (SHA-256) všech soudců v [`docs/judges-manifest.json`](docs/judges-manifest.json), podle kterého se pozná jakákoli úprava. Vzniká jen příkazem `npm run approve -- --judges` v terminálu člověka.
+- **Brána:** závěrečná kontrola `npm run gate` (asi 5 hodin), kterou spouští jen člověk. Kromě testů porovná soudce s manifestem, takže neschválenou změnu kontrol odhalí i po lokálním commitu.
+- **Hooky:** skripty, které Claude Code spouští před každou akcí agenta a které mohou akci zastavit ([`.claude/hooks/`](.claude/hooks/)). Slouží jako prevence omylu za běhu; konečnou kontrolou je brána.
 - **Schválení:** podpis člověka pod user stories a test casy, uložený jako otisk v [`docs/approvals.json`](docs/approvals.json). Když se schválený text změní, schválení propadne.
 - **Údržba soudců:** jediný povolený způsob, jak soudce změnit. Člověk odemkne ochranu (`QA_JUDGES_UNLOCK=1`), změnu provede, znovu podepíše manifest a ochranu zamkne.
 
@@ -75,7 +77,7 @@ flowchart LR
 | Subagenti Claude Code | analytik test casů, autor testů a nezávislý kontrolor, každý s vlastními oprávněními |
 | Codex (OpenAI) a Gemini (Google) | druhý názor na test casy a rozhodnutí, nezávislá kritika celé sady; v závěrečné fázi také README, přehled výsledků a dokumentace aplikace |
 
-Codex a Gemini pracovaly podle zadání, která připravil Claude. Zadání do nich předával a spouštěl je člověk ručně. Psaní README, přehledu výsledků a dokumentace aplikace převzaly v závěrečné fázi, protože došel limit předplatného Claude; do té doby sloužily jen jako druhý názor. Hooky Claude Code se na jiné nástroje nevztahují (rozhodnutí 2026-12-13 v `docs/decisions.md`). Změnu soudců u nich zastavil globální Git hook `pre-commit` a kontrola soudců proti manifestu v bráně a jejich výstupy Claude kontroloval zvlášť: rozdíl v souborech, čísla proti zdrojovým souborům a opakované sestavení přehledu výsledků se stejným výstupem.
+Codex a Gemini pracovaly podle zadání, která připravil Claude; člověk jim zadání předával a spouštěl je ručně. Psaní README, přehledu výsledků a dokumentace aplikace převzaly v závěrečné fázi po vyčerpání limitu předplatného Claude, do té doby sloužily jen jako druhý názor. Hooky Claude Code se na jiné nástroje nevztahují (rozhodnutí 2026-12-13 v `docs/decisions.md`). Změnu soudců u nich hlídal globální Git hook `pre-commit` a kontrola manifestu v bráně. Jejich výstupy pak Claude ověřoval zvlášť: kontroloval rozdíly v souborech, čísla proti zdrojovým souborům a to, že opakované sestavení přehledu výsledků dá stejný výstup.
 
 ## Výsledky v číslech
 
@@ -86,10 +88,23 @@ Zdroje: [`docs/coverage.md`](docs/coverage.md), [`docs/test-report.md`](docs/tes
 | Akceptační kritéria (AK) | 414 | 18 user stories + 8 technických kritérií ze specifikace |
 | Uzavřená kritéria | 407 (98 %) | 42 ze 42 dávek uzavřeno (`RESULT: DONE`), 7 AK vědomě odloženo |
 | Test casy | 736 | 720 automatizovaných (všech 720 má test) + 16 ověřených kontrolou kódu |
-| Automatizované testy | 861 | Aktuální počet v `tests/` (po smazání 3 duplicit po posledním běhu celé sady) |
+| Automatizované testy | 861 | Aktuální počet v `tests/` |
 | Vrstvy testů | 1 / 148 / 861 | `@smoke` (1) / `@core` (148) / celá sada (861) |
-| Poslední běh celé sady | 848 / 864 prošlo | Běh `2026-12-14T08-31-30-972Z-gate-3` (14. 12. 2026); všech 16 pádů jsou známé chyby aplikace |
+| Poslední běh celé sady | 845 / 861 prošlo | Brána 18. 12. 2026: 3 běhy po sobě, pokaždé stejných 16 pádů, všechny jsou známé chyby aplikace |
+| Opakování nových testů | 7 800 / 7 800 prošlo | Tatáž brána: 780 nových nebo změněných testů, každý 10× |
 | Nalezené chyby aplikace | 11 | 5 středních, 6 nízkých — přehled v [`docs/bugs/`](docs/bugs/) |
+
+### Jak test casy ověřují výsledek
+
+Všechny automatizované testy běží v Playwrightu, ale ne všechny přes prohlížeč. Pole `Vrstva` v každém test casu ([`docs/test-cases/`](docs/test-cases/)) určuje, na jaké úrovni se výsledek ověřuje (nezaměňovat s vrstvami běhu `@smoke` / `@core` / celá sada výše):
+
+| Vrstva | Test casy | Co to znamená |
+|---|---:|---|
+| E2E | 601 | klikání v prohlížeči, často s kontrolou uložených dat v databázi |
+| API | 88 | HTTP požadavek přímo na server bez prohlížeče, výsledek v odpovědi a v databázi |
+| databáze | 31 | přímá kontrola pravidel a dat v databázi |
+| kód | 12 | kontrola zdrojového kódu aplikace, např. že každá akce správy ověřuje přihlášení |
+| ruční | 4 | ruční ověření člověkem |
 
 ### Nalezené chyby aplikace
 
@@ -109,8 +124,7 @@ Zdroje: [`docs/coverage.md`](docs/coverage.md), [`docs/test-report.md`](docs/tes
 
 ## Známá omezení
 
-- **Poslední brána formálně neprošla.** Při desetinásobném opakování nových testů padl jeden test z 6 390 běhů (TC-01-90) pod zátěží; samostatně prošel 13× z 13. Pád je zapsaný v [`docs/one-off-failures.md`](docs/one-off-failures.md).
-- **Testy běží jen lokálně.** CI pro testy zatím není; přehled výsledků ukazuje stav posledního lokálního běhu k uvedenému datu.
+- **Celá sada běží jen lokálně.** V GitHub Actions lze zatím ručně spouštět jen jádro `@core` ([`.github/workflows/e2e-core.yml`](.github/workflows/e2e-core.yml)); čísla v přehledu výsledků pocházejí z posledního lokálního běhu.
 - **Rychlá kontrola `@smoke` má zatím jeden test.** Běžný provoz hlídá jádro `@core` (148 testů).
 - **Testy psali a kontrolovali převážně AI agenti.** Ruční namátková kontrola testů člověkem zatím neproběhla.
 - **Zdvojený kód v pomocných souborech** (`support/`, `pages/`, `data/`) je vědomý technický dluh, popsaný v [testovací zprávě](docs/test-report.md).
@@ -197,6 +211,7 @@ Kód aplikace sada nemění. Kde aplikaci chybí značky pro testy (`data-testid
 
 ## Co bych v reálném projektu udělal jinak
 
-1. **Méně E2E testů, víc rychlých testů.** 861 E2E testů na malou aplikaci je záměrně úplné pokrytí, aby byl vidět celý postup. V běžném projektu bych část kontrol přesunul do rychlých testů přímo v kódu (unit a integrační testy): třeba které časy začátku rezervace se nabízejí, jak se ukládá heslo, jak vypadá záznam v auditním logu a pravidla databáze.
-2. **Testy v CI od začátku.** Sada by běžela v GitHub Actions s vlastní databází a rozdělená na několik částí najednou. Dnes běží na jednom počítači a testy jdou jeden po druhém.
-3. **Domluva s vývojem.** Požádal bych o stabilní značky `data-testid` v aplikaci a sjednotil opakující se pomocný kód v `support/` a `pages/`.
+1. **Méně E2E testů, víc rychlých testů.** 861 automatizovaných testů na malou aplikaci je záměrně široké pokrytí, aby byl vidět celý postup. V běžném projektu bych část kontrol přesunul do rychlejších vrstev testů. Do unit testů přímo v aplikaci patří výpočet nabízených dnů a časů (US-03, US-04), ukládání hesla (TK-01) a podoba záznamu v auditním logu. Do API a integračních testů patří oprávnění ke správě (TK-02) a pravidla databáze. E2E testy by zůstaly na hlavní cesty uživatele: objednávku, přihlášení majitelky a práci s rezervacemi.
+2. **Testy v CI od začátku.** Celá sada by běžela v GitHub Actions paralelně ve více částech, každá s vlastní databází. Dnes běží na jednom počítači a testy jdou jeden po druhém.
+3. **Domluva s vývojem.** Požádal bych o stabilní atributy `data-testid` v aplikaci.
+4. **Úklid v pomocném kódu.** Sjednotil bych opakující se pomocný kód v `support/` a `pages/`.
