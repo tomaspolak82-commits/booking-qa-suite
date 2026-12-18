@@ -20,7 +20,7 @@
     ".github/workflows/e2e-core.yml": "79477e6a93af12251da1d3c49f1be765044d8cf44a6c4ee50f057bf3e16cf00b",
     ".github/workflows/pages.yml": "f33cfa87fbf1fca98d489b43d79c2328aa96da6fa4fb0bff72f3d17d4b814d23",
     "CLAUDE.md": "3209886b73cae4bbdd8e67eea726198ab4aca4b48e67c2859b02d4e03df412c2",
-    "docs/approvals.json": "a46685514e2e806ef4c72ae3ed7d5761a9db3d4b58f8f7ab2a688d048ea53103",
+    "docs/approvals.json": "6addbfab74180e36e85275a32c7a4ec7f7a2eea0066ba0bf2aeaee377edc2dae",
     "package-lock.json": "39b1ed2283b3fd9193598b2269bac86a5d209cf037380fd4a9b417a87e231398",
     "package.json": "8cc32c5668aad7fa5817bb658e0d3ea10faaabd0cdadf9f5de647f88ed7266f9",
     "playwright.config.ts": "d2388725fc7572798b2f93c6dccd7125f1bcff43f5f09829fb6083827737106b",

@@ -241,5 +241,13 @@
     "tests": {
       "tests/us-17/delete-client-race.spec.ts": "d207809533cb168f4186bd345f8c27dbcbe56f61efb24e28ca0e5a158ddbb526"
     }
+  },
+  "docs/test-cases/TK-07-pristupnost.md": {
+    "sha256": "fe194c3d307f62a800a05e55090a0e6da6ccdadb04ac504a1ac7d47bdcc9d6b1",
+    "approvedAt": "2026-12-18T08:14:19.665Z"
+  },
+  "docs/test-cases/US-12-rucni-zapis-nove-rezervace.md": {
+    "sha256": "9f18c50f7917563de2aa99163ffc2eaf2deadc267a5c90941d5496f5fc498cbd",
+    "approvedAt": "2026-12-18T08:14:37.736Z"
   }
 }
