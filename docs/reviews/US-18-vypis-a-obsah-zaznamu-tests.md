@@ -52,7 +52,7 @@ Otisk vstupů: f93b1baaf25319f0cfd03360ca0e3b1c187096b2790413a1479cceda481140e8
 
 ## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
 
-Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-18-02 a TC-18-04 (nálezy kritika 2 #14 a #15) jsou uzavřené. Výhrada (nízká, starší než změny): `tests/us-18/audit-entry-contents.spec.ts:106` bere nejnovější záznam `schedule.updated` celé databáze, ne ten, který test vytvořil; hrozí nestabilní pád, ne falešný průchod. Zatím neřešeno, rozhodne Tomáš.
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-18-02 a TC-18-04 (nálezy kritika 2 #14 a #15) jsou uzavřené. Výhrada (nízká, starší než změny): `tests/us-18/audit-entry-contents.spec.ts:106` bere nejnovější záznam `schedule.updated` celé databáze, ne ten, který test vytvořil; hrozí nestabilní pád, ne falešný průchod. Vědomě neřešeno (Tomáš 2026-12-18, `docs/decisions.md`).
 
 Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
 

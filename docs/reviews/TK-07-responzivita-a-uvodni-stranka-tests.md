@@ -31,7 +31,7 @@ Otisk vstupů: 00fcff28c12c15a2a1a2d060d3d8114a9e964b4d8b15126b451dd4cc3bdbd186
 
 ## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
 
-Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-07-72, TC-07-73 a TC-07-93 (nálezy kritika 2 #27 a #28) jsou uzavřené. Výhrada (nízká): `pages/tk07-hero.ts:79-85` neověřuje velikost, polohu ani vrstvu ztmavení `::before`, takže ztmavení s nulovou plochou nebo pod fotkou projde. Zatím neřešeno, rozhodne Tomáš.
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-07-72, TC-07-73 a TC-07-93 (nálezy kritika 2 #27 a #28) jsou uzavřené. Výhrada (nízká): `pages/tk07-hero.ts:79-85` neověřuje velikost, polohu ani vrstvu ztmavení `::before`, takže ztmavení s nulovou plochou nebo pod fotkou projde. Vědomě neřešeno (Tomáš 2026-12-18, `docs/decisions.md`).
 
 Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
 

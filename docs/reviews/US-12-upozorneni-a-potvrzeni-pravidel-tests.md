@@ -30,7 +30,7 @@ Otisk vstupů: d7291af2394ba25d5c9290c3a54f1cdcefe8eb9e38e2cc23c71a61a804ab58eb
 
 ## 2026-12-18: Review změn ze 17. 12. a tři běhy celé sady
 
-Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-12-56 a TC-12-60 (nález kritika 2 #8) jsou uzavřené. Výhrada (nízká): `tests/us-12/us12-warn-changed-values-edit.spec.ts:63-65` v krocích 2 až 5 má stejný seznam porušení jako předchozí krok, takže `toHaveText` projde i na neobnoveném upozornění; otisk potvrzení hlídá síťová kontrola na ř. 60. Zatím neřešeno, rozhodne Tomáš.
+Nezávislé review (`test-reviewer`, 2026-12-18) změn v commitech 5234223 (střední nálezy kritika 2) a baded74 (zachytávání požadavků před načtením stránky) proti test casům a AK: TC-12-56 a TC-12-60 (nález kritika 2 #8) jsou uzavřené. Výhrada (nízká): `tests/us-12/us12-warn-changed-values-edit.spec.ts:63-65` v krocích 2 až 5 má stejný seznam porušení jako předchozí krok, takže `toHaveText` projde i na neobnoveném upozornění; otisk potvrzení hlídá síťová kontrola na ř. 60. Vědomě neřešeno (Tomáš 2026-12-18, `docs/decisions.md`).
 
 Tři běhy celé sady na commitu baded74, pokaždé 845 prošlo a 16 spadlo, pokaždé tytéž testy na stejném řádku (schválené BUG-001 až BUG-011):
 

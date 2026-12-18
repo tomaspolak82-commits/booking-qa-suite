@@ -435,3 +435,9 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 - **`npm run test:scripts` bez `node_modules` padá.** Testy závislosti potřebují; před nimi je `npm ci`.
 - **Nízké nálezy kritika 2** (#4, #5, #7, #10, #12, #16, #19–#24, #29, #30 v `docs/agents/out/critic-gemini-2.md`): neopravují se. Střední (#2, #3, #6, #8, #14, #15, #27, #28) se opravují.
 - **Přehodnotit:** kdyby Codex nebo sada běžely na jiném PC, nebo kdyby některý z nízkých nálezů propustil skutečnou chybu.
+
+## 2026-12-18: Nízké výhrady review změn ze 17. 12. se vědomě neřeší (Tomáš)
+
+- **Rozhodnuto:** tři nízké výhrady z review commitů 5234223 a baded74 (zapsané v `docs/reviews/<dávka>-tests.md`, oddíl 2026-12-18) se neopravují: US-12 (`tests/us-12/us12-warn-changed-values-edit.spec.ts:63-65`, neobnovené upozornění se stejným seznamem porušení), US-18 (`tests/us-18/audit-entry-contents.spec.ts:106`, nejnovější záznam celé databáze; testy běží s `workers: 1`, souběh nehrozí), TK-07 (`pages/tk07-hero.ts:79-85`, velikost a poloha ztmavení).
+- **Proč:** žádná není chyba aplikace ani nepropustí pravděpodobnou chybu; oprava by vyžadovala nové tři běhy a review před bránou.
+- **Přehodnotit:** kdyby aplikace měnila vykreslování upozornění US-12, sada přešla na víc workerů, nebo se měnil pás úvodní fotky.
