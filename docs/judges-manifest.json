@@ -1,5 +1,5 @@
 {
-  "approvedAt": "2026-12-18T19:54:35.901Z",
+  "approvedAt": "2026-12-20T14:43:54.553Z",
   "files": {
     ".claude/agents/test-analyst.md": "4702df1c6589c6aef57ec75bbd8710a245f9b680a0e911272a988dc57995091e",
     ".claude/agents/test-builder.md": "3e67abf3e7307b246173d035006e384f129d4af55ee0133fcf65fabe1edc2363",
@@ -13,7 +13,7 @@
     ".claude/hooks/protect-shell.mjs": "390535d26679062ad35026848faa5ce5e1a4ccc3c235363c6747441dfdfe7844",
     ".claude/hooks/protect-tests.mjs": "440a649b38887f567bcd328bc4509ab7da38870e00b8af5969534f1e0d4238f7",
     ".claude/hooks/stop-dod.mjs": "c6eb9225aff65c40583600610c4762e600a640f81b672c90a24eb7df5d233675",
-    ".claude/settings.json": "18c23819ccbf72a37cf717cb06fea69f23a8f7b530b1851a50f5da69fdad3fcc",
+    ".claude/settings.json": "2200fdd55d00f6f40ee77c847d835c0c9eb31779418b47ca4a2f02857e770970",
     ".claude/skills/locator-rules/SKILL.md": "229dd5126875810011ee167862dc945229c48693ea390f8ed7b4de94d4fb3656",
     ".claude/skills/playwright-test-writer/SKILL.md": "d75cf93e14b8b0758ea6a4cf7a2f0476714432143543c595caacb87642ca6da7",
     ".codex/hooks.json": "081da0b70ff911e900e5eebc41ac873514da6d8537e3d40d61a2bc4201fe0f64",

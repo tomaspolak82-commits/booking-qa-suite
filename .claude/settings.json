@@ -16,7 +16,16 @@
       "Read(//c/git/projects/booking-qa-evaluator/**)",
       "Read(~/.claude/projects/*booking-qa-evaluator*/**)",
       "Bash(*booking-qa-evaluator*)",
-      "PowerShell(*booking-qa-evaluator*)" 
+      "PowerShell(*booking-qa-evaluator*)",
+      "Bash(gh search *)",
+      "PowerShell(gh search *)",
+      "Bash(gh auth token*)",
+      "PowerShell(gh auth token*)",
+      "Bash(gh auth status *-t*)",
+      "PowerShell(gh auth status *-t*)",
+      "Bash(gh api *graphql*)",
+      "PowerShell(gh api *graphql*)",
+      "mcp__claude-in-chrome__*"
     ]
   },
   "hooks": {

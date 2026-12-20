@@ -454,3 +454,11 @@ Okno údržby spustil Tomáš (`QA_JUDGES_UNLOCK=1`). Každá položka nejdřív
 
 - **Rozhodnuto:** do repa už nepřijde žádná cesta z počítače (disk, složka uživatele). Zadání pro údržbu soudců se necommitují.
 - **Staré soubory:** odebrány jen ty, na které nic neodkazuje (9 souborů zadání a 2 záznamy z ověřování hooků). Soubory s vazbami zůstávají i s cestami, historie se nepřepisuje.
+
+## 2026-12-20: Zákaz hledání na GitHubu, výpisu tokenu a ovládání prohlížeče (Tomáš)
+
+- **Rozhodnuto:** `permissions.deny` v `.claude/settings.json` nově odmítá v Bash i PowerShellu `gh search`, `gh auth token`, `gh auth status` s výpisem tokenu a `gh api` s GraphQL a vypíná nástroje `claude-in-chrome`.
+- **Proč:** agenti sady nemají mít přístup k booking-qa-evaluator (`docs/plan.md`, krok E). Dosavadní zákazy hlídaly jen jeho název v cestě a v příkazu; hledání, GraphQL, token a přihlášený prohlížeč ho obcházely.
+- **Ověřeno (2026-12-20):** Claude Code odmítl `gh search code --help` a `gh auth token --help` v Bash i PowerShellu, `gh auth status -t --help` v Bash a `gh api graphql --help` v PowerShellu. Nástroje `claude-in-chrome` z nabídky zmizely. `gh api --help` dál funguje.
+- **Známá mez:** pravidla čtou jen text příkazu. Nezachytí `gh api` s číselným ID repa, `gh.exe`, příkaz ve skriptu ani `git credential fill`. Chrání před omylem, ne před záměrným obcházením.
+- **Přehodnotit:** kdyby agent sady některou z těchto cest k evaluatoru použil, nebo kdyby sada potřebovala prohlížeč či hledání na GitHubu.
