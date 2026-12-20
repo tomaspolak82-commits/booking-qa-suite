@@ -262,6 +262,7 @@ function main() {
 
   copyFileSync(join(__dirname, 'styles.css'), join(siteDir, 'styles.css'));
   copyFileSync(join(__dirname, 'coverage-tree.css'), join(siteDir, 'coverage-tree.css'));
+  copyFileSync(join(__dirname, 'core-link.js'), join(siteDir, 'core-link.js'));
   copyFileSync(join(__dirname, 'app.js'), join(siteDir, 'app.js'));
 
   const template = readRequiredText(ROOT, 'tools/dashboard/template.html');

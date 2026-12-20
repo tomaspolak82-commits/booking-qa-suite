@@ -198,6 +198,9 @@ npm run test:scripts
 
 # 5. Přegenerování statického přehledu výsledků (bez npm, bez externích závislostí)
 node tools/dashboard/build.mjs
+
+# 6. Test odkazu #core na přehledu (adresa končící #core otevře mapu pokrytí s filtrem @core)
+node --test tools/dashboard/core-link.test.mjs
 ```
 
 ## Technologie

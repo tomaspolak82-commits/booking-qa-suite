@@ -448,6 +448,7 @@
     document.getElementById('btn-expand-all').addEventListener('click', function () { draw(true); });
     document.getElementById('btn-collapse-all').addEventListener('click', function () { draw(false); });
     draw(false);
+    window.CoreLink.bind(filterButtons, document.getElementById('coverage-heading'));
   }
 
   function renderBugs(data) {
