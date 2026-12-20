@@ -2,7 +2,7 @@
 
 Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační systém [massage-booking](https://github.com/tomaspolak82-commits/massage-booking), kde testy navrhují, píšou a kontrolují AI agenti pod pevnými pravidly, hooky a deterministickými skripty-soudci, zatímco člověk řídí priority, schvaluje požadavky a rozhoduje o chybách.
 
-**Cíl:** sadu nejen napsat, ale i změřit, jak dobře chyby opravdu odhaluje. Automatizovaný workflow bude pravidelně vkládat do kopie aplikace náhodné chyby (mutační testování) a vyhodnocovat, kolik jich sada chytí. Viz [plán projektu](#plán-projektu).
+**Cíl:** sadu nejen napsat, ale i změřit, jak dobře chyby opravdu odhaluje. Samostatný projekt [booking-qa-evaluator](https://github.com/tomaspolak82-commits/booking-qa-evaluator) vkládá do kopie aplikace chybu, o které testy předem nevědí (mutační testování), a vyhodnocuje, jestli ji sada chytí. Po prvních 10 kolech chytilo jádro sady 8 z 10 chyb ([výsledky měření](https://tomaspolak82-commits.github.io/booking-qa-evaluator/)). Viz [plán projektu](#plán-projektu).
 
 **Proč převážně E2E testy:** sada testuje hotovou aplikaci zvenku jako samostatný QA tým. Kód aplikace (`app_src/`) je pro ni jen pro čtení a unit testy patří k jejímu vlastnímu vývoji. Cílem není učebnicová pyramida testů, ale ukázat řízení AI agentů při testování a v dalším kroku mutačním testováním porovnat účinnost této sady s původními testy aplikace. Co bych v běžném projektu rozdělil jinak, shrnuje oddíl [Co bych v reálném projektu udělal jinak](#co-bych-v-reálném-projektu-udělal-jinak).
 
@@ -17,6 +17,14 @@ Automatizovaná E2E testovací sada (Playwright + TypeScript) pro rezervační s
 
 [![Náhled přehledu výsledků testů: souhrnná čísla a trend běhů](docs/dashboard-screenshots/overview-1440.png)](https://tomaspolak82-commits.github.io/booking-qa-suite/)
 
+## Jeden projekt ve třech repozitářích
+
+| Část | Co to je | Vyzkoušet |
+|---|---|---|
+| [massage-booking](https://github.com/tomaspolak82-commits/massage-booking) | rezervační systém postavený s AI, aplikace pod testem | [nasazená ukázka](https://massage-booking-psi.vercel.app) |
+| **booking-qa-suite** (tady jste) | 861 automatických E2E testů v Playwrightu, které píšou AI agenti pod pevnými pravidly | [přehled výsledků testů](https://tomaspolak82-commits.github.io/booking-qa-suite/) |
+| [booking-qa-evaluator](https://github.com/tomaspolak82-commits/booking-qa-evaluator) | slepé měření, jestli testy najdou chybu, o které předem nevědí: zatím chytily 8 z 10 | [výsledky měření](https://tomaspolak82-commits.github.io/booking-qa-evaluator/) |
+
 ---
 
 ## Proč tento projekt vznikl
@@ -26,7 +34,7 @@ Cílem je ukázat v praxi, jak lze řídit AI agenty při tvorbě spolehlivé te
 - **Jasné rozdělení rolí:** agenti analyzují specifikaci, navrhují testovací scénáře, píšou objekty stránek a testy a provádějí nezávislou kontrolu; člověk schvaluje požadavky, rozhoduje sporné případy a spouští finální bránu.
 - **Strojově ověřitelné „hotovo“:** žádný krok nekončí slovním tvrzením agenta. Každá dávka musí projít kontrolními skripty, nezávislým review a opakovanými běhy.
 
-Dalším cílem je mutační testování: změřit, jak dobře sada chyby opravdu odhaluje. Automatizovaný workflow v samostatném projektu booking-qa-evaluator bude pravidelně vkládat do kopie aplikace náhodnou chybu a vyhodnotí, jestli ji sada chytila. Stejné chyby dostanou i původní testy aplikace, takže půjde obě sady porovnat.
+Dalším cílem je mutační testování: změřit, jak dobře sada chyby opravdu odhaluje. Dělá to samostatný projekt [booking-qa-evaluator](https://github.com/tomaspolak82-commits/booking-qa-evaluator): v GitHub Actions vloží do kopie aplikace chybu, kterou vymyslí jiný model AI, než který píše testy, a vyhodnotí, jestli ji sada chytila. Prvních 10 kol proběhlo v prosinci 2026, jádro sady chytilo 8 z 10 chyb ([výsledky měření](https://tomaspolak82-commits.github.io/booking-qa-evaluator/)). Srovnání s původními testy aplikace na stejných chybách je odložené do druhé verze měření.
 
 ## Plán projektu
 
@@ -34,8 +42,8 @@ Dalším cílem je mutační testování: změřit, jak dobře sada chyby opravd
 |---|---|---|
 | 1. Testovací sada | user stories, test casy a automatizované testy pro celou aplikaci, reporty chyb, přehled výsledků | hotovo |
 | 2. Testy v GitHub Actions | jádro `@core` při každém pushi, celá sada jednou měsíčně a při každé změně aplikace | připravuje se |
-| 3. Automatické mutační testy | samostatný projekt booking-qa-evaluator: AI pravidelně vloží do kopie aplikace náhodnou chybu a měří se, jestli ji sada chytí; stejné chyby dostanou i původní testy aplikace pro srovnání | plánováno |
-| 4. Ukázka výsledků | jedna stránka s historií běhů a podílem chycených chyb | plánováno |
+| 3. Automatické mutační testy | samostatný projekt [booking-qa-evaluator](https://github.com/tomaspolak82-commits/booking-qa-evaluator): AI vloží do kopie aplikace chybu, o které testy předem nevědí, a měří se, jestli ji sada chytí; srovnání s původními testy aplikace ve druhé verzi | běží: 10 kol spuštěných ručně, automatické spouštění se připravuje |
+| 4. Ukázka výsledků | jedna stránka s historií kol a počtem chycených chyb | hotovo: [výsledky měření](https://tomaspolak82-commits.github.io/booking-qa-evaluator/) |
 
 Podrobný plán je v [`docs/plan.md`](docs/plan.md).
 
