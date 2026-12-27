@@ -10,9 +10,10 @@ import { OwnerReply } from './us13-reply';
 
 // How the lists write a day: "21. 12. 2026" inside "pondělí 21. 12. 2026 13:00", built from the day the test chose, not read from the page.
 // Returned as the source of a regular expression; the separators between the parts may be spaces of any kind.
+// No digit may stand before the day: "5. 2. 2027" is also the end of "15. 2. 2027".
 export function dayPattern(isoDay: string): string {
   const [year, month, day] = isoDay.split('-').map(Number);
-  return `${day}\\.\\s${month}\\.\\s${year}`;
+  return `(?<!\\d)${day}\\.\\s${month}\\.\\s${year}`;
 }
 
 // The line of the list of affected bookings: "<day and start>–<end>, <name>, <phone>" (affected-bookings.tsx).
